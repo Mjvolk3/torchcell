@@ -427,6 +427,24 @@ class G2DerivedAnnotation(_Frozen):
         return self
 
 
+#: How a written strain name was placed on its reference. ``quoted``: a source prints
+#: the placement, or prints each link of a chain of placements ("as Y300" plus "the
+#: W303-derived Y300"). ``inferred``: it follows from printed pieces (a marker set, a
+#: sibling row's construction) but no source prints it.
+PlacementKind = Literal["quoted", "inferred"]
+
+
+class G2Placement(_Frozen):
+    """Whether a source prints the placement of the written name, and on what basis."""
+
+    kind: PlacementKind
+    basis: str = Field(
+        min_length=1,
+        description="the sources (citation key, file:line) and, for an inferred "
+        "placement, the reasoning no source prints",
+    )
+
+
 class G2Host(_Frozen):
     """One host strain and what the genomes tier says about it."""
 
@@ -484,6 +502,12 @@ class G2Host(_Frozen):
         "liftover), never released by its source; None when the annotation is the "
         "source's, the set has none, or the verdict was written before the gate asked",
     )
+    placement: G2Placement | None = Field(
+        default=None,
+        description="how 'written_as' was placed on the reference, when the host "
+        "token declares it for that name (quoted or inferred, with the basis); None "
+        "when the token declares none or the verdict was written before the gate asked",
+    )
 
     @model_validator(mode="after")
     def _readable_implies_resolvable(self) -> G2Host:
@@ -499,6 +523,8 @@ class G2Host(_Frozen):
             raise ValueError(f"{self.name}: resolvable without an assembly set")
         if self.edits_on_reference is not None and self.written_as is None:
             raise ValueError(f"{self.name}: edits_on_reference without a written name")
+        if self.placement is not None and self.written_as is None:
+            raise ValueError(f"{self.name}: a placement without a written name")
         return self
 
 

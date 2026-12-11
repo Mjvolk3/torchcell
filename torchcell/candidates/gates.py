@@ -81,6 +81,7 @@ from torchcell.candidates.verdict import (
     G2Branch,
     G2DerivedAnnotation,
     G2Host,
+    G2Placement,
     G2Record,
     G4KeyHit,
     G4KeyRecord,
@@ -92,6 +93,7 @@ from torchcell.candidates.verdict import (
     GateResult,
     InventoryFile,
     InventoryRecord,
+    PlacementKind,
     SheetCount,
     SourceDecomposition,
     SourceKind,
@@ -427,6 +429,30 @@ def evaluate_g1(row: CandidateRow, finding: SourceKindFinding | None) -> G1Run:
     )
 
 
+class NamePlacement(_Frozen):
+    """How the written names ``names`` matches were placed on the token's reference.
+
+    ``quoted`` when a source prints the placement, or each link of a chain of printed
+    placements; ``inferred`` when it follows from printed pieces that no source joins.
+    The verdict carries it on the host (``G2Host.placement``), so an inferred placement
+    is visible wherever the host is read.
+    """
+
+    names: str = Field(
+        description="regex, anchored whole, of the written names this placement covers"
+    )
+    kind: PlacementKind
+    basis: str = Field(
+        min_length=1,
+        description="the sources (citation key, file:line) and, for an inferred "
+        "placement, the reasoning no source prints",
+    )
+
+    def record(self) -> G2Placement:
+        """The placement as the G2 record holds it."""
+        return G2Placement(kind=self.kind, basis=self.basis)
+
+
 class HostToken(_Frozen):
     """A host strain name as candidate rows write it, and its assembly set if deposited."""
 
@@ -463,6 +489,13 @@ class HostToken(_Frozen):
         "that member are one strain sequenced twice. The token's set is the "
         "reference a host resolves to; the member is recorded on the host as a "
         "second representation and is never resolved to.",
+    )
+    placements: tuple[NamePlacement, ...] = Field(
+        default=(),
+        description="per written name, whether a source prints its placement on the "
+        "reference or it is inferred, with the basis; the first entry whose names "
+        "match the written name whole applies. A name no entry covers declares none "
+        "(its evidence is the comment above the token).",
     )
 
 
@@ -620,6 +653,51 @@ HAND_HOSTS: Final[tuple[HostToken, ...]] = (
     #     Procedures) "DBY9435 (BY4741 msn2 :: KanMX4 msn4 Δ:: URA3 )". A third
     #     party's statement, and Gasch 2000 writes the genotype with GAL2, which
     #     BY4741 does not carry: the two disagree on the edits, not on the reference.
+    #     First party (2026-12-11): Gasch 2000's web supplement
+    #     (gaschGenomicExpressionPrograms2000/si/si1.md:7) "A DBY7286 derivative in
+    #     which MSN2 and MSN4 had been deleted was received from J. DeRisi (Mata
+    #     msn2::KanMX msn4::URA3 GAL2)."
+    #   DBY7286 in the mirror (2026-12-11): Hose 2015
+    #     (hoseDosageCompensationCan2015/paper.md:239) "Haploid strains (derived from
+    #     S288c (DBY7286), oak strain YPS163 or vineyard strain KCY40)", and :51 "the
+    #     S288c-derived DBY7286".
+    #   DBY8768, DBY9434, DBY9518: INFERRED, never printed (lead's ruling of
+    #     2026-12-11 on the owner's delegation of 2026-12-10; ``placements`` below
+    #     carries the kind into the verdict). Each is printed with the DBY7286 markers
+    #     ura3-52 and GAL2: Gasch 2000 Table 1 (gaschGenomicExpressionPrograms2000/
+    #     paper.md:21) "<td>DBY7286</td><td>MATa ura3-52 GAL2</td><td>Ferea et al.,
+    #     1999</td>", "<td>DBY8768</td><td>ura3-52/ura3-52 GAL2/GAL2</td><td>Ferea et
+    #     al., 1999</td>", "<td>DBY9434</td><td>MATa ura3-52 yap1:KANMX4
+    #     GAL2</td><td>This study</td>", "<td>DBY9439</td><td>DBY7286 harboring
+    #     pRS416</td><td>Tae Bum Shin</td>"; Gasch 2001 Table 1
+    #     (gaschGenomicExpressionResponses2001/paper.md:32 and :33) "| DBY9439 | MATa
+    #     ura3-52 GAL2 pRS416 | Gasch et al., 2000 |" and "| DBY9518 | MATa ura3-52 GAL2
+    #     pTS3 | Tae Bum Shin |", so DBY9518 is written the way DBY9439, "DBY7286
+    #     harboring pRS416", is written, with pTS3. Gasch 2000's web supplement
+    #     (si/si1.md:5) says of the yap1 deletion (DBY9434) "Diploid cells transformed
+    #     with the resulting PCR product and resistant to 0.5 mg/mL G418 were
+    #     selected." and "Diploids were sporulated, and G418 resistance segregated 2:2
+    #     in the dissected tetrads."; the diploid is not named. Reasoning (the
+    #     lead's, not printed): S288C is gal2, so a GAL2 marker is the DBY7286-family
+    #     signature. DBY8768 is the weakest: no source gives its construction or its
+    #     mating type, and its cited source, Ferea 1999, is not mirrored.
+    #   DBY8725 is NOT placed (same ruling) and no token matches it: Spellman 1998
+    #     (spellmanComprehensiveIdentificationCell1998/paper.md:54 and :96) prints
+    #     only "| #31 | MATa leu2 ura3 cln1::HIS3 cln2::TRP1 cdc34-2<sup>ts</sup>
+    #     ura3-GAL-CLN3 | Schneider et al., 1996 |" and "For the Cln3 experiment
+    #     strain 31 (DBY8725)", with no strain background; Schneider 1996 is not
+    #     mirrored.
+    #   YLC8: INFERRED (same ruling), BY4741 by its printed markers, at the gene level
+    #     only: Kaplan 2009 (kaplanDNAencodedNucleosomeOrganization2009/paper.md:157)
+    #     "S. cerevisiae genomic DNA was purified from strain YLC8 (MATa ura3D leu2D
+    #     his3D met15D)" (the file's D is a printed delta) and si/si1.md:9 "genomic
+    #     DNA was purified from strain YLC8 [MAT(a) ura3(**∆) **leu2(**∆**)his3(**∆**)
+    #     met15(**∆**)]"; no allele number is printed and no source gives its parent.
+    #     GEO GSE13622 (data/geo/GSM351491.txt:12) "!Sample_characteristics_ch1 =
+    #     yeast strain: YLC8 [MAT(a) ura3(∆) leu2(∆) his3(∆) met15(∆)]", while the in
+    #     vivo samples (GSM351492.txt to GSM351494.txt, line 12) read
+    #     "!Sample_characteristics_ch1 = yeast strain: BY4741". YLC8 is not a
+    #     reference spelling: it is S288C plus the four deletions the loader states.
     #   YLK3218: Sadhu 2016 Supplementary Materials, the owner's deposit of 2026-12-08
     #     (sadhuCRISPRdirectedMitoticRecombination2016a/si/si1.md:27 and :242) "The
     #     parent strain used for BY was BY4742 (MATα leu2Δ his3Δ ura3Δ lys2Δ)" and
@@ -655,12 +733,56 @@ HAND_HOSTS: Final[tuple[HostToken, ...]] = (
         pattern=(
             r"\bS288C\b|\bBY47\d\d\b|\bBY4716\b|\bATCC[ ]?201388\b"
             r"|\bFY[45]\b|^FY$|\bY8205\b"
-            r"|\bDBY(?:7286|8724|9435|9439|9440|9441)\b|\bYLK3218\b"
+            r"|\bDBY(?:7286|8724|8768|9434|9435|9439|9440|9441|9518)\b|\bYLK3218\b"
             r"|\bGSY[ ]?(?:5306|5929|6704)\b"
-            r"|\bYMS196\b"
+            r"|\bYMS196\b|\bYLC8\b"
         ),
         assembly_set=SGD_S288C_R64,
         reference_spellings=r"S288C|BY47\d\d|BY4716|ATCC[ ]?201388|YLK3218",
+        placements=(
+            NamePlacement(
+                names=r"DBY8768",
+                kind="inferred",
+                basis="gaschGenomicExpressionPrograms2000 paper.md:21 prints DBY8768 "
+                "as 'ura3-52/ura3-52 GAL2/GAL2' (Ferea et al., 1999), the DBY7286 "
+                "markers made homozygous; reasoning (the lead's, 2026-12-11): S288C is "
+                "gal2, so GAL2 is the DBY7286-family signature; DBY7286 is 'derived "
+                "from S288c' (hoseDosageCompensationCan2015 paper.md:239). Weak: no "
+                "source gives its construction or mating type, and Ferea 1999 is not "
+                "mirrored",
+            ),
+            NamePlacement(
+                names=r"DBY9434",
+                kind="inferred",
+                basis="gaschGenomicExpressionPrograms2000 paper.md:21 prints DBY9434 "
+                "as 'MATa ura3-52 yap1:KANMX4 GAL2', the DBY7286 markers plus yap1; "
+                "its web supplement (si/si1.md:5) made the yap1 deletion in diploid "
+                "cells that were sporulated, the diploid unnamed; reasoning (the "
+                "lead's, 2026-12-11): S288C is gal2, so GAL2 is the DBY7286-family "
+                "signature; DBY7286 is 'derived from S288c' "
+                "(hoseDosageCompensationCan2015 paper.md:239)",
+            ),
+            NamePlacement(
+                names=r"DBY9518",
+                kind="inferred",
+                basis="gaschGenomicExpressionResponses2001 paper.md:33 prints "
+                "DBY9518 as 'MATa ura3-52 GAL2 pTS3', as :32 prints DBY9439 'MATa "
+                "ura3-52 GAL2 pRS416', which gaschGenomicExpressionPrograms2000 "
+                "paper.md:21 calls 'DBY7286 harboring pRS416'; no source writes "
+                "DBY7286 harboring pTS3; reasoning (the lead's, 2026-12-11): S288C is "
+                "gal2, so GAL2 is the DBY7286-family signature; DBY7286 is 'derived "
+                "from S288c' (hoseDosageCompensationCan2015 paper.md:239)",
+            ),
+            NamePlacement(
+                names=r"YLC8",
+                kind="inferred",
+                basis="BY4741 by its printed markers at the gene level only: "
+                "kaplanDNAencodedNucleosomeOrganization2009 paper.md:157 'strain YLC8 "
+                "(MATa ura3D leu2D his3D met15D)' and si/si1.md:9, no allele numbers "
+                "and no parent printed; GEO data/geo/GSM351491.txt:12 'yeast strain: "
+                "YLC8', GSM351492.txt to GSM351494.txt:12 'yeast strain: BY4741'",
+            ),
+        ),
     ),
     HostToken(
         name="Peter 2018 isolates",
@@ -692,12 +814,80 @@ HAND_HOSTS: Final[tuple[HostToken, ...]] = (
     # reference plus the edits the loader states, as every BL21 name is BL21(DE3)
     # plus edits. Peter 2018 Table S1 also lists an isolate named W303 (SACE_GAV);
     # no source read shows the two are one stock, so no panel member is recorded.
+    # The Elledge-lab strains of Gasch 2001 Table 1 (gaschGenomicExpressionResponses2001
+    # paper.md:27 to :31) are W303 plus edits (lead's ruling of 2026-12-11 on the
+    # owner's delegation of 2026-12-10), each QUOTED:
+    #   Y300: Hu, Alcasabas and Elledge 2001 (huAsf1LinksRad532001/paper.md:129) "All
+    #     strains used in this study are isogenic with the W303-derived Y300 strain
+    #     (Zhou and Elledge 1993)". Genotype, Desany 1998
+    #     (desanyRecoveryDNAReplicational1998/paper.md:268) "| Y300 | MATa trp1-1
+    #     ura3-1 his3-11,15 leu2-3,112 ade2-1 can1-100 | Allen et al. (1994) |" and
+    #     Gasch 2001 (paper.md:30) "| Y300 | MATa can1-100, ade2-1, his3-11,15,
+    #     leu2-3,12, trp1-1, ura3-1 | Zhou and Elledge, 1993 |" (Gasch's "leu2-3,12"
+    #     is a misprint of leu2-3,112). No source prints W303's own genotype or
+    #     Y300's RAD5 allele.
+    #   Y580, Y581: Desany 1998 Table 2 (desanyRecoveryDNAReplicational1998/
+    #     paper.md:273 and :274) "| Y580 | as Y300 TRP1::GAP-RNR1 | this study |" and
+    #     "| Y581 | as Y300 Dmec1::HIS3 TRP1::GAP-RNR1 | this study |" (the OCR writes
+    #     the printed delta as D; the file is never edited), both segregants of the
+    #     diploid Y619 (:335) "Y619 was sporulated to obtain Y580 and Y581." Y581 also
+    #     carries a duplicated chromosome IV: Gasch 2001 (paper.md:95) "Microarray
+    #     analysis comparing genomic DNA in the mutant and MEC1 cells revealed that
+    #     chromosome IV was duplicated in the mec1 strain (see Web supplement Figure
+    #     ii)."
+    #   Y578: Schollaert 2004 (schollaertRoleSaccharomycesCerevisiae2004/paper.md:35)
+    #     "| Y578 | As Y300 dun1Δ::HIS3 | Desany et al. (1998) |". Desany 1998, which
+    #     it cites, lists no Y578.
+    #   Y577: Basrai 1999 (basraiNORF5HUG1Component1999/paper.md:41) "Y577
+    #     (crt1-D1::LEU2 in Y300) from S. Elledge (16)" (printed crt1-Δ1).
+    #   Y577, Y578 and Y581 are W303 through Y300, a chain of two printed statements.
+    #   Gasch 2001's rows for them (paper.md:28, :29, :31) hold a U+0003 control
+    #   character where a delta is printed, so none of the three rows is quoted here.
     HostToken(
         name="W303",
         organism="S. cerevisiae",
-        pattern=r"\bW303",
+        pattern=r"\bW303|\bY(?:300|577|578|580|581)\b",
         assembly_set=SCEREVISIAE_W303_ASM216351V1,
         reference_spellings=r"W303",
+        placements=(
+            NamePlacement(
+                names=r"Y300",
+                kind="quoted",
+                basis="huAsf1LinksRad532001 paper.md:129 'isogenic with the "
+                "W303-derived Y300 strain'; genotype "
+                "desanyRecoveryDNAReplicational1998 paper.md:268",
+            ),
+            NamePlacement(
+                names=r"Y580",
+                kind="quoted",
+                basis="desanyRecoveryDNAReplicational1998 paper.md:273 'as Y300 "
+                "TRP1::GAP-RNR1', and Y300 is W303-derived (huAsf1LinksRad532001 "
+                "paper.md:129): W303 by that chain",
+            ),
+            NamePlacement(
+                names=r"Y581",
+                kind="quoted",
+                basis="desanyRecoveryDNAReplicational1998 paper.md:274 'as Y300 "
+                "Dmec1::HIS3 TRP1::GAP-RNR1' (printed delta), and Y300 is "
+                "W303-derived (huAsf1LinksRad532001 paper.md:129): W303 by that "
+                "chain; chromosome IV is duplicated in this strain "
+                "(gaschGenomicExpressionResponses2001 paper.md:95)",
+            ),
+            NamePlacement(
+                names=r"Y578",
+                kind="quoted",
+                basis="schollaertRoleSaccharomycesCerevisiae2004 paper.md:35 'As "
+                "Y300 dun1Δ::HIS3', and Y300 is W303-derived (huAsf1LinksRad532001 "
+                "paper.md:129): W303 by that chain",
+            ),
+            NamePlacement(
+                names=r"Y577",
+                kind="quoted",
+                basis="basraiNORF5HUG1Component1999 paper.md:41 'Y577 "
+                "(crt1-D1::LEU2 in Y300)' (printed delta), and Y300 is W303-derived "
+                "(huAsf1LinksRad532001 paper.md:129): W303 by that chain",
+            ),
+        ),
     ),
     # YPH499 resolves to its own chromosome-level assembly, GCA_026000965.1
     # (ScYPH499_1.0, Ohta Lab, The University of Tokyo 2022; "strain=YPH499"), with a
@@ -709,6 +899,12 @@ HAND_HOSTS: Final[tuple[HostToken, ...]] = (
     # lifts best: 5,213 of 5,238 Verified ORFs placed and 5,194 intact, against 5,185
     # and 5,066 on GCA_000766375.2 (ASM76637v2, Stanford 2014, 344 scaffolds); 28 of
     # 28 mitochondrial ORFs intact, against 18.
+    # In the mirror (2026-12-11): Song 2015 (songAGAPEAutomatedGenome2015/paper.md:90)
+    # "| YPH499* | S288C-congenic laboratory strain |", and Schulte 2023
+    # Supplementary Table 4 (schulteMitochondrialComplexomeReveals2023/si/si1.md:85)
+    # "| YPH499 (WT) MATa, ura3-52, lys2-801_amber, ade2-101_ochre, trp1-∆63,
+    # his3-∆200, leu2∆1 | Ref. 43 | TB1 |". Which strain Schulte's complexome sample
+    # used is not stated anywhere read, and nothing here rules on it.
     HostToken(
         name="YPH499",
         organism="S. cerevisiae",
@@ -724,11 +920,50 @@ HAND_HOSTS: Final[tuple[HostToken, ...]] = (
     ),
     # RM11-1a is a member of the 1011 assemblies: Peter 2018 Table S1 lists it as
     # standardized name AAA, the member Bloom 2019 and Boocock 2025 pin their RM parent to.
+    # RM11-1a's own Broad assembly is also deposited (scerevisiae_RM11-1a_ASM14936v1,
+    # read by RM11_1aGenome); this token stays on the Peter 2018 member.
+    # Spellings "RM-11a" and "RM11a", and the Kruglyak-lab stock YLK2442 as RM11-1a
+    # plus edits (lead's ruling of 2026-12-11 on the owner's delegation of
+    # 2026-12-10):
+    #   Lutz 2019 S8 Table (lutzDNAVariantsAffecting2019/si/si1.xlsx, Sheet1, row 2)
+    #     "YLK2442 | RM-11a | MAT a leu2Δ0 his3Δ1::ClonNAT ura3Δ0 ho::HYG AMN1(BY
+    #     allele) | NA | Leonid Kruglyak", QUOTED: YLK2442 is the strain Lutz calls
+    #     RM-11a. Lutz also writes "RM-11a" (paper.md:307) and "a wine strain (RM11a,
+    #     “RM”)" (paper.md:59). That "RM-11a" and "RM11a" are RM11-1a, the standard
+    #     name of the Kruglyak RM parent, is the lead's reading of the spelling, not
+    #     printed; ``placements`` marks the two spellings inferred.
+    #   Sadhu 2016, the dataset side (sadhuCRISPRdirectedMitoticRecombination2016a/
+    #     si/si1.md:241) "| YLK2442 | MATa leu2Δ his3Δ::NatMX ura3Δho::HygMX AMN1_BY
+    #     | RM parent | Amy Caudy |" and (:27) "and for RM was YLK2442 (MATa leu2Δ
+    #     his3Δ::NatMX ura3Δ ho::HygMX AMN1<sup>BY</sup>)."
+    #   The hoΔ::hphMX4 flo8Δ::natMX4 genotype of Bloom 2013's and Albert 2018's RM
+    #     parent is a different strain and is not YLK2442's.
     HostToken(
         name="RM11-1a",
         organism="S. cerevisiae",
-        pattern=r"\bRM11",
+        pattern=r"\bRM11|\bRM-11a\b|\bYLK2442\b",
         assembly_set=PETER2018_1011,
+        reference_spellings=r"RM11(?:[-_]1a|a)?|RM-11a",
+        placements=(
+            NamePlacement(
+                names=r"YLK2442",
+                kind="quoted",
+                basis="lutzDNAVariantsAffecting2019 si/si1.xlsx (S8 Table) row 2 "
+                "'YLK2442 | RM-11a | MAT a leu2Δ0 his3Δ1::ClonNAT ura3Δ0 ho::HYG "
+                "AMN1(BY allele)'; that RM-11a is RM11-1a is the lead's reading of the "
+                "standard name of the Kruglyak RM parent (2026-12-11); dataset side "
+                "sadhuCRISPRdirectedMitoticRecombination2016a si/si1.md:241 'RM parent "
+                "| Amy Caudy' and :27",
+            ),
+            NamePlacement(
+                names=r"RM-11a|RM11a",
+                kind="inferred",
+                basis="a spelling of RM11-1a, the standard name of the Kruglyak RM "
+                "parent: the lead's reading (2026-12-11), not printed; "
+                "lutzDNAVariantsAffecting2019 paper.md:307 writes 'RM-11a' and "
+                "paper.md:59 'RM11a'",
+            ),
+        ),
     ),
     # The clinical parent of the Ehrenreich-lab BYx3S cross (Hale 2024, Matsui 2022). No
     # public assembly exists; the tier holds the authors' 3S-vs-S288C variant table.
@@ -1257,8 +1492,25 @@ def is_reference_name(token: HostToken, written: str) -> bool:
     )
 
 
+def placement_of(token: HostToken, written: str) -> G2Placement | None:
+    """The placement the token declares for the written name, or None when it declares
+    none: the first entry whose ``names`` match the name whole, ignoring case.
+    """
+    found = next(
+        (
+            p
+            for p in token.placements
+            if re.fullmatch(p.names, written.strip(), re.IGNORECASE)
+        ),
+        None,
+    )
+    return None if found is None else found.record()
+
+
 def _with_written(host: G2Host, token: HostToken, text: str) -> G2Host:
-    """``host`` carrying the name the text writes, and whether that is the reference."""
+    """``host`` carrying the name the text writes, whether that is the reference, and
+    how the name was placed on it when the token declares that.
+    """
     written = written_name(token, text)
     if written is None or host.assembly_set is None:
         return host
@@ -1266,6 +1518,7 @@ def _with_written(host: G2Host, token: HostToken, text: str) -> G2Host:
         update={
             "written_as": written,
             "edits_on_reference": not is_reference_name(token, written),
+            "placement": placement_of(token, written),
         }
     )
 
@@ -1576,11 +1829,21 @@ def _host_phrase(host: G2Host) -> str:
         )
     if host.derived_annotation is not None:
         phrase = f"{phrase}; {derived_phrase(host.derived_annotation)}"
-    if not host.edits_on_reference:
+    if host.edits_on_reference:
+        phrase = (
+            f"{phrase}; the source writes {host.written_as!r}, which is that reference "
+            "plus the edits the loader states"
+        )
+    if host.placement is None:
         return phrase
+    how = (
+        "by INFERENCE, which no source prints"
+        if host.placement.kind == "inferred"
+        else "by quote"
+    )
     return (
-        f"{phrase}; the source writes {host.written_as!r}, which is that reference "
-        "plus the edits the loader states"
+        f"{phrase}; {host.written_as!r} is placed on that reference {how}: "
+        f"{host.placement.basis}"
     )
 
 

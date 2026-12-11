@@ -289,3 +289,33 @@ Tests: `tests/torchcell/scripts/test_provision_yeast_derived_annotation.py` repl
 ## 2026.12.11 - The derived sets are readable
 
 `READABLE_ASSEMBLY_SETS` holds the fourteen `SCEREVISIAE_DERIVED_ANNOTATION_SETS`, each read by its class in [[torchcell.sequence.genome.scerevisiae.derived]]. A host on one now passes G2 (`resolvable_readable`), and the reason still carries the derived phrase with the mitochondrial caveat. Measured on the real tier: W303, W303a and YPH499 pass; the ten isolate names have no host token or source row yet and stay `blocked:provision` until the host stage adopts their sets.
+
+## 2026.12.11 - Strain rulings: Elledge W303 strains, DBY strains, YLC8, YLK2442
+
+The lead ruled on seven yeast strain names on the owner's delegation of 2026-12-10 ("i am defaulting on your judgement on these"); the evidence was pinned in the mirror by two evidence passes (`deep-research/strain_evidence/elledge_w303.md` and `dby_ylc8_rm_yph499.md` under `$DATA_ROOT`). Every quote below was re-read against its mirror line before it went into the code comment.
+
+How a name was placed is now typed. `HostToken.placements` holds `NamePlacement(names, kind, basis)` entries, `kind` being `quoted` (a source prints the placement, or each link of a chain of printed placements) or `inferred` (it follows from printed pieces no source joins). `_with_written` copies the matching entry onto the host as `G2Host.placement` (a `G2Placement`, [[torchcell.candidates.verdict]]), so the stored G2 record carries the kind, and the G2 reason ends "... is placed on that reference by INFERENCE, which no source prints: <basis>" for an inferred one. Names placed before this section declare no placement (None), and every earlier name resolves exactly as before: a before/after run of `hosts_named`, `written_name` and `is_reference_name` over all 268 candidate-table rows and stored verdict hosts showed no difference.
+
+| Name | Reference (token) | Edits on the reference | Kind | Source |
+| --- | --- | --- | --- | --- |
+| Y300 | W303 | yes (none printed beyond W303's markers; RAD5 allele unstated) | quoted | `huAsf1LinksRad532001/paper.md:129` "isogenic with the W303-derived Y300 strain"; genotype `desanyRecoveryDNAReplicational1998/paper.md:268` |
+| Y580 | W303 | `TRP1::GAP-RNR1` | quoted, W303 by chain through Y300 | `desanyRecoveryDNAReplicational1998/paper.md:273` "as Y300 TRP1::GAP-RNR1" |
+| Y581 | W303 | `mec1Δ::HIS3`, `TRP1::GAP-RNR1`, chromosome IV duplicated | quoted, W303 by chain through Y300 | `desanyRecoveryDNAReplicational1998/paper.md:274` "as Y300 Dmec1::HIS3 TRP1::GAP-RNR1" (OCR D = printed Δ); `gaschGenomicExpressionResponses2001/paper.md:95` chromosome IV duplicated |
+| Y578 | W303 | `dun1Δ::HIS3` | quoted, W303 by chain through Y300 | `schollaertRoleSaccharomycesCerevisiae2004/paper.md:35` "As Y300 dun1Δ::HIS3" |
+| Y577 | W303 | `crt1-Δ1::LEU2` | quoted, W303 by chain through Y300 | `basraiNORF5HUG1Component1999/paper.md:41` "Y577 (crt1-D1::LEU2 in Y300)" |
+| DBY8768 | S288C | `ura3-52/ura3-52 GAL2/GAL2` | inferred (weakest: no construction or mating type in any source; Ferea 1999 not mirrored) | `gaschGenomicExpressionPrograms2000/paper.md:21`; DBY7286 "derived from S288c" `hoseDosageCompensationCan2015/paper.md:239` |
+| DBY9434 | S288C | `ura3-52`, `GAL2`, `yap1::KanMX4` | inferred | `gaschGenomicExpressionPrograms2000/paper.md:21`; yap1 deletion made in diploids then sporulated, `si/si1.md:5` |
+| DBY9518 | S288C | `ura3-52`, `GAL2`, plasmid pTS3 | inferred | `gaschGenomicExpressionResponses2001/paper.md:33`, written as DBY9439 (:32), which `gaschGenomicExpressionPrograms2000/paper.md:21` calls "DBY7286 harboring pRS416" |
+| YLC8 | S288C (BY4741 by inference) | `ura3Δ leu2Δ his3Δ met15Δ` as printed, no allele numbers | inferred | `kaplanDNAencodedNucleosomeOrganization2009/paper.md:157`, `si/si1.md:9`; GEO `data/geo/GSM351491.txt:12` "yeast strain: YLC8", `GSM351492.txt` to `GSM351494.txt:12` "yeast strain: BY4741" |
+| YLK2442 | RM11-1a (Peter 2018 member AAA) | `leu2Δ0 his3Δ1::ClonNAT ura3Δ0 ho::HYG AMN1(BY allele)` | quoted ("RM-11a"; RM-11a = RM11-1a is the lead's reading) | `lutzDNAVariantsAffecting2019/si/si1.xlsx` S8 Table row 2; Sadhu `si/si1.md:241` "RM parent \| Amy Caudy", `:27` |
+| RM-11a, RM11a | RM11-1a | no (reference spellings) | inferred (spelling reading) | `lutzDNAVariantsAffecting2019/paper.md:307` and `:59` |
+| DBY8725 | not placed | | held out | `spellmanComprehensiveIdentificationCell1998/paper.md:54` "\| #31 \| ... \| Schneider et al., 1996 \|", `:96` "strain 31 (DBY8725)": no background printed |
+
+- The reasoning behind the three DBY inferences is the lead's, labeled as such in the code: S288C is gal2, so a GAL2 marker is the DBY7286-family signature.
+- DBY9435 gains a first-party quote in the comment: Gasch 2000 web supplement `si/si1.md:7` "A DBY7286 derivative in which MSN2 and MSN4 had been deleted was received from J. DeRisi". Its resolution is unchanged.
+- YPH499 gains two mirrored quotes in its comment (`songAGAPEAutomatedGenome2015/paper.md:90` "S288C-congenic laboratory strain"; Schulte 2023 `si/si1.md:85`, the strain table row). Which strain Schulte's complexome used is not ruled on.
+- The RM11-1a token keeps resolving to the Peter 2018 member; `scerevisiae_RM11-1a_ASM14936v1` stays deposited and readable with no token on it. It now has `reference_spellings` `RM11(?:[-_]1a|a)?|RM-11a`, so RM11-1a, RM11 and the two Lutz spellings are the reference and YLK2442 is the reference plus edits.
+- Gasch 2001's rows for Y577, Y578 and Y581 (`paper.md:28`, `:29`, `:31`) hold U+0003 where a Δ is printed; they are not quoted, and a test reads the Y581 row as the file holds it to show the token still matches.
+- DBY8725 has no typed hold record (the only one, `OWNER_HELD_HOSTS`, is for references whose genome the owner holds), so it is left unmatched: a row stating it blocks with no assembly set, and a test pins that no token of any organism matches its Spellman lines.
+
+Tests (`tests/torchcell/candidates/test_gates.py`, `test_verdict.py`): each ruled name resolves to its reference with its edits and kind, the source lines name the ruled host, the reason names an inferred placement, DBY8725 stays unresolved, earlier names (DBY7286, DBY9435, DBY9439, YMS196, BY4741, W303, W303a, RM11-1a, RM11) resolve as before with no placement, every placement covers a name its token matches, and a placement needs a written name.

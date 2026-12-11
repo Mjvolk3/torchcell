@@ -24,6 +24,7 @@ from torchcell.candidates.verdict import (
     CompendiumDerivation,
     G2DerivedAnnotation,
     G2Host,
+    G2Placement,
     G2Record,
     G4KeyHit,
     G4KeyRecord,
@@ -88,6 +89,38 @@ def test_g2_host_rules() -> None:
         G2Host(name="x", assembly_set="s", resolvable=False, readable=True)
     with pytest.raises(ValidationError, match="resolvable without an assembly set"):
         G2Host(name="x", assembly_set=None, resolvable=True, readable=False)
+
+
+def test_g2_placement_is_quoted_or_inferred_and_needs_a_written_name() -> None:
+    """A placement says how the written name was placed, so it needs that name; its
+    kind is one of two words and its basis is never empty.
+    """
+    inferred = G2Placement(kind="inferred", basis="markers ura3-52 and GAL2")
+    host = G2Host(
+        name="S288C",
+        assembly_set="s",
+        resolvable=True,
+        readable=True,
+        written_as="DBY9518",
+        edits_on_reference=True,
+        placement=inferred,
+    )
+    assert host.placement == inferred
+    assert G2Host.model_validate_json(host.model_dump_json()) == host
+    with pytest.raises(ValidationError, match="a placement without a written name"):
+        G2Host(
+            name="S288C",
+            assembly_set="s",
+            resolvable=True,
+            readable=True,
+            placement=inferred,
+        )
+    with pytest.raises(ValidationError):
+        G2Placement(kind="assumed", basis="x")  # type: ignore[arg-type]
+    with pytest.raises(ValidationError):
+        G2Placement(kind="quoted", basis="")
+    # A host written before the gate asked carries no placement and still validates.
+    assert READABLE.placement is None
 
 
 DERIVED: dict[str, Any] = {

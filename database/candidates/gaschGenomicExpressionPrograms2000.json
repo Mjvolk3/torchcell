@@ -13,16 +13,16 @@
     },
     {
       "gate": "G2",
-      "outcome": "blocked",
-      "reason": "assembly_set: DBY7286 has no assembly set (genomes-tier deposit PR first); DBY8768 has no assembly set (genomes-tier deposit PR first); DBY9434 has no assembly set (genomes-tier deposit PR first); DBY9435 has no assembly set (genomes-tier deposit PR first); DBY9439 has no assembly set (genomes-tier deposit PR first); DBY9440 has no assembly set (genomes-tier deposit PR first); DBY9441 has no assembly set (genomes-tier deposit PR first)",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; the source writes 'DBY7286', which is that reference plus the edits the loader states",
       "evidence": [],
       "issue": null,
-      "blocked_kind": "provision"
+      "blocked_kind": null
     },
     {
       "gate": "G3",
       "outcome": "pass",
-      "reason": "5 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
+      "reason": "10 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -49,70 +49,22 @@
   "aggregation": null,
   "g2": {
     "branch": "assembly_set",
-    "outcome": "absent_provisionable",
+    "outcome": "resolvable_readable",
     "hosts": [
       {
-        "name": "DBY7286",
-        "assembly_set": null,
-        "resolvable": false,
-        "readable": false,
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true,
         "public": true,
         "member": null,
-        "annotated": null
-      },
-      {
-        "name": "DBY8768",
-        "assembly_set": null,
-        "resolvable": false,
-        "readable": false,
-        "public": true,
-        "member": null,
-        "annotated": null
-      },
-      {
-        "name": "DBY9434",
-        "assembly_set": null,
-        "resolvable": false,
-        "readable": false,
-        "public": true,
-        "member": null,
-        "annotated": null
-      },
-      {
-        "name": "DBY9435",
-        "assembly_set": null,
-        "resolvable": false,
-        "readable": false,
-        "public": true,
-        "member": null,
-        "annotated": null
-      },
-      {
-        "name": "DBY9439",
-        "assembly_set": null,
-        "resolvable": false,
-        "readable": false,
-        "public": true,
-        "member": null,
-        "annotated": null
-      },
-      {
-        "name": "DBY9440",
-        "assembly_set": null,
-        "resolvable": false,
-        "readable": false,
-        "public": true,
-        "member": null,
-        "annotated": null
-      },
-      {
-        "name": "DBY9441",
-        "assembly_set": null,
-        "resolvable": false,
-        "readable": false,
-        "public": true,
-        "member": null,
-        "annotated": null
+        "isolate_name": null,
+        "annotated": true,
+        "written_as": "DBY7286",
+        "edits_on_reference": true,
+        "panel_member": null,
+        "derived_annotation": null,
+        "placement": null
       }
     ]
   },
@@ -123,6 +75,71 @@
       "raw"
     ],
     "files": [
+      {
+        "tree": "library",
+        "path": "si/si1.pdf",
+        "role": "si_pdf",
+        "bytes": 27908,
+        "sha256_manifest": "2fb093bb1a9875652ddfaee4274dda70de745106ab6095ea331a0b76361369b4",
+        "sha256_disk": "2fb093bb1a9875652ddfaee4274dda70de745106ab6095ea331a0b76361369b4",
+        "retrieval_method": "internet_archive",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si1.md",
+        "role": "si_ocr",
+        "bytes": 18900,
+        "sha256_manifest": "6c87e73b038c18c6a3f6125a735748298632afc03f9e95207561325aa72452b1",
+        "sha256_disk": "6c87e73b038c18c6a3f6125a735748298632afc03f9e95207561325aa72452b1",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si1_content_list.json",
+        "role": "ocr_layout",
+        "bytes": 27531,
+        "sha256_manifest": "320645ce4b18312110d8437b8ebc38deda89dbc8ffada595fc35c5483c888308",
+        "sha256_disk": "320645ce4b18312110d8437b8ebc38deda89dbc8ffada595fc35c5483c888308",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si1_middle.json",
+        "role": "ocr_layout",
+        "bytes": 54928,
+        "sha256_manifest": "fc99bfd44c13f1d27a194b8766c185ba5713d01765eb93e05e25e984f245f5aa",
+        "sha256_disk": "fc99bfd44c13f1d27a194b8766c185ba5713d01765eb93e05e25e984f245f5aa",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si1_ocr_provenance.json",
+        "role": "ocr_provenance",
+        "bytes": 1688,
+        "sha256_manifest": "3ec7f48c79e9ebde5c676594dc3bec5df0dac541cf6aa359e899527f0c26e3f9",
+        "sha256_disk": "3ec7f48c79e9ebde5c676594dc3bec5df0dac541cf6aa359e899527f0c26e3f9",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
       {
         "tree": "raw",
         "path": "data/complete_dataset.txt",
@@ -206,6 +223,6 @@
     "proposed_class": null
   },
   "derived_from_compendium": null,
-  "decided_at": "2026-12-06",
-  "torchcell_commit": "6551b92260e8709ce4265016e8f8bc0191d8daa6"
+  "decided_at": "2026-12-11",
+  "torchcell_commit": "03b78ae25d839bc7c969a4e7ff92a7be77216770"
 }

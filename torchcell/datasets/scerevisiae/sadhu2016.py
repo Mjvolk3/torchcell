@@ -1068,6 +1068,7 @@ class _DiploidMosaicSadhu2016Dataset(_Sadhu2016Dataset):
 class DiploidMosaicGrowthSadhu2016Dataset(_DiploidMosaicSadhu2016Dataset):
     """Sadhu 2016 full Chr 7L LOH panel: 384 diploid lines, 16 traits, 11,134 records."""
 
+    organism = Organism.scerevisiae
     RAW_FILES: ClassVar[dict[str, str]] = dict(PANEL_RAW_FILES)
     RELEASE_SHAPE: ClassVar[ReleaseShape] = PANEL_RELEASE
     PHENO_FILE: ClassVar[str] = PANEL_PHENO_NAME
@@ -1094,6 +1095,7 @@ class DiploidMosaicGrowthSadhu2016Dataset(_DiploidMosaicSadhu2016Dataset):
 class FineMappingMosaicGrowthSadhu2016Dataset(_DiploidMosaicSadhu2016Dataset):
     """Sadhu 2016 fine-mapping LOH panel: 358 diploid lines, 9 traits, 6,261 records."""
 
+    organism = Organism.scerevisiae
     RAW_FILES: ClassVar[dict[str, str]] = dict(FINE_RAW_FILES)
     RELEASE_SHAPE: ClassVar[ReleaseShape] = FINE_RELEASE
     PHENO_FILE: ClassVar[str] = FINE_PHENO_NAME
@@ -1122,6 +1124,7 @@ class SegregantGrowthSadhu2016Dataset(_Sadhu2016Dataset):
     19 traits, 20,124 records.
     """
 
+    organism = Organism.scerevisiae
     RAW_FILES: ClassVar[dict[str, str]] = dict(SEGREGANT_RAW_FILES)
     RELEASE_SHAPE: ClassVar[ReleaseShape] = SEGREGANT_RELEASE
 

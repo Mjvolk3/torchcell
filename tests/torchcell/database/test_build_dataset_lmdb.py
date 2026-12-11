@@ -1310,6 +1310,11 @@ def test_a_verify_build_shared_by_several_mapped_stores_refuses_a_root_of_none(
             "protein_abundance_tkach2012",
             "protein_fold_change_tkach2012",
         ],
+        "torchcell.datasets.scerevisiae.sadhu2016.verify_build": [
+            "diploid_mosaic_growth_sadhu2016",
+            "fine_mapping_mosaic_growth_sadhu2016",
+            "segregant_growth_sadhu2016",
+        ],
     }
     for kind in shared:
         verify_build = importlib.import_module(kind.rsplit(".", 1)[0]).verify_build

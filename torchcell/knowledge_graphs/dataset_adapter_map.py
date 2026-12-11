@@ -180,6 +180,8 @@ from torchcell.adapters import (
     MicroarrayRatioSpellman1998Adapter,
     MicroarrayScoreHu2007Adapter,
     MismatchCrispriFitnessHawkins2020Adapter,
+    MnaseMappedFragmentKaplan2009Adapter,
+    MnaseNucleosomeOccupancyKaplan2009Adapter,
     MomenRoknabadi2020Adapter,
     Mormino2022Adapter,
     MorphologyCampos2018Adapter,
@@ -638,6 +640,10 @@ from torchcell.datasets.scerevisiae.jakobson2025 import (
 from torchcell.datasets.scerevisiae.jariani2020 import (
     ScRnaSeqLagPhaseJariani2020Dataset,
 )
+from torchcell.datasets.scerevisiae.kaplan2009 import (
+    MnaseMappedFragmentKaplan2009Dataset,
+    MnaseNucleosomeOccupancyKaplan2009Dataset,
+)
 from torchcell.datasets.scerevisiae.kemmeren2014 import MicroarrayKemmeren2014Dataset
 from torchcell.datasets.scerevisiae.keren2013 import PromoterReporterKeren2013Dataset
 from torchcell.datasets.scerevisiae.kofoed2015 import (
@@ -954,6 +960,8 @@ dataset_adapter_map: dict[type, type] = {
     MicroarrayRatioGasch2001Dataset: MicroarrayRatioGasch2001Adapter,
     MicroarrayRatioSmith2008Dataset: MicroarrayRatioSmith2008Adapter,
     MicroarrayRatioSpellman1998Dataset: MicroarrayRatioSpellman1998Adapter,
+    MnaseMappedFragmentKaplan2009Dataset: MnaseMappedFragmentKaplan2009Adapter,
+    MnaseNucleosomeOccupancyKaplan2009Dataset: MnaseNucleosomeOccupancyKaplan2009Adapter,
     MrnaTurnoverContrastSun2013Dataset: MrnaTurnoverContrastSun2013Adapter,
     MrnaTurnoverSun2013Dataset: MrnaTurnoverSun2013Adapter,
     NucleosomePositionBrogaard2012Dataset: NucleosomePositionBrogaard2012Adapter,

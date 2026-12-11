@@ -530,7 +530,9 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # 66 and 118 since Nagalakshmi 2008's `rnaseq log expression phenotype` and
     # `transcript boundary phenotype` joined.
     # 67 and 120 since Gasch 2001's `microarray genomic dna ratio phenotype` joined.
-    assert (len(gen.nodes), n_edges, n_data_lines) == (67, 15, 120)
+    # 69 and 124 since Kaplan 2009's `mnase nucleosome occupancy phenotype` and
+    # `mnase mapped fragment phenotype` joined.
+    assert (len(gen.nodes), n_edges, n_data_lines) == (69, 15, 124)
     # 182 = 158 + 4 + 4 + 4 + 4 + 4 + 4: one node is a declaration, an ``is_a`` line and
     # one data line per ``phenotype member of`` target, of which there are two. 186 =
     # 182 + 4 for Hale 2024: the node's declaration and ``is_a`` line, its ``genotype
@@ -561,7 +563,8 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # 281 = 273 + 8 for Nagalakshmi 2008's `rnaseq log expression phenotype` and
     # `transcript boundary phenotype`.
     # 285 = 281 + 4 for Gasch 2001's microarray genomic dna ratio phenotype.
-    assert len(lines) == 285
+    # 293 = 285 + 8 for Kaplan 2009's two MNase-seq phenotypes.
+    assert len(lines) == 293
     # `perturbation` is listed among the parents since `sequence variant perturbation`
     # sits under it (ontology unification G); it is torchcell's own class, not Biolink's
     assert lines[2:10] == [

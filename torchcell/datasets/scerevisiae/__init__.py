@@ -147,6 +147,12 @@ from .jakobson2025 import (
 from .jariani2020 import (
     ScRnaSeqLagPhaseJariani2020Dataset as ScRnaSeqLagPhaseJariani2020Dataset,
 )
+from .kaplan2009 import (
+    MnaseMappedFragmentKaplan2009Dataset as MnaseMappedFragmentKaplan2009Dataset,
+)
+from .kaplan2009 import (
+    MnaseNucleosomeOccupancyKaplan2009Dataset as MnaseNucleosomeOccupancyKaplan2009Dataset,
+)
 from .kemmeren2014 import MicroarrayKemmeren2014Dataset as MicroarrayKemmeren2014Dataset
 from .keren2013 import (
     PromoterReporterKeren2013Dataset as PromoterReporterKeren2013Dataset,
@@ -574,6 +580,11 @@ guo2018_datasets = [
 
 handfield2013_datasets = ["ObjectFeaturesHandfield2013Dataset"]
 
+kaplan2009_datasets = [
+    "MnaseNucleosomeOccupancyKaplan2009Dataset",
+    "MnaseMappedFragmentKaplan2009Dataset",
+]
+
 keren2013_datasets = ["PromoterReporterKeren2013Dataset"]
 
 kuroda2019_datasets = [
@@ -745,6 +756,7 @@ __all__ = (
     + gasch2001_datasets
     + guo2018_datasets
     + handfield2013_datasets
+    + kaplan2009_datasets
     + keren2013_datasets
     + kuroda2019_datasets
     + lahtvee2017_datasets

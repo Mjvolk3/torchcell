@@ -72,3 +72,8 @@ adapters:
   ProteomeDetection30Teyssonniere2024Adapter: large
   NadalRibellesPerturbSeq2025Adapter: large
   CrispriSegregantGoldstein2025Adapter: large
+  # Kaplan 2009 (#1630): few records (4 and 15) but each is a whole released table,
+  # 10.8 M values a track and 2 to 3 M rows a replicate, and a chunk holds them all.
+  # Per-task peak unmeasured, so both take the larger reservation.
+  MnaseNucleosomeOccupancyKaplan2009Adapter: large
+  MnaseMappedFragmentKaplan2009Adapter: large

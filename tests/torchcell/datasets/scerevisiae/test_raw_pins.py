@@ -348,12 +348,6 @@ def _pins_from_constants(
         "MicroarrayBrauer2008Dataset": lambda: {
             raw.name: raw.sha256 for raw in m.RAW_FILES
         },
-        "MnaseMappedFragmentKaplan2009Dataset": lambda: {
-            table.filename: table.sha256 for table in m.RELEASED_REPLICATES
-        },
-        "MnaseNucleosomeOccupancyKaplan2009Dataset": lambda: {
-            table.filename: table.sha256 for table in m.RELEASED_TRACKS
-        },
         "NucleosomePositionBrogaard2012Dataset": lambda: {
             released.filename: released.sha256 for released in m.RELEASED_MAPS
         },
@@ -442,6 +436,12 @@ def _pins_from_constants(
         },
         "MicroarrayRatioSpellman1998Dataset": lambda: {
             raw.name: raw.sha256 for raw in m.RAW_FILES
+        },
+        "MnaseMappedFragmentKaplan2009Dataset": lambda: {
+            table.filename: table.sha256 for table in m.RELEASED_REPLICATES
+        },
+        "MnaseNucleosomeOccupancyKaplan2009Dataset": lambda: {
+            table.filename: table.sha256 for table in m.RELEASED_TRACKS
         },
         "ObjectFeaturesHandfield2013Dataset": lambda: {
             m.FEATURES_NAME: m.FEATURES_SHA256,

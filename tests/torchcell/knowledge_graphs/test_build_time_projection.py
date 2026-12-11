@@ -790,6 +790,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # gasch2000
         + 2  # gasch2001
         + 1  # handfield2013
+        + 2  # kaplan2009
         + 4  # kochanowski2017
         + 2  # nagalakshmi2008
         + 1  # spellman1998
@@ -927,6 +928,8 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "MicroarrayRatioGasch2000Dataset",
         "MicroarrayRatioGasch2001Dataset",
         "MicroarrayRatioSpellman1998Dataset",
+        "MnaseMappedFragmentKaplan2009Dataset",
+        "MnaseNucleosomeOccupancyKaplan2009Dataset",
         "ObjectFeaturesHandfield2013Dataset",
         "RnaSeqLogExpressionNagalakshmi2008Dataset",
         "SegregantRNASeqAlbert2018Dataset",

@@ -434,6 +434,8 @@ NODE_METHODS = [
     "transcript boundary phenotype (chunked)",  # Nagalakshmi 2008
     "single cell normalized expression phenotype (chunked)",
     "microarray genomic dna ratio phenotype (chunked)",
+    "mnase nucleosome occupancy phenotype (chunked)",  # #1630
+    "mnase mapped fragment phenotype (chunked)",  # #1630
     "fitness phenotype reference",
     "gene interaction phenotype reference",
     "gene essentiality phenotype reference",
@@ -484,6 +486,8 @@ NODE_METHODS = [
     "transcript boundary phenotype reference",  # Nagalakshmi 2008
     "single cell normalized expression phenotype reference",
     "microarray genomic dna ratio phenotype reference",
+    "mnase nucleosome occupancy phenotype reference",  # #1630
+    "mnase mapped fragment phenotype reference",  # #1630
     "dataset",
     "publication (chunked)",
 ]

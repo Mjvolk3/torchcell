@@ -13,11 +13,11 @@
     },
     {
       "gate": "G2",
-      "outcome": "blocked",
-      "reason": "assembly_set: Butland 2005 affinity-tagged E. coli library has no assembly set (genomes-tier deposit PR first)",
+      "outcome": "pass",
+      "reason": "assembly_set: W3110 -> ecoli_K12_W3110_ASM1024v1 resolves and reads; the source writes 'DY330', which is that reference plus the edits the loader states",
       "evidence": [],
       "issue": null,
-      "blocked_kind": "provision"
+      "blocked_kind": null
     },
     {
       "gate": "G3",
@@ -49,20 +49,21 @@
   "aggregation": null,
   "g2": {
     "branch": "assembly_set",
-    "outcome": "absent_provisionable",
+    "outcome": "resolvable_readable",
     "hosts": [
       {
-        "name": "Butland 2005 affinity-tagged E. coli library",
-        "assembly_set": null,
-        "resolvable": false,
-        "readable": false,
+        "name": "W3110",
+        "assembly_set": "ecoli_K12_W3110_ASM1024v1",
+        "resolvable": true,
+        "readable": true,
         "public": true,
         "member": null,
         "isolate_name": null,
-        "annotated": null,
-        "written_as": null,
-        "edits_on_reference": null,
-        "panel_member": null
+        "annotated": true,
+        "written_as": "DY330",
+        "edits_on_reference": true,
+        "panel_member": null,
+        "derived_annotation": null
       }
     ]
   },
@@ -82,6 +83,6 @@
     "proposed_class": null
   },
   "derived_from_compendium": null,
-  "decided_at": "2026-12-10",
-  "torchcell_commit": "91a1358c681d14c3e06b792e16d07b9b2baf5faf"
+  "decided_at": "2026-12-11",
+  "torchcell_commit": "e9e5d1065d49280b356e37de6f6ac6fa6218f36e"
 }

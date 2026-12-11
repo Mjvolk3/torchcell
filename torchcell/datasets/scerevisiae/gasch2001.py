@@ -1359,6 +1359,7 @@ GENOMIC_DNA_STORE = "genomic_dna_ratio_gasch2001"
 class MicroarrayRatioGasch2001Dataset(_Gasch2001Dataset):
     """Gasch 2001 mRNA arrays: one record per array, 49 records."""
 
+    organism = Organism.scerevisiae
     analyte: Analyte = "mrna"
     other_store = GENOMIC_DNA_STORE
 
@@ -1388,6 +1389,7 @@ class MicroarrayRatioGasch2001Dataset(_Gasch2001Dataset):
 class GenomicDnaRatioGasch2001Dataset(_Gasch2001Dataset):
     """Gasch 2001 genomic DNA comparisons: one record per array, 3 records."""
 
+    organism = Organism.scerevisiae
     analyte: Analyte = "genomic_dna"
     other_store = EXPRESSION_STORE
 

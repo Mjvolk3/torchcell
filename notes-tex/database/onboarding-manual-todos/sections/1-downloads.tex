@@ -6,15 +6,10 @@
 
 \section{Files to download in a browser\secstatus{todo}}\label{sec:download}
 
-\omtNDownload{} datasets need a file that no scripted route reaches: the publisher
-answers a script with a Cloudflare challenge or HTTP 403, the deposit needs a login,
-or the Internet Archive holds no copy (Table~\ref{tab:downloads}). Save each file under
-the name the source gives it, in the folder printed under the link. Beside the files,
-write a \texttt{DEPOSIT.md} that records the page URL, the date and the clicks that
-reached the file, and a \texttt{SHA256SUMS.txt} (\texttt{sha256sum * > SHA256SUMS.txt}).
-The pipeline records such a deposit as \texttt{manual\_browser} provenance when the
-dataset's blocked stage is rerun. A folder under the library mirror receives
-supplements, which the pipeline then OCRs; a folder under the raw mirror receives the
-data files a loader reads.
+\omtNDownload{} datasets need a file that no scripted route reaches, or a request to
+the authors (Table~\ref{tab:downloads}). Save each file under the name the source gives
+it and drop it in \file{/tmp/screenshots/2026-11-10-blockers/}. Three rows cannot be
+closed by a download at all, because the data were never deposited outside a site that
+is gone; for those the action is a message to the laboratory named in the row.
 
 \input{tables/t2-downloads}

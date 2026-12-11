@@ -94,3 +94,32 @@ Gasch 2000 stays blocked at G2: the host strain's background is unstated and the
 2. **The 35 pool-referenced arrays** (hs-2 7, dtt-2 7, car-1 6, car-2 7, ct-2 8; 212,118 values), which need a typed pooled-reference representation before they can be stored.
 
 Nothing is refused on a count, because nothing is loaded yet. The parent placement (no graph class for `TwoChannelMicroarrayExpressionPhenotype`) and Hackett 2020's leaf under it are owner-approved; Hackett's and Kemmeren's load-time re-keying belongs to the yeast group-3 reversal branch (#1076).
+
+## 2026.12.11 - Loader: one record per array column, 165 of 173 stored
+
+G2 now passes (`DBY7286` resolves to S288C; Hose 2015, mirrored, states "derived from S288c (DBY7286)"), so the loader is written: `torchcell/datasets/scerevisiae/gasch2000.py`, class `MicroarrayRatioGasch2000Dataset`, on the existing `MicroarrayExpressionRatioExperiment` leaf. No schema change. Tests: `tests/torchcell/datasets/scerevisiae/test_gasch2000.py` (the `data` tests count the real release).
+
+### Counts (from `preprocess/release_accounting.json` and the `data` test)
+
+| | array columns | values |
+|---|---|---|
+| released (`data/complete_dataset.txt`, 6,152 genes) | 173 | 1,032,274 |
+| stored | 165 | 984,363 |
+| held out: diauxic shift (DeRisi 1997's arrays) | 7 | 41,898 |
+| held out: `YAP1 overexpression` (DeRisi 1997's array) | 1 | 6,013 |
+
+The eight held-out columns are arrays of DeRisi et al. 1997 that the release re-carries. The paper says only that the set was clustered "along with previously-published data (DeRisi et al., 1997)" and, of Figure 7, "overexpression of MSN2, MSN4 (this study), and YAP1 (DeRisi et al., 1997) are also shown."; neither it nor its supplement states their strain, culture or reference, and DeRisi 1997 is not mirrored. They belong to a loader of that paper.
+
+### Decisions taken (the open list above)
+
+- **Pool-referenced arrays (35) are stored**, on the Smith 2008 precedent: the reference environment is the base the pooled cultures share, named as the pool it is, with a typed gap on the temperature where the pooled cultures differ in it (hs-2, ct-2). No schema change was needed.
+- **Unresolved references.** `33C vs. 30C - 90 minutes` is stored as its header states it (33 C at 90 min against a 30 C comparator). `steady-state 1M sorbitol` is stored with a reference environment of typed gaps (medium, temperature, oxygen regime), since no source names its reference.
+- **Header against Methods.** The header is what is stored (time, temperature, dose, carbon source); every disagreement is in `HEADER_NOTES` and in the ledger.
+- **Strains.** Reference genome DBY7286 ("MATa ura3-52 GAL2") on S288C R64; `yap1` is a KanMX deletion of YML007W, `msn2 msn4` a KanMX deletion of YMR037C plus a URA3 marker deletion of YKL062W, and the two overexpression arrays a plasmid-borne copy (pTS1, pTS2) with a typed gap on the construct placement. Series whose Methods say only "wild type" are stored as DBY7286, the strain the Methods name wherever they name one; Table 1 also lists the diploid DBY8768 and assigns it to no experiment (flagged for review).
+- **Column check.** In the released bytes MSN2 (YMR037C) reads 3.63 in `Msn2 overexpression (repeat)`, MSN4 (YKL062W) 4.882 in `Msn4 overexpression` and YAP1 (YML007W) -0.51 in `DBYyap1 + 0.32 mM H2O2 (20 min)`, so the columns are not shifted against their headers.
+
+### Store size
+
+A 24-array slice of the real release (all 6,152 genes; ten hs-1/hs-2 columns and the fourteen regulator columns) built in the onboarding scratch directory: `processed/` is 5,695,962 bytes, 237,332 bytes per record, so 165 records are about 0.039 GB.
+
+No dev store is built yet, so there is no L0-L4 table.

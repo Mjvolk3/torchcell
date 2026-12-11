@@ -289,6 +289,9 @@ class CellAdapter:
             ),
             ("segregant background (chunked)", self._segregant_background_node),
             # --- end Hale 2024 ---
+            # --- begin Sadhu 2016: a diploid loss-of-heterozygosity mosaic ---
+            ("diploid mosaic genotype (chunked)", self._diploid_mosaic_genotype_node),
+            # --- end Sadhu 2016 ---
             ("perturbation (chunked)", self._perturbation_node),
             ("crispr construct (chunked)", self._crispr_construct_node),
             ("environment (chunked)", self._environment_node),
@@ -1315,6 +1318,44 @@ class CellAdapter:
         self, data: dict[str, Any], method_name: str
     ) -> BioCypherNode:
         return self._segregant_genotype_node_from(data["experiment"].genotype)
+
+    # --- Diploid mosaic genotypes (Sadhu 2016; a sibling of Genotype) ---
+    # A DiploidMosaicGenotype is a three-state (0, 1 or 2 copies of parent 2) marker
+    # mosaic of a diploid line derived from a two-parent hybrid, with the designed cut
+    # it was derived with. It has no gene-keyed perturbations and no segregant id, so
+    # it gets its own node method and label (never a branch inside _genotype_node or
+    # _segregant_genotype_node, which served datasets fingerprint). The node id is the
+    # sha256 of the whole model_dump; the blocks travel in the Experiment blob's
+    # interned-constant genotype. The cut is projected as three scalars that are null
+    # for a line with no stated cut.
+
+    @staticmethod
+    def _diploid_mosaic_genotype_node_from(genotype: Any) -> BioCypherNode:
+        genotype_id = hashlib.sha256(
+            json.dumps(genotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        cut = genotype.directed_break
+        return BioCypherNode(
+            node_id=genotype_id,
+            preferred_id="diploid mosaic genotype",
+            node_label="diploid mosaic genotype",
+            properties={
+                "cross": genotype.cross,
+                "line_id": genotype.line_id,
+                "parent_1": genotype.parent_1.name,
+                "parent_2": genotype.parent_2.name,
+                "n_blocks": len(genotype.blocks),
+                "directed_break_chromosome": None if cut is None else cut.chromosome,
+                "directed_break_position": None if cut is None else cut.position,
+                "directed_break_cut_parent": None if cut is None else cut.cut_parent,
+            },
+        )
+
+    @data_chunker
+    def _diploid_mosaic_genotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        return self._diploid_mosaic_genotype_node_from(data["experiment"].genotype)
 
     # --- Perturbed segregant genotypes (Hale 2024; a sibling of Genotype) ---
     # A PerturbedSegregantGenotype is a segregant mosaic PLUS designed gene-keyed

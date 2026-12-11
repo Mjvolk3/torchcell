@@ -1260,3 +1260,79 @@ class SegregantGrowthSadhu2016Dataset(_Sadhu2016Dataset):
 def phenos_strains(phenos: dict[str, dict[str, list[float]]]) -> set[str]:
     """Every strain named across the traits of a released phenotype list."""
     return {str(s) for by_strain in phenos.values() for s in by_strain}
+
+
+# --------------------------------------------------------------------------- #
+# Verification
+# --------------------------------------------------------------------------- #
+def sourced_values() -> list[SourcedValue]:
+    """The paper-side quotes the stores rest on (the SI OCR in the literature mirror)."""
+    return [
+        _si("BY4742 x YLK2442", PARENT_QUOTE),
+        _si("conditions", CONDITIONS_QUOTE),
+        _si("colony radius", RADIUS_QUOTE),
+        _si(FINE_RELEASE.stored_strains, FINE_358_QUOTE),
+    ]
+
+
+def release_sourced_values() -> list[SourcedValue]:
+    """The release-side quotes (READMEs and mapping code in the raw mirror)."""
+    return [
+        _sv("0/1/2", PANEL_CALL_QUOTE, PANEL_README_REL, PANEL_README_SHA256),
+        _sv("0/1/2", FINE_CALL_QUOTE, FINE_README_REL, FINE_README_SHA256),
+        _sv("unnormalized", NORMALIZE_QUOTE, PANEL_CODE_REL, PANEL_CODE_SHA256),
+        _sv("s.radius.mean", FOI_QUOTE, PANEL_CODE_REL, PANEL_CODE_SHA256),
+        _sv("unnormalized", NORMALIZE_QUOTE, FINE_CODE_REL, FINE_CODE_SHA256),
+        _sv("s.radius.mean", FOI_QUOTE, FINE_CODE_REL, FINE_CODE_SHA256),
+    ]
+
+
+#: verification name (the store's directory name) -> its dataset class.
+VERIFICATION_CLASSES: dict[str, type[_Sadhu2016Dataset]] = {
+    "diploid_mosaic_growth_sadhu2016": DiploidMosaicGrowthSadhu2016Dataset,
+    "fine_mapping_mosaic_growth_sadhu2016": FineMappingMosaicGrowthSadhu2016Dataset,
+    "segregant_growth_sadhu2016": SegregantGrowthSadhu2016Dataset,
+}
+
+
+def verify_build(dataset_root: str, *, data_root: str | None = None) -> Any:
+    """L0-L4 report for a built store (``mosaic_growth_replicates``).
+
+    The three stores share this module, so the store is named by the last component of
+    ``dataset_root``, which is each class's default root name.
+    """
+    import json
+
+    from torchcell.verification import runners
+    from torchcell.verification.mosaic_growth_replicates import (
+        verify_mosaic_growth_replicates_streaming,
+    )
+
+    root = data_root or _data_root()
+    name = osp.basename(osp.normpath(dataset_root))
+    dataset_cls = VERIFICATION_CLASSES[name]
+    spec = runners.SEGREGANT_GROWTH_DATASETS[name]
+    genome = SCerevisiaeGenome(
+        genome_root=osp.join(root, "data/sgd/genome"),
+        go_root=osp.join(root, "data/go"),
+        overwrite=False,
+    )
+    with open(osp.join(dataset_root, "preprocess", "gene_set.json")) as handle:
+        gene_set = set(json.load(handle))
+    parents = build_parents(ParentAssemblyRefs.from_tier(root))
+    return verify_mosaic_growth_replicates_streaming(
+        runners.stream_records(dataset_root),
+        dataset_name=name,
+        dataset_cls=dataset_cls,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        raw_dir=osp.join(dataset_root, "raw"),
+        library_root=osp.join(root, "torchcell-library"),
+        raw_root=osp.join(root, "torchcell-raw"),
+        expected_parents=[parent.model_dump() for parent in parents],
+        genome=genome,
+        sgd_genes=runners._sgd_gene_set(root),
+        gene_set=gene_set,
+        sourced=sourced_values(),
+        release_sourced=release_sourced_values(),
+    )

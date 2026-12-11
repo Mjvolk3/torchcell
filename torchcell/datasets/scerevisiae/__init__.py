@@ -232,6 +232,15 @@ from .renganaath2020 import (
     PooledBarcodeMpraRenganaath2020Dataset as PooledBarcodeMpraRenganaath2020Dataset,
 )
 from .roy2018 import Sec14GrowthRoy2018Dataset as Sec14GrowthRoy2018Dataset
+from .sadhu2016 import (
+    DiploidMosaicGrowthSadhu2016Dataset as DiploidMosaicGrowthSadhu2016Dataset,
+)
+from .sadhu2016 import (
+    FineMappingMosaicGrowthSadhu2016Dataset as FineMappingMosaicGrowthSadhu2016Dataset,
+)
+from .sadhu2016 import (
+    SegregantGrowthSadhu2016Dataset as SegregantGrowthSadhu2016Dataset,
+)
 from .sameith2015 import (
     DmMicroarraySameith2015Dataset as DmMicroarraySameith2015Dataset,
 )
@@ -564,6 +573,12 @@ renganaath2020_datasets = ["PooledBarcodeMpraRenganaath2020Dataset"]
 
 roy2018_datasets = ["Sec14GrowthRoy2018Dataset"]
 
+sadhu2016_datasets = [
+    "DiploidMosaicGrowthSadhu2016Dataset",
+    "SegregantGrowthSadhu2016Dataset",
+    "FineMappingMosaicGrowthSadhu2016Dataset",
+]
+
 sharifpoor2012_datasets = [
     "SdlSharifpoor2012Dataset",
     "SdlSpotAssaySharifpoor2012Dataset",
@@ -694,6 +709,7 @@ __all__ = (
     + pereira2014_datasets
     + renganaath2020_datasets
     + roy2018_datasets
+    + sadhu2016_datasets
     + sharifpoor2012_datasets
     + smith2008_datasets
     + sopko2006_datasets

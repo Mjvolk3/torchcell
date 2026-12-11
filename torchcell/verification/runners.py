@@ -5840,6 +5840,61 @@ SEGREGANT_GROWTH_DATASETS: dict[str, dict[str, Any]] = {
             sha256=("8dd1f28f6467a0a3e9fa9817ad81f1d8a53efa225928cc28f7eb0b83b6b7a63a"),
         ),
     },
+    # Sadhu 2016: three colony-radius stores released per replicate. Neither the
+    # Bloom 2019 gate nor the Bloom 2013 one reads this release (a trait -> strain ->
+    # replicate-vector list, and three-state diploid marker matrices), so the loader
+    # module's ``verify_build`` runs ``mosaic_growth_replicates``.
+    "diploid_mosaic_growth_sadhu2016": {
+        "root": "data/torchcell/diploid_mosaic_growth_sadhu2016",
+        "verify_build_module": "torchcell.datasets.scerevisiae.sadhu2016",
+        "raw_mirror": "torchcell-raw/sadhuCRISPRdirectedMitoticRecombination2016a",
+        # phenos.RData Lpheno: 13,056 replicate slots over 384 lines x 16 traits, of
+        # which 11,134 hold a value (one record each); all 384 lines are genotyped.
+        "expected_count": 11134,
+        "provenance": Provenance(
+            source_uri="https://doi.org/10.1126/science.aaf5124",
+            citation_key="sadhuCRISPRdirectedMitoticRecombination2016a",
+            method=(
+                "384 diploid lines of a BY x RM hybrid made homozygous distal to a "
+                "Cas9 cut on chromosome VII left arm, called at 40,742 markers "
+                "(BYxRM_LOH_segs.RData, 0 = BY/BY, 1 = BY/RM, 2 = RM/RM) and encoded "
+                "as three-state diploid mosaics with the designed cut of each line's "
+                "group (cut_sites.csv); 16 traits from the Lpheno list of "
+                "phenos.RData: end-point colony radius in image pixels (EBImage s.radius.mean, not plate-normalized), one record per released replicate value; raw mirror torchcell-raw/sadhuCRISPRdirectedMitoticRecombination2016a (code release joshsbloom/crispr_loh at add64318)"
+            ),
+            page=(
+                "Science 352:1113 (doi:10.1126/science.aaf5124); Supplementary "
+                "Materials and Methods; full_panel/README of the code release"
+            ),
+            sha256="8e5012202ab5a80726342dc851c701f154e16045aefd6bc064095c4eeb910c5a",
+        ),
+    },
+    "fine_mapping_mosaic_growth_sadhu2016": {
+        "root": "data/torchcell/fine_mapping_mosaic_growth_sadhu2016",
+        "verify_build_module": "torchcell.datasets.scerevisiae.sadhu2016",
+        "raw_mirror": "torchcell-raw/sadhuCRISPRdirectedMitoticRecombination2016a",
+        # Lphenos.RData: 7,680 replicate slots over 384 lines x 9 traits, 6,733 with a
+        # value; 472 of those belong to 26 lines the genotype matrix (358 lines) does
+        # not hold and are held out, leaving 6,261 records.
+        "expected_count": 6261,
+        "provenance": Provenance(
+            source_uri="https://doi.org/10.1126/science.aaf5124",
+            citation_key="sadhuCRISPRdirectedMitoticRecombination2016a",
+            method=(
+                "358 genotyped diploid lines of the fine-mapping panel (recombination "
+                "events targeted within the manganese QTL interval), called at 40,647 "
+                "markers (LOH.384.BYxRM.fm.w.Sanger.RData, 0 = BY/BY, 1 = BY/RM, "
+                "2 = RM/RM) and encoded as three-state diploid mosaics; the release "
+                "states no cut site per line; 9 traits from Lphenos.RData: end-point "
+                "colony radius in image pixels (EBImage s.radius.mean, not plate-normalized), one record per released replicate value; raw mirror torchcell-raw/sadhuCRISPRdirectedMitoticRecombination2016a (code release joshsbloom/crispr_loh at add64318)"
+            ),
+            page=(
+                "Science 352:1113 (doi:10.1126/science.aaf5124); Supplementary "
+                "Materials and Methods; fine_mapping/README of the code release"
+            ),
+            sha256="5d751c35436dcb3655ab75b67e1632a16edf0d982c3974364f41647b08b2784a",
+        ),
+    },
     "nguyenba2022": {
         "root": "data/torchcell/nguyenba2022",
         # another release layout than Bloom 2019 (a genotype posterior per strain, one
@@ -5867,6 +5922,31 @@ SEGREGANT_GROWTH_DATASETS: dict[str, dict[str, Any]] = {
             page="eLife 11:e73983; Table 1; Methods 'Strains', 'Bulk phenotyping'; "
             "Appendix 2; Dryad README.txt",
             sha256="a4514d32d5fd3058130b05ce4172c10fd3ce20238810e52ab13bffd38ca5612f",
+        ),
+    },
+    "segregant_growth_sadhu2016": {
+        "root": "data/torchcell/segregant_growth_sadhu2016",
+        "verify_build_module": "torchcell.datasets.scerevisiae.sadhu2016",
+        "raw_mirror": "torchcell-raw/sadhuCRISPRdirectedMitoticRecombination2016a",
+        # phenos.RData Spheno: 22,272 replicate slots over 768 segregants x 19 traits,
+        # 20,387 with a value; 263 of those belong to 8 strains the segregant matrix
+        # does not hold and are held out, leaving 20,124 records.
+        "expected_count": 20124,
+        "provenance": Provenance(
+            source_uri="https://doi.org/10.1126/science.aaf5124",
+            citation_key="sadhuCRISPRdirectedMitoticRecombination2016a",
+            method=(
+                "760 genotyped haploid BY x RM segregants (Bloom 2013 panel) "
+                "phenotyped beside the LOH panel, hard calls at 28,220 markers "
+                "(1000BYxRM_with_names.RData, -1 = BY, 1 = RM) encoded as "
+                "haplotype-block mosaics; 19 traits from the Spheno list of "
+                "phenos.RData: end-point colony radius in image pixels (EBImage s.radius.mean, not plate-normalized), one record per released replicate value; raw mirror torchcell-raw/sadhuCRISPRdirectedMitoticRecombination2016a (code release joshsbloom/crispr_loh at add64318)"
+            ),
+            page=(
+                "Science 352:1113 (doi:10.1126/science.aaf5124); Supplementary "
+                "Materials and Methods; full_panel/README of the code release"
+            ),
+            sha256="8e5012202ab5a80726342dc851c701f154e16045aefd6bc064095c4eeb910c5a",
         ),
     },
 }

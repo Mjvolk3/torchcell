@@ -18,7 +18,8 @@ checks here are:
   written on chunked methods) plus the genotype kind (plain, segregant, or a
   perturbation on a segregant), which is DERIVED from the paired dataset's
   ``experiment_class`` genotype type hint (``SegregantGenotype`` /
-  ``PerturbedSegregantGenotype``) rather than written per case. The host is not part of
+  ``PerturbedSegregantGenotype`` /
+  ``DiploidMosaicGenotype``) rather than written per case. The host is not part of
   the shape since the ontology unification (G, 2026-10-15): one ``perturbation
   (chunked)`` method serves every gene-perturbation leaf of every host and one
   ``environment perturbation (chunked)`` method every environment leaf, a phage
@@ -136,6 +137,7 @@ EDGE_ENDPOINTS: dict[str, list[tuple[str, ...]]] = {
             "genotype (chunked)",
             "segregant genotype (chunked)",
             "perturbed segregant genotype (chunked)",
+            "diploid mosaic genotype (chunked)",
         ),
         ("experiment (chunked)",),
     ],
@@ -200,6 +202,7 @@ NODE_LINK: dict[str, str] = {
     "genotype (chunked)": "genotype to experiment (chunked)",
     "segregant genotype (chunked)": "genotype to experiment (chunked)",
     "perturbed segregant genotype (chunked)": "genotype to experiment (chunked)",
+    "diploid mosaic genotype (chunked)": "genotype to experiment (chunked)",
     "segregant background (chunked)": "segregant background to genotype (chunked)",
     "perturbation (chunked)": "perturbation to genotype (chunked)",
     "crispr construct (chunked)": "crispr construct to perturbation (chunked)",
@@ -239,7 +242,9 @@ class AdapterCase(NamedTuple):
     prints: bool = False
 
 
-GenotypeKind = typing.Literal["plain", "segregant", "perturbed_segregant"]
+GenotypeKind = typing.Literal[
+    "plain", "segregant", "perturbed_segregant", "diploid_mosaic"
+]
 
 
 def expected_methods(
@@ -249,7 +254,8 @@ def expected_methods(
 
     ``segregant`` is the paired dataset's genotype kind (``dataset_genotype_kind``); a
     bare bool is read as ``"segregant"`` / ``"plain"``. A perturbed segregant (Hale 2024)
-    serves its own genotype node plus the background mosaic node and their edge.
+    serves its own genotype node plus the background mosaic node and their edge; a
+    diploid mosaic (Sadhu 2016) serves its own genotype node.
     """
     kind = (
         ("segregant" if segregant else "plain")
@@ -262,6 +268,8 @@ def expected_methods(
             "perturbed segregant genotype (chunked)",
             "segregant background (chunked)",
         ]
+    elif kind == "diploid_mosaic":
+        nodes.append("diploid mosaic genotype (chunked)")
     else:
         nodes.append(
             "segregant genotype (chunked)"
@@ -384,6 +392,8 @@ def dataset_genotype_kind(dataset_cls: type[Any]) -> GenotypeKind:
     hint = typing.get_type_hints(experiment_cls)["genotype"]
     if hint is s.PerturbedSegregantGenotype:
         return "perturbed_segregant"
+    if hint is s.DiploidMosaicGenotype:
+        return "diploid_mosaic"
     return "segregant" if hint is s.SegregantGenotype else "plain"
 
 

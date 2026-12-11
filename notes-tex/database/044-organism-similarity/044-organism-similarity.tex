@@ -63,30 +63,35 @@
 
 \twocolumn[{%
 \begin{center}
-{\LARGE\bfseries Evolutionary distance and public genomes across industrial
-microbes, measured for model transfer\par}
+{\LARGE\bfseries A map of the public genome record of industrial microbes for
+genotype-to-phenotype modeling\par}
 \vspace{0.9em}
 {\normalsize Michael Volk \quad \today\par}
 \end{center}
 \vspace{0.2em}
 \noindent{\bfseries
-Phenotype data for bioproduction are concentrated in a few microbes, so a model trained
-where data are plentiful has to be transferred to hosts where data are scarce. We
-expect transfer to be harder between more divergent genomes. We therefore measured
-protein divergence and shared one-to-one orthologs among \nProteomes{} organisms. They
-are the four anchor organisms of the torchcell database, other industrial hosts, and the
-yeast and mammalian species that give the distances a familiar scale. Natural isolates of
-\org{S. cerevisiae} differ from the reference about as much as human differs from
-chimpanzee, and one yeast genus spans the distance from human and macaque to human and
-mouse. \org{P. kudriavzevii} SD108 is \sdAai\% identical to \org{S. cerevisiae}, further
-than human is from chicken, and shares \sdOfPct\% of its genes with it one to one. NCBI
-holds \uqAllGen{} distinct genomes for the \uqAllSpp{} anchor and host species,
-\uqNoEcGen{} of them outside \org{E. coli}. Of the \uqEukGen{} genomes of eukaryotic
-hosts, \uqEukGff{} are annotated and \uqEukChrNoGff{} are at chromosome level with no
-annotation. Between the two yeast anchors are \cenLoSpp{} to
-\cenHiSpp{} species with a genome, \cenLoGff{} to \cenHiGff{} of them annotated. These
-measurements will be used to choose transfer targets, to interpret where transfer
-succeeds, and to decide where new experiments are needed.\par}
+Predicting phenotype from genotype in industrial microbes is limited by data, and the
+data that exist are spread unevenly over organisms and repositories. Here we map the
+first layer of those data, the genomes, for the four anchor organisms of the torchcell
+database and \uqAllSpp{} host species in total. NCBI holds \uqAllGen{} distinct
+assembled genomes for these species, \uqNoEcGen{} of them outside \org{E. coli}. Of the
+\uqEukGen{} genomes of eukaryotic hosts, \uqEukGff{} are annotated. Outside \org{E. coli}, the read archives hold far more samples than the assembly
+archives. \org{S. cerevisiae} has
+\rpScerReadOnlyDeep{} read samples with at least \rpMinDepth{}-fold depth and no
+assembly, against \rpScerNcbi{} assembled genomes, and assembling and annotating the
+deep read-only samples would raise the record outside \org{E. coli} from \rpNoEcNcbi{}
+to as many as \rpNoEcPotential{} genomes. We expect transfer of a model to be harder
+between more divergent genomes, so we measured protein divergence and shared one-to-one
+orthologs among \nProteomes{} organisms. Natural isolates of \org{S. cerevisiae} differ
+from the reference about as much as human differs from chimpanzee.
+\org{P. kudriavzevii} SD108 is \sdAai\% identical to \org{S. cerevisiae}, further than
+human is from chicken, and shares \sdOfPct\% of its genes with it one to one. Between
+the two yeast anchors are \cenLoSpp{} to \cenHiSpp{} species with a genome, \cenLoGff{}
+to \cenHiGff{} of them annotated. Sequencing the assembled \org{S. cerevisiae} record
+again would cost \csScerAsmList{} at list price, and its potential record
+\csScerPotList{}. These measurements will be used to choose which genomes to assemble
+and annotate, which organisms to transfer to, and where new experiments are
+needed.\par}
 \vspace{0.6em}
 \tcstatuslegend
 \vspace{0.8em}
@@ -94,6 +99,7 @@ succeeds, and to decide where new experiments are needed.\par}
 
 \input{sections/introduction}
 \input{sections/results}
+\input{sections/repositories}
 \input{sections/discussion}
 \input{sections/methods}
 \input{sections/supplement}

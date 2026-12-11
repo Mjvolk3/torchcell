@@ -1,0 +1,723 @@
+{
+  "floor_depth": 50,
+  "quotes": [
+    {
+      "key": "seqcenter_1gbp",
+      "provider": "SeqCenter",
+      "product": "Illumina whole-genome sequencing, 1 Gbp",
+      "usd": 100.0,
+      "unit": "sample",
+      "quote": "1 Gbp (6.67M Reads) | $100.00",
+      "source_url": "https://www.seqcenter.com/service/illumina-dna-sequencing/illumina-whole-genome-sequencing/",
+      "accessed": "2026-12-11"
+    },
+    {
+      "key": "seqcenter_discount",
+      "provider": "SeqCenter",
+      "product": "volume discount, fraction of list price",
+      "usd": 0.95,
+      "unit": "multiplier",
+      "quote": "*Orders >48 Samples receive 5% discount",
+      "source_url": "https://www.seqcenter.com/service/illumina-dna-sequencing/illumina-whole-genome-sequencing/",
+      "accessed": "2026-12-11"
+    },
+    {
+      "key": "plasmidsaurus_bacteria",
+      "provider": "Plasmidsaurus",
+      "product": "bacterial genome, Oxford Nanopore, under 7 Mb",
+      "usd": 90.0,
+      "unit": "sample",
+      "quote": "$90",
+      "source_url": "https://www.plasmidsaurus.com/genome",
+      "accessed": "2026-12-11"
+    },
+    {
+      "key": "plasmidsaurus_yeast",
+      "provider": "Plasmidsaurus",
+      "product": "yeast genome, Oxford Nanopore, under 20 Mb",
+      "usd": 150.0,
+      "unit": "sample",
+      "quote": "$150",
+      "source_url": "https://plasmidsaurus.com/yeast_sequencing",
+      "accessed": "2026-12-11"
+    },
+    {
+      "key": "plasmidsaurus_discount",
+      "provider": "Plasmidsaurus",
+      "product": "volume discount, fraction of list price",
+      "usd": 0.95,
+      "unit": "multiplier",
+      "quote": "Orders of 96 or more samples through your Dashboard automatically receive a 5% direct discount on the total price of that order.",
+      "source_url": "https://www.plasmidsaurus.com/faq",
+      "accessed": "2026-12-11"
+    },
+    {
+      "key": "baym_library",
+      "provider": "Baym et al. 2015, PLoS ONE 10:e0128036",
+      "product": "library preparation",
+      "usd": 8.0,
+      "unit": "sample",
+      "quote": "we achieve a cost of library preparation of $8 per sample",
+      "source_url": "https://doi.org/10.1371/journal.pone.0128036",
+      "accessed": "2026-12-11"
+    },
+    {
+      "key": "txgen_per_gb",
+      "provider": "Texas A&M TxGen core, price list of June 11, 2026",
+      "product": "NovaSeq X 25B 300 cycles flow cell",
+      "usd": 3.2,
+      "unit": "gigabase",
+      "quote": "NovaSeq X 25B 300 cycles         Flowcell     $ 24,951     26,000     7,800       $ 3.20         $ 0.96",
+      "source_url": "https://www.txgen.tamu.edu/wp-content/uploads/txgen/TxGen_Prices.pdf",
+      "accessed": "2026-12-11"
+    }
+  ],
+  "species": [
+    {
+      "key": "scer_s288c",
+      "display": "S. cerevisiae S288C",
+      "ncbi_group": "fungi",
+      "genome_size_median": 11866926,
+      "assembled": 1634,
+      "potential": 80963,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 142.5,
+        "reagent_floor": 9.9
+      },
+      "usd_assembled": {
+        "short_read_list": 163400.0,
+        "short_read_volume": 155230.0,
+        "long_read_volume": 232845.0,
+        "reagent_floor": 16174.49
+      },
+      "usd_potential": {
+        "short_read_list": 8096300.0,
+        "short_read_volume": 7691485.0,
+        "long_read_volume": 11537227.5,
+        "reagent_floor": 801429.11
+      }
+    },
+    {
+      "key": "pkud_sd108",
+      "display": "P. kudriavzevii SD108",
+      "ncbi_group": "fungi",
+      "genome_size_median": 10853909,
+      "assembled": 62,
+      "potential": 653,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 142.5,
+        "reagent_floor": 9.74
+      },
+      "usd_assembled": {
+        "short_read_list": 6200.0,
+        "short_read_volume": 5890.0,
+        "long_read_volume": 8835.0,
+        "reagent_floor": 603.67
+      },
+      "usd_potential": {
+        "short_read_list": 65300.0,
+        "short_read_volume": 62035.0,
+        "long_read_volume": 93052.5,
+        "reagent_floor": 6358.02
+      }
+    },
+    {
+      "key": "ecoli_mg1655",
+      "display": "E. coli K-12 MG1655",
+      "ncbi_group": "bacteria",
+      "genome_size_median": 5181013,
+      "assembled": 438919,
+      "potential": 596757,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 85.5,
+        "reagent_floor": 8.83
+      },
+      "usd_assembled": {
+        "short_read_list": 43891900.0,
+        "short_read_volume": 41697305.0,
+        "long_read_volume": 37527574.5,
+        "reagent_floor": 3875199.21
+      },
+      "usd_potential": {
+        "short_read_list": 59675700.0,
+        "short_read_volume": 56691915.0,
+        "long_read_volume": 51022723.5,
+        "reagent_floor": 5268744.92
+      }
+    },
+    {
+      "key": "pput_kt2440",
+      "display": "P. putida KT2440",
+      "ncbi_group": "bacteria",
+      "genome_size_median": 6085139,
+      "assembled": 650,
+      "potential": 2136,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 85.5,
+        "reagent_floor": 8.97
+      },
+      "usd_assembled": {
+        "short_read_list": 65000.0,
+        "short_read_volume": 61750.0,
+        "long_read_volume": 55575.0,
+        "reagent_floor": 5832.85
+      },
+      "usd_potential": {
+        "short_read_list": 213600.0,
+        "short_read_volume": 202920.0,
+        "long_read_volume": 182628.0,
+        "reagent_floor": 19167.66
+      }
+    },
+    {
+      "key": "cglu_atcc13032",
+      "display": "C. glutamicum ATCC 13032",
+      "ncbi_group": "bacteria",
+      "genome_size_median": 3265379,
+      "assembled": 98,
+      "potential": 453,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 85.5,
+        "reagent_floor": 8.52
+      },
+      "usd_assembled": {
+        "short_read_list": 9800.0,
+        "short_read_volume": 9310.0,
+        "long_read_volume": 8379.0,
+        "reagent_floor": 835.2
+      },
+      "usd_potential": {
+        "short_read_list": 45300.0,
+        "short_read_volume": 43035.0,
+        "long_read_volume": 38731.5,
+        "reagent_floor": 3860.67
+      }
+    },
+    {
+      "key": "bsub_168",
+      "display": "B. subtilis 168",
+      "ncbi_group": "bacteria",
+      "genome_size_median": 4120917,
+      "assembled": 1846,
+      "potential": 5096,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 85.5,
+        "reagent_floor": 8.66
+      },
+      "usd_assembled": {
+        "short_read_list": 184600.0,
+        "short_read_volume": 175370.0,
+        "long_read_volume": 157833.0,
+        "reagent_floor": 15985.15
+      },
+      "usd_potential": {
+        "short_read_list": 509600.0,
+        "short_read_volume": 484120.0,
+        "long_read_volume": 435708.0,
+        "reagent_floor": 44128.03
+      }
+    },
+    {
+      "key": "blic_dsm13",
+      "display": "B. licheniformis DSM 13",
+      "ncbi_group": "bacteria",
+      "genome_size_median": 4255856,
+      "assembled": 575,
+      "potential": 707,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 85.5,
+        "reagent_floor": 8.68
+      },
+      "usd_assembled": {
+        "short_read_list": 57500.0,
+        "short_read_volume": 54625.0,
+        "long_read_volume": 49162.5,
+        "reagent_floor": 4991.54
+      },
+      "usd_potential": {
+        "short_read_list": 70700.0,
+        "short_read_volume": 67165.0,
+        "long_read_volume": 60448.5,
+        "reagent_floor": 6137.42
+      }
+    },
+    {
+      "key": "kpha_gs115",
+      "display": "K. phaffii GS115",
+      "ncbi_group": "fungi",
+      "genome_size_median": 9342026,
+      "assembled": 139,
+      "potential": 408,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 142.5,
+        "reagent_floor": 9.49
+      },
+      "usd_assembled": {
+        "short_read_list": 13900.0,
+        "short_read_volume": 13205.0,
+        "long_read_volume": 19807.5,
+        "reagent_floor": 1319.77
+      },
+      "usd_potential": {
+        "short_read_list": 40800.0,
+        "short_read_volume": 38760.0,
+        "long_read_volume": 58140.0,
+        "reagent_floor": 3873.85
+      }
+    },
+    {
+      "key": "llac_il1403",
+      "display": "L. lactis IL1403",
+      "ncbi_group": "bacteria",
+      "genome_size_median": 2492861,
+      "assembled": 1054,
+      "potential": 1426,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 85.5,
+        "reagent_floor": 8.4
+      },
+      "usd_assembled": {
+        "short_read_list": 105400.0,
+        "short_read_volume": 100130.0,
+        "long_read_volume": 90117.0,
+        "reagent_floor": 8852.4
+      },
+      "usd_potential": {
+        "short_read_list": 142600.0,
+        "short_read_volume": 135470.0,
+        "long_read_volume": 121923.0,
+        "reagent_floor": 11976.77
+      }
+    },
+    {
+      "key": "alim",
+      "display": "A. limacinum",
+      "ncbi_group": "protozoa",
+      "genome_size_median": 60288329,
+      "assembled": 1,
+      "potential": 10,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 142.5,
+        "reagent_floor": 17.65
+      },
+      "usd_assembled": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 142.5,
+        "reagent_floor": 17.65
+      },
+      "usd_potential": {
+        "short_read_list": 1000.0,
+        "short_read_volume": 950.0,
+        "long_read_volume": 1425.0,
+        "reagent_floor": 176.46
+      }
+    },
+    {
+      "key": "ylip_clib122",
+      "display": "Y. lipolytica CLIB122",
+      "ncbi_group": "fungi",
+      "genome_size_median": 20414819,
+      "assembled": 52,
+      "potential": 798,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 142.5,
+        "reagent_floor": 11.27
+      },
+      "usd_assembled": {
+        "short_read_list": 5200.0,
+        "short_read_volume": 4940.0,
+        "long_read_volume": 7410.0,
+        "reagent_floor": 585.85
+      },
+      "usd_potential": {
+        "short_read_list": 79800.0,
+        "short_read_volume": 75810.0,
+        "long_read_volume": 113715.0,
+        "reagent_floor": 8990.56
+      }
+    },
+    {
+      "key": "rtor_np11",
+      "display": "R. toruloides NP11",
+      "ncbi_group": "fungi",
+      "genome_size_median": 20513725,
+      "assembled": 40,
+      "potential": 215,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 142.5,
+        "reagent_floor": 11.28
+      },
+      "usd_assembled": {
+        "short_read_list": 4000.0,
+        "short_read_volume": 3800.0,
+        "long_read_volume": 5700.0,
+        "reagent_floor": 451.29
+      },
+      "usd_potential": {
+        "short_read_list": 21500.0,
+        "short_read_volume": 20425.0,
+        "long_read_volume": 30637.5,
+        "reagent_floor": 2425.67
+      }
+    },
+    {
+      "key": "cnec_h16",
+      "display": "C. necator H16",
+      "ncbi_group": "bacteria",
+      "genome_size_median": 7416322,
+      "assembled": 42,
+      "potential": 79,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 85.5,
+        "reagent_floor": 9.19
+      },
+      "usd_assembled": {
+        "short_read_list": 4200.0,
+        "short_read_volume": 3990.0,
+        "long_read_volume": 3591.0,
+        "reagent_floor": 385.84
+      },
+      "usd_potential": {
+        "short_read_list": 7900.0,
+        "short_read_volume": 7505.0,
+        "long_read_volume": 6754.5,
+        "reagent_floor": 725.74
+      }
+    },
+    {
+      "key": "kmar_dmku3",
+      "display": "K. marxianus DMKU3-1042",
+      "ncbi_group": "fungi",
+      "genome_size_median": 10773936,
+      "assembled": 56,
+      "potential": 143,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 142.5,
+        "reagent_floor": 9.72
+      },
+      "usd_assembled": {
+        "short_read_list": 5600.0,
+        "short_read_volume": 5320.0,
+        "long_read_volume": 7980.0,
+        "reagent_floor": 544.53
+      },
+      "usd_potential": {
+        "short_read_list": 14300.0,
+        "short_read_volume": 13585.0,
+        "long_read_volume": 20377.5,
+        "reagent_floor": 1390.51
+      }
+    },
+    {
+      "key": "hblu_td01",
+      "display": "H. bluephagenesis TD01",
+      "ncbi_group": "bacteria",
+      "genome_size_median": 4138583,
+      "assembled": 1,
+      "potential": 4,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 85.5,
+        "reagent_floor": 8.66
+      },
+      "usd_assembled": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 85.5,
+        "reagent_floor": 8.66
+      },
+      "usd_potential": {
+        "short_read_list": 400.0,
+        "short_read_volume": 380.0,
+        "long_read_volume": 342.0,
+        "reagent_floor": 34.65
+      }
+    },
+    {
+      "key": "opol_ncyc495",
+      "display": "O. polymorpha NCYC 495",
+      "ncbi_group": "fungi",
+      "genome_size_median": 8916425,
+      "assembled": 19,
+      "potential": 23,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 142.5,
+        "reagent_floor": 9.43
+      },
+      "usd_assembled": {
+        "short_read_list": 1900.0,
+        "short_read_volume": 1805.0,
+        "long_read_volume": 2707.5,
+        "reagent_floor": 179.11
+      },
+      "usd_potential": {
+        "short_read_list": 2300.0,
+        "short_read_volume": 2185.0,
+        "long_read_volume": 3277.5,
+        "reagent_floor": 216.81
+      }
+    },
+    {
+      "key": "vnat_atcc14048",
+      "display": "V. natriegens ATCC 14048",
+      "ncbi_group": "bacteria",
+      "genome_size_median": 5180393,
+      "assembled": 32,
+      "potential": 59,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 85.5,
+        "reagent_floor": 8.83
+      },
+      "usd_assembled": {
+        "short_read_list": 3200.0,
+        "short_read_volume": 3040.0,
+        "long_read_volume": 2736.0,
+        "reagent_floor": 282.52
+      },
+      "usd_potential": {
+        "short_read_list": 5900.0,
+        "short_read_volume": 5605.0,
+        "long_read_volume": 5044.5,
+        "reagent_floor": 520.9
+      }
+    },
+    {
+      "key": "mext_am1",
+      "display": "M. extorquens AM1",
+      "ncbi_group": "bacteria",
+      "genome_size_median": 5670096,
+      "assembled": 42,
+      "potential": 143,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 85.5,
+        "reagent_floor": 8.91
+      },
+      "usd_assembled": {
+        "short_read_list": 4200.0,
+        "short_read_volume": 3990.0,
+        "long_read_volume": 3591.0,
+        "reagent_floor": 374.1
+      },
+      "usd_potential": {
+        "short_read_list": 14300.0,
+        "short_read_volume": 13585.0,
+        "long_read_volume": 12226.5,
+        "reagent_floor": 1273.73
+      }
+    },
+    {
+      "key": "lsta_y11557",
+      "display": "L. starkeyi NRRL Y-11557",
+      "ncbi_group": "fungi",
+      "genome_size_median": 20058158,
+      "assembled": 9,
+      "potential": 30,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 142.5,
+        "reagent_floor": 11.21
+      },
+      "usd_assembled": {
+        "short_read_list": 900.0,
+        "short_read_volume": 855.0,
+        "long_read_volume": 1282.5,
+        "reagent_floor": 100.88
+      },
+      "usd_potential": {
+        "short_read_list": 3000.0,
+        "short_read_volume": 2850.0,
+        "long_read_volume": 4275.0,
+        "reagent_floor": 336.28
+      }
+    },
+    {
+      "key": "zbai_ist302",
+      "display": "Z. bailii IST302",
+      "ncbi_group": "fungi",
+      "genome_size_median": 10068033,
+      "assembled": 42,
+      "potential": 45,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 142.5,
+        "reagent_floor": 9.61
+      },
+      "usd_assembled": {
+        "short_read_list": 4200.0,
+        "short_read_volume": 3990.0,
+        "long_read_volume": 5985.0,
+        "reagent_floor": 403.66
+      },
+      "usd_potential": {
+        "short_read_list": 4500.0,
+        "short_read_volume": 4275.0,
+        "long_read_volume": 6412.5,
+        "reagent_floor": 432.49
+      }
+    },
+    {
+      "key": "zrou_cbs732",
+      "display": "Z. rouxii CBS 732",
+      "ncbi_group": "fungi",
+      "genome_size_median": 9839815,
+      "assembled": 48,
+      "potential": 54,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 142.5,
+        "reagent_floor": 9.57
+      },
+      "usd_assembled": {
+        "short_read_list": 4800.0,
+        "short_read_volume": 4560.0,
+        "long_read_volume": 6840.0,
+        "reagent_floor": 459.57
+      },
+      "usd_potential": {
+        "short_read_list": 5400.0,
+        "short_read_volume": 5130.0,
+        "long_read_volume": 7695.0,
+        "reagent_floor": 517.02
+      }
+    },
+    {
+      "key": "ltet_y64009",
+      "display": "L. tetrasporus NRRL Y-64009",
+      "ncbi_group": "fungi",
+      "genome_size_median": 20463707,
+      "assembled": 5,
+      "potential": 6,
+      "usd_per_genome": {
+        "short_read_list": 100.0,
+        "short_read_volume": 95.0,
+        "long_read_volume": 142.5,
+        "reagent_floor": 11.27
+      },
+      "usd_assembled": {
+        "short_read_list": 500.0,
+        "short_read_volume": 475.0,
+        "long_read_volume": 712.5,
+        "reagent_floor": 56.37
+      },
+      "usd_potential": {
+        "short_read_list": 600.0,
+        "short_read_volume": 570.0,
+        "long_read_volume": 855.0,
+        "reagent_floor": 67.65
+      }
+    }
+  ],
+  "totals": {
+    "all": {
+      "genomes": {
+        "assembled": 445366.0,
+        "potential": 690208.0
+      },
+      "usd_assembled": {
+        "short_read_list": 44536600.0,
+        "short_read_volume": 42309770.0,
+        "long_read_volume": 38198892.0,
+        "reagent_floor": 3933644.31
+      },
+      "usd_potential": {
+        "short_read_list": 69020800.0,
+        "short_read_volume": 65569760.0,
+        "long_read_volume": 63763620.0,
+        "reagent_floor": 6182784.92
+      }
+    },
+    "without_ecoli": {
+      "genomes": {
+        "assembled": 6447.0,
+        "potential": 93451.0
+      },
+      "usd_assembled": {
+        "short_read_list": 644700.0,
+        "short_read_volume": 612465.0,
+        "long_read_volume": 671317.5,
+        "reagent_floor": 58445.1
+      },
+      "usd_potential": {
+        "short_read_list": 9345100.0,
+        "short_read_volume": 8877845.0,
+        "long_read_volume": 12740896.5,
+        "reagent_floor": 914040.0
+      }
+    },
+    "eukaryotic": {
+      "genomes": {
+        "assembled": 2107.0,
+        "potential": 83348.0
+      },
+      "usd_assembled": {
+        "short_read_list": 210700.0,
+        "short_read_volume": 200165.0,
+        "long_read_volume": 300247.5,
+        "reagent_floor": 20896.84
+      },
+      "usd_potential": {
+        "short_read_list": 8334800.0,
+        "short_read_volume": 7918060.0,
+        "long_read_volume": 11877090.0,
+        "reagent_floor": 826214.43
+      }
+    },
+    "scer": {
+      "genomes": {
+        "assembled": 1634.0,
+        "potential": 80963.0
+      },
+      "usd_assembled": {
+        "short_read_list": 163400.0,
+        "short_read_volume": 155230.0,
+        "long_read_volume": 232845.0,
+        "reagent_floor": 16174.49
+      },
+      "usd_potential": {
+        "short_read_list": 8096300.0,
+        "short_read_volume": 7691485.0,
+        "long_read_volume": 11537227.5,
+        "reagent_floor": 801429.11
+      }
+    }
+  }
+}

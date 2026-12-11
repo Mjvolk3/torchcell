@@ -5,18 +5,40 @@
 
 \section{Introduction\secstatus{todo}}\label{sec:intro}
 
-Models that predict phenotype from genotype need large sets of measured strains, and for
-bioproduction those sets exist in only a few microbes. \org{S. cerevisiae} has the most.
-Most organisms used or proposed for industrial production have far less. A practical
-route to those organisms is transfer, in which a model is trained where data are
-plentiful and then applied or adapted where data are scarce.
+Predicting the phenotype of a strain from its genome and its environment is the goal
+of this program. A model with that ability could propose the edits that produce a wanted
+phenotype, which is the design problem of metabolic engineering. Such models are limited
+by data, so the first question for any organism is which data exist and where they are
+held.
 
-Transfer raises a question of distance. Two organisms can differ in the sequences of the
-genes they share and in which genes they have at all, and we expect a model to transfer
-less well as either difference grows. The problem addressed here is to estimate that
-evolutionary and genetic distance for the organisms we wish to model. A percent identity
-is hard to judge on its own, so each distance is set beside pairs of species that most
-readers know, such as human and chimpanzee, human and mouse, and human and chicken.
+Consider the limit case, in which every strain that was ever grown had been recorded in
+full. The record of each strain would begin with its genome as a sequence and a gene
+annotation. It would continue with the persistent entities of the cell, defined here as
+its DNA, RNA, proteins, and small molecules. It would end with contingent observations,
+defined here as measurements whose value depends on the strain and on the conditions of
+an experiment, such as fitness, morphology, metabolism, and expression. Every later
+entry refers to the genome, so a map of the data starts with the genomes.
+
+The public record is far from the limit case, and it is uneven. Phenotype data for
+bioproduction are concentrated in a few microbes, and \org{S. cerevisiae} has the most.
+Genomes are concentrated differently. NCBI holds \uqAllGen{} distinct assembled genomes
+for the \uqAllSpp{} host species studied here, and \uqNoEcGen{} of them are outside
+\org{E. coli}. Outside \org{E. coli}, most sequenced samples were never assembled. \org{S. cerevisiae} has
+\rpScerNcbi{} assembled genomes and \rpScerReadOnlyDeep{} read samples with at least
+\rpMinDepth{}-fold depth and no assembly.
+
+Where an organism has few data, a practical route is transfer, in which a model is
+trained where data are plentiful and then applied or adapted where data are scarce. Two
+organisms can differ in the sequences of the genes they share and in which genes they
+have at all, and we expect a model to transfer less well as either difference grows. A
+percent identity is hard to judge on its own, so each distance is set beside pairs of
+species that most readers know, such as human and chimpanzee, human and mouse, and human
+and chicken.
+
+Where transfer is not expected to work, the data have to be produced, and production has
+a price. Sequencing is the part of that price that can be read from public price lists.
+At the list price of a commercial provider, sequencing the assembled
+\org{S. cerevisiae} record again would cost \csScerAsmList{}.
 
 %% SOURCE: 07_figures.py fig6_main_transfer_ladder; s288c_centered.csv
 \tcfigwide{\figTransfer}{%
@@ -51,12 +73,13 @@ instructive comparisons, which are other \org{Saccharomyces} species, the \nIsol
 natural isolates of \org{S. cerevisiae} from Peter et al., and \nAnimal{} amniotes
 including human.
 
-This work has three aims. The first is to measure sequence divergence and shared genes
-among these organisms and to express both by analogy to familiar species. The second is
-to estimate how many genomes could be captured around each anchor and on the paths
-between anchors. The third is to guide transfer. Our models are trained on the natural
-isolates, and the first transfer we plan is to SD108, starting with gene essentiality.
-Once that transfer has been tried, the measurements here will be used to choose the next
-targets, to interpret where transfer works and where it fails, and to identify where new
-experiments are needed. The long-term goal is to cover the industrial microbes and the
-species between them.
+This work has four aims. The first is to count the genomes of the host species in the
+largest public repositories, as assemblies and as reads. The second is to measure
+sequence divergence and shared genes among the organisms and to express both by analogy
+to familiar species. The third is to count the species between the anchors that have a
+genome. The fourth is to price the sequencing of the genome record at current rates. Our
+models are trained on the natural isolates, and the first transfer we plan is to SD108,
+starting with gene essentiality. Once that transfer has been tried, the measurements
+here will be used to choose the next targets, to interpret where transfer works and
+where it fails, and to identify where new experiments are needed. The long-term goal is
+to cover the industrial microbes and the species between them.

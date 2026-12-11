@@ -1,0 +1,20 @@
+%% GENERATED FILE -- do not hand-edit.
+%% SOURCE: experiments/044-organism-similarity/scripts/08_notes_tex_numbers.py
+\begin{table*}\centering\footnotesize
+\caption[]{Cost of sequencing the public genome record again at prices read on 2026-12-11. \emph{Assembled}: unique NCBI genomes. \emph{Potential}: assembled genomes plus deep read-only samples. \emph{Short read, list}: SeqCenter, 1 Gbp per sample. \emph{Short read, volume}: the same with its 5\% discount. \emph{Long read, volume}: Plasmidsaurus Oxford Nanopore genomes with its 5\% discount. \emph{Reagent floor}: one low-cost library and 50-fold sequencing at a core facility's flow-cell price, with no labor, extraction, or analysis. Quotes are in Supplementary Table~\ref{tab:prices} (\texttt{13\_resequencing\_cost.py}; \texttt{results/resequencing\_cost.json}).}
+\label{tab:cost}
+\begin{tabular}{@{}l l r r r r r@{}}
+\toprule
+Species set & Count & Genomes & Short read, list & Short read, volume & Long read, volume & Reagent floor \\
+\midrule
+\org{S. cerevisiae} & Assembled & 1,634 & \$163,000 & \$155,000 & \$233,000 & \$16,000 \\
+ & Potential & 80,963 & \$8.1 million & \$7.7 million & \$11.5 million & \$801,000 \\
+Eukaryotic hosts & Assembled & 2,107 & \$211,000 & \$200,000 & \$300,000 & \$21,000 \\
+ & Potential & 83,348 & \$8.3 million & \$7.9 million & \$11.9 million & \$826,000 \\
+Without \org{E. coli} & Assembled & 6,447 & \$645,000 & \$612,000 & \$671,000 & \$58,000 \\
+ & Potential & 93,451 & \$9.3 million & \$8.9 million & \$12.7 million & \$914,000 \\
+All host species & Assembled & 445,366 & \$44.5 million & \$42.3 million & \$38.2 million & \$3.9 million \\
+ & Potential & 690,208 & \$69.0 million & \$65.6 million & \$63.8 million & \$6.2 million \\
+\bottomrule
+\end{tabular}
+\end{table*}

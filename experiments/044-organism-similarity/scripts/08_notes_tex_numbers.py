@@ -326,6 +326,85 @@ def main() -> None:
     m("uqEcFastaDiff", f"{uq_check['ecoli_mg1655']['fasta']:,}")
     m("uqEcGffDiff", f"{uq_check['ecoli_mg1655']['gff']:,}")
     m("uqPputGffDiff", f"{uq_check['pput_kt2440']['gff']:,}")
+    # genomes across repositories (12_repository_census.py)
+    rp = pd.read_csv(osp.join(RES, "repository_census.csv"))
+    rpj = json.load(open(osp.join(RES, "repository_census.json")))
+    m("rpDate", rpj["files"][0]["retrieved_at"][:10])
+    m("rpMinDepth", f"{rpj['min_depth']:.0f}")
+    rp_cols = {
+        "Ncbi": "ncbi_genomes",
+        "Runs": "ena_runs",
+        "Samples": "ena_samples",
+        "Studies": "ena_studies",
+        "Deep": "ena_samples_deep",
+        "Long": "ena_samples_long_read",
+        "Assembled": "ena_samples_assembled",
+        "ReadOnly": "ena_samples_read_only",
+        "ReadOnlyDeep": "ena_samples_read_only_deep",
+        "ReadOnlyDeepLong": "ena_samples_read_only_deep_long_read",
+        "Potential": "potential_genomes",
+        "PotentialNoGff": "potential_without_gff",
+        "Gsa": "gsa_genome_records",
+        "Gwh": "gwh_assemblies",
+        "Myco": "mycocosm_portals",
+        "Atb": "atb_samples_hq",
+        "AtbNew": "atb_samples_hq_not_in_ncbi",
+    }
+    rp_bact = rp["ncbi_group"] == "bacteria"
+    rp_ecoli = rp["key"] == "ecoli_mg1655"
+    rp_sets = {
+        "rpAll": rp,
+        "rpNoEc": rp[~rp_ecoli],
+        "rpEuk": rp[~rp_bact],
+        "rpBac": rp[rp_bact & ~rp_ecoli],
+        "rpEc": rp[rp_ecoli],
+        "rpScer": rp[rp["key"] == "scer_s288c"],
+        "rpPk": rp[rp["key"] == "pkud_sd108"],
+        "rpBsub": rp[rp["key"] == "bsub_168"],
+    }
+    for stem, sub in rp_sets.items():
+        for suffix, col in rp_cols.items():
+            m(f"{stem}{suffix}", f"{int(sub[col].sum()):,}")
+        m(
+            f"{stem}Fold",
+            f"{sub['potential_genomes'].sum() / sub['ncbi_genomes'].sum():.1f}",
+        )
+    scer = rp_sets["rpScer"].iloc[0]
+    m("rpScerLargestStudy", str(scer["ena_largest_study"]))
+    m("rpScerLargestStudyN", f"{int(scer['ena_largest_study_read_only_deep']):,}")
+    m("rpNoReads", f"{int((rp['ena_samples_read_only_deep'] < 10).sum())}")
+    # cost of re-sequencing the record (13_resequencing_cost.py)
+    cs = json.load(open(osp.join(RES, "resequencing_cost.json")))
+    m("csFloorDepth", f"{cs['floor_depth']}")
+    m("csAccessed", cs["quotes"][0]["accessed"])
+
+    def usd(v: float) -> str:
+        if v >= 1e6:
+            return f"\\${v / 1e6:.1f} million"
+        if v >= 1e4:
+            return f"\\${round(v, -3):,.0f}"
+        return f"\\${v:,.2f}" if v < 100 else f"\\${v:,.0f}"
+
+    cs_sets = {
+        "All": "all",
+        "NoEc": "without_ecoli",
+        "Euk": "eukaryotic",
+        "Scer": "scer",
+    }
+    cs_scen = {
+        "List": "short_read_list",
+        "Vol": "short_read_volume",
+        "Long": "long_read_volume",
+        "Floor": "reagent_floor",
+    }
+    for stem, key in cs_sets.items():
+        for cnt, block in (("Asm", "usd_assembled"), ("Pot", "usd_potential")):
+            for suffix, scen in cs_scen.items():
+                m(f"cs{stem}{cnt}{suffix}", usd(cs["totals"][key][block][scen]))
+    per = {s["key"]: s["usd_per_genome"] for s in cs["species"]}
+    for stem, key in (("Scer", "scer_s288c"), ("Ec", "ecoli_mg1655")):
+        for suffix, scen in cs_scen.items():
+            m(f"csPer{stem}{suffix}", usd(per[key][scen]))
     for key, stem in anchor_stem.items():
         r = hc[hc["key"] == key].iloc[0]
         m(f"hc{stem}Fasta", f"{r['assemblies_fasta']:,}")
@@ -618,6 +697,130 @@ def main() -> None:
         for label, sub in totals:
             cells = " & ".join(f"{int(sub[c].sum()):,}" for c in full_cols)
             fh.write(f"{label} ({len(sub)}) & {cells} \\\\\n")
+        fh.write("\\bottomrule\n\\end{tabular}\n\\end{table*}\n")
+    # repository table
+    rp_table_cols = [
+        "ncbi_genomes",
+        "ncbi_genomes_gff",
+        "ena_samples",
+        "ena_samples_read_only_deep",
+        "potential_genomes",
+        "gsa_genome_records",
+        "gwh_assemblies",
+        "mycocosm_portals",
+        "atb_samples_hq",
+    ]
+    with open(osp.join(DOC, "tables", "repositories.tex"), "w") as fh:
+        fh.write(HEADER)
+        fh.write(
+            "\\begin{table*}\\centering\\footnotesize\n"
+            "\\caption[]{Genomes of the host species across public repositories, "
+            f"{macros['rpDate']}. \\emph{{NCBI}}: unique assembled genomes and those "
+            "with a gene annotation (Table~\\ref{tab:hosts}). \\emph{Read samples}: "
+            "BioSamples with whole-genome reads in ENA, which mirrors SRA and DRA. "
+            "\\emph{Deep, read only}: read samples with at least "
+            f"{macros['rpMinDepth']}-fold depth and no NCBI assembly. "
+            "\\emph{Potential}: NCBI genomes plus deep read-only samples, an upper "
+            "bound on distinct strains. \\emph{GSA}: records of category Genome "
+            "deposited at the Genome Sequence Archive, matched on the species name. "
+            "\\emph{GWH}: Genome Warehouse assemblies. \\emph{MycoCosm}: JGI fungal "
+            "genome portals. \\emph{ATB}: high-quality AllTheBacteria assemblies, "
+            "release 0.2, built from public reads; bacteria only "
+            "(\\texttt{12\\_repository\\_census.py}; "
+            "\\texttt{results/repository\\_census.csv}).}\n"
+            "\\label{tab:repositories}\n"
+            "\\setlength{\\tabcolsep}{4pt}\n"
+            "\\begin{tabular}{@{}l r r r r r r r r r@{}}\n\\toprule\n"
+            " & \\multicolumn{2}{c}{NCBI} & \\multicolumn{3}{c}{ENA reads} & "
+            "\\multicolumn{4}{c}{Other repositories} \\\\\n"
+            "\\cmidrule(lr){2-3}\\cmidrule(lr){4-6}\\cmidrule(l){7-10}\n"
+            "Species & Genomes & + GFF & Read samples & Deep, read only & Potential & "
+            "GSA & GWH & MycoCosm & ATB \\\\\n\\midrule\n"
+        )
+        for role in ("anchor", "host"):
+            sub = rp[rp["role"] == role]
+            if role == "host":
+                sub = sub.sort_values("potential_genomes", ascending=False)
+                fh.write("\\midrule\n")
+            for _, r in sub.iterrows():
+                genus, epithet = r["species"].split()[:2]
+                cells = " & ".join(f"{int(r[c]):,}" for c in rp_table_cols)
+                fh.write(f"\\org{{{genus[0]}. {epithet}}} & {cells} \\\\\n")
+        fh.write("\\midrule\n")
+        for label, sub in (
+            ("All host species", rp),
+            ("Without \\org{E. coli}", rp[~rp_ecoli]),
+            ("Eukaryotic hosts", rp[~rp_bact]),
+        ):
+            cells = " & ".join(f"{int(sub[c].sum()):,}" for c in rp_table_cols)
+            fh.write(f"{label} ({len(sub)}) & {cells} \\\\\n")
+        fh.write("\\bottomrule\n\\end{tabular}\n\\end{table*}\n")
+    # cost table
+    with open(osp.join(DOC, "tables", "cost.tex"), "w") as fh:
+        fh.write(HEADER)
+        fh.write(
+            "\\begin{table*}\\centering\\footnotesize\n"
+            "\\caption[]{Cost of sequencing the public genome record again at prices "
+            f"read on {macros['csAccessed']}. \\emph{{Assembled}}: unique NCBI genomes. "
+            "\\emph{Potential}: assembled genomes plus deep read-only samples. "
+            "\\emph{Short read, list}: SeqCenter, 1 Gbp per sample. \\emph{Short read, "
+            "volume}: the same with its 5\\% discount. \\emph{Long read, volume}: "
+            "Plasmidsaurus Oxford Nanopore genomes with its 5\\% discount. "
+            "\\emph{Reagent floor}: one low-cost library and "
+            f"{macros['csFloorDepth']}-fold sequencing at a core facility's flow-cell "
+            "price, with no labor, extraction, or analysis. Quotes are in "
+            "Supplementary Table~\\ref{tab:prices} "
+            "(\\texttt{13\\_resequencing\\_cost.py}; "
+            "\\texttt{results/resequencing\\_cost.json}).}\n"
+            "\\label{tab:cost}\n"
+            "\\begin{tabular}{@{}l l r r r r r@{}}\n\\toprule\n"
+            "Species set & Count & Genomes & Short read, list & Short read, volume & "
+            "Long read, volume & Reagent floor \\\\\n\\midrule\n"
+        )
+        cost_labels = {
+            "scer": "\\org{S. cerevisiae}",
+            "eukaryotic": "Eukaryotic hosts",
+            "without_ecoli": "Without \\org{E. coli}",
+            "all": "All host species",
+        }
+        for key, label in cost_labels.items():
+            block = cs["totals"][key]
+            for cnt, name in (("assembled", "Assembled"), ("potential", "Potential")):
+                cells = " & ".join(
+                    usd(block[f"usd_{cnt}"][s]) for s in cs_scen.values()
+                )
+                lead = label if cnt == "assembled" else ""
+                fh.write(
+                    f"{lead} & {name} & {int(block['genomes'][cnt]):,} & {cells} \\\\\n"
+                )
+        fh.write("\\bottomrule\n\\end{tabular}\n\\end{table*}\n")
+    # price quotes
+    with open(osp.join(DOC, "tables", "prices.tex"), "w") as fh:
+        fh.write(HEADER)
+        fh.write(
+            "\\begin{table*}\\centering\\footnotesize\n"
+            "\\caption[]{Prices used in Table~\\ref{tab:cost}, each with the line it "
+            f"was read from on {macros['csAccessed']}. A discount is given as the "
+            "fraction of the list price that is paid "
+            "(\\texttt{13\\_resequencing\\_cost.py}; "
+            "\\texttt{results/resequencing\\_cost.json}).}\n"
+            "\\label{tab:prices}\n"
+            "\\begin{tabular}{@{}L{36mm} L{44mm} r L{58mm}@{}}\n\\toprule\n"
+            "Source & Product & Price & Line as read \\\\\n\\midrule\n"
+        )
+        for qd in cs["quotes"]:
+            price = (
+                f"{qd['usd']:.2f} of list"
+                if qd["unit"] == "multiplier"
+                else f"\\${qd['usd']:,.2f} per {qd['unit']}"
+            )
+            line = " ".join(qd["quote"].split())
+            line = tex_escape(line).replace("$", "\\$").replace("|", "\\textbar{}")
+            line = line.replace(">", "\\textgreater{}")
+            fh.write(
+                f"{tex_escape(qd['provider'])} & {tex_escape(qd['product'])} & "
+                f"{price} & {line} \\\\\n"
+            )
         fh.write("\\bottomrule\n\\end{tabular}\n\\end{table*}\n")
     # bacterial anchor path table
     with open(osp.join(DOC, "tables", "bacterial_path.tex"), "w") as fh:

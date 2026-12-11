@@ -1,0 +1,61 @@
+%% notes-tex/database/044-organism-similarity/sections/repositories.tex
+%% [[experiments.044-organism-similarity]]
+%% https://github.com/Mjvolk3/torchcell/tree/main/notes-tex/database/044-organism-similarity/sections/repositories.tex
+%% SOURCE: experiments/044-organism-similarity/scripts/08_notes_tex_numbers.py (every number)
+%% Continues Results; input after sections/results.tex.
+
+%% Called one section early: a spanning float lands on the page after its call.
+\input{tables/repositories}
+
+\subsection{Outside \org{E. coli}, most sequenced samples of the host species exist only as reads\secstatus{todo}}
+
+An assembled genome is the last step of a deposit, and most deposits stop before it. The
+European Nucleotide Archive mirrors the read archives of NCBI and DDBJ, and it holds
+whole-genome reads for \rpAllSamples{} samples of the \uqAllSpp{} host species
+(Table~\ref{tab:repositories}). \org{S. cerevisiae} has \rpScerSamples{} read samples
+and \rpScerNcbi{} assembled genomes. Of its read samples, \rpScerReadOnlyDeep{} have at
+least \rpMinDepth{}-fold depth and no assembly at NCBI. Assembling and annotating each
+of them would raise the \org{S. cerevisiae} record to \rpScerPotential{} genomes,
+\rpScerFold{} times the assembled count. Across the eukaryotic hosts the same step
+raises \rpEukNcbi{} genomes to \rpEukPotential{}, and outside \org{E. coli} it raises
+\rpNoEcNcbi{} to \rpNoEcPotential{}.
+
+The potential count is an upper bound on distinct strains. A read sample can be a pool
+of segregants, an evolved population, or a second sequencing of a strain that is already
+counted, and the run table does not record which. One study, \rpScerLargestStudy{},
+holds \rpScerLargestStudyN{} of the deep read-only \org{S. cerevisiae} samples. The gain
+is also uneven across species, since \rpNoReads{} of the \uqAllSpp{} species have fewer
+than ten deep read-only samples.
+
+The other repositories add less. China's Genome Sequence Archive lists
+\rpAllGsa{} genome records deposited there for the host species, and its Genome
+Warehouse holds \rpAllGwh{} assemblies. JGI MycoCosm has \rpAllMyco{} annotated portals
+for the fungal hosts. For bacteria, AllTheBacteria has already assembled the public
+reads, and \rpAllAtbNew{} of its \rpAllAtb{} high-quality assemblies of the host species
+come from samples with no assembly at NCBI.
+
+Strains that were built and never sequenced are in none of these repositories. The
+double and triple mutants of genetic interaction screens are the largest such class.
+Their genomes are known by design, as the reference genome with the stated edits, and
+they were not counted here.
+
+%% Called one section early, for the same reason.
+\input{tables/cost}
+
+\subsection{Sequencing the assembled yeast record again would cost \csScerAsmList{} at list price\secstatus{todo}}
+
+A count of genomes becomes a budget when it is multiplied by a price per genome.
+Commercial short-read sequencing of a microbial genome is listed at \csPerScerList{} per
+sample, and a library made with a published low-cost protocol and sequenced to
+\csFloorDepth{}-fold on a core facility's flow cell costs \csPerScerFloor{} in reagents
+for a yeast genome (Supplementary Table~\ref{tab:prices}). At the list price, sequencing
+the \rpScerNcbi{} assembled \org{S. cerevisiae} genomes again would cost
+\csScerAsmList{}, and sequencing all \rpScerPotential{} potential genomes would cost
+\csScerPotList{} (Table~\ref{tab:cost}). The reagent floor for the same two sets is
+\csScerAsmFloor{} and \csScerPotFloor{}.
+
+For all host species the total is set by \org{E. coli}. The potential record of the
+\uqAllSpp{} species would cost \csAllPotList{} at list price and \csAllPotFloor{} at the
+reagent floor. Without \org{E. coli} the same record would cost \csNoEcPotList{} and
+\csNoEcPotFloor{}. These totals are the sequencing budget that a machine for building or
+evolving strains would need in order to produce a genome record of the same size.

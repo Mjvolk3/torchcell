@@ -10975,6 +10975,159 @@ class SegregantGrowthExperiment(Experiment, ModelStrict):
 
 
 # --------------------------------------------------------------------------- #
+# --- begin sadhu2016: diploid mosaic genotypes (loss-of-heterozygosity lines) ---
+#
+# Sadhu 2016 (Science, doi 10.1126/science.aaf5124) maps traits in DIPLOID lines of a
+# BY/RM hybrid in which a Cas9 cut made one chromosome arm homozygous from the cut to
+# the telomere. The release calls every marker of every line to one of THREE states
+# ("0 = BY/BY 1 = BY/RM 2 = RM/RM"). ``HaplotypeBlock.parent`` is ``Literal[1, 2]``,
+# the one parent a HAPLOID segregant carries at a run, so ``SegregantGenotype`` cannot
+# state a heterozygous run, and widening that literal would change what a served field
+# means. The classes below are the diploid siblings: a block carries the number of
+# parent-2 copies, and the experiment pair narrows ``genotype`` to the diploid mosaic
+# exactly as ``SegregantGrowthExperiment`` narrows it to the haploid one. The parents
+# (``SegregantParent``) and the phenotype (``EnvironmentResponsePhenotype``) are
+# reused unchanged.
+# --------------------------------------------------------------------------- #
+class DiploidMosaicBlock(ModelStrict):
+    """One run of consecutive markers of a diploid line called to the same state.
+
+    The diploid counterpart of ``HaplotypeBlock``: ``start``/``end`` are the
+    reference-coordinate positions of the FIRST and LAST marker of the run, the
+    transition lies in the unassigned gap between two adjacent blocks, ``posterior`` is
+    the assignment probability (1.0 for a released hard call) and ``n_markers`` the
+    number of markers the run spans. ``parent_2_copies`` is the diploid state: 0 =
+    homozygous parent 1, 1 = heterozygous (one copy of each parent), 2 = homozygous
+    parent 2. Which homolog carries which parent in a heterozygous run is not stated.
+    """
+
+    chromosome: str
+    start: int
+    end: int
+    parent_2_copies: Literal[0, 1, 2]
+    posterior: float = 1.0
+    n_markers: int
+
+    @model_validator(mode="after")
+    def _check(self) -> "DiploidMosaicBlock":
+        """Positions are ordered, the posterior is a probability, the run is non-empty."""
+        if self.start < 1 or self.end < self.start:
+            raise ValueError(
+                f"DiploidMosaicBlock needs 1 <= start <= end, got "
+                f"{self.start}..{self.end}"
+            )
+        if not 0.0 <= self.posterior <= 1.0:
+            raise ValueError(f"posterior must be in [0, 1], got {self.posterior}")
+        if self.n_markers < 1:
+            raise ValueError(f"n_markers must be >= 1, got {self.n_markers}")
+        return self
+
+
+class DirectedBreak(ModelStrict):
+    """The designed double-strand break a diploid mosaic line was derived with.
+
+    The DESIGN, not the realized genotype (that is the mosaic's ``blocks``):
+    ``chromosome`` and ``position`` locate the targeted site in the release's
+    coordinates as the source writes them, and ``cut_parent`` is the parent whose
+    allele the nuclease cuts (1 or 2); the other homolog is the repair template.
+    """
+
+    chromosome: str
+    position: int
+    cut_parent: Literal[1, 2]
+
+    @field_validator("position", mode="after")
+    @classmethod
+    def _positive(cls, position: int) -> int:
+        """A reference coordinate is 1-based."""
+        if position < 1:
+            raise ValueError(f"position must be >= 1, got {position}")
+        return position
+
+
+class DiploidMosaicGenotype(ModelStrict):
+    """Strain-level mosaic of one DIPLOID line derived from a two-parent hybrid.
+
+    ``blocks`` partition the called markers of every chromosome into runs of one
+    diploid state (see ``DiploidMosaicBlock``); the per-marker call matrix is a derived
+    view. ``parent_1`` and ``parent_2`` are the hybrid's two haploid parents, each
+    pinned to its assembly; ``hybrid_background`` is the engineered genotype of the
+    hybrid the line was derived from, as the source states it, verbatim.
+    ``call_method`` records how the released calls were produced and
+    ``marker_matrix_sha256`` pins the released matrix the blocks were encoded from.
+    ``directed_break`` is the designed cut the line was derived with; ``None`` for a
+    line derived with no cut (an unrecombined control) and for a release that does not
+    state the cut site of its lines.
+    """
+
+    cross: str
+    line_id: str
+    parent_1: SegregantParent
+    parent_2: SegregantParent
+    hybrid_background: str
+    blocks: list[DiploidMosaicBlock]
+    call_method: str
+    marker_matrix_sha256: str
+    directed_break: DirectedBreak | None = None
+
+    @field_validator("blocks", mode="after")
+    @classmethod
+    def _check_blocks(
+        cls, blocks: list[DiploidMosaicBlock]
+    ) -> list[DiploidMosaicBlock]:
+        """Per chromosome: blocks are in ascending order, non-overlapping, and no two
+        adjacent blocks share both state and posterior (they would be one run).
+        """
+        if not blocks:
+            raise ValueError("DiploidMosaicGenotype needs at least one block")
+        by_chrom: dict[str, list[DiploidMosaicBlock]] = {}
+        for block in blocks:
+            by_chrom.setdefault(block.chromosome, []).append(block)
+        for chrom, runs in by_chrom.items():
+            for prev, cur in zip(runs, runs[1:]):
+                if cur.start <= prev.end:
+                    raise ValueError(
+                        f"{chrom}: blocks overlap or are unordered at "
+                        f"{prev.end} -> {cur.start}"
+                    )
+                if (
+                    cur.parent_2_copies == prev.parent_2_copies
+                    and cur.posterior == prev.posterior
+                ):
+                    raise ValueError(
+                        f"{chrom}: adjacent blocks share state "
+                        f"{cur.parent_2_copies} and posterior {cur.posterior}; "
+                        "merge them"
+                    )
+        return blocks
+
+    @property
+    def n_blocks(self) -> int:
+        """Number of blocks across all chromosomes."""
+        return len(self.blocks)
+
+
+class DiploidMosaicGrowthExperimentReference(ExperimentReference, ModelStrict):
+    """Reference (control) context for a diploid mosaic growth experiment."""
+
+    experiment_reference_type: str = "diploid_mosaic_growth"
+    phenotype_reference: EnvironmentResponsePhenotype
+
+
+class DiploidMosaicGrowthExperiment(Experiment, ModelStrict):
+    """Growth of a diploid mosaic line (three-state genotype) in one environment."""
+
+    experiment_type: str = "diploid_mosaic_growth"
+    genotype: DiploidMosaicGenotype  # type: ignore[assignment]  # sibling of Genotype, deliberately narrowed
+    phenotype: EnvironmentResponsePhenotype
+
+
+# --------------------------------------------------------------------------- #
+# --- end sadhu2016 ---
+# --------------------------------------------------------------------------- #
+
+
+# --------------------------------------------------------------------------- #
 # --- begin boocock2025: single-cell expression of haplotype-mosaic segregants ---
 #
 # Boocock 2025 (eLife, doi 10.7554/eLife.95566) measures one-pot single-cell RNA-seq of
@@ -16154,6 +16307,7 @@ ExperimentType = (
     | EnvironmentResponseExperiment
     | StrainEnvironmentResponseExperiment
     | SegregantGrowthExperiment
+    | DiploidMosaicGrowthExperiment  # Sadhu 2016
     | SegregantPerturbationExperiment  # Hale 2024
     | ProductTiterExperiment
     | SpecificProductivityExperiment  # Farasat 2014 (additive)
@@ -16211,6 +16365,7 @@ ExperimentReferenceType = (
     | EnvironmentResponseExperimentReference
     | StrainEnvironmentResponseExperimentReference
     | SegregantGrowthExperimentReference
+    | DiploidMosaicGrowthExperimentReference  # Sadhu 2016
     | SegregantPerturbationExperimentReference  # Hale 2024
     | ProductTiterExperimentReference
     | SpecificProductivityExperimentReference  # Farasat 2014 (additive)
@@ -16268,6 +16423,7 @@ EXPERIMENT_TYPE_MAP = {
     "environment_response": EnvironmentResponseExperiment,
     "strain_environment_response": StrainEnvironmentResponseExperiment,
     "segregant_growth": SegregantGrowthExperiment,
+    "diploid_mosaic_growth": DiploidMosaicGrowthExperiment,  # Sadhu 2016
     "segregant_perturbation": SegregantPerturbationExperiment,  # Hale 2024
     "product_titer": ProductTiterExperiment,
     "specific_productivity": SpecificProductivityExperiment,  # Farasat 2014
@@ -16336,6 +16492,7 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "environment_response": EnvironmentResponseExperimentReference,
     "strain_environment_response": StrainEnvironmentResponseExperimentReference,
     "segregant_growth": SegregantGrowthExperimentReference,
+    "diploid_mosaic_growth": DiploidMosaicGrowthExperimentReference,  # Sadhu 2016
     "segregant_perturbation": SegregantPerturbationExperimentReference,  # Hale 2024
     "product_titer": ProductTiterExperimentReference,
     "specific_productivity": SpecificProductivityExperimentReference,  # Farasat 2014

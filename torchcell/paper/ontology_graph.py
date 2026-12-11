@@ -51,6 +51,11 @@ LANE_ROOTS: dict[str, tuple[str, ...]] = {
         "SegregantGenotype",
         "SegregantParent",
         "HaplotypeBlock",
+        # Diploid loss-of-heterozygosity mosaic (Sadhu 2016): a three-state
+        # (BY/BY, BY/RM, RM/RM) marker mosaic and its designed Cas9 cut.
+        "DiploidMosaicGenotype",
+        "DiploidMosaicBlock",
+        "DirectedBreak",
         # A designed perturbation on a segregant background (Hale 2024).
         "PerturbedSegregantGenotype",
         # Strain background (issue #507): the parent strain's genome content, its

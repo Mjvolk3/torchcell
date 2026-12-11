@@ -3062,7 +3062,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
     assert len(roots) == (
         3  # EXPRESSION_DATASETS
         + 1  # EXPRESSION_SCORE_DATASETS
-        + 2  # EXPRESSION_RATIO_DATASETS
+        + 3  # EXPRESSION_RATIO_DATASETS
         + 1  # VISUAL_SCORE_DATASETS
         + 18  # METABOLITE_DATASETS
         + 26  # PROTEIN_DATASETS

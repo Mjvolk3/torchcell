@@ -40,7 +40,22 @@ queries restricted to GenBank, with and without the annotation and assembly-leve
 filters (\texttt{10\_host\_genome\_census.py}). Each response is stored with its command.
 The rule misses an assembly annotated only in its RefSeq copy. Against the yeast
 retrieval it gives the same counts for \org{S. cerevisiae} and \org{P. kudriavzevii} and
-one annotated assembly fewer for Saccharomycotina. The sentences from Chao et al.\ are
+one annotated assembly fewer for Saccharomycotina. For bacteria it misses more: joining
+the two copies finds \uqEcGffDiff{} more annotated \org{E. coli} assemblies and
+\uqPputGffDiff{} more for \org{P. putida}. The count-only queries are therefore used
+only for the bacterial path, where their annotated counts are lower bounds.
+
+Unique genomes of the host species were counted from NCBI's GenBank and RefSeq assembly
+summary tables, downloaded on \uqDate{} and stored with their sha256
+(\texttt{11\_unique\_genome\_census.py}). The tables list one row per current assembly.
+A RefSeq row is a copy of its paired GenBank row, and an assembly is annotated when
+either row names an annotation. A unique genome is one BioSample, which is annotated or
+at chromosome level when any of its assemblies is. A named strain is a distinct strain
+or isolate name within a species, compared in lower case with punctuation removed. A
+genome is unflagged when at least one of its assemblies has no NCBI exclusion reason
+that describes the sequence. The later tables hold \uqEcFastaDiff{} more \org{E. coli}
+assemblies than the count-only query of \hostCensusDate{}. The cause of that difference
+was not checked. The sentences from Chao et al.\ are
 asserted verbatim against the mirrored preprint.
 
 \subsection{Limitations\secstatus{todo}}
@@ -62,8 +77,15 @@ asserted verbatim against the mirrored preprint.
   annotations released with individual papers are not.
 \item \textbf{Census topology.} The common-ancestor clade is bounded with the NCBI
   taxonomy and is not resolved against a phylogeny.
-\item \textbf{Host census scope.} The host table covers microbial hosts. Vertebrate
-  annotations are made on the RefSeq copy, which the GenBank count rule does not see.
+\item \textbf{Host census scope.} The host table covers the \uqAllSpp{} microbial
+  anchor and host species of the organism table. It is not a census of every microbe
+  used in industry, and the mammalian hosts are left out.
+\item \textbf{A BioSample is not a strain.} One strain sequenced by two groups has two
+  BioSamples and is counted twice. The named-strain count corrects for this where
+  submitters wrote the same name, and it merges unrelated isolates that share a name.
+  \uqAllNamed{} distinct names cover the \uqAllGen{} genomes.
+\item \textbf{Annotation quality is not assessed.} A genome counts as annotated when
+  NCBI lists any annotation for it.
 \item \textbf{Transfer is not tested here.} No model was transferred. Every statement
   about transfer is a plan or an expectation.
 \end{itemize}

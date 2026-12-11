@@ -102,7 +102,8 @@ color carries no category here. Log axis.}{fig:clades}
 Table~\ref{tab:bacpath} counts the assemblies at each node of both lineages.
 \org{E. coli} has \hcEcoliFasta{} assemblies and \org{P. putida} \hcPputFasta{}. The
 class has \bpClassFasta{}, of which \bpClassGff{} are annotated and \bpClassChrGff{} are
-annotated at chromosome level. Species were not counted, because the assembly reports
+annotated at chromosome level. These annotated counts are lower bounds, because the
+query does not see an annotation held on the RefSeq copy. Species were not counted, because the assembly reports
 for a clade of this size were not downloaded.
 
 \input{tables/bacterial_path}
@@ -111,8 +112,9 @@ for a clade of this size were not downloaded.
 \subsection{Supplementary Tables\secstatus{todo}}
 
 Table~\ref{tab:vocab} defines the terms used in the text, figures, and tables.
-Table~\ref{tab:organisms} lists the organisms and Table~\ref{tab:headline} the headline
-numbers.
+Table~\ref{tab:hostsfull} gives the assembly, unique-genome and named-strain counts of
+every host species. Table~\ref{tab:organisms} lists the organisms and
+Table~\ref{tab:headline} the headline numbers.
 
 \begin{table*}\centering\footnotesize
 \caption[]{Terms used in the figures and tables, in alphabetical order.}
@@ -151,9 +153,13 @@ hold exactly one protein in each member of the pair; stands in for Peris et al. 
 BUSCO-restricted AAI. \\
 SNP distance & Percent non-identical bases between two isolates in Peter et al. 2018's
 released distance matrix, heterozygous differences half-weighted. \\
+Unique genome & One NCBI BioSample with at least one current assembly. Several
+assemblies of one BioSample are one genome (\texttt{11\_unique\_genome\_census.py}). \\
 \bottomrule
 \end{tabular}
 \end{table*}
+
+\input{tables/hosts_full}
 
 \input{tables/organisms}
 

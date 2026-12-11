@@ -1,0 +1,23 @@
+key,display,role,species,species_tax_id,ncbi_group,assemblies,assemblies_refseq_only,assemblies_gff,assemblies_chromosome_gff,genomes,genomes_unflagged,genomes_gff,genomes_no_gff,genomes_chromosome,genomes_chromosome_gff,genomes_chromosome_no_gff,named_strains,named_strains_gff,genomes_unnamed
+scer_s288c,S. cerevisiae S288C,anchor,Saccharomyces cerevisiae,4932,fungi,1785,0,435,132,1634,1574,284,1350,721,132,589,1331,159,167
+pkud_sd108,P. kudriavzevii SD108,anchor,Pichia kudriavzevii,4909,fungi,62,0,7,1,62,54,7,55,7,1,6,53,4,4
+ecoli_mg1655,E. coli K-12 MG1655,anchor,Escherichia coli,562,bacteria,442384,0,406620,8433,438919,433107,403217,35702,11057,8431,2614,404346,373057,24
+pput_kt2440,P. putida KT2440,anchor,Pseudomonas putida,303,bacteria,652,0,597,166,650,526,595,55,167,166,1,624,569,0
+cglu_atcc13032,C. glutamicum ATCC 13032,host,Corynebacterium glutamicum,1718,bacteria,98,0,95,43,98,91,95,3,43,43,0,94,91,0
+bsub_168,B. subtilis 168,host,Bacillus subtilis,1423,bacteria,1847,0,1779,589,1846,1622,1778,68,631,588,43,1786,1722,0
+blic_dsm13,B. licheniformis DSM 13,host,Bacillus licheniformis,1402,bacteria,575,0,562,86,575,532,562,13,86,86,0,561,548,0
+kpha_gs115,K. phaffii GS115,host,Komagataella phaffii,460519,fungi,139,0,7,6,139,138,7,132,6,6,0,136,5,2
+llac_il1403,L. lactis IL1403,host,Lactococcus lactis,1358,bacteria,1054,0,882,161,1054,656,882,172,163,161,2,1026,855,0
+alim,A. limacinum,host,Aurantiochytrium limacinum,87102,protozoa,1,0,0,0,1,1,0,1,0,0,0,1,0,0
+ylip_clib122,Y. lipolytica CLIB122,host,Yarrowia lipolytica,4952,fungi,52,0,14,3,52,47,14,38,26,3,23,48,14,0
+rtor_np11,R. toruloides NP11,host,Rhodotorula toruloides,5286,fungi,40,0,18,7,40,39,18,22,7,7,0,31,16,2
+cnec_h16,C. necator H16,host,Cupriavidus necator,106590,bacteria,42,0,42,19,42,39,42,0,19,19,0,38,38,0
+kmar_dmku3,K. marxianus DMKU3-1042,host,Kluyveromyces marxianus,4911,fungi,57,0,8,4,56,54,8,48,11,4,7,46,8,8
+hblu_td01,H. bluephagenesis TD01,host,Halomonas bluephagenesis,2778948,bacteria,1,0,1,1,1,1,1,0,1,1,0,1,1,0
+opol_ncyc495,O. polymorpha NCYC 495,host,Ogataea polymorpha,460523,fungi,19,0,13,0,19,19,13,6,2,0,2,18,13,0
+vnat_atcc14048,V. natriegens ATCC 14048,host,Vibrio natriegens,691,bacteria,32,0,30,14,32,24,30,2,15,14,1,28,26,0
+mext_am1,M. extorquens AM1,host,Methylorubrum extorquens,408,bacteria,42,0,40,15,42,32,40,2,15,15,0,37,35,0
+lsta_y11557,L. starkeyi NRRL Y-11557,host,Lipomyces starkeyi,29829,fungi,9,0,7,0,9,9,7,2,0,0,0,8,7,0
+zbai_ist302,Z. bailii IST302,host,Zygosaccharomyces bailii,4954,fungi,42,0,3,0,42,41,3,39,0,0,0,21,3,21
+zrou_cbs732,Z. rouxii CBS 732,host,Zygosaccharomyces rouxii,4956,fungi,48,0,3,1,48,28,3,45,1,1,0,40,3,8
+ltet_y64009,L. tetrasporus NRRL Y-64009,host,Lipomyces tetrasporus,54092,fungi,5,0,4,0,5,5,4,1,0,0,0,4,4,0

@@ -431,3 +431,35 @@ mammals) with the host table and the yeast-path census; the heatmaps, the taxono
 trees, the ortholog scatter and the clade figure are Figures S1 to S4 under three
 Supplementary Notes, set in one column. No transfer was run; every transfer statement in
 the document is a plan or an expectation.
+
+## 2026.12.10 - Unique genomes across the host species (FASTA first, then GFF)
+
+Owner's question: how many unique FASTA + GFF genomes exist across all industrial
+strains, counting FASTA first and GFF second, so the size of an annotation effort is
+known.
+
+`scripts/11_unique_genome_census.py` reads NCBI's GenBank and RefSeq assembly summary
+tables (one row per current assembly; both files stored with sha256 under
+`$DATA_ROOT/data/organism_similarity/assembly_summary/2026-12-11/`, records in
+`results/unique_genome_census.json`). A unique genome is one BioSample. An assembly is
+annotated when its GenBank row or its RefSeq copy names an annotation. Scope: the 22
+microbial anchor and host species of the organism table.
+
+| Set | Species | Assemblies | Unique genomes | + GFF | No GFF | Chromosome level | Chromosome level, no GFF |
+|---|---|---|---|---|---|---|---|
+| All hosts | 22 | 448,986 | 445,366 | 407,610 | 37,756 | 12,978 | 3,288 |
+| Without *E. coli* | 21 | 6,602 | 6,447 | 4,393 | 2,054 | 1,921 | 674 |
+| Eukaryotic hosts | 12 | 2,259 | 2,107 | 368 | 1,739 | 781 | 627 |
+
+Per species: `results/unique_genome_census.csv`. 589 of the 627 chromosome-level
+eukaryotic genomes with no annotation are *S. cerevisiae*.
+
+Correction to the 2026.12.10 anchor-map entry above: the count-only rule of script 10
+undercounts annotated bacterial assemblies, because many annotations sit on the RefSeq
+copy. Joining the copies finds 19,467 more annotated *E. coli* assemblies and 107 more
+for *P. putida*. The host table in the document now comes from script 11; script 10
+feeds only the bacterial path table, whose annotated columns are labeled lower bounds.
+
+Not measured: annotation quality, and whether the 405 extra *E. coli* assemblies in the
+later tables are one day of deposits. The proposal to annotate the 627 genomes is a
+proposal; nothing was annotated.

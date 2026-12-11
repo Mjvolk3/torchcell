@@ -281,9 +281,51 @@ def main() -> None:
         m(f"{stem}Fasta", f"{sub['assemblies_fasta'].sum():,}")
         m(f"{stem}Gff", f"{sub['assemblies_gff'].sum():,}")
         m(f"{stem}ChrGff", f"{sub['assemblies_chromosome_gff'].sum():,}")
-    hosts_only = hc[hc["role"] == "host"]
-    m("hostNoChrGff", f"{int((hosts_only['assemblies_chromosome_gff'] == 0).sum())}")
-    m("hostFewGff", f"{int((hosts_only['assemblies_gff'] < 10).sum())}")
+    # unique genomes per host species (11_unique_genome_census.py)
+    uq = pd.read_csv(osp.join(RES, "unique_genome_census.csv"))
+    uqj = json.load(open(osp.join(RES, "unique_genome_census.json")))
+    m("uqDate", uqj["files"][0]["retrieved_at"][:10])
+    uq_cols = {
+        "Asm": "assemblies",
+        "Gen": "genomes",
+        "Gff": "genomes_gff",
+        "NoGff": "genomes_no_gff",
+        "Chr": "genomes_chromosome",
+        "ChrGff": "genomes_chromosome_gff",
+        "ChrNoGff": "genomes_chromosome_no_gff",
+        "Named": "named_strains",
+        "Unflagged": "genomes_unflagged",
+    }
+    bacteria = uq["ncbi_group"] == "bacteria"
+    ecoli = uq["key"] == "ecoli_mg1655"
+    uq_sets = {
+        "uqAll": uq,
+        "uqNoEc": uq[~ecoli],
+        "uqEuk": uq[~bacteria],
+        "uqBac": uq[bacteria & ~ecoli],
+        "uqEc": uq[ecoli],
+        "uqScer": uq[uq["key"] == "scer_s288c"],
+        "uqPk": uq[uq["key"] == "pkud_sd108"],
+        "uqPput": uq[uq["key"] == "pput_kt2440"],
+        "uqKpha": uq[uq["key"] == "kpha_gs115"],
+    }
+    for stem, sub in uq_sets.items():
+        m(f"{stem}Spp", f"{len(sub)}")
+        for suffix, col in uq_cols.items():
+            m(f"{stem}{suffix}", f"{int(sub[col].sum()):,}")
+    for stem in ("uqEuk", "uqBac", "uqEc", "uqNoEc"):
+        sub = uq_sets[stem]
+        m(
+            f"{stem}GffPct",
+            pct(100 * sub["genomes_gff"].sum() / sub["genomes"].sum(), 0),
+        )
+    euk = uq_sets["uqEuk"]
+    m("uqEukNoChrGff", f"{int((euk['genomes_chromosome_gff'] == 0).sum())}")
+    m("uqEukFewGff", f"{int((euk['genomes_gff'] < 10).sum())}")
+    uq_check = uqj["count_check_vs_script_10"]
+    m("uqEcFastaDiff", f"{uq_check['ecoli_mg1655']['fasta']:,}")
+    m("uqEcGffDiff", f"{uq_check['ecoli_mg1655']['gff']:,}")
+    m("uqPputGffDiff", f"{uq_check['pput_kt2440']['gff']:,}")
     for key, stem in anchor_stem.items():
         r = hc[hc["key"] == key].iloc[0]
         m(f"hc{stem}Fasta", f"{r['assemblies_fasta']:,}")
@@ -478,12 +520,55 @@ def main() -> None:
             )
         fh.write("\\bottomrule\n\\end{tabular}\n\\end{table*}\n")
 
-    # host census table (one column wide)
+    # unique-genome host table (one column wide) and its full version for the SI
     role_label = {
         "established": "established",
         "emerging": "emerging",
         "cabbi": "CABBI",
     }
+    groups = hc.set_index("key")["groups"]
+    full_cols = [
+        "assemblies",
+        "genomes",
+        "genomes_unflagged",
+        "genomes_gff",
+        "genomes_no_gff",
+        "genomes_chromosome",
+        "genomes_chromosome_gff",
+        "genomes_chromosome_no_gff",
+        "named_strains",
+        "named_strains_gff",
+    ]
+    main_cols = [
+        "genomes",
+        "genomes_gff",
+        "genomes_chromosome",
+        "genomes_chromosome_no_gff",
+    ]
+
+    def host_rows(columns: list[str], with_group: bool) -> str:
+        out = []
+        for role in ("anchor", "host"):
+            sub = uq[uq["role"] == role]
+            if role == "host":
+                sub = sub.sort_values("genomes", ascending=False)
+                out.append("\\midrule\n")
+            for _, r in sub.iterrows():
+                genus, epithet = r["species"].split()[:2]
+                grp = "anchor"
+                if role == "host":
+                    grp = next(
+                        role_label[g]
+                        for g in groups[r["key"]].split(";")
+                        if g in role_label
+                    )
+                cells = " & ".join(f"{int(r[c]):,}" for c in columns)
+                lead = rf"\org{{{genus[0]}. {epithet}}}"
+                if with_group:
+                    lead += f" & {grp}"
+                out.append(f"{lead} & {cells} \\\\\n")
+        return "".join(out)
+
     with open(osp.join(DOC, "tables", "hosts.tex"), "w") as fh:
         fh.write(HEADER)
         fh.write(
@@ -491,33 +576,49 @@ def main() -> None:
             # page that also holds a spanning float overfills the column
             "\\par\\medskip\\noindent\\begin{minipage}{\\columnwidth}\\centering"
             "\\footnotesize\n"
-            "\\captionof{table}[]{Public genome assemblies per host species. "
-            f"NCBI GenBank, {macros['hostCensusDate']}. \\emph{{+ GFF}}: with a gene "
-            "annotation. \\emph{Chr.}: chromosome level. "
-            "(\\texttt{10\\_host\\_genome\\_census.py}; "
-            "\\texttt{results/host\\_genome\\_census.csv}).}\n"
+            "\\captionof{table}[]{Unique public genomes per host species. NCBI GenBank "
+            f"and RefSeq, {macros['uqDate']}. \\emph{{Genomes}}: distinct BioSamples "
+            "with an assembly. \\emph{+ GFF}: with a gene annotation. \\emph{Chr.}: "
+            "chromosome level. \\emph{Chr., no GFF}: chromosome level with no "
+            "annotation. Anchors above the rule "
+            "(\\texttt{11\\_unique\\_genome\\_census.py}; "
+            "\\texttt{results/unique\\_genome\\_census.csv}).}\n"
             "\\label{tab:hosts}\n"
-            "\\begin{tabular}{@{}l l r r r@{}}\n\\toprule\n"
-            "Species & Group & FASTA & + GFF & Chr.\\ + GFF \\\\\n\\midrule\n"
+            "\\begin{tabular}{@{}l r r r r@{}}\n\\toprule\n"
+            "Species & Genomes & + GFF & Chr. & Chr., no GFF \\\\\n\\midrule\n"
         )
-        for role in ("anchor", "host"):
-            sub = hc[hc["role"] == role]
-            if role == "host":
-                sub = sub.sort_values("assemblies_fasta", ascending=False)
-                fh.write("\\midrule\n")
-            for _, r in sub.iterrows():
-                genus, epithet = r["species"].split()[:2]
-                grp = "anchor"
-                if role == "host":
-                    grp = next(
-                        role_label[g] for g in r["groups"].split(";") if g in role_label
-                    )
-                fh.write(
-                    rf"\org{{{genus[0]}. {epithet}}} & {grp} & "
-                    f"{r['assemblies_fasta']:,} & {r['assemblies_gff']:,} & "
-                    f"{r['assemblies_chromosome_gff']:,} \\\\\n"
-                )
+        fh.write(host_rows(main_cols, with_group=False))
         fh.write("\\bottomrule\n\\end{tabular}\n\\end{minipage}\\par\\medskip\n")
+    with open(osp.join(DOC, "tables", "hosts_full.tex"), "w") as fh:
+        fh.write(HEADER)
+        fh.write(
+            "\\begin{table*}\\centering\\footnotesize\n"
+            "\\caption[]{Assemblies (\\emph{Asm.}), unique genomes and named strains per host "
+            "species. "
+            f"NCBI GenBank and RefSeq assembly summary tables, {macros['uqDate']}. "
+            "\\emph{Genomes}: distinct BioSamples. \\emph{Unflagged}: genomes with an "
+            "assembly that NCBI does not flag for a sequence problem. \\emph{Named}: "
+            "distinct strain or isolate names within the species "
+            "(\\texttt{11\\_unique\\_genome\\_census.py}; "
+            "\\texttt{results/unique\\_genome\\_census.csv}).}\n"
+            "\\label{tab:hostsfull}\n"
+            "\\setlength{\\tabcolsep}{3pt}\n"
+            "\\begin{tabular}{@{}l r r r r r r r r r r@{}}\n\\toprule\n"
+            "Species & Asm. & Genomes & Unflagged & + GFF & No GFF & "
+            "Chr. & Chr.\\ + GFF & Chr., no GFF & Named & Named + GFF "
+            "\\\\\n\\midrule\n"
+        )
+        fh.write(host_rows(full_cols, with_group=False))
+        totals = [
+            ("All host species", uq),
+            ("Without \\org{E. coli}", uq[~ecoli]),
+            ("Eukaryotic hosts", uq[~bacteria]),
+        ]
+        fh.write("\\midrule\n")
+        for label, sub in totals:
+            cells = " & ".join(f"{int(sub[c].sum()):,}" for c in full_cols)
+            fh.write(f"{label} ({len(sub)}) & {cells} \\\\\n")
+        fh.write("\\bottomrule\n\\end{tabular}\n\\end{table*}\n")
     # bacterial anchor path table
     with open(osp.join(DOC, "tables", "bacterial_path.tex"), "w") as fh:
         fh.write(HEADER)
@@ -525,8 +626,9 @@ def main() -> None:
             "\\begin{table*}\\centering\\footnotesize\n"
             "\\caption[]{Public genome assemblies at each node of the NCBI lineages of "
             "\\org{E. coli} and \\org{P. putida}, up to their common ancestor. "
-            f"NCBI GenBank, {macros['hostCensusDate']}, count-only queries; species are "
-            "not counted because the assembly reports were not downloaded "
+            f"NCBI GenBank, {macros['hostCensusDate']}, count-only queries. An "
+            "annotation held only on the RefSeq copy is not counted, so the annotated "
+            "columns are lower bounds. Species are not counted "
             "(\\texttt{10\\_host\\_genome\\_census.py}; "
             "\\texttt{results/bacterial\\_path\\_census.csv}).}\n"
             "\\label{tab:bacpath}\n"

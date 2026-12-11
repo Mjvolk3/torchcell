@@ -1,7 +1,7 @@
 %% notes-tex/database/044-organism-similarity/sections/results.tex
 %% [[experiments.044-organism-similarity]]
 %% https://github.com/Mjvolk3/torchcell/tree/main/notes-tex/database/044-organism-similarity/sections/results.tex
-%% SOURCE: experiments/044-organism-similarity/scripts/07_figures.py (panels), 08_notes_tex_numbers.py (every number), 09_genome_census.py and 10_host_genome_census.py (census)
+%% SOURCE: experiments/044-organism-similarity/scripts/07_figures.py (panels), 08_notes_tex_numbers.py (every number), 09_genome_census.py, 10_host_genome_census.py and 11_unique_genome_census.py (census)
 
 \section{Results\secstatus{todo}}\label{sec:results}
 
@@ -85,16 +85,30 @@ and at the subphylum. The same organisms are compared on gene content and enzyme
 repertoire in Supplementary Note~1, and the clade structure of the isolates is
 described in Supplementary Note~2.
 
-\subsection{Thousands of strain genomes surround the anchors\secstatus{todo}}
+\subsection{Bacterial host genomes are annotated, and yeast host genomes mostly are not\secstatus{todo}}
 
-The genomes that could be captured around a host are the public assemblies of its
-species (Table~\ref{tab:hosts}). The \anchorSpp{} anchor species have \anchorFasta{}
-assemblies at NCBI, of which \hcEcoliFasta{} are \org{E. coli}. \org{S. cerevisiae} has
-\hcScerFasta{}, \org{P. putida} \hcPputFasta{}, and \org{P. kudriavzevii} \hcPkFasta{}.
-The \hostSpp{} other microbial host species have \hostFasta{} assemblies together,
-\hostGff{} of them annotated. Coverage is uneven. \hostFewGff{} of the \hostSpp{} host
-species have fewer than 10 annotated assemblies, and \hostNoChrGff{} have no annotated
-assembly at chromosome level.
+The genomes that could be captured around a host are the public genomes of its species.
+One strain is often assembled more than once, so we counted distinct BioSamples, the
+NCBI record of the sequenced isolate, in place of assemblies (Table~\ref{tab:hosts}).
+The \uqAllSpp{} anchor and host species have \uqAllAsm{} assemblies of \uqAllGen{}
+distinct genomes. \org{E. coli} accounts for \uqEcGen{} of them. The other \uqNoEcSpp{}
+species have \uqNoEcGen{} genomes, and \uqNoEcGff{} of those have a gene annotation.
+
+Annotation divides the hosts by domain. The \uqBacSpp{} bacterial hosts other than
+\org{E. coli} have \uqBacGen{} genomes, and \uqBacGffPct\% are annotated. The \uqEukSpp{}
+eukaryotic hosts have \uqEukGen{} genomes, and \uqEukGff{} are annotated, which is
+\uqEukGffPct\%. \org{S. cerevisiae} holds \uqScerGen{} of the eukaryotic genomes with
+\uqScerGff{} annotated, and \org{K. phaffii} has \uqKphaGen{} with \uqKphaGff{}.
+\uqEukFewGff{} of the \uqEukSpp{} eukaryotic host species have fewer than 10 annotated
+genomes, and \uqEukNoChrGff{} have no annotated genome at chromosome level.
+
+Assembly quality limits the eukaryotic hosts less than annotation does. \uqEukChr{} of
+their genomes are at chromosome level and \uqEukChrNoGff{} of those have no annotation,
+\uqScerChrNoGff{} of them \org{S. cerevisiae}. Annotating these \uqEukChrNoGff{} genomes
+would raise the annotated chromosome-level set of the eukaryotic hosts from
+\uqEukChrGff{} to \uqEukChr{}. This is a proposal. No genome was annotated here.
+Supplementary Table~\ref{tab:hostsfull} gives every count per species, with the number
+of distinct strain names.
 
 \input{tables/hosts}
 

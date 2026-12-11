@@ -1,0 +1,3592 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-sadhu2016",
+  "schema_change_records": [
+    "2026-12-11-sadhu2016-diploid-mosaic-growth-pair-and-blocks.json"
+  ],
+  "base_commit": "d78d6b5a17e956b97cddec323a4a0dd1fe0fba0b",
+  "main_commit": "d78d6b5a17e956b97cddec323a4a0dd1fe0fba0b",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "01b3b9bb-95f5-46f7-9e8f-421ee44b58ed"
+  ],
+  "written_at": "2026-12-11T15:46:13+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "other_changes": [
+    "binding ExperimentType changed; gains DiploidMosaicGrowthExperiment",
+    "binding ExperimentReferenceType changed; gains DiploidMosaicGrowthExperimentReference",
+    "binding EXPERIMENT_TYPE_MAP changed; gains DiploidMosaicGrowthExperiment, diploid_mosaic_growth",
+    "binding EXPERIMENT_REFERENCE_TYPE_MAP changed; gains DiploidMosaicGrowthExperimentReference, diploid_mosaic_growth"
+  ],
+  "symbols": [
+    {
+      "symbol": "DiploidMosaicBlock",
+      "kind": "class",
+      "definition_sha256": "75d91d5cacb7c09496ceb48acc6182ebe9073ed35db5f43b20b033a1f10e7557",
+      "present": true,
+      "family": [
+        "DiploidMosaicBlock"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "HaplotypeBlock",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.4581,
+            "fields": 0.728,
+            "names": 0.2559,
+            "bases": 0.0,
+            "doc": 0.5574
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicBlock|HaplotypeBlock|same|chromosome",
+              "category": "same",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|HaplotypeBlock|same|start",
+              "category": "same",
+              "name": "start",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|HaplotypeBlock|same|end",
+              "category": "same",
+              "name": "end",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|HaplotypeBlock|only_new|parent_2_copies",
+              "category": "only_new",
+              "name": "parent_2_copies",
+              "new": "Literal[0, 1, 2]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|HaplotypeBlock|same|posterior",
+              "category": "same",
+              "name": "posterior",
+              "new": "float = 1.0",
+              "neighbor": "float = 1.0",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|HaplotypeBlock|same|n_markers",
+              "category": "same",
+              "name": "n_markers",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|HaplotypeBlock|only_neighbor|parent",
+              "category": "only_neighbor",
+              "name": "parent",
+              "new": "",
+              "neighbor": "Literal[1, 2]",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BindingPeak",
+          "origin": "#1455",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1309,
+            "fields": 0.3397,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0478
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicBlock|BindingPeak@#1455|same|chromosome",
+              "category": "same",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|BindingPeak@#1455|same|start",
+              "category": "same",
+              "name": "start",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|BindingPeak@#1455|same|end",
+              "category": "same",
+              "name": "end",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|BindingPeak@#1455|only_new|parent_2_copies",
+              "category": "only_new",
+              "name": "parent_2_copies",
+              "new": "Literal[0, 1, 2]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|BindingPeak@#1455|only_new|posterior",
+              "category": "only_new",
+              "name": "posterior",
+              "new": "float = 1.0",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|BindingPeak@#1455|only_new|n_markers",
+              "category": "only_new",
+              "name": "n_markers",
+              "new": "int",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|BindingPeak@#1455|only_neighbor|score",
+              "category": "only_neighbor",
+              "name": "score",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "the release's score column for this location, verbatim; None when the release prints none"
+            },
+            {
+              "id": "DiploidMosaicBlock|BindingPeak@#1455|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check",
+              "neighbor": "_check_peak",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GenomicSpan",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1245,
+            "fields": 0.3381,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0247
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicBlock|GenomicSpan|same|chromosome",
+              "category": "same",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|GenomicSpan|same|start",
+              "category": "same",
+              "name": "start",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|GenomicSpan|same|end",
+              "category": "same",
+              "name": "end",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|GenomicSpan|only_new|parent_2_copies",
+              "category": "only_new",
+              "name": "parent_2_copies",
+              "new": "Literal[0, 1, 2]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|GenomicSpan|only_new|posterior",
+              "category": "only_new",
+              "name": "posterior",
+              "new": "float = 1.0",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|GenomicSpan|only_new|n_markers",
+              "category": "only_new",
+              "name": "n_markers",
+              "new": "int",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|GenomicSpan|only_neighbor|assembly",
+              "category": "only_neighbor",
+              "name": "assembly",
+              "new": "",
+              "neighbor": "AssemblySet",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|GenomicSpan|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check",
+              "neighbor": "_check_span",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ReleasedLocus",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1151,
+            "fields": 0.2917,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0519
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicBlock|ReleasedLocus|same|chromosome",
+              "category": "same",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|ReleasedLocus|same|start",
+              "category": "same",
+              "name": "start",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|ReleasedLocus|different|end",
+              "category": "different",
+              "name": "end",
+              "new": "int",
+              "neighbor": "int | None = None",
+              "note": "the upper coordinate of an interval, verbatim; None for a point locus, where the release prints one coordinate"
+            },
+            {
+              "id": "DiploidMosaicBlock|ReleasedLocus|only_new|parent_2_copies",
+              "category": "only_new",
+              "name": "parent_2_copies",
+              "new": "Literal[0, 1, 2]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|ReleasedLocus|only_new|posterior",
+              "category": "only_new",
+              "name": "posterior",
+              "new": "float = 1.0",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|ReleasedLocus|only_new|n_markers",
+              "category": "only_new",
+              "name": "n_markers",
+              "new": "int",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|ReleasedLocus|only_neighbor|strand",
+              "category": "only_neighbor",
+              "name": "strand",
+              "new": "",
+              "neighbor": "Literal['+', '-'] | None = None",
+              "note": "the strand the release prints; None when it prints none"
+            },
+            {
+              "id": "DiploidMosaicBlock|ReleasedLocus|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check",
+              "neighbor": "_check_locus",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SpanPart",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.095,
+            "fields": 0.2632,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0117
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicBlock|SpanPart|only_new|chromosome",
+              "category": "only_new",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|SpanPart|same|start",
+              "category": "same",
+              "name": "start",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|SpanPart|same|end",
+              "category": "same",
+              "name": "end",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|SpanPart|only_new|parent_2_copies",
+              "category": "only_new",
+              "name": "parent_2_copies",
+              "new": "Literal[0, 1, 2]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|SpanPart|only_new|posterior",
+              "category": "only_new",
+              "name": "posterior",
+              "new": "float = 1.0",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|SpanPart|only_new|n_markers",
+              "category": "only_new",
+              "name": "n_markers",
+              "new": "int",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|SpanPart|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check",
+              "neighbor": "_check_part",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantGenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0497,
+            "fields": 0.0404,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.142
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicBlock|SegregantGenotype|only_new|chromosome",
+              "category": "only_new",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|SegregantGenotype|only_new|start",
+              "category": "only_new",
+              "name": "start",
+              "new": "int",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|SegregantGenotype|only_new|end",
+              "category": "only_new",
+              "name": "end",
+              "new": "int",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|SegregantGenotype|only_new|parent_2_copies",
+              "category": "only_new",
+              "name": "parent_2_copies",
+              "new": "Literal[0, 1, 2]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|SegregantGenotype|only_new|posterior",
+              "category": "only_new",
+              "name": "posterior",
+              "new": "float = 1.0",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|SegregantGenotype|only_new|n_markers",
+              "category": "only_new",
+              "name": "n_markers",
+              "new": "int",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|SegregantGenotype|only_neighbor|cross",
+              "category": "only_neighbor",
+              "name": "cross",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|SegregantGenotype|only_neighbor|segregant_id",
+              "category": "only_neighbor",
+              "name": "segregant_id",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|SegregantGenotype|only_neighbor|parent_1",
+              "category": "only_neighbor",
+              "name": "parent_1",
+              "new": "",
+              "neighbor": "SegregantParent",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|SegregantGenotype|only_neighbor|parent_2",
+              "category": "only_neighbor",
+              "name": "parent_2",
+              "new": "",
+              "neighbor": "SegregantParent",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|SegregantGenotype|only_neighbor|blocks",
+              "category": "only_neighbor",
+              "name": "blocks",
+              "new": "",
+              "neighbor": "list[HaplotypeBlock]",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|SegregantGenotype|only_neighbor|call_method",
+              "category": "only_neighbor",
+              "name": "call_method",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|SegregantGenotype|only_neighbor|marker_matrix_sha256",
+              "category": "only_neighbor",
+              "name": "marker_matrix_sha256",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|SegregantGenotype|only_neighbor|site_conflict_blocks",
+              "category": "only_neighbor",
+              "name": "site_conflict_blocks",
+              "new": "",
+              "neighbor": "list[HaplotypeBlock] = list()",
+              "note": "One-marker blocks for the markers of a coordinate at which the release lists two or more markers and calls them to DIFFERENT parents in t..."
+            },
+            {
+              "id": "DiploidMosaicBlock|SegregantGenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check",
+              "neighbor": "_check_site_conflicts, _check_blocks",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "TranscriptIsoformCall",
+          "origin": "#1515",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0368,
+            "fields": 0.0828,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0312
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicBlock|TranscriptIsoformCall@#1515|same|chromosome",
+              "category": "same",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|TranscriptIsoformCall@#1515|only_new|start",
+              "category": "only_new",
+              "name": "start",
+              "new": "int",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|TranscriptIsoformCall@#1515|only_new|end",
+              "category": "only_new",
+              "name": "end",
+              "new": "int",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|TranscriptIsoformCall@#1515|only_new|parent_2_copies",
+              "category": "only_new",
+              "name": "parent_2_copies",
+              "new": "Literal[0, 1, 2]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|TranscriptIsoformCall@#1515|only_new|posterior",
+              "category": "only_new",
+              "name": "posterior",
+              "new": "float = 1.0",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|TranscriptIsoformCall@#1515|only_new|n_markers",
+              "category": "only_new",
+              "name": "n_markers",
+              "new": "int",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicBlock|TranscriptIsoformCall@#1515|only_neighbor|strand",
+              "category": "only_neighbor",
+              "name": "strand",
+              "new": "",
+              "neighbor": "Literal['+', '-']",
+              "note": "the strand the release prints"
+            },
+            {
+              "id": "DiploidMosaicBlock|TranscriptIsoformCall@#1515|only_neighbor|five_prime_end",
+              "category": "only_neighbor",
+              "name": "five_prime_end",
+              "new": "",
+              "neighbor": "int",
+              "note": "the 5' end (cap site) coordinate, the release's column verbatim"
+            },
+            {
+              "id": "DiploidMosaicBlock|TranscriptIsoformCall@#1515|only_neighbor|three_prime_end",
+              "category": "only_neighbor",
+              "name": "three_prime_end",
+              "new": "",
+              "neighbor": "int",
+              "note": "the 3' end (polyadenylation site) coordinate, the release's column verbatim"
+            },
+            {
+              "id": "DiploidMosaicBlock|TranscriptIsoformCall@#1515|only_neighbor|read_count",
+              "category": "only_neighbor",
+              "name": "read_count",
+              "new": "",
+              "neighbor": "int",
+              "note": "sequencing reads supporting the isoform in this record's sample"
+            },
+            {
+              "id": "DiploidMosaicBlock|TranscriptIsoformCall@#1515|only_neighbor|annotation_class",
+              "category": "only_neighbor",
+              "name": "annotation_class",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the source's annotation class of the isoform, verbatim (e.g. 'Covering one intact ORF'); None when the release prints an empty field"
+            },
+            {
+              "id": "DiploidMosaicBlock|TranscriptIsoformCall@#1515|only_neighbor|annotated_feature",
+              "category": "only_neighbor",
+              "name": "annotated_feature",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the feature name the source assigns the isoform, verbatim (an ORF or transcript name, or the release's own 'NA'); None when the release p..."
+            },
+            {
+              "id": "DiploidMosaicBlock|TranscriptIsoformCall@#1515|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check",
+              "neighbor": "_check_call",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "DiploidMosaicBlock",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "A diploid line's marker run has three states (0, 1 or 2 copies of parent 2), including a heterozygous one; HaplotypeBlock.parent is Literal[1, 2], the single parent a haploid segregant carries, so it cannot state heterozygosity. Widening or reinterpreting that served field would change its meaning for every haploid consumer, so a sibling block with a copy-number state is the correct shape.",
+        "difference_rows": [
+          "DiploidMosaicBlock|HaplotypeBlock|only_new|parent_2_copies",
+          "DiploidMosaicBlock|HaplotypeBlock|only_neighbor|parent"
+        ],
+        "also_read": [
+          "Zygosity",
+          "GenomeZygosity",
+          "NaturalIsolateDescriptor",
+          "EukaryoticStrainBackground",
+          "PerturbedSegregantGenotype"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "DirectedBreak",
+      "kind": "class",
+      "definition_sha256": "11a8327efe3bf1fe6c259637f4f3aa1b84321d5f3acab65a07f9bd22cc834697",
+      "present": true,
+      "family": [
+        "DirectedBreak"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "HaplotypeBlock",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0702,
+            "fields": 0.1595,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0575
+          },
+          "rows": [
+            {
+              "id": "DirectedBreak|HaplotypeBlock|same|chromosome",
+              "category": "same",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|HaplotypeBlock|only_new|position",
+              "category": "only_new",
+              "name": "position",
+              "new": "int",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|HaplotypeBlock|only_new|cut_parent",
+              "category": "only_new",
+              "name": "cut_parent",
+              "new": "Literal[1, 2]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|HaplotypeBlock|only_neighbor|start",
+              "category": "only_neighbor",
+              "name": "start",
+              "new": "",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|HaplotypeBlock|only_neighbor|end",
+              "category": "only_neighbor",
+              "name": "end",
+              "new": "",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|HaplotypeBlock|only_neighbor|parent",
+              "category": "only_neighbor",
+              "name": "parent",
+              "new": "",
+              "neighbor": "Literal[1, 2]",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|HaplotypeBlock|only_neighbor|posterior",
+              "category": "only_neighbor",
+              "name": "posterior",
+              "new": "",
+              "neighbor": "float = 1.0",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|HaplotypeBlock|only_neighbor|n_markers",
+              "category": "only_neighbor",
+              "name": "n_markers",
+              "new": "",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|HaplotypeBlock|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_positive",
+              "neighbor": "_check",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ReleasedLocus",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0629,
+            "fields": 0.1367,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0602
+          },
+          "rows": [
+            {
+              "id": "DirectedBreak|ReleasedLocus|same|chromosome",
+              "category": "same",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|ReleasedLocus|only_new|position",
+              "category": "only_new",
+              "name": "position",
+              "new": "int",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|ReleasedLocus|only_new|cut_parent",
+              "category": "only_new",
+              "name": "cut_parent",
+              "new": "Literal[1, 2]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|ReleasedLocus|only_neighbor|start",
+              "category": "only_neighbor",
+              "name": "start",
+              "new": "",
+              "neighbor": "int",
+              "note": "the release's coordinate verbatim: the position of a point locus, or the lower coordinate of an interval"
+            },
+            {
+              "id": "DirectedBreak|ReleasedLocus|only_neighbor|end",
+              "category": "only_neighbor",
+              "name": "end",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "the upper coordinate of an interval, verbatim; None for a point locus, where the release prints one coordinate"
+            },
+            {
+              "id": "DirectedBreak|ReleasedLocus|only_neighbor|strand",
+              "category": "only_neighbor",
+              "name": "strand",
+              "new": "",
+              "neighbor": "Literal['+', '-'] | None = None",
+              "note": "the strand the release prints; None when it prints none"
+            },
+            {
+              "id": "DirectedBreak|ReleasedLocus|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_positive",
+              "neighbor": "_check_locus",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BindingPeak",
+          "origin": "#1455",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0591,
+            "fields": 0.1396,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0409
+          },
+          "rows": [
+            {
+              "id": "DirectedBreak|BindingPeak@#1455|same|chromosome",
+              "category": "same",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|BindingPeak@#1455|only_new|position",
+              "category": "only_new",
+              "name": "position",
+              "new": "int",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|BindingPeak@#1455|only_new|cut_parent",
+              "category": "only_new",
+              "name": "cut_parent",
+              "new": "Literal[1, 2]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|BindingPeak@#1455|only_neighbor|start",
+              "category": "only_neighbor",
+              "name": "start",
+              "new": "",
+              "neighbor": "int",
+              "note": "0-based start, the BED column verbatim"
+            },
+            {
+              "id": "DirectedBreak|BindingPeak@#1455|only_neighbor|end",
+              "category": "only_neighbor",
+              "name": "end",
+              "new": "",
+              "neighbor": "int",
+              "note": "end-exclusive end, the BED column verbatim"
+            },
+            {
+              "id": "DirectedBreak|BindingPeak@#1455|only_neighbor|score",
+              "category": "only_neighbor",
+              "name": "score",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "the release's score column for this location, verbatim; None when the release prints none"
+            },
+            {
+              "id": "DirectedBreak|BindingPeak@#1455|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_positive",
+              "neighbor": "_check_peak",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ChromosomeCopyChange",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0562,
+            "fields": 0.1379,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0317
+          },
+          "rows": [
+            {
+              "id": "DirectedBreak|ChromosomeCopyChange|different|chromosome",
+              "category": "different",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "int",
+              "note": "chromosome number, 1 to 16"
+            },
+            {
+              "id": "DirectedBreak|ChromosomeCopyChange|only_new|position",
+              "category": "only_new",
+              "name": "position",
+              "new": "int",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|ChromosomeCopyChange|only_new|cut_parent",
+              "category": "only_new",
+              "name": "cut_parent",
+              "new": "Literal[1, 2]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|ChromosomeCopyChange|only_neighbor|change",
+              "category": "only_neighbor",
+              "name": "change",
+              "new": "",
+              "neighbor": "int",
+              "note": "signed copies gained (+) or lost (-) relative to the basal ploidy"
+            },
+            {
+              "id": "DirectedBreak|ChromosomeCopyChange|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_positive",
+              "neighbor": "_nonzero",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GenomicSpan",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.055,
+            "fields": 0.1386,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.026
+          },
+          "rows": [
+            {
+              "id": "DirectedBreak|GenomicSpan|same|chromosome",
+              "category": "same",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|GenomicSpan|only_new|position",
+              "category": "only_new",
+              "name": "position",
+              "new": "int",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|GenomicSpan|only_new|cut_parent",
+              "category": "only_new",
+              "name": "cut_parent",
+              "new": "Literal[1, 2]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|GenomicSpan|only_neighbor|start",
+              "category": "only_neighbor",
+              "name": "start",
+              "new": "",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|GenomicSpan|only_neighbor|end",
+              "category": "only_neighbor",
+              "name": "end",
+              "new": "",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|GenomicSpan|only_neighbor|assembly",
+              "category": "only_neighbor",
+              "name": "assembly",
+              "new": "",
+              "neighbor": "AssemblySet",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|GenomicSpan|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_positive",
+              "neighbor": "_check_span",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "TranscriptIsoformCall",
+          "origin": "#1515",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0357,
+            "fields": 0.075,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0378
+          },
+          "rows": [
+            {
+              "id": "DirectedBreak|TranscriptIsoformCall@#1515|same|chromosome",
+              "category": "same",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|TranscriptIsoformCall@#1515|only_new|position",
+              "category": "only_new",
+              "name": "position",
+              "new": "int",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|TranscriptIsoformCall@#1515|only_new|cut_parent",
+              "category": "only_new",
+              "name": "cut_parent",
+              "new": "Literal[1, 2]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|TranscriptIsoformCall@#1515|only_neighbor|strand",
+              "category": "only_neighbor",
+              "name": "strand",
+              "new": "",
+              "neighbor": "Literal['+', '-']",
+              "note": "the strand the release prints"
+            },
+            {
+              "id": "DirectedBreak|TranscriptIsoformCall@#1515|only_neighbor|five_prime_end",
+              "category": "only_neighbor",
+              "name": "five_prime_end",
+              "new": "",
+              "neighbor": "int",
+              "note": "the 5' end (cap site) coordinate, the release's column verbatim"
+            },
+            {
+              "id": "DirectedBreak|TranscriptIsoformCall@#1515|only_neighbor|three_prime_end",
+              "category": "only_neighbor",
+              "name": "three_prime_end",
+              "new": "",
+              "neighbor": "int",
+              "note": "the 3' end (polyadenylation site) coordinate, the release's column verbatim"
+            },
+            {
+              "id": "DirectedBreak|TranscriptIsoformCall@#1515|only_neighbor|read_count",
+              "category": "only_neighbor",
+              "name": "read_count",
+              "new": "",
+              "neighbor": "int",
+              "note": "sequencing reads supporting the isoform in this record's sample"
+            },
+            {
+              "id": "DirectedBreak|TranscriptIsoformCall@#1515|only_neighbor|annotation_class",
+              "category": "only_neighbor",
+              "name": "annotation_class",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the source's annotation class of the isoform, verbatim (e.g. 'Covering one intact ORF'); None when the release prints an empty field"
+            },
+            {
+              "id": "DirectedBreak|TranscriptIsoformCall@#1515|only_neighbor|annotated_feature",
+              "category": "only_neighbor",
+              "name": "annotated_feature",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the feature name the source assigns the isoform, verbatim (an ORF or transcript name, or the release's own 'NA'); None when the release p..."
+            },
+            {
+              "id": "DirectedBreak|TranscriptIsoformCall@#1515|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_positive",
+              "neighbor": "_check_call",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantGenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0316,
+            "fields": 0.0278,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0874
+          },
+          "rows": [
+            {
+              "id": "DirectedBreak|SegregantGenotype|only_new|chromosome",
+              "category": "only_new",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|SegregantGenotype|only_new|position",
+              "category": "only_new",
+              "name": "position",
+              "new": "int",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|SegregantGenotype|only_new|cut_parent",
+              "category": "only_new",
+              "name": "cut_parent",
+              "new": "Literal[1, 2]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|SegregantGenotype|only_neighbor|cross",
+              "category": "only_neighbor",
+              "name": "cross",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|SegregantGenotype|only_neighbor|segregant_id",
+              "category": "only_neighbor",
+              "name": "segregant_id",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|SegregantGenotype|only_neighbor|parent_1",
+              "category": "only_neighbor",
+              "name": "parent_1",
+              "new": "",
+              "neighbor": "SegregantParent",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|SegregantGenotype|only_neighbor|parent_2",
+              "category": "only_neighbor",
+              "name": "parent_2",
+              "new": "",
+              "neighbor": "SegregantParent",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|SegregantGenotype|only_neighbor|blocks",
+              "category": "only_neighbor",
+              "name": "blocks",
+              "new": "",
+              "neighbor": "list[HaplotypeBlock]",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|SegregantGenotype|only_neighbor|call_method",
+              "category": "only_neighbor",
+              "name": "call_method",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|SegregantGenotype|only_neighbor|marker_matrix_sha256",
+              "category": "only_neighbor",
+              "name": "marker_matrix_sha256",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DirectedBreak|SegregantGenotype|only_neighbor|site_conflict_blocks",
+              "category": "only_neighbor",
+              "name": "site_conflict_blocks",
+              "new": "",
+              "neighbor": "list[HaplotypeBlock] = list()",
+              "note": "One-marker blocks for the markers of a coordinate at which the release lists two or more markers and calls them to DIFFERENT parents in t..."
+            },
+            {
+              "id": "DirectedBreak|SegregantGenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_positive",
+              "neighbor": "_check_site_conflicts, _check_blocks",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "DirectedBreak",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "It states a designed, allele-specific double-strand break at a point coordinate on one homolog of a heterozygous diploid (which parent's allele is cut). No existing class carries that fact: the locus and span classes have no cut-parent and carry interval, assembly or strand semantics, and CrisprConstruct states the guide and effector of gene-keyed perturbations, not a cut site between markers.",
+        "difference_rows": [
+          "DirectedBreak|ReleasedLocus|only_new|cut_parent",
+          "DirectedBreak|ReleasedLocus|only_new|position",
+          "DirectedBreak|HaplotypeBlock|only_new|cut_parent",
+          "DirectedBreak|GenomicSpan|only_new|cut_parent",
+          "DirectedBreak|GenomicSpan|only_neighbor|assembly"
+        ],
+        "also_read": [
+          "CrisprConstruct",
+          "CrisprDeletionPerturbation",
+          "HeterozygousDeletionPerturbation"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "DiploidMosaicGenotype",
+      "kind": "class",
+      "definition_sha256": "b30481b02c4bc584123c0d0b60617d08c7be14baaa818c2c010ccc7c12eabb69",
+      "present": true,
+      "family": [
+        "DiploidMosaicGenotype"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "SegregantGenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.2907,
+            "fields": 0.5064,
+            "names": 0.1847,
+            "bases": 0.0,
+            "doc": 0.269
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGenotype|SegregantGenotype|same|cross",
+              "category": "same",
+              "name": "cross",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantGenotype|only_new|line_id",
+              "category": "only_new",
+              "name": "line_id",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantGenotype|same|parent_1",
+              "category": "same",
+              "name": "parent_1",
+              "new": "SegregantParent",
+              "neighbor": "SegregantParent",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantGenotype|same|parent_2",
+              "category": "same",
+              "name": "parent_2",
+              "new": "SegregantParent",
+              "neighbor": "SegregantParent",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantGenotype|only_new|hybrid_background",
+              "category": "only_new",
+              "name": "hybrid_background",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantGenotype|different|blocks",
+              "category": "different",
+              "name": "blocks",
+              "new": "list[DiploidMosaicBlock]",
+              "neighbor": "list[HaplotypeBlock]",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantGenotype|same|call_method",
+              "category": "same",
+              "name": "call_method",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantGenotype|same|marker_matrix_sha256",
+              "category": "same",
+              "name": "marker_matrix_sha256",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantGenotype|only_new|directed_break",
+              "category": "only_new",
+              "name": "directed_break",
+              "new": "DirectedBreak | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantGenotype|only_neighbor|segregant_id",
+              "category": "only_neighbor",
+              "name": "segregant_id",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantGenotype|only_neighbor|site_conflict_blocks",
+              "category": "only_neighbor",
+              "name": "site_conflict_blocks",
+              "new": "",
+              "neighbor": "list[HaplotypeBlock] = list()",
+              "note": "One-marker blocks for the markers of a coordinate at which the release lists two or more markers and calls them to DIFFERENT parents in t..."
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantGenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_blocks",
+              "neighbor": "_check_site_conflicts, _check_blocks",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PerturbedSegregantGenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0758,
+            "fields": 0.0264,
+            "names": 0.14,
+            "bases": 0.0,
+            "doc": 0.1263
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGenotype|PerturbedSegregantGenotype|only_new|cross",
+              "category": "only_new",
+              "name": "cross",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|PerturbedSegregantGenotype|only_new|line_id",
+              "category": "only_new",
+              "name": "line_id",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|PerturbedSegregantGenotype|only_new|parent_1",
+              "category": "only_new",
+              "name": "parent_1",
+              "new": "SegregantParent",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|PerturbedSegregantGenotype|only_new|parent_2",
+              "category": "only_new",
+              "name": "parent_2",
+              "new": "SegregantParent",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|PerturbedSegregantGenotype|only_new|hybrid_background",
+              "category": "only_new",
+              "name": "hybrid_background",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|PerturbedSegregantGenotype|only_new|blocks",
+              "category": "only_new",
+              "name": "blocks",
+              "new": "list[DiploidMosaicBlock]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|PerturbedSegregantGenotype|only_new|call_method",
+              "category": "only_new",
+              "name": "call_method",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|PerturbedSegregantGenotype|only_new|marker_matrix_sha256",
+              "category": "only_new",
+              "name": "marker_matrix_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|PerturbedSegregantGenotype|only_new|directed_break",
+              "category": "only_new",
+              "name": "directed_break",
+              "new": "DirectedBreak | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|PerturbedSegregantGenotype|only_neighbor|background",
+              "category": "only_neighbor",
+              "name": "background",
+              "new": "",
+              "neighbor": "SegregantGenotype",
+              "note": "the haplotype mosaic of the strain the perturbation was put into"
+            },
+            {
+              "id": "DiploidMosaicGenotype|PerturbedSegregantGenotype|only_neighbor|background_role",
+              "category": "only_neighbor",
+              "name": "background_role",
+              "new": "",
+              "neighbor": "Literal['segregant', 'parent_1', 'parent_2']",
+              "note": "whether the background is a meiotic segregant or one of the cross's two parents carried as a control"
+            },
+            {
+              "id": "DiploidMosaicGenotype|PerturbedSegregantGenotype|only_neighbor|perturbations",
+              "category": "only_neighbor",
+              "name": "perturbations",
+              "new": "",
+              "neighbor": "list[GenePerturbationType]",
+              "note": "the designed gene-keyed perturbations on that background"
+            },
+            {
+              "id": "DiploidMosaicGenotype|PerturbedSegregantGenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_blocks",
+              "neighbor": "_sort_perturbations, _parent_role_is_one_parent",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "Genotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0662,
+            "fields": 0.0,
+            "names": 0.2386,
+            "bases": 0.0,
+            "doc": 0.0262
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGenotype|Genotype|only_new|cross",
+              "category": "only_new",
+              "name": "cross",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|Genotype|only_new|line_id",
+              "category": "only_new",
+              "name": "line_id",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|Genotype|only_new|parent_1",
+              "category": "only_new",
+              "name": "parent_1",
+              "new": "SegregantParent",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|Genotype|only_new|parent_2",
+              "category": "only_new",
+              "name": "parent_2",
+              "new": "SegregantParent",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|Genotype|only_new|hybrid_background",
+              "category": "only_new",
+              "name": "hybrid_background",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|Genotype|only_new|blocks",
+              "category": "only_new",
+              "name": "blocks",
+              "new": "list[DiploidMosaicBlock]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|Genotype|only_new|call_method",
+              "category": "only_new",
+              "name": "call_method",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|Genotype|only_new|marker_matrix_sha256",
+              "category": "only_new",
+              "name": "marker_matrix_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|Genotype|only_new|directed_break",
+              "category": "only_new",
+              "name": "directed_break",
+              "new": "DirectedBreak | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|Genotype|only_neighbor|perturbations",
+              "category": "only_neighbor",
+              "name": "perturbations",
+              "new": "",
+              "neighbor": "list[GenePerturbationType]",
+              "note": "Gene perturbation"
+            },
+            {
+              "id": "DiploidMosaicGenotype|Genotype|only_neighbor|natural_isolate",
+              "category": "only_neighbor",
+              "name": "natural_isolate",
+              "new": "",
+              "neighbor": "NaturalIsolateDescriptor | None = None",
+              "note": "the natural isolate's genome-wide annotation (ploidy, zygosity, aneuploidy, manipulation); None for a genotype that is not a natural isolate"
+            },
+            {
+              "id": "DiploidMosaicGenotype|Genotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_blocks",
+              "neighbor": "_one_isolate, sort_perturbations",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantParent",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0434,
+            "fields": 0.0351,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.1245
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGenotype|SegregantParent|only_new|cross",
+              "category": "only_new",
+              "name": "cross",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantParent|only_new|line_id",
+              "category": "only_new",
+              "name": "line_id",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantParent|only_new|parent_1",
+              "category": "only_new",
+              "name": "parent_1",
+              "new": "SegregantParent",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantParent|only_new|parent_2",
+              "category": "only_new",
+              "name": "parent_2",
+              "new": "SegregantParent",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantParent|only_new|hybrid_background",
+              "category": "only_new",
+              "name": "hybrid_background",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantParent|only_new|blocks",
+              "category": "only_new",
+              "name": "blocks",
+              "new": "list[DiploidMosaicBlock]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantParent|only_new|call_method",
+              "category": "only_new",
+              "name": "call_method",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantParent|only_new|marker_matrix_sha256",
+              "category": "only_new",
+              "name": "marker_matrix_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantParent|only_new|directed_break",
+              "category": "only_new",
+              "name": "directed_break",
+              "new": "DirectedBreak | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantParent|only_neighbor|name",
+              "category": "only_neighbor",
+              "name": "name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantParent|only_neighbor|peter_strain_id",
+              "category": "only_neighbor",
+              "name": "peter_strain_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantParent|only_neighbor|assembly_ref",
+              "category": "only_neighbor",
+              "name": "assembly_ref",
+              "new": "",
+              "neighbor": "ArtifactRef",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantParent|only_neighbor|engineered_background",
+              "category": "only_neighbor",
+              "name": "engineered_background",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|SegregantParent|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_blocks",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "HaplotypeBlock",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0314,
+            "fields": 0.0213,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0959
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGenotype|HaplotypeBlock|only_new|cross",
+              "category": "only_new",
+              "name": "cross",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|HaplotypeBlock|only_new|line_id",
+              "category": "only_new",
+              "name": "line_id",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|HaplotypeBlock|only_new|parent_1",
+              "category": "only_new",
+              "name": "parent_1",
+              "new": "SegregantParent",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|HaplotypeBlock|only_new|parent_2",
+              "category": "only_new",
+              "name": "parent_2",
+              "new": "SegregantParent",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|HaplotypeBlock|only_new|hybrid_background",
+              "category": "only_new",
+              "name": "hybrid_background",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|HaplotypeBlock|only_new|blocks",
+              "category": "only_new",
+              "name": "blocks",
+              "new": "list[DiploidMosaicBlock]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|HaplotypeBlock|only_new|call_method",
+              "category": "only_new",
+              "name": "call_method",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|HaplotypeBlock|only_new|marker_matrix_sha256",
+              "category": "only_new",
+              "name": "marker_matrix_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|HaplotypeBlock|only_new|directed_break",
+              "category": "only_new",
+              "name": "directed_break",
+              "new": "DirectedBreak | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|HaplotypeBlock|only_neighbor|chromosome",
+              "category": "only_neighbor",
+              "name": "chromosome",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|HaplotypeBlock|only_neighbor|start",
+              "category": "only_neighbor",
+              "name": "start",
+              "new": "",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|HaplotypeBlock|only_neighbor|end",
+              "category": "only_neighbor",
+              "name": "end",
+              "new": "",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|HaplotypeBlock|only_neighbor|parent",
+              "category": "only_neighbor",
+              "name": "parent",
+              "new": "",
+              "neighbor": "Literal[1, 2]",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|HaplotypeBlock|only_neighbor|posterior",
+              "category": "only_neighbor",
+              "name": "posterior",
+              "new": "",
+              "neighbor": "float = 1.0",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|HaplotypeBlock|only_neighbor|n_markers",
+              "category": "only_neighbor",
+              "name": "n_markers",
+              "new": "",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|HaplotypeBlock|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_blocks",
+              "neighbor": "_check",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ConstructPlacement",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0281,
+            "fields": 0.0396,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0572
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGenotype|ConstructPlacement|only_new|cross",
+              "category": "only_new",
+              "name": "cross",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|ConstructPlacement|only_new|line_id",
+              "category": "only_new",
+              "name": "line_id",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|ConstructPlacement|only_new|parent_1",
+              "category": "only_new",
+              "name": "parent_1",
+              "new": "SegregantParent",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|ConstructPlacement|only_new|parent_2",
+              "category": "only_new",
+              "name": "parent_2",
+              "new": "SegregantParent",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|ConstructPlacement|only_new|hybrid_background",
+              "category": "only_new",
+              "name": "hybrid_background",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|ConstructPlacement|only_new|blocks",
+              "category": "only_new",
+              "name": "blocks",
+              "new": "list[DiploidMosaicBlock]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|ConstructPlacement|only_new|call_method",
+              "category": "only_new",
+              "name": "call_method",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|ConstructPlacement|only_new|marker_matrix_sha256",
+              "category": "only_new",
+              "name": "marker_matrix_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|ConstructPlacement|only_new|directed_break",
+              "category": "only_new",
+              "name": "directed_break",
+              "new": "DirectedBreak | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|ConstructPlacement|only_neighbor|provenance_gaps",
+              "category": "only_neighbor",
+              "name": "provenance_gaps",
+              "new": "",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "DiploidMosaicGenotype|ConstructPlacement|only_neighbor|contig_sha256",
+              "category": "only_neighbor",
+              "name": "contig_sha256",
+              "new": "",
+              "neighbor": "str",
+              "note": "sha256 of the construct contig"
+            },
+            {
+              "id": "DiploidMosaicGenotype|ConstructPlacement|only_neighbor|contig_ref",
+              "category": "only_neighbor",
+              "name": "contig_ref",
+              "new": "",
+              "neighbor": "ArtifactRef",
+              "note": "the sha256-pinned bytes, so a stored record verifies itself"
+            },
+            {
+              "id": "DiploidMosaicGenotype|ConstructPlacement|only_neighbor|feature_key",
+              "category": "only_neighbor",
+              "name": "feature_key",
+              "new": "",
+              "neighbor": "FeatureKey",
+              "note": "the feature within the contig: label, SO id, 1-based span"
+            },
+            {
+              "id": "DiploidMosaicGenotype|ConstructPlacement|only_neighbor|host_placement",
+              "category": "only_neighbor",
+              "name": "host_placement",
+              "new": "",
+              "neighbor": "HostPlacement | None = None",
+              "note": "set for a chromosomal integration, None for an episomal replicon"
+            },
+            {
+              "id": "DiploidMosaicGenotype|ConstructPlacement|only_neighbor|variants",
+              "category": "only_neighbor",
+              "name": "variants",
+              "new": "",
+              "neighbor": "list[ConstructVariantCall] = list()",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|ConstructPlacement|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ModelStrict",
+              "neighbor": "HashableProvenanceGapMixin",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|ConstructPlacement|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_blocks",
+              "neighbor": "_check_placement",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "NucleosomePositionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0274,
+            "fields": 0.0144,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0893
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|only_new|cross",
+              "category": "only_new",
+              "name": "cross",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|only_new|line_id",
+              "category": "only_new",
+              "name": "line_id",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|only_new|parent_1",
+              "category": "only_new",
+              "name": "parent_1",
+              "new": "SegregantParent",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|only_new|parent_2",
+              "category": "only_new",
+              "name": "parent_2",
+              "new": "SegregantParent",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|only_new|hybrid_background",
+              "category": "only_new",
+              "name": "hybrid_background",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|only_new|blocks",
+              "category": "only_new",
+              "name": "blocks",
+              "new": "list[DiploidMosaicBlock]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|only_new|call_method",
+              "category": "only_new",
+              "name": "call_method",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|only_new|marker_matrix_sha256",
+              "category": "only_new",
+              "name": "marker_matrix_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|only_new|directed_break",
+              "category": "only_new",
+              "name": "directed_break",
+              "new": "DirectedBreak | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|only_neighbor|provenance_gaps",
+              "category": "only_neighbor",
+              "name": "provenance_gaps",
+              "new": "",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|only_neighbor|graph_level",
+              "category": "only_neighbor",
+              "name": "graph_level",
+              "new": "",
+              "neighbor": "str = 'global'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|only_neighbor|label_name",
+              "category": "only_neighbor",
+              "name": "label_name",
+              "new": "",
+              "neighbor": "str = 'nucleosomes'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|only_neighbor|label_statistic_name",
+              "category": "only_neighbor",
+              "name": "label_statistic_name",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|only_neighbor|map_kind",
+              "category": "only_neighbor",
+              "name": "map_kind",
+              "new": "",
+              "neighbor": "NucleosomeMapKind",
+              "note": "which selection of called centers this map is"
+            },
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|only_neighbor|genome_build",
+              "category": "only_neighbor",
+              "name": "genome_build",
+              "new": "",
+              "neighbor": "ReleasedGenomeBuild",
+              "note": "the genome build the source names for its coordinates and the convention they count in"
+            },
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|only_neighbor|nucleosomes",
+              "category": "only_neighbor",
+              "name": "nucleosomes",
+              "new": "",
+              "neighbor": "list[NucleosomeCall] | None",
+              "note": "the called nucleosome centers of this map, in release order; None only with a ProvenanceGap(field='nucleosomes')"
+            },
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|only_neighbor|call_ref",
+              "category": "only_neighbor",
+              "name": "call_ref",
+              "new": "",
+              "neighbor": "ArtifactRef | None = None",
+              "note": "the sha256-pinned released table the calls are read from; None exactly when nucleosomes is None"
+            },
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|only_neighbor|n_samples",
+              "category": "only_neighbor",
+              "name": "n_samples",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "independent mapping experiments whose cleavage data were combined into the map"
+            },
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ModelStrict",
+              "neighbor": "Phenotype, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGenotype|NucleosomePositionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_blocks",
+              "neighbor": "_check_map",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "DiploidMosaicGenotype",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "The strain is a diploid derived mitotically from a hybrid, with three-state blocks, a hybrid background and an optional designed break; SegregantGenotype is defined as the haplotype mosaic of one haploid meiotic segregant whose blocks each name one parent. Putting diploid blocks in SegregantGenotype.blocks would change that served field's meaning, so a sibling that reuses SegregantParent, call_method and marker_matrix_sha256 is correct.",
+        "difference_rows": [
+          "DiploidMosaicGenotype|SegregantGenotype|different|blocks",
+          "DiploidMosaicGenotype|SegregantGenotype|only_new|hybrid_background",
+          "DiploidMosaicGenotype|SegregantGenotype|only_new|directed_break",
+          "DiploidMosaicGenotype|SegregantGenotype|only_new|line_id",
+          "DiploidMosaicGenotype|SegregantGenotype|only_neighbor|segregant_id"
+        ],
+        "also_read": [
+          "PerturbedSegregantGenotype",
+          "Genotype",
+          "SegregantParent",
+          "HaplotypeBlock",
+          "NaturalIsolateDescriptor",
+          "EukaryoticStrainBackground"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "DiploidMosaicGrowthExperimentReference",
+      "kind": "class",
+      "definition_sha256": "1a845356f8e98a6199ff16103a3bb38f9cc3f07e1536f2bc4ce5791ef3d11b00",
+      "present": true,
+      "family": [
+        "ExperimentReference"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "SegregantGrowthExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5112,
+            "fields": 0.5,
+            "names": 0.2108,
+            "bases": 1.0,
+            "doc": 0.534
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantGrowthExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "str = 'segregant_growth'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantGrowthExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantGrowthExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantGrowthExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantGrowthExperimentReference|same|phenotype_reference",
+              "category": "same",
+              "name": "phenotype_reference",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "EnvironmentResponsePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "EnvironmentResponseExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4205,
+            "fields": 0.5,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.3821
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|EnvironmentResponseExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "str = 'environment_response'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|EnvironmentResponseExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|EnvironmentResponseExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|EnvironmentResponseExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|EnvironmentResponseExperimentReference|same|phenotype_reference",
+              "category": "same",
+              "name": "phenotype_reference",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "EnvironmentResponsePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantPerturbationExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4191,
+            "fields": 0.5,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.3764
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantPerturbationExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "str = 'segregant_perturbation'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantPerturbationExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantPerturbationExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantPerturbationExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantPerturbationExperimentReference|same|phenotype_reference",
+              "category": "same",
+              "name": "phenotype_reference",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "EnvironmentResponsePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledGrowthSelectionReporterExperimentReference",
+          "origin": "#1458",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3441,
+            "fields": 0.2228,
+            "names": 0.1375,
+            "bases": 1.0,
+            "doc": 0.327
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|PooledGrowthSelectionReporterExperimentReference@#1458|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "str = 'pooled_growth_selection_reporter'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|PooledGrowthSelectionReporterExperimentReference@#1458|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|PooledGrowthSelectionReporterExperimentReference@#1458|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|PooledGrowthSelectionReporterExperimentReference@#1458|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|PooledGrowthSelectionReporterExperimentReference@#1458|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "PooledGrowthSelectionReporterPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MetaboliteExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.333,
+            "fields": 0.2228,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.4202
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|MetaboliteExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "str = 'metabolite'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|MetaboliteExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|MetaboliteExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|MetaboliteExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|MetaboliteExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "MetabolitePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinAbundanceExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3267,
+            "fields": 0.2267,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.3895
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|ProteinAbundanceExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "str = 'protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|ProteinAbundanceExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|ProteinAbundanceExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|ProteinAbundanceExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|ProteinAbundanceExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "ProteinAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinNoiseExperimentReference",
+          "origin": "#1388",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3216,
+            "fields": 0.2228,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.3744
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|ProteinNoiseExperimentReference@#1388|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "str = 'protein_noise'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|ProteinNoiseExperimentReference@#1388|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|ProteinNoiseExperimentReference@#1388|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|ProteinNoiseExperimentReference@#1388|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|ProteinNoiseExperimentReference@#1388|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "ProteinNoisePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinLocalizationExperimentReference",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2943,
+            "fields": 0.2228,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2651
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|ProteinLocalizationExperimentReference@#1471|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "str = 'protein_localization'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|ProteinLocalizationExperimentReference@#1471|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|ProteinLocalizationExperimentReference@#1471|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|ProteinLocalizationExperimentReference@#1471|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|ProteinLocalizationExperimentReference@#1471|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "ProteinLocalizationPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantGrowthExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0961,
+            "fields": 0.0,
+            "names": 0.2108,
+            "bases": 0.0,
+            "doc": 0.1734
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantGrowthExperiment|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantGrowthExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantGrowthExperiment|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantGrowthExperiment|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantGrowthExperiment|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantGrowthExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'segregant_growth'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantGrowthExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantGrowthExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantGrowthExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "EnvironmentResponsePhenotype",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|SegregantGrowthExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledGrowthSelectionReporterExperiment",
+          "origin": "#1458",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0654,
+            "fields": 0.0,
+            "names": 0.1375,
+            "bases": 0.0,
+            "doc": 0.124
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'pooled_growth_selection_reporter'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "PooledGrowthSelectionReporterPhenotype",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "DiploidMosaicGrowthExperimentReference",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Follows DiploidMosaicGrowthExperiment: the schema keys each experiment_type to its own reference class in EXPERIMENT_REFERENCE_TYPE_MAP, and reusing SegregantGrowthExperimentReference would label a diploid line's reference 'segregant_growth'. Its fields are otherwise identical to that class, the same convention SegregantPerturbationExperimentReference follows.",
+        "difference_rows": [
+          "DiploidMosaicGrowthExperimentReference|SegregantGrowthExperiment|only_new|experiment_reference_type",
+          "DiploidMosaicGrowthExperimentReference|SegregantGrowthExperiment|bases|bases",
+          "DiploidMosaicGrowthExperimentReference|MetaboliteExperimentReference|different|phenotype_reference"
+        ],
+        "also_read": [
+          "ExperimentReference",
+          "StrainEnvironmentResponseExperimentReference",
+          "SegregantPerturbationExperimentReference"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "DiploidMosaicGrowthExperiment",
+      "kind": "class",
+      "definition_sha256": "8ffa79cc5a5fb627eba767519ca21f0d49778ea9247cb05f1b6afc6ccb29e775",
+      "present": true,
+      "family": [
+        "Experiment"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "SegregantGrowthExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5652,
+            "fields": 0.8062,
+            "names": 0.2108,
+            "bases": 1.0,
+            "doc": 0.3213
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantGrowthExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "str = 'segregant_growth'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantGrowthExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantGrowthExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "DiploidMosaicGenotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantGrowthExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantGrowthExperiment|same|phenotype",
+              "category": "same",
+              "name": "phenotype",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "EnvironmentResponsePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantPerturbationExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4456,
+            "fields": 0.7938,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0712
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantPerturbationExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "str = 'segregant_perturbation'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantPerturbationExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantPerturbationExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "DiploidMosaicGenotype",
+              "neighbor": "PerturbedSegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantPerturbationExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantPerturbationExperiment|same|phenotype",
+              "category": "same",
+              "name": "phenotype",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "EnvironmentResponsePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "EnvironmentResponseExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4384,
+            "fields": 0.824,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperiment|EnvironmentResponseExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "str = 'environment_response'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|EnvironmentResponseExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|EnvironmentResponseExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "DiploidMosaicGenotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|EnvironmentResponseExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|EnvironmentResponseExperiment|same|phenotype",
+              "category": "same",
+              "name": "phenotype",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "EnvironmentResponsePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledGrowthSelectionReporterExperiment",
+          "origin": "#1458",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.438,
+            "fields": 0.6857,
+            "names": 0.1375,
+            "bases": 1.0,
+            "doc": 0.0544
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperiment|PooledGrowthSelectionReporterExperiment@#1458|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "str = 'pooled_growth_selection_reporter'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|PooledGrowthSelectionReporterExperiment@#1458|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|PooledGrowthSelectionReporterExperiment@#1458|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "DiploidMosaicGenotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|PooledGrowthSelectionReporterExperiment@#1458|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|PooledGrowthSelectionReporterExperiment@#1458|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "PooledGrowthSelectionReporterPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4248,
+            "fields": 0.6791,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1483
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "str = 'segregant_expression'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantExpressionExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "DiploidMosaicGenotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "SingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantProteinAbundanceExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4106,
+            "fields": 0.6791,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0916
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantProteinAbundanceExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "str = 'segregant_protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantProteinAbundanceExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantProteinAbundanceExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "DiploidMosaicGenotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantProteinAbundanceExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantProteinAbundanceExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "ProteinAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantPhosphopeptideAbundanceExperiment",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4091,
+            "fields": 0.6773,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.088
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "str = 'segregant_phosphopeptide_abundance'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "DiploidMosaicGenotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "PhosphopeptideAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantMolecularTraitResidualExperiment",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4066,
+            "fields": 0.6773,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0782
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantMolecularTraitResidualExperiment@#1303|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "str = 'segregant_molecular_trait_residual'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantMolecularTraitResidualExperiment@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantMolecularTraitResidualExperiment@#1303|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "DiploidMosaicGenotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantMolecularTraitResidualExperiment@#1303|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantMolecularTraitResidualExperiment@#1303|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "MolecularTraitResidualPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantGrowthExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0691,
+            "fields": 0.0,
+            "names": 0.2108,
+            "bases": 0.0,
+            "doc": 0.0658
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantGrowthExperimentReference|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantGrowthExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantGrowthExperimentReference|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "DiploidMosaicGenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantGrowthExperimentReference|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantGrowthExperimentReference|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantGrowthExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'segregant_growth'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantGrowthExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantGrowthExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantGrowthExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "EnvironmentResponsePhenotype",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|SegregantGrowthExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledGrowthSelectionReporterExperimentReference",
+          "origin": "#1458",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0497,
+            "fields": 0.0,
+            "names": 0.1375,
+            "bases": 0.0,
+            "doc": 0.0612
+          },
+          "rows": [
+            {
+              "id": "DiploidMosaicGrowthExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'diploid_mosaic_growth'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "DiploidMosaicGenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "EnvironmentResponsePhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'pooled_growth_selection_reporter'",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "PooledGrowthSelectionReporterPhenotype",
+              "note": ""
+            },
+            {
+              "id": "DiploidMosaicGrowthExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "DiploidMosaicGrowthExperiment",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Follows DiploidMosaicGenotype: pydantic serializes by declared type, so the experiment narrows genotype to the diploid mosaic exactly as SegregantGrowthExperiment and SegregantPerturbationExperiment narrow it to their genotype siblings. The phenotype leaf (EnvironmentResponsePhenotype) and environment are reused unchanged, so no measurement is duplicated.",
+        "difference_rows": [
+          "DiploidMosaicGrowthExperiment|SegregantGrowthExperiment|different|genotype",
+          "DiploidMosaicGrowthExperiment|SegregantPerturbationExperiment|different|genotype",
+          "DiploidMosaicGrowthExperiment|EnvironmentResponseExperiment|different|genotype"
+        ],
+        "also_read": [
+          "Experiment",
+          "StrainEnvironmentResponseExperiment",
+          "EnvironmentResponsePhenotype"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

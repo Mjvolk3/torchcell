@@ -1,0 +1,89 @@
+{
+  "citation_key": "jervisMachineLearningDesigned2019a",
+  "table": "bacteria",
+  "row_name": "Jervis 2019",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Combinatorial design', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "blocked",
+      "reason": "assembly_set: DH10B has no assembly set (genomes-tier deposit PR first)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": "provision"
+    },
+    {
+      "gate": "G3",
+      "outcome": "unmeasured",
+      "reason": "the manifests in ('library',) list nothing under si/ or data/",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "gap",
+      "reason": "no Phenotype subclass 'limonene titer' in schema.py; 1 compound(s) unresolved: limonene",
+      "evidence": [],
+      "issue": 1621,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "absent_provisionable",
+    "hosts": [
+      {
+        "name": "DH10B",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "isolate_name": null,
+        "annotated": null,
+        "written_as": null,
+        "edits_on_reference": null,
+        "panel_member": null
+      }
+    ]
+  },
+  "g3": null,
+  "g4_key": {
+    "doi": "10.1021/acssynbio.8b00398",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "limonene titer",
+    "class_exists": false,
+    "unresolved_compounds": [
+      "limonene"
+    ],
+    "proposed_class": "JervisLimoneneTiter"
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-10",
+  "torchcell_commit": "084adec282d7736f2ff85c320e5debb3b61a38da"
+}

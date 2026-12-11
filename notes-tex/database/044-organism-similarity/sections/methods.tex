@@ -58,6 +58,40 @@ assemblies than the count-only query of \hostCensusDate{}. The cause of that dif
 was not checked. The sentences from Chao et al.\ are
 asserted verbatim against the mirrored preprint.
 
+\subsection{Repository census\secstatus{todo}}
+
+Five repositories were queried for every host species on \rpDate{}, and each response
+was stored with its sha256 (\texttt{12\_repository\_census.py}). Read runs came from the
+ENA Portal API, with one \texttt{read\_run} query per species taxon that selects library
+strategy WGS and library source GENOMIC. The search endpoint can end a long response
+early without an error. Every response was therefore checked against the count endpoint,
+and a query with more than 50,000 runs was split by year of first publication. A read
+sample is one BioSample. The depth of a read sample is the summed base count of its runs
+divided by the median genome size of the species' GenBank assemblies. A deep sample has
+at least \rpMinDepth{}-fold depth. A read-only sample has no assembly in the NCBI tables
+of the unique-genome census. Potential genomes are the unique NCBI genomes plus the deep
+read-only samples.
+
+Records of the Genome Sequence Archive were counted from its search page, restricted to
+records deposited at NGDC and matched on the species name. Genome Warehouse assemblies
+were counted from its directory listings of fungi, bacteria, and protists. JGI MycoCosm
+portals were counted from its public fungal catalog. AllTheBacteria assemblies were
+counted from the species calls of release 0.2, which uses GTDB species names. A GTDB
+species was matched when its genus and epithet equal the NCBI name after any GTDB suffix
+is removed.
+
+\subsection{Cost of sequencing\secstatus{todo}}
+
+Each price is a list price read on the provider's page on \csAccessed{} and stored with
+the line it was read from (\texttt{13\_resequencing\_cost.py}; Supplementary
+Table~\ref{tab:prices}). The short-read price is SeqCenter's 1 Gbp package, and the
+long-read price is Plasmidsaurus's bacterial genome for bacteria and its yeast genome for
+every other species. Each provider's 5\% volume discount was applied to every sample.
+The reagent floor is the library cost of Baym et al.\ plus \csFloorDepth{}-fold
+sequencing of the species' median genome size at the per-gigabase price of a NovaSeq X
+25B flow cell at one university core. It excludes labor, instruments, DNA extraction,
+and analysis.
+
 \subsection{Limitations\secstatus{todo}}
 
 \begin{itemize}
@@ -73,8 +107,19 @@ asserted verbatim against the mirrored preprint.
   global alignment that charges every gap column, and species AAI from local alignments
   of reciprocal best hits. The isolate proteomes were not run through the species
   pipeline.
-\item \textbf{Census sources.} Only NCBI is counted. Ensembl Fungi, JGI, and
-  annotations released with individual papers are not.
+\item \textbf{Census sources.} The yeast-path and bacterial-path censuses count only
+  NCBI. Ensembl Fungi, JGI GOLD and IMG, and annotations released with individual papers
+  are not counted anywhere.
+\item \textbf{A read sample is not a strain.} Pools, evolved populations, and repeated
+  sequencing of one strain are counted as samples, so potential genomes are an upper
+  bound.
+\item \textbf{Repository matching.} The Genome Sequence Archive is matched on free text,
+  and its records were not joined to BioSamples. GTDB splits some NCBI species, so
+  AllTheBacteria counts for those species are low.
+\item \textbf{Built strains.} Strains constructed for screens and never sequenced are
+  not counted.
+\item \textbf{Prices.} Each price is one provider's list price on one day. No published
+  cost was found for a past population-sequencing project.
 \item \textbf{Census topology.} The common-ancestor clade is bounded with the NCBI
   taxonomy and is not resolved against a phylogeny.
 \item \textbf{Host census scope.} The host table covers the \uqAllSpp{} microbial

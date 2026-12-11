@@ -463,3 +463,49 @@ feeds only the bacterial path table, whose annotated columns are labeled lower b
 Not measured: annotation quality, and whether the 405 extra *E. coli* assemblies in the
 later tables are one day of deposits. The proposal to annotate the 627 genomes is a
 proposal; nothing was annotated.
+
+## 2026.12.11 - Repository census (reads, GSA, GWH, MycoCosm, AllTheBacteria) and sequencing cost
+
+Scripts: `experiments/044-organism-similarity/scripts/12_repository_census.py` (run with `--retrieve` on 2026-12-11; every downloaded file is recorded with its sha256 in `results/repository_census_files.json`) and `13_resequencing_cost.py`. Outputs: `results/repository_census.{json,csv}`, `results/resequencing_cost.{json,csv}`. Tables 3, 4 and S4 of the notes-tex document are generated from them by `08_notes_tex_numbers.py`.
+
+Definitions. A read sample is one BioSample with a whole-genome sequencing run of genomic DNA in the European Nucleotide Archive (ENA), which mirrors SRA and DRA. Depth is summed bases over the median GenBank genome size of the species, and a deep sample has at least 30-fold depth. A read-only sample has no assembly at NCBI. Potential genomes are the unique NCBI genomes plus the deep read-only samples, an upper bound on distinct strains, because a read sample can be a pool, a population or a second run of a counted strain.
+
+Measured, 22 host species:
+
+| Set | NCBI genomes | Read samples | Deep, read only | Potential |
+|---|---|---|---|---|
+| S. cerevisiae | 1,634 | 116,177 | 79,329 | 80,963 |
+| P. kudriavzevii | 62 | 610 | 591 | 653 |
+| E. coli | 438,919 | 505,678 | 157,838 | 596,757 |
+| B. subtilis | 1,846 | 4,046 | 3,250 | 5,096 |
+| All host species | 445,366 | 631,688 | 244,842 | 690,208 |
+| Without E. coli | 6,447 | 126,010 | 87,004 | 93,451 |
+| Eukaryotic hosts | 2,107 | 118,348 | 81,241 | 83,348 |
+
+- Only 1,125 of the 116,177 S. cerevisiae read samples have an NCBI assembly; for E. coli it is 335,281 of 505,678.
+- The largest S. cerevisiae study among the deep read-only samples is PRJEB27160 with 9,195 samples.
+- Other repositories for the 22 species: GSA 11,289 records of category Genome (free-text match on the species name), Genome Warehouse 2,351 assemblies, JGI MycoCosm 50 portals, AllTheBacteria 313,602 high-quality assemblies. JGI GOLD was downloaded and not parsed, so it is not counted.
+- ENA retrieval: the search endpoint truncates long responses without an error, so each query of more than 50,000 runs is split by year of first publication and every part is checked against the count endpoint. The count endpoint itself moved between calls (133,183, then 133,202 for S. cerevisiae), so the unsplit total is recorded and not enforced.
+
+Cost of sequencing the record again, prices read on 2026-12-11 with the quoted line stored per price:
+
+| Set | Count | Genomes | Short read, list | Reagent floor |
+|---|---|---|---|---|
+| S. cerevisiae | assembled | 1,634 | $163,400 | $16,174 |
+| S. cerevisiae | potential | 80,963 | $8.10M | $0.80M |
+| Without E. coli | potential | 93,451 | $9.35M | $0.91M |
+| All host species | potential | 690,208 | $69.0M | $6.18M |
+
+List is SeqCenter 1 Gbp at $100 per sample. The reagent floor is an $8 library (Baym et al. 2015) plus 50-fold sequencing at $3.20 per gigabase (TxGen NovaSeq X 25B), with no labor, extraction or analysis.
+
+Not counted: strains that were built and never sequenced (the double and triple mutants of genetic interaction screens). Their genomes are known by design and they are in no repository.
+
+Document changes: Perspective title, abstract and introduction that follow the argument (goal, limit case, where the data is, where transfer can work, cost); new Results subsections in `sections/repositories.tex`; Methods subsections Repository census and Cost of sequencing; vocabulary entries for persistent entity, contingent observation, read sample, read-only sample, deep read sample and potential genome. The definitions of persistent entity and contingent observation are a draft reading of Fig. 1 and wait for the owner.
+
+Argument figure: `notes/assets/drawio/data-map-argument.gen.py` writes `data-map-argument.drawio`, a five-panel strip with no data. The captioned review page is `notes-tex/database/044-organism-similarity/review/fig-data-map-argument.pdf`. It is not in the document until approved.
+
+Open for the owner:
+
+- Widening the host list to cover 90, 95 or 99% of the strain economy. A literature pass (agent estimate, shares rough, not from a committed script) puts S. cerevisiae, S. pastorianus and C. glutamicum at about 90% by product value, adds A. niger, E. coli, Penicillium rubens, Acremonium chrysogenum and Bacillus thuringiensis for about 95%, and needs about 21 species for 99%. S. pastorianus, A. niger and the filamentous producers are not in the current 22. Adopting a tier needs a sourced, committed script and reruns of scripts 10 to 13.
+- Whether to parse JGI GOLD.
+- A count of designed strains from the torchcell database as a separate class.

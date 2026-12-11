@@ -113,7 +113,8 @@ for a clade of this size were not downloaded.
 
 Table~\ref{tab:vocab} defines the terms used in the text, figures, and tables.
 Table~\ref{tab:hostsfull} gives the assembly, unique-genome and named-strain counts of
-every host species. Table~\ref{tab:organisms} lists the organisms and
+every host species. Table~\ref{tab:prices} gives the prices behind the sequencing
+costs. Table~\ref{tab:organisms} lists the organisms and
 Table~\ref{tab:headline} the headline numbers.
 
 \begin{table*}\centering\footnotesize
@@ -134,6 +135,10 @@ Chromosome level & NCBI assembly level Chromosome or Complete Genome
 Common-ancestor clade & The smallest clade that holds \org{S. cerevisiae} and
 \org{P. kudriavzevii}. In the NCBI taxonomy it holds at least classes Saccharomycetes and
 Pichiomycetes and at most the subphylum Saccharomycotina. \\
+Contingent observation & A measurement whose value depends on the strain and on the
+conditions of an experiment, such as fitness, morphology, metabolism, or expression. \\
+Deep read sample & A read sample whose summed bases are at least \rpMinDepth{} times the
+median GenBank genome size of its species (\texttt{12\_repository\_census.py}). \\
 EC-4 Jaccard & Jaccard index of the sets of complete, four-level EC numbers that one
 eggNOG-mapper run assigns to the two proteomes (\texttt{04\_emapper.py}). \\
 Ortholog fraction & Reciprocal best hits over the gene count of the smaller per-gene
@@ -143,9 +148,16 @@ Ortholog Jaccard & Reciprocal best hits over the union of the two per-gene prote
 $n_\mathrm{RBH}/(n_i + n_j - n_\mathrm{RBH})$. \\
 Per-gene proteome & One protein per gene, the longest, keyed by NCBI GeneID where the
 annotation carries it (\texttt{02\_proteome\_prep.py}). \\
+Persistent entity & A molecular component of the cell: DNA, RNA, protein, or small
+molecule. \\
 Peter clade & The clade an isolate carries in Peter et al. 2018's Supplementary Table 1,
 with the Wine/European subclades merged; isolates the table gives no clade form one more
 group. \\
+Potential genome & A unique genome or a deep read-only sample. The count is an upper
+bound on distinct strains (\texttt{12\_repository\_census.py}). \\
+Read sample & One BioSample with at least one whole-genome sequencing run of genomic DNA
+in the European Nucleotide Archive. \\
+Read-only sample & A read sample whose BioSample has no assembly at NCBI. \\
 Reciprocal best hit (RBH) & A pair of proteins, one from each proteome, each the other's
 best mmseqs2 hit; the proxy for a one-to-one ortholog. \\
 Single-copy OG proxy & AAI restricted to Eukaryota-level eggNOG orthologous groups that
@@ -160,6 +172,8 @@ assemblies of one BioSample are one genome (\texttt{11\_unique\_genome\_census.p
 \end{table*}
 
 \input{tables/hosts_full}
+
+\input{tables/prices}
 
 \input{tables/organisms}
 

@@ -1,0 +1,42 @@
+%% GENERATED FILE -- do not hand-edit.
+%% SOURCE: experiments/044-organism-similarity/scripts/08_notes_tex_numbers.py
+\begin{table*}\centering\footnotesize
+\caption[]{Genomes of the host species across public repositories, 2026-12-11. \emph{NCBI}: unique assembled genomes and those with a gene annotation (Table~\ref{tab:hosts}). \emph{Read samples}: BioSamples with whole-genome reads in ENA, which mirrors SRA and DRA. \emph{Deep, read only}: read samples with at least 30-fold depth and no NCBI assembly. \emph{Potential}: NCBI genomes plus deep read-only samples, an upper bound on distinct strains. \emph{GSA}: records of category Genome deposited at the Genome Sequence Archive, matched on the species name. \emph{GWH}: Genome Warehouse assemblies. \emph{MycoCosm}: JGI fungal genome portals. \emph{ATB}: high-quality AllTheBacteria assemblies, release 0.2, built from public reads; bacteria only (\texttt{12\_repository\_census.py}; \texttt{results/repository\_census.csv}).}
+\label{tab:repositories}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r r r r r r r r r@{}}
+\toprule
+ & \multicolumn{2}{c}{NCBI} & \multicolumn{3}{c}{ENA reads} & \multicolumn{4}{c}{Other repositories} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(l){7-10}
+Species & Genomes & + GFF & Read samples & Deep, read only & Potential & GSA & GWH & MycoCosm & ATB \\
+\midrule
+\org{S. cerevisiae} & 1,634 & 284 & 116,177 & 79,329 & 80,963 & 2,771 & 1 & 8 & 0 \\
+\org{P. kudriavzevii} & 62 & 7 & 610 & 591 & 653 & 7 & 2 & 2 & 0 \\
+\org{E. coli} & 438,919 & 403,217 & 505,678 & 157,838 & 596,757 & 4,686 & 2,026 & 0 & 311,360 \\
+\org{P. putida} & 650 & 595 & 1,875 & 1,486 & 2,136 & 587 & 4 & 0 & 142 \\
+\midrule
+\org{B. subtilis} & 1,846 & 1,778 & 4,046 & 3,250 & 5,096 & 838 & 12 & 0 & 1,588 \\
+\org{L. lactis} & 1,054 & 882 & 731 & 372 & 1,426 & 1,031 & 299 & 0 & 215 \\
+\org{Y. lipolytica} & 52 & 14 & 792 & 746 & 798 & 1 & 0 & 13 & 0 \\
+\org{B. licheniformis} & 575 & 562 & 426 & 132 & 707 & 825 & 3 & 0 & 80 \\
+\org{C. glutamicum} & 98 & 95 & 364 & 355 & 453 & 92 & 1 & 0 & 173 \\
+\org{K. phaffii} & 139 & 7 & 342 & 269 & 408 & 0 & 0 & 3 & 0 \\
+\org{R. toruloides} & 40 & 18 & 205 & 175 & 215 & 16 & 1 & 0 & 0 \\
+\org{K. marxianus} & 56 & 8 & 109 & 87 & 143 & 39 & 0 & 2 & 0 \\
+\org{M. extorquens} & 42 & 40 & 118 & 101 & 143 & 3 & 1 & 0 & 0 \\
+\org{C. necator} & 42 & 42 & 61 & 37 & 79 & 6 & 0 & 0 & 21 \\
+\org{V. natriegens} & 32 & 30 & 37 & 27 & 59 & 383 & 0 & 0 & 23 \\
+\org{Z. rouxii} & 48 & 3 & 41 & 6 & 54 & 0 & 0 & 2 & 0 \\
+\org{Z. bailii} & 42 & 3 & 17 & 3 & 45 & 0 & 0 & 1 & 0 \\
+\org{L. starkeyi} & 9 & 7 & 23 & 21 & 30 & 0 & 0 & 13 & 0 \\
+\org{O. polymorpha} & 19 & 13 & 19 & 4 & 23 & 1 & 0 & 1 & 0 \\
+\org{A. limacinum} & 1 & 0 & 10 & 9 & 10 & 2 & 1 & 0 & 0 \\
+\org{L. tetrasporus} & 5 & 4 & 3 & 1 & 6 & 0 & 0 & 5 & 0 \\
+\org{H. bluephagenesis} & 1 & 1 & 4 & 3 & 4 & 1 & 0 & 0 & 0 \\
+\midrule
+All host species (22) & 445,366 & 407,610 & 631,688 & 244,842 & 690,208 & 11,289 & 2,351 & 50 & 313,602 \\
+Without \org{E. coli} (21) & 6,447 & 4,393 & 126,010 & 87,004 & 93,451 & 6,603 & 325 & 50 & 2,242 \\
+Eukaryotic hosts (12) & 2,107 & 368 & 118,348 & 81,241 & 83,348 & 2,837 & 5 & 50 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table*}

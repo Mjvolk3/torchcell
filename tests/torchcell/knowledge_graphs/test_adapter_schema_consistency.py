@@ -275,6 +275,15 @@ MULTI_CLASS_MODULE_CONFS: dict[str, dict[str, str]] = {
         "HetHillenmeyer2008Dataset": "het_hillenmeyer2008_adapter.yaml",
         "HomHillenmeyer2008Dataset": "hom_hillenmeyer2008_adapter.yaml",
     },
+    # Kaplan 2009 (#1630): the occupancy tracks and the replicate tables, one module.
+    "kaplan2009_adapter.py": {
+        "MnaseMappedFragmentKaplan2009Dataset": (
+            "mnase_mapped_fragment_kaplan2009_adapter.yaml"
+        ),
+        "MnaseNucleosomeOccupancyKaplan2009Dataset": (
+            "mnase_nucleosome_occupancy_kaplan2009_adapter.yaml"
+        ),
+    },
     "kofoed2015_adapter.py": {
         "BarcodeIntensityKofoed2015Dataset": (
             "barcode_intensity_kofoed2015_adapter.yaml"

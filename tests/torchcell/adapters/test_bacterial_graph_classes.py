@@ -1736,8 +1736,9 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # Brettner 2024's splitseq expression phenotype is appended after it.
     # Nagalakshmi 2008's rnaseq log expression phenotype and transcript boundary
     # phenotype are appended after them.
-    # Gasch 2001's microarray genomic dna ratio phenotype closes it.
-    assert sources[-30:] == [
+    # Gasch 2001's microarray genomic dna ratio phenotype follows them, and
+    # Kaplan 2009's two MNase-seq leaves (#1630) are appended after it.
+    assert sources[-32:] == [
         "product titer phenotype",
         "specific productivity phenotype",
         "protein turnover phenotype",
@@ -1768,6 +1769,8 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
         "rnaseq log expression phenotype",
         "transcript boundary phenotype",
         "microarray genomic dna ratio phenotype",
+        "mnase nucleosome occupancy phenotype",
+        "mnase mapped fragment phenotype",
     ]
 
 

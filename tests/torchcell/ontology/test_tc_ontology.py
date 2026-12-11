@@ -143,14 +143,15 @@ def _lines(out: str) -> list[str]:
 def test_real_schema_compact_table(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The committed ``torchcell_schema_config.yaml``: 69 nodes (65 under six Biolink
+    """The committed ``torchcell_schema_config.yaml``: 70 nodes (66 under six Biolink
     parents and one torchcell parent, 4 auto-mapped by name), 15 edges under six
     relations, 13 concepts in all. The ontology unification (G, 2026-10-15) retired
     ``bacterial perturbation`` and ``bacterial sequence variant perturbation``, put
     ``sequence variant perturbation`` under ``perturbation`` and added the
     ``perturbation of genome`` edge under ``is sequence variant of``.
     Hale 2024 added ``perturbed segregant genotype`` under genotype and the ``segregant
-    background of`` edge under part of.
+    background of`` edge under part of. Sadhu 2016 added ``diploid mosaic genotype``
+    under genotype.
     ``interned constant`` (tcdb-002) is a third ``information content entity`` beside
     experiment and experiment reference; ``bacterial perturbation`` joins genotype and
     the product titer, protein turnover and flux phenotypes join phenotypic feature,
@@ -192,8 +193,8 @@ def test_real_schema_compact_table(
         f"{'biotic exposure':25} → phage perturbation",
         f"{'environmental exposure':25} → environment, environment perturbation, "
         "media, temperature",
-        f"{'genotype':25} → perturbation, perturbed segregant genotype, segregant "
-        "genotype",
+        f"{'genotype':25} → diploid mosaic genotype, perturbation, perturbed "
+        "segregant genotype, segregant genotype",
         "information content entity → experiment, experiment reference, interned "
         "constant",
         f"{'nucleic acid entity':25} → crispr construct",
@@ -236,7 +237,7 @@ def test_real_schema_compact_table(
         f"{'participates in':25} → environment member of, genome member of, "
         "genotype member of, phenotype member of",
     ]
-    assert "Nodes:    65/69 explicit + 4 auto-mapped = 69/69 total" in lines
+    assert "Nodes:    66/70 explicit + 4 auto-mapped = 70/70 total" in lines
     assert "Edges:    15/15 mapped to 6 Biolink concepts" in lines
     assert "Total:    13 unique Biolink concepts used" in lines
     assert "✓ 4 nodes auto-mapped by name matching" in lines
@@ -247,7 +248,7 @@ def test_compact_headers_count_the_schema(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """The compact headers print ``len(nodes)`` and ``len(edges)`` (issue #532; they were
-    the literals 16 and 11): the committed schema has 69 nodes (``interned constant``
+    the literals 16 and 11): the committed schema has 70 nodes (``interned constant``
     joined in tcdb-002, then the four bacterial-program classes, ``phage
     perturbation``, ``promoter activity phenotype``, ``bacterial sequence
     variant perturbation``, ``bacterial morphology phenotype``, for #770
@@ -270,7 +271,8 @@ def test_compact_headers_count_the_schema(
     expression phenotype``, then #1427's ``pooled barcode mpra phenotype``, then #1292's ``single cell normalized
     expression phenotype``, then Brettner 2024's ``splitseq expression phenotype``, then #1608's
     ``single channel microarray expression phenotype``, then Nagalakshmi 2008's ``rnaseq
-    log expression phenotype`` and ``transcript boundary phenotype``) and 15
+    log expression phenotype`` and ``transcript boundary phenotype``, then Sadhu 2016's
+    ``diploid mosaic genotype``) and 15
     edges (the last ``perturbation of genome``), the
     small test schema 3 nodes and 2 edges (its stray string entry is neither).
     """
@@ -279,7 +281,7 @@ def test_compact_headers_count_the_schema(
 
     small = tmp_path / "schema.yaml"
     small.write_text(yaml.safe_dump(SCHEMA))
-    for path, n_nodes, n_edges in ((REAL_SCHEMA, 69, 15), (small, 3, 2)):
+    for path, n_nodes, n_edges in ((REAL_SCHEMA, 70, 15), (small, 3, 2)):
         print_schema_mappings(str(path), compact=True)
         lines = _lines(capsys.readouterr().out)
         assert f"📦 NODES ({n_nodes} total)" in lines
@@ -300,7 +302,7 @@ def test_real_schema_expanded_joins_list_endpoints_with_a_bar(
     lines = _lines(capsys.readouterr().out)
     assert (
         "└─ genotype member of: genotype | segregant genotype | perturbed segregant "
-        "genotype → experiment" in lines
+        "genotype | diploid mosaic genotype → experiment" in lines
     )
     assert (
         "└─ environment member of: environment → experiment | experiment reference"

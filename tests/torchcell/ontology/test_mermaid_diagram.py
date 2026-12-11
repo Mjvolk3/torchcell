@@ -532,7 +532,9 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # 67 and 120 since Gasch 2001's `microarray genomic dna ratio phenotype` joined.
     # 69 and 124 since Kaplan 2009's `mnase nucleosome occupancy phenotype` and
     # `mnase mapped fragment phenotype` joined.
-    assert (len(gen.nodes), n_edges, n_data_lines) == (69, 15, 124)
+    # 70 and 125 since Sadhu 2016's `diploid mosaic genotype` joined: one node and one
+    # more source on `genotype member of`.
+    assert (len(gen.nodes), n_edges, n_data_lines) == (70, 15, 125)
     # 182 = 158 + 4 + 4 + 4 + 4 + 4 + 4: one node is a declaration, an ``is_a`` line and
     # one data line per ``phenotype member of`` target, of which there are two. 186 =
     # 182 + 4 for Hale 2024: the node's declaration and ``is_a`` line, its ``genotype
@@ -564,7 +566,9 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # `transcript boundary phenotype`.
     # 285 = 281 + 4 for Gasch 2001's microarray genomic dna ratio phenotype.
     # 293 = 285 + 8 for Kaplan 2009's two MNase-seq phenotypes.
-    assert len(lines) == 293
+    # 296 = 293 + 3 for Sadhu 2016's `diploid mosaic genotype`: its declaration, its
+    # ``is_a`` line and its ``genotype member of`` line.
+    assert len(lines) == 296
     # `perturbation` is listed among the parents since `sequence variant perturbation`
     # sits under it (ontology unification G); it is torchcell's own class, not Biolink's
     assert lines[2:10] == [
@@ -610,6 +614,7 @@ def test_real_schema_diagram(md: ModuleType) -> None:
         in lines
     )
     assert [line for line in lines if "genotype member of" in line] == [
+        '    DiploidMosaicGenotype -.->|"genotype member of<br/>(is_a: participates in)"| Experiment',
         '    Genotype -.->|"genotype member of<br/>(is_a: participates in)"| Experiment',
         '    PerturbedSegregantGenotype -.->|"genotype member of<br/>(is_a: participates in)"| Experiment',
         '    SegregantGenotype -.->|"genotype member of<br/>(is_a: participates in)"| Experiment',

@@ -367,9 +367,6 @@ def _pins_from_constants(
         "ProteinFoldChangeTkach2012Dataset": lambda: {m.S1_FILENAME: m.S1_SHA256},
         "ProteomeXia2022Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
         "SegregantGrowthBloom2013Dataset": lambda: dict(m.RAW_FILES),
-        "DiploidMosaicGrowthSadhu2016Dataset": lambda: dict(m.PANEL_RAW_FILES),
-        "FineMappingMosaicGrowthSadhu2016Dataset": lambda: dict(m.FINE_RAW_FILES),
-        "SegregantGrowthSadhu2016Dataset": lambda: dict(m.SEGREGANT_RAW_FILES),
         "CrispriSegregantGoldstein2025Dataset": lambda: {
             name: raw.sha256 for name, raw in m.RAW_FILES.items()
         },
@@ -433,6 +430,8 @@ def _pins_from_constants(
             m.SI_OCR: m.SI_OCR_SHA256,
         },
         "Sec14GrowthRoy2018Dataset": lambda: {m.SI3_BASENAME: m.SI3_SHA256},
+        "DiploidMosaicGrowthSadhu2016Dataset": lambda: dict(m.PANEL_RAW_FILES),
+        "FineMappingMosaicGrowthSadhu2016Dataset": lambda: dict(m.FINE_RAW_FILES),
         "GrowthCurveSplitSeqBrettner2024Dataset": lambda: dict(m.RAW_FILES),
         "MicroarrayRatioGasch2000Dataset": lambda: {
             raw.name: raw.sha256 for raw in m.RAW_FILES
@@ -467,6 +466,7 @@ def _pins_from_constants(
         "ProteinMoleculesChong2015Dataset": lambda: {m.S1_NAME: m.S1_SHA256},
         "RnaSeqLogExpressionNagalakshmi2008Dataset": lambda: dict(m.RAW_PINS),
         "SegregantFitnessNguyenBa2022Dataset": lambda: dict(m.RAW_SHA256),
+        "SegregantGrowthSadhu2016Dataset": lambda: dict(m.SEGREGANT_RAW_FILES),
         "SingleCellExpressionNadalRibelles2019Dataset": lambda: dict(m.RAW_FILES),
         "SingleChannelMicroarrayCauston2001Dataset": lambda: {
             m.SI1_FILENAME: m.SI1_SHA256,

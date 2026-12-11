@@ -21,8 +21,8 @@
     },
     {
       "gate": "G3",
-      "outcome": "unmeasured",
-      "reason": "the manifests in ('library',) list nothing under si/ or data/",
+      "outcome": "pass",
+      "reason": "4 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -109,7 +109,68 @@
       }
     ]
   },
-  "g3": null,
+  "g3": {
+    "citation_key": "spellmanComprehensiveIdentificationCell1998",
+    "trees_read": [
+      "library",
+      "raw"
+    ],
+    "files": [
+      {
+        "tree": "raw",
+        "path": "data/GSE22_family.soft.gz",
+        "role": "raw_data",
+        "bytes": 6620667,
+        "sha256_manifest": "1370cf3f8380da08a534415e02172850a74125669dfaf4a544e69468f46c8faf",
+        "sha256_disk": "1370cf3f8380da08a534415e02172850a74125669dfaf4a544e69468f46c8faf",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/GSE23_family.soft.gz",
+        "role": "raw_data",
+        "bytes": 9151648,
+        "sha256_manifest": "5d62ec5b1d64baf57094f8f0cfa881c54f611ce4e2b70e9a87e2d9c4141af9ce",
+        "sha256_disk": "5d62ec5b1d64baf57094f8f0cfa881c54f611ce4e2b70e9a87e2d9c4141af9ce",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/GSE24_family.soft.gz",
+        "role": "raw_data",
+        "bytes": 5263226,
+        "sha256_manifest": "81502be90de70c56953cb13b37e0d1c981f1b5616e8c42aabc3e36b91887aa9e",
+        "sha256_disk": "81502be90de70c56953cb13b37e0d1c981f1b5616e8c42aabc3e36b91887aa9e",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/GSE25_family.soft.gz",
+        "role": "raw_data",
+        "bytes": 1121242,
+        "sha256_manifest": "e47aa6287569cd93dece7e44f529928e127c1f35011e2a278d72b89028ac5567",
+        "sha256_disk": "e47aa6287569cd93dece7e44f529928e127c1f35011e2a278d72b89028ac5567",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
   "g4_key": {
     "doi": "10.1091/mbc.9.12.3273",
     "pmid": null,
@@ -126,5 +187,5 @@
   },
   "derived_from_compendium": null,
   "decided_at": "2026-12-11",
-  "torchcell_commit": "77641969f318ca582f616d79f46c5e0aef40e82d"
+  "torchcell_commit": "92b696cad01b6063ede91408a9b88b04575d9eef"
 }

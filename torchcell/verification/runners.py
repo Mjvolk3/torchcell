@@ -275,6 +275,13 @@ def _verify_gasch_ratio(dataset_root: str, data_root: str) -> VerificationReport
     return gasch2000.verify_build(dataset_root, data_root)
 
 
+def _verify_spellman_ratio(dataset_root: str, data_root: str) -> VerificationReport:
+    """Spellman 1998 GSE22-24: the family SOFT files re-read against the store."""
+    from torchcell.datasets.scerevisiae import spellman1998
+
+    return spellman1998.verify_build(dataset_root, data_root)
+
+
 EXPRESSION_RATIO_DATASETS: dict[str, dict[str, Any]] = {
     "microarray_ratio_airoldi2016": {
         "root": "data/torchcell/microarray_ratio_airoldi2016",
@@ -297,6 +304,18 @@ EXPRESSION_RATIO_DATASETS: dict[str, dict[str, Any]] = {
             method="the released complete data set: the normalized log2(Cy5/Cy3) "
             "per spotted ORF, one record per array (165 of 173 released arrays)",
             page="Mol Biol Cell 11:4241, Materials and Methods",
+        ),
+    },
+    "microarray_ratio_spellman1998": {
+        "root": "data/torchcell/microarray_ratio_spellman1998",
+        "verify": _verify_spellman_ratio,
+        "expected_count": 57,
+        "provenance": Provenance(
+            source_uri="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE22",
+            citation_key="spellmanComprehensiveIdentificationCell1998",
+            method="GEO GSE22, GSE23 and GSE24 family SOFT files: the released VALUE "
+            "(log2 Cy5/Cy3, flagged spots removed) per spot, one record per array",
+            page="Mol Biol Cell 9:3273, Materials and Methods",
         ),
     },
 }

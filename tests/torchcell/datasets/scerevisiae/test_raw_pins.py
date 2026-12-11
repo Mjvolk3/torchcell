@@ -103,9 +103,6 @@ def _pins_from_constants(
         "MicroarrayRatioAiroldi2016Dataset": lambda: {
             raw.name: raw.sha256 for raw in m.RAW_FILES
         },
-        "MicroarrayRatioSpellman1998Dataset": lambda: {
-            raw.name: raw.sha256 for raw in m.RAW_FILES
-        },
         "AminoAcidCooper2010Dataset": lambda: {m.TABLE4_NAME: m.TABLE4_SHA256},
         **{
             name: lambda: {
@@ -429,6 +426,9 @@ def _pins_from_constants(
         },
         "Sec14GrowthRoy2018Dataset": lambda: {m.SI3_BASENAME: m.SI3_SHA256},
         "MicroarrayRatioGasch2000Dataset": lambda: {
+            raw.name: raw.sha256 for raw in m.RAW_FILES
+        },
+        "MicroarrayRatioSpellman1998Dataset": lambda: {
             raw.name: raw.sha256 for raw in m.RAW_FILES
         },
         "PooledBarcodeMpraRenganaath2020Dataset": lambda: dict(m.RAW_FILES),

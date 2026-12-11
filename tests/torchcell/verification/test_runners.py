@@ -4793,9 +4793,35 @@ def test_the_airoldi_ratio_entry_dispatches_to_the_loader_verify_build(
 
     monkeypatch.setattr(airoldi2016, "verify_build", fake)
     assert "microarray_ratio_airoldi2016" in runners.EXPRESSION_RATIO_DATASETS
+    assert "microarray_ratio_spellman1998" in runners.EXPRESSION_RATIO_DATASETS
     spec = runners.EXPRESSION_RATIO_DATASETS["microarray_ratio_airoldi2016"]
     assert spec["root"] == "data/torchcell/microarray_ratio_airoldi2016"
     assert spec["provenance"].citation_key == airoldi2016.CITATION_KEY
+    assert spec["verify"]("/store", "/root") is sentinel
+    assert seen == [("/store", "/root")]
+
+
+def test_the_spellman_ratio_entry_dispatches_to_the_loader_verify_build(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from torchcell.datasets.scerevisiae import spellman1998
+
+    seen: list[tuple[str, str]] = []
+    sentinel = VerificationReport(
+        dataset_name="microarray_ratio_spellman1998",
+        provenance=Provenance(source_uri="synthetic"),
+    )
+
+    def fake(dataset_root: str, data_root: str) -> VerificationReport:
+        seen.append((dataset_root, data_root))
+        return sentinel
+
+    monkeypatch.setattr(spellman1998, "verify_build", fake)
+    spec = runners.EXPRESSION_RATIO_DATASETS["microarray_ratio_spellman1998"]
+    assert spec["root"] == f"data/torchcell/{spellman1998.DATASET_NAME}"
+    assert spec["root"] == spellman1998.DATASET_ROOT
+    assert spec["expected_count"] == spellman1998.N_STORED == 57
+    assert spec["provenance"] == spellman1998.VERIFICATION_PROVENANCE
     assert spec["verify"]("/store", "/root") is sentinel
     assert seen == [("/store", "/root")]
 

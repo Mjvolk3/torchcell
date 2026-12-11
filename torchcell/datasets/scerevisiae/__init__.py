@@ -258,6 +258,9 @@ from .sopko2006 import (
     OverexpressionToxicitySopko2006Dataset as OverexpressionToxicitySopko2006Dataset,
 )
 from .sousa2013b import EnvChemgenSousa2013bDataset as EnvChemgenSousa2013bDataset
+from .spellman1998 import (
+    MicroarrayRatioSpellman1998Dataset as MicroarrayRatioSpellman1998Dataset,
+)
 from .su2023 import BulkDilutionRnaseqSu2023Dataset as BulkDilutionRnaseqSu2023Dataset
 from .su2023 import ScRnaseqSu2023Dataset as ScRnaseqSu2023Dataset
 from .sun2013 import (
@@ -582,6 +585,8 @@ sopko2006_datasets = ["OverexpressionToxicitySopko2006Dataset"]
 
 sousa2013b_datasets = ["EnvChemgenSousa2013bDataset"]
 
+spellman1998_datasets = ["MicroarrayRatioSpellman1998Dataset"]
+
 su2023_datasets = ["ScRnaseqSu2023Dataset", "BulkDilutionRnaseqSu2023Dataset"]
 
 tengolics2024_datasets = [
@@ -704,6 +709,7 @@ __all__ = (
     + smith2008_datasets
     + sopko2006_datasets
     + sousa2013b_datasets
+    + spellman1998_datasets
     + su2023_datasets
     + tengolics2024_datasets
     + tkach2012_datasets

@@ -610,6 +610,9 @@ from .sopko2006_adapter import (
 from .sousa2013b_adapter import (
     EnvChemgenSousa2013bAdapter as EnvChemgenSousa2013bAdapter,
 )
+from .spellman1998_adapter import (
+    MicroarrayRatioSpellman1998Adapter as MicroarrayRatioSpellman1998Adapter,
+)
 from .su2023_bulk_dilution_rnaseq_adapter import (
     BulkDilutionRnaseqSu2023Adapter as BulkDilutionRnaseqSu2023Adapter,
 )
@@ -973,6 +976,8 @@ sopko2006_adapters = ["OverexpressionToxicitySopko2006Adapter"]
 
 sousa2013b_adapters = ["EnvChemgenSousa2013bAdapter"]
 
+spellman1998_adapters = ["MicroarrayRatioSpellman1998Adapter"]
+
 sun2013_adapters = ["MrnaTurnoverContrastSun2013Adapter", "MrnaTurnoverSun2013Adapter"]
 
 tengolics2024_adapters = [
@@ -1183,6 +1188,7 @@ __all__ = (
     + smith2008_adapters
     + sopko2006_adapters
     + sousa2013b_adapters
+    + spellman1998_adapters
     + sun2013_adapters
     + tengolics2024_adapters
     + tkach2012_adapters

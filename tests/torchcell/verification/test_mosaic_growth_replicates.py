@@ -437,6 +437,13 @@ def test_verify_build_names_the_store_by_its_directory_and_wires_the_verifier(
     assert captured["release_sourced"] == m.release_sourced_values()
 
 
+def test_verify_build_refuses_a_root_that_is_none_of_its_three_stores(
+    tmp_path: Path,
+) -> None:
+    with pytest.raises(ValueError, match="'not_a_store' is none of"):
+        m.verify_build(str(tmp_path / "not_a_store"), data_root=str(tmp_path))
+
+
 def test_runner_entries_pin_each_class_to_its_release_record_count() -> None:
     """Each entry's ``expected_count`` is the class's ``RELEASE_SHAPE.records`` and its
     root is the class's default root.

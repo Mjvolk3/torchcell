@@ -112,6 +112,7 @@ LANE_OF_LABEL: dict[str, str] = {
     "SequenceVariantPerturbation": "genotype",
     "SegregantGenotype": "genotype",
     "PerturbedSegregantGenotype": "genotype",  # Hale 2024
+    "DiploidMosaicGenotype": "genotype",  # Sadhu 2016
     "CrisprConstruct": "genotype",
     "Environment": "environment",
     "Media": "environment",
@@ -145,6 +146,7 @@ CAPTION_OF_LABEL: dict[str, str] = {
     "SequenceVariantPerturbation": "{perturbed_gene_name}",
     "SegregantGenotype": "{segregant_id}",
     "PerturbedSegregantGenotype": "{segregant_id}",
+    "DiploidMosaicGenotype": "{line_id}",
     "CrisprConstruct": "{effector}",
     "Environment": "{media}",
     "Media": "{name}",

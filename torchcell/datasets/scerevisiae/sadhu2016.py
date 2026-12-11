@@ -1299,7 +1299,8 @@ def verify_build(dataset_root: str, *, data_root: str | None = None) -> Any:
     """L0-L4 report for a built store (``mosaic_growth_replicates``).
 
     The three stores share this module, so the store is named by the last component of
-    ``dataset_root``, which is each class's default root name.
+    ``dataset_root``, which is each class's default root name; a root that is none of
+    the three is refused before a genome is built or a record is read.
     """
     import json
 
@@ -1310,6 +1311,11 @@ def verify_build(dataset_root: str, *, data_root: str | None = None) -> Any:
 
     root = data_root or _data_root()
     name = osp.basename(osp.normpath(dataset_root))
+    if name not in VERIFICATION_CLASSES:
+        raise ValueError(
+            f"{dataset_root} is not a Sadhu 2016 store: its directory name {name!r} "
+            f"is none of {sorted(VERIFICATION_CLASSES)}"
+        )
     dataset_cls = VERIFICATION_CLASSES[name]
     spec = runners.SEGREGANT_GROWTH_DATASETS[name]
     genome = SCerevisiaeGenome(

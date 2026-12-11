@@ -14,7 +14,7 @@
     {
       "gate": "G2",
       "outcome": "blocked",
-      "reason": "assembly_set: DH10B has no assembly set (genomes-tier deposit PR first)",
+      "reason": "assembly_set: DH10B has no assembly set (genomes-tier deposit PR first); DH10β has no assembly set (genomes-tier deposit PR first)",
       "evidence": [],
       "issue": null,
       "blocked_kind": "provision"
@@ -63,6 +63,19 @@
         "written_as": null,
         "edits_on_reference": null,
         "panel_member": null
+      },
+      {
+        "name": "DH10β",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "isolate_name": null,
+        "annotated": null,
+        "written_as": null,
+        "edits_on_reference": null,
+        "panel_member": null
       }
     ]
   },
@@ -85,5 +98,5 @@
   },
   "derived_from_compendium": null,
   "decided_at": "2026-12-10",
-  "torchcell_commit": "084adec282d7736f2ff85c320e5debb3b61a38da"
+  "torchcell_commit": "ef2f7e2d94a25df580c0ca99d9da8b9267265803"
 }

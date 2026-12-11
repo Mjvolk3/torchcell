@@ -8771,6 +8771,146 @@ class MicroarrayExpressionRatioExperiment(Experiment, ModelStrict):
 
 
 # --------------------------------------------------------------------------- #
+# begin ADDITIVE (Gasch 2001): the genomic-DNA comparison on a two-channel array.
+# The same spotted array and the same per-spot red/green ratio as the ratio-only
+# expression leaf, with a different ANALYTE: genomic DNA of two strains, labeled and
+# co-hybridized, so the ratio reads the relative DNA copy number of each arrayed
+# element and not an mRNA level. A different physical measurement is its own leaf
+# (schema-change rule 5), so it is NOT a leaf of
+# TwoChannelMicroarrayExpressionPhenotype and it does not reuse
+# ``expression_log2_ratio``, whose meaning is an expression ratio.
+# --------------------------------------------------------------------------- #
+class MicroarrayGenomicDnaRatioPhenotype(Phenotype, ModelStrict):
+    """Per-element log2 ratio of two strains' GENOMIC DNA on a two-channel array.
+
+    Array comparative genomic hybridization as a release carries it: Gasch et al. 2001
+    (Mol Biol Cell 12:2987) "DNA from the wild-type cells was labeled with Cy3-dUTP,
+    and DNA from the mec1 and dun1 mutants was labeled with Cy5-dUTP", hybridized to
+    the ORF arrays of the expression series, and read out a duplicated chromosome IV
+    in the mec1 strain. The value is ``log2(sample DNA / reference DNA)`` per arrayed
+    element, positive when the sample carries more copies; a deleted ORF reads
+    strongly negative.
+
+    ``dna_log2_ratio`` is keyed by the released element identifier verbatim; an
+    element the release left null is not a key, never a 0. A reference's own record is
+    the neutral 0 for every key it carries. ``reference_basis`` names the denominator
+    DNA in the source's own terms, ``measurement_type`` the statistic and its pipeline,
+    ``array_platform`` the array. ``n_replicates`` is the per-element count of
+    measurements behind each ratio, or None with a typed gap when the release does
+    not state it.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "dna_log2_ratio"
+    label_statistic_name: str | None = None
+
+    dna_log2_ratio: dict[str, float] = Field(
+        description=(
+            "SortedDict of the per-element log2(sample DNA/reference DNA) as released; "
+            "an element the release left null is not a key"
+        ),
+        repr=False,
+    )
+    measurement_type: str = Field(
+        description="what the ratio is and how it was computed"
+    )
+    reference_basis: str = Field(
+        description="what the reference-channel DNA is, in the source's own terms"
+    )
+    array_platform: str = Field(
+        description="the array the ratio was measured on, as the source names it"
+    )
+    n_replicates: dict[str, int] | None = Field(
+        default=None,
+        description="SortedDict of the measurements behind each element's ratio, keyed "
+        "exactly like dna_log2_ratio; None only with a typed gap",
+        repr=False,
+    )
+
+    def __repr__(self) -> str:
+        """Summary repr instead of dumping the per-element dict."""
+        return (
+            f"MicroarrayGenomicDnaRatioPhenotype(elements={len(self.dna_log2_ratio)})"
+        )
+
+    @field_validator("dna_log2_ratio", mode="before")
+    @classmethod
+    def convert_and_validate_ratio(cls, v: Any) -> Any:  # raw pre-validation input
+        """Coerce to a SortedDict; refuse an empty map or a non-finite ratio."""
+        if not isinstance(v, dict) or not v:
+            raise ValueError("dna_log2_ratio must be a non-empty per-element dict")
+        if not isinstance(v, SortedDict):
+            v = SortedDict(v)
+        for key, value in v.items():
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+            ):
+                raise ValueError(f"dna_log2_ratio for {key} is not a finite number")
+        return v
+
+    @field_validator("n_replicates", mode="before")
+    @classmethod
+    def convert_and_validate_n_replicates(
+        cls, v: Any
+    ) -> Any:  # raw pre-validation input
+        """Coerce to a SortedDict of positive integer counts, or keep None."""
+        if v is None:
+            return v
+        if not isinstance(v, dict) or not v:
+            raise ValueError(
+                "n_replicates must be a non-empty dict, or None with a gap"
+            )
+        if not isinstance(v, SortedDict):
+            v = SortedDict(v)
+        for key, value in v.items():
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(
+                    f"n_replicates for {key} must be a positive integer, got {value!r}"
+                )
+        return v
+
+    @field_validator("measurement_type", "reference_basis", "array_platform")
+    @classmethod
+    def validate_named(cls, v: str) -> str:
+        """The statistic, the denominator and the array are named, never blank."""
+        if not v.strip():
+            raise ValueError(
+                "measurement_type, reference_basis and array_platform cannot be blank"
+            )
+        return v
+
+    @model_validator(mode="after")
+    def validate_counts(self) -> "MicroarrayGenomicDnaRatioPhenotype":
+        """Counts are sourced or gapped, and keyed exactly like the ratios."""
+        _require_value_or_gap(self, ("n_replicates",))
+        counts = self.n_replicates
+        if counts is not None and set(counts) != set(self.dna_log2_ratio):
+            raise ValueError("n_replicates must have the same keys as dna_log2_ratio")
+        return self
+
+
+class MicroarrayGenomicDnaRatioExperimentReference(ExperimentReference, ModelStrict):
+    """Reference context for a genomic-DNA comparison on a two-channel array."""
+
+    experiment_reference_type: str = "microarray_genomic_dna_ratio"
+    phenotype_reference: MicroarrayGenomicDnaRatioPhenotype
+
+
+class MicroarrayGenomicDnaRatioExperiment(Experiment, ModelStrict):
+    """One genomic-DNA comparison of a strain against a reference strain on one array."""
+
+    experiment_type: str = "microarray_genomic_dna_ratio"
+    phenotype: MicroarrayGenomicDnaRatioPhenotype
+
+
+# --------------------------------------------------------------------------- #
+# end ADDITIVE (Gasch 2001): the genomic-DNA comparison on a two-channel array.
+# --------------------------------------------------------------------------- #
+
+
+# --------------------------------------------------------------------------- #
 # begin ADDITIVE (Hackett 2020): one array of an induction time course.
 #
 # A two-colour microarray time course after a transcription factor is induced in a
@@ -16091,6 +16231,7 @@ PhenotypeType = (
     | MicroarrayExpressionPhenotype
     | MicroarrayExpressionScorePhenotype  # issue #1022
     | MicroarrayExpressionRatioPhenotype  # issue #989
+    | MicroarrayGenomicDnaRatioPhenotype  # Gasch 2001 (additive)
     | InductionTimecourseExpressionPhenotype  # Hackett 2020 (additive)
     | RNASeqExpressionPhenotype
     | PseudobulkExpressionPhenotype
@@ -16142,6 +16283,7 @@ ExperimentType = (
     | MicroarrayExpressionExperiment
     | MicroarrayExpressionScoreExperiment  # issue #1022
     | MicroarrayExpressionRatioExperiment  # issue #989
+    | MicroarrayGenomicDnaRatioExperiment  # Gasch 2001 (additive)
     | InductionTimecourseExpressionExperiment  # Hackett 2020 (additive)
     | RNASeqExpressionExperiment
     | PseudobulkExpressionExperiment
@@ -16199,6 +16341,7 @@ ExperimentReferenceType = (
     | MicroarrayExpressionExperimentReference
     | MicroarrayExpressionScoreExperimentReference  # issue #1022
     | MicroarrayExpressionRatioExperimentReference  # issue #989
+    | MicroarrayGenomicDnaRatioExperimentReference  # Gasch 2001 (additive)
     | InductionTimecourseExpressionExperimentReference  # Hackett 2020 (additive)
     | RNASeqExpressionExperimentReference
     | PseudobulkExpressionExperimentReference
@@ -16256,6 +16399,7 @@ EXPERIMENT_TYPE_MAP = {
     "microarray_expression": MicroarrayExpressionExperiment,
     "microarray_expression_score": MicroarrayExpressionScoreExperiment,  # issue #1022
     "microarray_expression_ratio": MicroarrayExpressionRatioExperiment,  # issue #989
+    "microarray_genomic_dna_ratio": MicroarrayGenomicDnaRatioExperiment,  # Gasch 2001
     "induction_timecourse_expression": InductionTimecourseExpressionExperiment,  # Hackett 2020
     "rnaseq_expression": RNASeqExpressionExperiment,
     "pseudobulk_expression": PseudobulkExpressionExperiment,
@@ -16321,6 +16465,9 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     ),
     "microarray_expression_ratio": (  # issue #989
         MicroarrayExpressionRatioExperimentReference
+    ),
+    "microarray_genomic_dna_ratio": (  # Gasch 2001
+        MicroarrayGenomicDnaRatioExperimentReference
     ),
     "induction_timecourse_expression": (  # Hackett 2020
         InductionTimecourseExpressionExperimentReference

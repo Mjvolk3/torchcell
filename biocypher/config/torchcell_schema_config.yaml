@@ -1099,6 +1099,24 @@ subcellular localization phenotype:
         n_cells: int
         replicate_id: str
 
+# ADDITIVE (Gasch 2001): the genomic DNA of two strains compared on a two-channel array
+# (MicroarrayGenomicDnaRatioPhenotype). `dna_log2_ratio` is a JSON string mapping each
+# arrayed element, spelled as released, to log2(sample DNA / reference DNA);
+# `reference_basis` names the reference DNA and travels with it. `n_replicates` is null
+# beside a provenance gap when the release does not state the count.
+microarray genomic dna ratio phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        dna_log2_ratio: str
+        measurement_type: str
+        reference_basis: str
+        array_platform: str
+        n_replicates: str
+
 # ADDITIVE (Puddu 2019 genome architecture): the realized genome content of one
 # sequenced sample. The two maps are JSON strings keyed by the assay's own symbols, so
 # `assay` must travel with them: a key's unit basis is declared by the assay, never by
@@ -1309,6 +1327,7 @@ phenotype member of:
             ribosome footprint phenotype,
             rnaseq rpkm expression phenotype,
             subcellular localization phenotype,
+            microarray genomic dna ratio phenotype,
         ]
     target: [experiment, experiment reference]
 

@@ -425,6 +425,16 @@ def _pins_from_constants(
             m.SI_OCR: m.SI_OCR_SHA256,
         },
         "Sec14GrowthRoy2018Dataset": lambda: {m.SI3_BASENAME: m.SI3_SHA256},
+        **{
+            name: lambda: {
+                m.CDT_NAME: m.CDT_SHA256,
+                m.DATA_PAGE_NAME: m.DATA_PAGE_SHA256,
+            }
+            for name in (
+                "MicroarrayRatioGasch2001Dataset",
+                "GenomicDnaRatioGasch2001Dataset",
+            )
+        },
         "PooledBarcodeMpraRenganaath2020Dataset": lambda: dict(m.RAW_FILES),
         "PromoterReporterKeren2013Dataset": lambda: dict(m.RAW_FILES),
         "ProteinAbundanceChong2015Dataset": lambda: {m.S1_NAME: m.S1_SHA256},

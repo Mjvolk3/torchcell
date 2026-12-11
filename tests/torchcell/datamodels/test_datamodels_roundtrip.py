@@ -415,6 +415,17 @@ EXAMPLES: dict[str, dict[str, Any]] = {
             {"field": "n_replicates", "reason": "not_reported_by_primary"}
         ],
     },
+    # Gasch 2001: the genomic-DNA ratio leaf requires its per-element counts or a typed
+    # gap, as the ratio-only expression leaf does.
+    "torchcell.datamodels.schema.MicroarrayGenomicDnaRatioPhenotype": {
+        "dna_log2_ratio": {"YAL001C": -0.25, "YBR001C": 1.5},
+        "measurement_type": "normalized_log2_red_green_ratio",
+        "reference_basis": "genomic DNA of the wild type",
+        "array_platform": "spotted yeast ORF array",
+        "provenance_gaps": [
+            {"field": "n_replicates", "reason": "not_reported_by_primary"}
+        ],
+    },
     # De Chiara 2022: a life-cycle key is '<measurement type>@<time><h|d>' and the
     # generic builder's "x" key parses as none.
     "torchcell.datamodels.schema.LifeCyclePhenotype": {

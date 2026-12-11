@@ -474,6 +474,12 @@ class CellAdapter:
                 self._subcellular_localization_phenotype_node,
             ),
             # --- end Chong 2015 ---
+            # --- begin Gasch 2001: the genomic-DNA comparison leaf ---
+            (
+                "microarray genomic dna ratio phenotype (chunked)",
+                self._microarray_genomic_dna_ratio_phenotype_node,
+            ),
+            # --- end Gasch 2001 ---
             (
                 "fitness phenotype reference",
                 self._get_fitness_phenotype_reference_nodes,
@@ -667,6 +673,12 @@ class CellAdapter:
                 self._get_subcellular_localization_phenotype_reference_nodes,
             ),
             # --- end Chong 2015 ---
+            # --- begin Gasch 2001: the genomic-DNA comparison leaf ---
+            (
+                "microarray genomic dna ratio phenotype reference",
+                self._get_microarray_genomic_dna_ratio_phenotype_reference_nodes,
+            ),
+            # --- end Gasch 2001 ---
             ("dataset", self._get_dataset_nodes),
             ("publication (chunked)", self._publication_node),
         ]
@@ -4396,6 +4408,68 @@ class CellAdapter:
         return nodes
 
     # --- end Chong 2015 ------------------------------------------------------ #
+
+    # --- begin Gasch 2001: the genomic-DNA comparison leaf -------------------- #
+    @staticmethod
+    def _microarray_genomic_dna_ratio_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``MicroarrayGenomicDnaRatioPhenotype`` (experiment or
+        reference).
+
+        The per-element dicts serialize to JSON strings, the multi-valued phenotype
+        convention; a gapped ``n_replicates`` stays ``None``. The statistic, the
+        reference DNA and the platform stay typed, as on the expression ratio leaf.
+        """
+        counts = phenotype.n_replicates
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "dna_log2_ratio": json.dumps(phenotype.dna_log2_ratio),
+            "measurement_type": phenotype.measurement_type,
+            "reference_basis": phenotype.reference_basis,
+            "array_platform": phenotype.array_platform,
+            "n_replicates": json.dumps(counts) if counts is not None else None,
+        }
+
+    @data_chunker
+    def _microarray_genomic_dna_ratio_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="microarray genomic dna ratio phenotype",
+            properties=self._microarray_genomic_dna_ratio_properties(phenotype),
+        )
+
+    def _get_microarray_genomic_dna_ratio_phenotype_reference_nodes(
+        self,
+    ) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="microarray genomic dna ratio phenotype",
+                    node_label="microarray genomic dna ratio phenotype",
+                    properties=self._microarray_genomic_dna_ratio_properties(phenotype),
+                )
+            )
+        return nodes
+
+    # --- end Gasch 2001 ------------------------------------------------------ #
 
     @staticmethod
     def _genome_architecture_properties(phenotype: Any) -> dict[str, Any]:

@@ -1,0 +1,168 @@
+{
+  "citation_key": "gaschGenomicExpressionResponses2001",
+  "table": "yeast",
+  "row_name": "Gasch 2001 (DNA damage response transcriptome)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Expression / single cell', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; the source writes 'S288C-KO', which is that reference plus the edits the loader states; W303 -> scerevisiae_W303_ASM216351v1 resolves and reads; its annotation is DERIVED, not released: a Liftoff v1.6.3 liftover of sgd_S288C_R64-4-1_20230830 (job 8928), 5,223 of 5,238 Verified ORFs placed and 5,161 intact; the method's exact-CDS agreement with released annotations is 95.2% to 99.3% (job 8927); mitochondrial gene models are not usable as they stand: on 4 assemblies with their own annotation (job 8927) only 13 to 15 of the 26 to 28 mitochondrial ORFs that lifted were intact; 27 of the 28 mitochondrial ORFs placed on this assembly (of 28) are intact reading frames, which is not a check of the gene models; the source writes 'Y300', which is that reference plus the edits the loader states; 'Y300' is placed on that reference by quote: huAsf1LinksRad532001 paper.md:129 'isogenic with the W303-derived Y300 strain'; genotype desanyRecoveryDNAReplicational1998 paper.md:268",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "2 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "TwoChannelMicroarrayExpressionPhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true,
+        "public": true,
+        "member": null,
+        "isolate_name": null,
+        "annotated": true,
+        "written_as": "S288C-KO",
+        "edits_on_reference": true,
+        "panel_member": null,
+        "derived_annotation": null,
+        "placement": null
+      },
+      {
+        "name": "W303",
+        "assembly_set": "scerevisiae_W303_ASM216351v1",
+        "resolvable": true,
+        "readable": true,
+        "public": true,
+        "member": null,
+        "isolate_name": null,
+        "annotated": true,
+        "written_as": "Y300",
+        "edits_on_reference": true,
+        "panel_member": null,
+        "derived_annotation": {
+          "annotation_origin": "derived",
+          "method": "liftover",
+          "tool": "Liftoff",
+          "tool_version": "v1.6.3",
+          "aligner": "minimap2",
+          "aligner_version": "2.31-r1302",
+          "python_hash_seed": "0",
+          "source_assembly_set": "sgd_S288C_R64-4-1_20230830",
+          "output": "GCA_002163515.1_ASM216351v1_genomic.DERIVED_liftoff_from_sgd_S288C_R64-4-1_20230830.gff3.gz",
+          "output_sha256": "9295071f40501539607708cdbf1255bfd4639e7f0bae8e145020e538148af751",
+          "slurm_job_id": "8928",
+          "verified_orfs": 5238,
+          "verified_lifted": 5223,
+          "verified_intact": 5161,
+          "mitochondrial_orfs": 28,
+          "mitochondrial_lifted": 28,
+          "mitochondrial_intact": 27,
+          "validation_job": "8927",
+          "exact_cds_agreement_min": 0.9517601043024772,
+          "exact_cds_agreement_max": 0.9932159882654932,
+          "caveats": [
+            "NOT A RELEASED ANNOTATION. No author or database released gene models for this assembly; these were placed by aligning a reference annotation to it.",
+            "mitochondrial gene models are not usable as they stand: on 4 assemblies with their own annotation (job 8927) only 13 to 15 of the 26 to 28 mitochondrial ORFs that lifted were intact",
+            "27 of the 28 mitochondrial ORFs placed on this assembly (of 28) are intact reading frames, which is not a check of the gene models"
+          ]
+        },
+        "placement": {
+          "kind": "quoted",
+          "basis": "huAsf1LinksRad532001 paper.md:129 'isogenic with the W303-derived Y300 strain'; genotype desanyRecoveryDNAReplicational1998 paper.md:268"
+        }
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "gaschGenomicExpressionResponses2001",
+    "trees_read": [
+      "library",
+      "raw"
+    ],
+    "files": [
+      {
+        "tree": "raw",
+        "path": "data/DNAcomplete_dataset.cdt",
+        "role": "raw_data",
+        "bytes": 2693090,
+        "sha256_manifest": "49678a53cfbfff5fdfd23fcba5d6bf159913c032db93ef7f4b0dae12de5d1315",
+        "sha256_disk": "49678a53cfbfff5fdfd23fcba5d6bf159913c032db93ef7f4b0dae12de5d1315",
+        "retrieval_method": "internet_archive",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/data.shtml",
+        "role": "documentation",
+        "bytes": 4443,
+        "sha256_manifest": "b40b6e3a588e24cb87a30cee9b0b223a5ee8a32c5ac63e0eba31ca47ffb507b2",
+        "sha256_disk": "b40b6e3a588e24cb87a30cee9b0b223a5ee8a32c5ac63e0eba31ca47ffb507b2",
+        "retrieval_method": "internet_archive",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1091/mbc.12.10.2987",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "TwoChannelMicroarrayExpressionPhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-11",
+  "torchcell_commit": "dcba3628024deaa9f727807f2761d0092121fa73"
+}

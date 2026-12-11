@@ -3076,7 +3076,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # GENE_ESSENTIALITY_DATASETS
         + 2  # SYNTHETIC_PAIR_DATASETS
         + 1  # NATURAL_ISOLATE_RESPONSE_DATASETS
-        + 8  # NATURAL_ISOLATE_DATASETS
+        + 10  # NATURAL_ISOLATE_DATASETS
         + 1  # PSEUDOBULK_UMI_COUNT_DATASETS
         + 1  # DROPSEQ_EXPRESSION_DATASETS
         + 1  # GENOME_ARCHITECTURE_DATASETS

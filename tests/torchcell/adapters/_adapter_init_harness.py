@@ -120,6 +120,7 @@ PHENOTYPE_METHOD: dict[type[Any], str] = {
     s.RibosomeFootprintPhenotype: "ribosome footprint phenotype",
     s.RNASeqRPKMExpressionPhenotype: "rnaseq rpkm expression phenotype",
     s.SubcellularLocalizationPhenotype: "subcellular localization phenotype",
+    s.MicroarrayGenomicDnaRatioPhenotype: "microarray genomic dna ratio phenotype",
 }
 
 PHENOTYPE_CHUNKED = "<phenotype> (chunked)"

@@ -13,11 +13,11 @@
     },
     {
       "gate": "G2",
-      "outcome": "blocked",
-      "reason": "assembly_set: DH10B has no assembly set (genomes-tier deposit PR first); DH10β has no assembly set (genomes-tier deposit PR first)",
+      "outcome": "pass",
+      "reason": "assembly_set: DH10B -> ecoli_K12_DH10B_ASM1942v1 resolves and reads",
       "evidence": [],
       "issue": null,
-      "blocked_kind": "provision"
+      "blocked_kind": null
     },
     {
       "gate": "G3",
@@ -49,33 +49,21 @@
   "aggregation": null,
   "g2": {
     "branch": "assembly_set",
-    "outcome": "absent_provisionable",
+    "outcome": "resolvable_readable",
     "hosts": [
       {
         "name": "DH10B",
-        "assembly_set": null,
-        "resolvable": false,
-        "readable": false,
+        "assembly_set": "ecoli_K12_DH10B_ASM1942v1",
+        "resolvable": true,
+        "readable": true,
         "public": true,
         "member": null,
         "isolate_name": null,
-        "annotated": null,
-        "written_as": null,
-        "edits_on_reference": null,
-        "panel_member": null
-      },
-      {
-        "name": "DH10β",
-        "assembly_set": null,
-        "resolvable": false,
-        "readable": false,
-        "public": true,
-        "member": null,
-        "isolate_name": null,
-        "annotated": null,
-        "written_as": null,
-        "edits_on_reference": null,
-        "panel_member": null
+        "annotated": true,
+        "written_as": "DH10-beta",
+        "edits_on_reference": false,
+        "panel_member": null,
+        "derived_annotation": null
       }
     ]
   },
@@ -97,6 +85,6 @@
     "proposed_class": "JervisLimoneneTiter"
   },
   "derived_from_compendium": null,
-  "decided_at": "2026-12-10",
-  "torchcell_commit": "ef2f7e2d94a25df580c0ca99d9da8b9267265803"
+  "decided_at": "2026-12-11",
+  "torchcell_commit": "0981a7ebbc4c5d041b5c1ab9ba8652de342eb9eb"
 }

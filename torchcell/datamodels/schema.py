@@ -16079,6 +16079,349 @@ class NucleosomePositionExperiment(Experiment, ModelStrict):
 # --------------------------------------------------------------------------- #
 
 
+# --------------------------------------------------------------------------- #
+# MNASE NUCLEOSOME BLOCK START (Kaplan 2009, issue #1630) -- ADDITIVE
+#
+# Micrococcal-nuclease (MNase) sequencing of nucleosome-protected DNA, the sibling
+# technology the nucleosome-position block above names. Two leaves, because one
+# technology releases two different quantities: the mapped protected fragments of one
+# replicate (counts at coordinates) and the normalized occupancy track of one
+# condition (a log-ratio at every base pair, averaged over replicates).
+# --------------------------------------------------------------------------- #
+
+
+class ChromatinPreparation(StrEnum):
+    """How the chromatin a nuclease digested came to be.
+
+    - ``native``: nucleosomes isolated from cells with no crosslinking step.
+    - ``formaldehyde_crosslinked``: cells fixed with formaldehyde before the
+      nucleosomes were isolated.
+    - ``reconstituted``: nucleosomes assembled in vitro from purified genomic DNA and
+      purified histone octamer, with no cell present at assembly or digestion.
+
+    A property of the assayed sample, not of the culture: the medium, temperature
+    and strain of a crosslinked and an uncrosslinked sample of one culture are the
+    same. A reconstituted sample has a genome (the strain the DNA was purified from)
+    and no culture condition that acts on the measurement, which is why the fact is
+    stated here and not in ``Environment``.
+    """
+
+    native = "native"
+    formaldehyde_crosslinked = "formaldehyde_crosslinked"
+    reconstituted = "reconstituted"
+
+
+class OccupancyRun(ReleasedLocus):
+    """A run of consecutive released positions and the value printed at each.
+
+    A per-base-pair track prints one row per position. Consecutive rows of one
+    chromosome whose positions step by one are stored as one run: ``start`` is the
+    first printed position, ``end`` the last, and ``values[i]`` is the value printed
+    at position ``start + i``. Nothing is interpolated: a position the release does
+    not print ends the run, and the next printed position starts another. The rows
+    are recovered exactly by expanding each run, so the run is a layout of the
+    released rows and not a summary of them.
+    """
+
+    values: list[float] = Field(
+        description="the released value at each position of the run, in position "
+        "order; values[i] belongs to position start + i",
+        repr=False,
+    )
+
+    @model_validator(mode="after")
+    def _check_run(self) -> "OccupancyRun":
+        """A closed run with one finite value per position and no strand."""
+        if self.end is None or self.strand is not None:
+            raise ValueError(
+                "OccupancyRun is a run of positions: end is set and strand stays "
+                f"None, got end={self.end!r} strand={self.strand!r}"
+            )
+        n_positions = self.end - self.start + 1
+        if len(self.values) != n_positions:
+            raise ValueError(
+                f"OccupancyRun {self.chromosome}:{self.start}..{self.end} spans "
+                f"{n_positions} positions but carries {len(self.values)} values"
+            )
+        if not all(math.isfinite(value) for value in self.values):
+            raise ValueError(
+                f"OccupancyRun {self.chromosome}:{self.start}..{self.end} carries a "
+                "non-finite value"
+            )
+        return self
+
+
+class MnaseNucleosomeOccupancyPhenotype(Phenotype, ModelStrict):
+    """The normalized nucleosome occupancy at every released base pair of a genome.
+
+    The quantity is how often each base pair is covered by a nucleosome-protected
+    fragment, relative to the genome-wide average: MNase digests the linker DNA,
+    the protected fragments are sequenced and mapped, each read is extended to the
+    fragment length, and the per-base-pair coverage is divided by its genomic mean,
+    log-transformed, centered on zero and averaged over the replicates of one
+    condition (Kaplan et al. 2009, Nature 458:362). A value above 0 is a base pair
+    covered more than average, a value below 0 one covered less.
+
+    Why its own class. ``NucleosomePositionPhenotype`` holds called nucleosome
+    centers from chemical cleavage, a list of point loci with the scores of that
+    method, and names an MNase map as a sibling leaf. This quantity is not a call
+    set: it is a continuous value at each base pair, with no called nucleosome, so it
+    fits neither that class nor a gene-keyed dict.
+
+    One record is one released track, every row of it. The sample is the digested
+    chromatin of one condition, so the positions are features of one measurement and
+    not separate experiments.
+
+    - ``occupancy`` are the track's rows as :class:`OccupancyRun` in release order.
+      ``None`` only beside a typed gap.
+    - ``genome_build`` is the shared :class:`ReleasedGenomeBuild`.
+    - ``chromatin_preparations`` names every preparation whose replicates the track
+      averages (a track over crosslinked and uncrosslinked replicates names both).
+    - ``track_ref`` is the sha256-pinned released file the rows are read from,
+      ``None`` exactly when ``occupancy`` is ``None``.
+    - ``n_samples`` counts the independent replicates averaged into the track.
+    """
+
+    graph_level: str = "global"
+    label_name: str = "occupancy"
+    label_statistic_name: str | None = None
+    genome_build: ReleasedGenomeBuild = Field(
+        description="the genome build the source names for its coordinates and the "
+        "convention they count in"
+    )
+    chromatin_preparations: list[ChromatinPreparation] = Field(
+        description="every chromatin preparation whose replicates the track "
+        "averages; at least one, none repeated"
+    )
+    occupancy: list[OccupancyRun] | None = Field(
+        description="the released per-base-pair values as runs of consecutive "
+        "positions, in release order; None only with a "
+        "ProvenanceGap(field='occupancy')",
+        repr=False,
+    )
+    track_ref: ArtifactRef | None = Field(
+        default=None,
+        description="the sha256-pinned released file the track is read from; None "
+        "exactly when occupancy is None",
+    )
+    n_samples: int | None = Field(
+        default=None, description="independent replicates averaged into the track"
+    )
+
+    def __repr__(self) -> str:
+        """Summary repr instead of dumping the track."""
+        n_runs = None if self.occupancy is None else len(self.occupancy)
+        return (
+            "MnaseNucleosomeOccupancyPhenotype("
+            f"genome_build={self.genome_build.name!r}, runs={n_runs}, "
+            f"positions={self.n_positions})"
+        )
+
+    @property
+    def n_positions(self) -> int | None:
+        """How many released rows the runs hold; ``None`` when the track is gapped."""
+        if self.occupancy is None:
+            return None
+        return sum(len(run.values) for run in self.occupancy)
+
+    @model_validator(mode="after")
+    def _check_track(self) -> "MnaseNucleosomeOccupancyPhenotype":
+        """The track is stated or gapped, its file named, its preparations distinct."""
+        _require_value_or_gap(self, ("occupancy",))
+        if (self.track_ref is None) != (self.occupancy is None):
+            raise ValueError(
+                "track_ref names the released file the track is read from: it is "
+                "set exactly when occupancy is set"
+            )
+        preparations = self.chromatin_preparations
+        if not preparations or len(set(preparations)) != len(preparations):
+            raise ValueError(
+                "chromatin_preparations names at least one preparation and repeats "
+                f"none, got {[str(p) for p in preparations]}"
+            )
+        if self.occupancy is not None:
+            _check_released_loci(self.genome_build, self.occupancy)
+        if self.n_samples is not None and self.n_samples < 1:
+            raise ValueError(f"n_samples must be at least 1, got {self.n_samples}")
+        return self
+
+
+class MnaseNucleosomeOccupancyExperimentReference(ExperimentReference, ModelStrict):
+    """Reference for an MNase nucleosome-occupancy experiment.
+
+    ``genome_reference`` is a ``StrainReferenceGenome`` so the strain whose chromatin
+    or DNA was assayed is stated with its background.
+    """
+
+    experiment_reference_type: str = "mnase_nucleosome_occupancy"
+    genome_reference: StrainReferenceGenome
+    phenotype_reference: MnaseNucleosomeOccupancyPhenotype
+
+
+class MnaseNucleosomeOccupancyExperiment(Experiment, ModelStrict):
+    """One released MNase occupancy track of one strain in one condition."""
+
+    experiment_type: str = "mnase_nucleosome_occupancy"
+    phenotype: MnaseNucleosomeOccupancyPhenotype
+
+
+class MappedFragmentBlock(ModelStrict):
+    """The mapped fragments a release prints on one chromosome, column by column.
+
+    A mapped-fragment table prints one row per distinct fragment: a chromosome, two
+    coordinates and a count. The rows of one chromosome are stored as three parallel
+    columns in release order, so row ``i`` is ``(starts[i], ends[i], amounts[i])``.
+    Both coordinates are the release's columns verbatim. Deliberately not a list of
+    :class:`ReleasedLocus`: that class puts the lower coordinate first and states a
+    strand the release prints, while a fragment table may print the higher
+    coordinate first to give a read's direction without printing a strand, and
+    reordering it would replace what was released with a reading of it.
+    """
+
+    chromosome: str = Field(description="the chromosome name as the release writes it")
+    starts: list[int] = Field(
+        description="the release's first coordinate column, verbatim, in row order",
+        repr=False,
+    )
+    ends: list[int] = Field(
+        description="the release's second coordinate column, verbatim, in row "
+        "order; it may be lower than the start of its row",
+        repr=False,
+    )
+    amounts: list[int] = Field(
+        description="the release's count column, verbatim, in row order: reads "
+        "mapped at the row's coordinates",
+        repr=False,
+    )
+
+    @model_validator(mode="after")
+    def _check_block(self) -> "MappedFragmentBlock":
+        """A named chromosome, three equal non-empty columns, sane values."""
+        if not self.chromosome or self.chromosome != self.chromosome.strip():
+            raise ValueError(
+                "MappedFragmentBlock needs a verbatim chromosome name, got "
+                f"{self.chromosome!r}"
+            )
+        n_rows = len(self.starts)
+        if n_rows == 0 or len(self.ends) != n_rows or len(self.amounts) != n_rows:
+            raise ValueError(
+                f"MappedFragmentBlock {self.chromosome!r} needs three equal, "
+                f"non-empty columns, got {n_rows}, {len(self.ends)}, "
+                f"{len(self.amounts)}"
+            )
+        if min(self.starts) < 0 or min(self.ends) < 0:
+            raise ValueError(
+                f"MappedFragmentBlock {self.chromosome!r} carries a negative coordinate"
+            )
+        if min(self.amounts) < 1:
+            raise ValueError(
+                f"MappedFragmentBlock {self.chromosome!r} carries an amount below 1"
+            )
+        return self
+
+
+class MnaseMappedFragmentPhenotype(Phenotype, ModelStrict):
+    """The mapped nucleosome-protected fragments of one MNase-seq replicate.
+
+    The quantity is the count of sequencing reads at each mapped fragment of one
+    independently prepared and sequenced sample: MNase digests the linker DNA, the
+    protected fragments are sequenced, uniquely mapped and extended to the fragment
+    length. It is the per-replicate measurement that
+    :class:`MnaseNucleosomeOccupancyPhenotype` is computed from, the same technology
+    with a different released quantity (integer counts at fragment coordinates, not
+    a normalized value per base pair), so it is a sibling leaf with its own payload.
+
+    One record is one released replicate table, every row of it.
+
+    - ``fragments`` are the table's rows as one :class:`MappedFragmentBlock` per
+      chromosome, in release order. ``None`` only beside a typed gap.
+    - ``genome_build`` is the shared :class:`ReleasedGenomeBuild`.
+    - ``chromatin_preparation`` is the one preparation of this replicate.
+    - ``replicate_id`` is the replicate's label as the release writes it.
+    - ``fragment_ref`` is the sha256-pinned released file the rows are read from,
+      ``None`` exactly when ``fragments`` is ``None``.
+    """
+
+    graph_level: str = "global"
+    label_name: str = "fragments"
+    label_statistic_name: str | None = None
+    genome_build: ReleasedGenomeBuild = Field(
+        description="the genome build the source names for its coordinates and the "
+        "convention they count in"
+    )
+    chromatin_preparation: ChromatinPreparation = Field(
+        description="how the chromatin of this replicate was prepared"
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="the replicate's label as the release writes it; None on a "
+        "reference that stands for no single replicate",
+    )
+    fragments: list[MappedFragmentBlock] | None = Field(
+        description="the released mapped-fragment rows, one block per chromosome in "
+        "release order; None only with a ProvenanceGap(field='fragments')",
+        repr=False,
+    )
+    fragment_ref: ArtifactRef | None = Field(
+        default=None,
+        description="the sha256-pinned released file the rows are read from; None "
+        "exactly when fragments is None",
+    )
+
+    def __repr__(self) -> str:
+        """Summary repr instead of dumping the rows."""
+        return (
+            "MnaseMappedFragmentPhenotype("
+            f"replicate_id={self.replicate_id!r}, "
+            f"chromatin_preparation={self.chromatin_preparation.value!r}, "
+            f"rows={self.n_rows})"
+        )
+
+    @property
+    def n_rows(self) -> int | None:
+        """How many released rows the blocks hold; ``None`` when gapped."""
+        if self.fragments is None:
+            return None
+        return sum(len(block.starts) for block in self.fragments)
+
+    @model_validator(mode="after")
+    def _check_fragments(self) -> "MnaseMappedFragmentPhenotype":
+        """The rows are stated or gapped, their file named, one block per chromosome."""
+        _require_value_or_gap(self, ("fragments",))
+        if (self.fragment_ref is None) != (self.fragments is None):
+            raise ValueError(
+                "fragment_ref names the released file the rows are read from: it "
+                "is set exactly when fragments is set"
+            )
+        if self.fragments is not None:
+            names = [block.chromosome for block in self.fragments]
+            if len(set(names)) != len(names):
+                raise ValueError(
+                    "fragments holds one block per chromosome, got a repeated name"
+                )
+        return self
+
+
+class MnaseMappedFragmentExperimentReference(ExperimentReference, ModelStrict):
+    """Reference for an MNase mapped-fragment experiment."""
+
+    experiment_reference_type: str = "mnase_mapped_fragment"
+    genome_reference: StrainReferenceGenome
+    phenotype_reference: MnaseMappedFragmentPhenotype
+
+
+class MnaseMappedFragmentExperiment(Experiment, ModelStrict):
+    """One released MNase-seq replicate of one strain in one condition."""
+
+    experiment_type: str = "mnase_mapped_fragment"
+    phenotype: MnaseMappedFragmentPhenotype
+
+
+# --------------------------------------------------------------------------- #
+# MNASE NUCLEOSOME BLOCK END (Kaplan 2009, issue #1630)
+# --------------------------------------------------------------------------- #
+
+
 PhenotypeType = (
     Phenotype
     | FitnessPhenotype
@@ -16129,6 +16472,9 @@ PhenotypeType = (
     | ProteinFragmentComplementationPhenotype  # Faure 2022 (#1457)
     # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
     | NucleosomePositionPhenotype
+    # ADDITIVE (Kaplan 2009 MNase nucleosome maps, #1630)
+    | MnaseNucleosomeOccupancyPhenotype
+    | MnaseMappedFragmentPhenotype
 )
 
 ExperimentType = (
@@ -16186,6 +16532,9 @@ ExperimentType = (
     | ProteinFragmentComplementationExperiment  # Faure 2022 (#1457)
     # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
     | NucleosomePositionExperiment
+    # ADDITIVE (Kaplan 2009 MNase nucleosome maps, #1630)
+    | MnaseNucleosomeOccupancyExperiment
+    | MnaseMappedFragmentExperiment
 )
 
 ExperimentReferenceType = (
@@ -16243,6 +16592,9 @@ ExperimentReferenceType = (
     | ProteinFragmentComplementationExperimentReference  # Faure 2022 (#1457)
     # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
     | NucleosomePositionExperimentReference
+    # ADDITIVE (Kaplan 2009 MNase nucleosome maps, #1630)
+    | MnaseNucleosomeOccupancyExperimentReference
+    | MnaseMappedFragmentExperimentReference
 )
 
 
@@ -16306,6 +16658,9 @@ EXPERIMENT_TYPE_MAP = {
     ),
     # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
     "nucleosome_position": NucleosomePositionExperiment,
+    # ADDITIVE (Kaplan 2009 MNase nucleosome maps, #1630)
+    "mnase_nucleosome_occupancy": MnaseNucleosomeOccupancyExperiment,
+    "mnase_mapped_fragment": MnaseMappedFragmentExperiment,
 }
 
 EXPERIMENT_REFERENCE_TYPE_MAP = {
@@ -16380,6 +16735,9 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     ),
     # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
     "nucleosome_position": NucleosomePositionExperimentReference,
+    # ADDITIVE (Kaplan 2009 MNase nucleosome maps, #1630)
+    "mnase_nucleosome_occupancy": MnaseNucleosomeOccupancyExperimentReference,
+    "mnase_mapped_fragment": MnaseMappedFragmentExperimentReference,
 }
 
 

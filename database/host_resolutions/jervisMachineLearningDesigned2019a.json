@@ -2,8 +2,8 @@
   "citation_key": "jervisMachineLearningDesigned2019a",
   "row_name": "Jervis 2019",
   "organism": "E. coli",
-  "resolved_on": "2026-12-10",
-  "session_id": "bcef8b01-bb0f-4860-b6c2-494dd4257e28",
+  "resolved_on": "2026-12-11",
+  "session_id": "bffd0887-0994-4411-b4d5-2ece83435e50",
   "model": "claude-sonnet-5-5",
   "g2_before": "G2 blocked:provision: assembly_set: DH10B has no assembly set (genomes-tier deposit PR first); DH10β has no assembly set (genomes-tier deposit PR first)",
   "g2_after": "G2 blocked:provision: assembly_set: DH10B has no assembly set (genomes-tier deposit PR first); DH10β has no assembly set (genomes-tier deposit PR first)",
@@ -11,51 +11,32 @@
     {
       "written_name": "DH10β",
       "citation_key": "jervisMachineLearningDesigned2019a",
-      "outcome": "resolved_needs_genome",
-      "reference": "DH10β",
+      "outcome": "resolved_to_existing_set",
+      "reference": "DH10B",
       "same_strain": true,
       "edits": [],
       "evidence": [
         {
-          "value": "DH10β",
+          "value": "DH10B",
           "provenance": {
             "source_uri": "paper.md",
             "citation_key": "jervisMachineLearningDesigned2019a",
             "sha256": "97b78936157c9498bc4f78e0a74fca6cd71270840d0fb62d8ff2ff526ef02d26",
             "method": null,
-            "page": "Methods, Bacterial Strains and Media",
+            "page": "Methods, Bacterial Strains and Media (line 89)",
             "retrieved": null
           },
           "quote": "Escherichia coli DH10β (New England Biolabs) was used for both cloning and (S)- limonene production experiments.",
           "note": null
         }
       ],
-      "assembly_set": null,
-      "genome": {
-        "reference": "DH10β",
-        "outcome": "none",
-        "assembly_set": null,
-        "lookup": {
-          "strain": "DH10β",
-          "organism": "Escherichia coli",
-          "outcome": "none",
-          "candidates": [],
-          "chosen": null,
-          "other_strains": [],
-          "queries": [
-            "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/taxon/562/dataset_report?filters.search_text=DH10%CE%B2&page_size=200"
-          ],
-          "looked_up_on": "2026-12-10"
-        },
-        "readback": null,
-        "source_row": null,
-        "sequence_sets": []
-      },
+      "assembly_set": "ecoli_K12_DH10B_ASM1942v1",
+      "genome": null,
       "settling_source": "",
       "problems": [],
       "token_row": null,
       "name_verified": true,
-      "placed_by": null,
+      "placed_by": "torchcell/candidates/gates.py",
       "species": null
     }
   ]

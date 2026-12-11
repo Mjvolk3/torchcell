@@ -27,11 +27,20 @@ HELD OUT (a strain whose genotype the release does not state; constitution princ
 2, never silent, counted by ``check_release`` on every build):
 
 * 8 segregants with phenotypes and no row in ``1000BYxRM_with_names.RData``
-  (263 values): 20,124 of 20,387 stored.
+  (263 values): 20,124 of 20,387 stored. The authors' mapping code drops the same 8
+  ("might as well ignore segregants that never have a phenotype" keeps only the
+  genotyped ones, ``full_panel_mapping.R``). Three of them (``A03_96``, ``A05_51``,
+  ``A05_52``) have a genotype in another paper's release (Bloom 2019
+  ``genotype_A.tsv.gz``; ``A05_51`` also in Bloom 2013 ``BYxRM_GenoData.txt``); that
+  is a different marker set and a cross-release join, not this release's genotype,
+  so it is a note follow-up and not a record.
 * 26 fine-mapping lines with phenotypes and no column in
   ``LOH.384.BYxRM.fm.w.Sanger.RData`` (472 values): 6,261 of 6,733 stored. The SI:
   "Analysis was carried out on 358 lines with genotypes that passed quality control
-  filters."
+  filters." In ``processGenotypes_fm.R`` 19 lines fail the coverage and call-count
+  filters ("# down to 365") and 7 more are removed after Sanger re-genotyping
+  ("# down to 358"); those 7 (140 values) keep 13-marker Sanger calls near PMR1 in
+  ``fm_hand_annot_sanger.csv`` that the authors excluded from the genotype matrix.
 
 GENOTYPE. An LOH line is a DIPLOID of the BY/RM hybrid; the release calls every marker
 "0 = BY/BY 1 = BY/RM 2 = RM/RM", stored as ``DiploidMosaicGenotype`` blocks of
@@ -44,8 +53,8 @@ with ``toupper`` and so does the loader, storing the phenotype name. The full pa
 also releases ``cut_sites.csv`` (gRNA group, chromosome VII position); the group is the
 line name without its trailing colony number and its ``BY``/``RM`` prefix is the allele
 the gRNA cuts (Supplementary Table 1), stored as ``DirectedBreak``. The fine-mapping
-release has no cut-site file, so its lines carry no ``directed_break``; the six
-``noplasmid`` lines carry none either. A segregant is a haploid
+release has no cut-site file, so its lines carry no ``directed_break`` (its six
+``noplasmid`` control lines, stored, would carry none in any case). A segregant is a haploid
 ``SegregantGenotype`` (the Bloom 2019 class) from ``1000BYxRM_with_names.RData``
 ("-1 = BY 1= RM"), its id the row name before the colon, as the authors' code reads it;
 the segregants' parents are the Bloom 2013 cross.

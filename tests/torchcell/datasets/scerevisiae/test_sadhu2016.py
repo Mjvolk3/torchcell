@@ -612,6 +612,16 @@ def test_release_row_and_value_counts_match_the_pins() -> None:
     )
     assert m.check_release(seg, set(seg_ids), traits, m.SEGREGANT_RELEASE) == 20124
     assert m.check_release(fine, set(fine_ids), traits, m.FINE_RELEASE) == 6261
+    # The held-out strains by name: phenotyped, with no genotype in this release.
+    assert sorted(m.phenos_strains(seg) - set(seg_ids)) == [
+        "A01_78", "A03_96", "A05_32", "A05_46", "A05_51", "A05_52", "A05_58",
+        "A06_74",
+    ]  # fmt: skip
+    fine_held = sorted(m.phenos_strains(fine) - set(fine_ids))
+    assert len(fine_held) == 26
+    assert fine_held[:3] == ["by-1-a3-1-7", "by-1-a3-1-8", "by-1-a3-2-13"]
+    assert fine_held[-1] == "rm-3-g8-4-16"
+    assert m.phenos_strains(panel) == {i.upper() for i in panel_ids}
 
 
 def test_read_diploid_genotypes_refuses_out_of_order_and_bad_states(

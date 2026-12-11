@@ -154,3 +154,7 @@ rsync -a gilahyper:/scratch/projects/torchcell-scratch/torchcell-genomes/scerevi
 ```
 
 Tests: `tests/torchcell/scripts/test_provision_yeast_genomes.py` (the spec table, each NCBI directory URL, the Yue member paths, the pinned-digest gate, and `readback` on a tmp tier).
+
+## 2026.12.10 - RM11-1a deposited
+
+Third wave: `RM11_1A` (`scerevisiae_RM11-1a_ASM14936v1`, GCA_000149365.1, ASM14936v1). NCBI's dataset report states strain RM11-1a, scaffold level, "Annotation submitted by Broad Institute" released 2016-07-26, and no paired RefSeq assembly, so the GenBank directory is the annotated source. Run with `--set scerevisiae_RM11-1a_ASM14936v1`: every md5 matched NCBI; deposited and verified. `--readback`: 17 sequences, 11,736,985 bp, 5,960 gene rows, 0 pseudogenes, 5,628 CDS rows. Staged bytes: `/scratch/projects/torchcell-scratch/tmp/genome-refetch-2026-12-10/`.

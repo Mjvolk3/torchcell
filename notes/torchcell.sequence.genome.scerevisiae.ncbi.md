@@ -31,3 +31,9 @@ Measured on the deposited sets on 2026-12-08 (`tests/torchcell/sequence/genome/s
 YJM470 has 17 sequences because its assembly has no 2-micron plasmid. The gene counts equal the GFF gene-row counts of the deposit read-back. The large spread in gene count across the Duke strains is rRNA gene rows (2,235 in YJM320, 728 in YJM428), counted on the GFFs.
 
 Identifiers are each assembly's own (`H754_YJM320A00001`, `SCY_0001`), never S288C systematic names, and `go_annotations` is empty. `schema.py` is untouched.
+
+## 2026.12.10 - RM11-1a, an unplaced-scaffold assembly
+
+`RM11_1A_ASSEMBLY` binds GCA_000149365.1 (ASM14936v1, Broad Institute) through `ncbi_yeast_classes` as `RM11_1aGene` / `RM11_1aGenome` (the stem cannot carry a hyphen). Its assembly report holds 17 `unplaced-scaffold` rows named `scaffold_1` to `scaffold_17`, assigned to no chromosome, and the accessions are not one WGS series (scaffold_10 is DS981519.1 among CH408043.1 to CH408058.1), so `scaffold_keys` cannot build the table. New `read_unplaced_report` keys each scaffold `SCAFFOLD_KEY_OFFSET + n` from the report's own ordinal; the class literal is compared against it by the tier test.
+
+Measured 2026-12-10 on the deposit: 5,960 GFF gene rows and GenBank loci (all `SCRG_\d{5}`), 0 pseudogenes, 17 sequences, 11,736,985 bp, 5,320 CDS with proteins, no GO.

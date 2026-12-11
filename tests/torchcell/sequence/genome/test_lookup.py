@@ -517,3 +517,68 @@ def test_a_strain_of_another_species_is_looked_up_under_that_species() -> None:
         species="Saccharomyces cerevisiae",
     )
     assert (same.outcome, own.read) == ("none", [lk.search_url(4932, "CBS432")])
+
+
+def test_a_greek_beta_is_the_latin_b_of_the_strain_name() -> None:
+    """``DH10β`` (Jervis 2019) and ``DH10B`` are one name, in either case; a letter
+    with no stated Latin spelling (``α``) is kept as written.
+    """
+    assert lk.latin_spelling("DH10β") == "DH10B"
+    assert lk.latin_spelling("DH10Β") == "DH10B"
+    assert lk.strain_key("DH10β") == lk.strain_key("DH10B") == "dh10b"
+    assert lk.strain_key("dh10-β") == "dh10b"
+    assert lk.strain_key("DH5α") == "dh5α"
+    assert lk.search_url(562, "DH10β") == lk.search_url(562, "DH10B")
+
+
+@pytest.mark.parametrize(
+    ("label", "names"),
+    [
+        ("K-12 substr. DH10B", ("K-12 substr. DH10B", "DH10B")),
+        ("K-12 substr. MG1655", ("K-12 substr. MG1655", "MG1655")),
+        ("K-12", ("K-12",)),
+        ("RM11-1a", ("RM11-1a",)),
+    ],
+)
+def test_a_substrain_label_states_its_substrain_and_never_the_lineage_alone(
+    label: str, names: tuple[str, ...]
+) -> None:
+    """NCBI's ``<strain> substr. <substrain>`` names the substrain; the lineage is not
+    returned, since it names every substrain of it.
+    """
+    assert lk.label_names(label) == names
+
+
+def test_dh10_beta_finds_the_durfee_assembly_under_its_substrain_label() -> None:
+    """The NCBI report shapes of 2026-12-10: the Durfee 2008 assembly is labeled
+    ``K-12 substr. DH10B`` and a 2023 one ``DH10B``. ``DH10β`` searches ``DH10B``, both
+    are kept, and two annotated assemblies are listed with neither chosen; a strain
+    whose label only contains the name (``DH10B-T1R``) is not kept.
+    """
+    web = Web()
+    web.search(
+        ECOLI,
+        "DH10B",
+        [
+            report(
+                "GCA_000019425.1",
+                "ASM1942v1",
+                "K-12 substr. DH10B",
+                paired="GCF_000019425.1",
+                level="Complete Genome",
+            ),
+            report("GCA_030028215.1", "ASM3002821v1", "DH10B"),
+            report("GCA_000000009.1", "X1", "K-12 substr. DH10B-T1R"),
+        ],
+    )
+    web.directory("GCA_000019425.1", "ASM1942v1", gff=True)
+    web.directory("GCA_030028215.1", "ASM3002821v1", gff=True)
+    found = lk.lookup("DH10β", ECOLI, looked_up_on="2026-12-10", get=web, sites=())
+    assert web.read[0] == lk.search_url(562, "DH10B")
+    assert found.outcome == "several_annotated" and found.chosen is None
+    assert [c.accession for c in found.candidates] == [
+        "GCA_000019425.1",
+        "GCA_030028215.1",
+    ]
+    assert found.candidates[0].strain == "K-12 substr. DH10B"
+    assert found.other_strains == ("K-12 substr. DH10B-T1R",)

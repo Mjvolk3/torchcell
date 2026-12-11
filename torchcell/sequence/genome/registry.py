@@ -117,6 +117,16 @@ ECOLI_B_BL21_DE3: Final = "ecoli_B_BL21-DE3_ASM2266v1"
 #: #910, 2026-10-12): ``Y75_RS`` locus tags, ``EcoliK12W3110Genome`` in
 #: ``torchcell/sequence/genome/ecoli/w3110.py``.
 ECOLI_K12_W3110: Final = "ecoli_K12_W3110_ASM1024v1"
+#: E. coli K-12 DH10B, NCBI assembly ASM1942v1 (GCA_000019425.1 / GCF_000019425.1,
+#: replicon CP000948.1 / NC_010473.1, 4,686,137 bp), the University of Wisconsin
+#: assembly of Durfee et al. 2008 (J. Bacteriol. 190:2597-2606, PMID 18245285,
+#: REFERENCE 1 of the GenBank record). GCA carries the ``ECDH10B_`` locus tags; GCF
+#: retags to ``ECDH10B_RS`` with the GenBank tag as old_locus_tag. A fourth K-12 strain,
+#: so no other K-12 set's identifiers are its own. Deposited 2026-12-10 for the Jervis
+#: 2019 row (#1623), read by ``EcoliK12DH10BGenome`` in
+#: ``torchcell/sequence/genome/ecoli/dh10b.py``; not yet named in the schema's
+#: ``BacterialAssemblySet``.
+ECOLI_K12_DH10B: Final = "ecoli_K12_DH10B_ASM1942v1"
 #: P. putida KT2440, NCBI assembly ASM756v2 (GCA_000007565.2 / GCF_000007565.2):
 #: ``PP_`` locus tags, plus the EBI GOA proteome file keyed to them.
 PPUTIDA_KT2440: Final = "pputida_KT2440_ASM756v2"
@@ -179,6 +189,15 @@ SCEREVISIAE_Y55: Final = "scerevisiae_Y55_Y55_Assembly_v2"
 SCEREVISIAE_DBVPG6765_YUE2017: Final = "scerevisiae_DBVPG6765_yue2017"
 SCEREVISIAE_Y12_YUE2017: Final = "scerevisiae_Y12_yue2017"
 SCEREVISIAE_SK1_YUE2017: Final = "scerevisiae_SK1_yue2017"
+#: RM11-1a, GCA_000149365.1 (ASM14936v1, Broad Institute, 2008-05-05): SCAFFOLD level,
+#: its scaffolds unplaced (the assembly directory holds only ``unplaced_scaffolds``), with
+#: the Broad annotation NCBI released on 2016-07-26 (GFF3 and flat file in the GenBank
+#: directory). NCBI lists no paired RefSeq assembly. Deposited 2026-12-10 by
+#: ``scripts/provision_yeast_genomes.py``. RM11-1a is ALSO a Peter 2018 isolate
+#: (standardized name AAA, the member the existing ``RM11-1a`` host token resolves to):
+#: which of the two representations a row's "RM11-1a" resolves to is not decided here,
+#: so the set is registered and no host token points at it yet.
+SCEREVISIAE_RM11_1A: Final = "scerevisiae_RM11-1a_ASM14936v1"
 
 #: Yeast hosts whose public assembly is FASTA ONLY (NCBI releases the sequence and no
 #: annotation), deposited by ``scripts/provision_yeast_derived_annotation.py`` with a

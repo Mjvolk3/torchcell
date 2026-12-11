@@ -44,11 +44,13 @@ from torchcell.candidates.verdict import (
 from torchcell.sequence.genome.registry import (
     ECOLI_B_BL21_DE3,
     ECOLI_K12_BW25113,
+    ECOLI_K12_DH10B,
     ECOLI_K12_MG1655,
     ECOLI_K12_W3110,
     HALE2024_3S_VARIANTS,
     PETER2018_1011,
     SCEREVISIAE_DBVPG6765_YUE2017,
+    SCEREVISIAE_RM11_1A,
     SCEREVISIAE_SK1_YUE2017,
     SCEREVISIAE_W303_ASM216351V1,
     SCEREVISIAE_Y12_YUE2017,
@@ -304,6 +306,67 @@ def test_hosts_named_every_bl21_name_is_the_de3_reference_plus_edits(
     token = next(h for h in gates.HOSTS if h.name == "BL21(DE3)")
     assert gates.written_name(token, text) == written
     assert gates.is_reference_name(token, written) is not edits
+
+
+@pytest.mark.parametrize(
+    ("text", "written", "edits"),
+    [
+        # Jervis 2019 (#1623) writes the Greek letter.
+        ("E. coli DH10β cells", "DH10β", False),
+        ("E. coli DH10B cells", "DH10B", False),
+        ("strain DH10-beta", "DH10-beta", False),
+        # A derivative NEB states (fhuA, T1 resistance), never a spelling.
+        ("NEB 10-beta competent cells", "NEB 10-beta", True),
+        ("DH10B-T1R cells", "DH10B-T1R", True),
+    ],
+)
+def test_hosts_named_dh10_beta_is_the_durfee_reference_and_neb_10_beta_has_edits(
+    text: str, written: str, edits: bool
+) -> None:
+    """``DH10β``, ``DH10B`` and ``DH10-beta`` are the Durfee 2008 reference itself;
+    NEB 10-beta and DH10B-T1R resolve to the same assembly as the reference plus edits.
+    """
+    row = bacteria_row(
+        why=text, seq_basis="reference-only", citation="c", genotypes="g"
+    )
+    assert gates.hosts_named(row) == ("DH10B",)
+    token = next(h for h in gates.HOSTS if h.name == "DH10B")
+    assert token.assembly_set == ECOLI_K12_DH10B
+    assert gates.written_name(token, text) == written
+    assert gates.is_reference_name(token, written) is not edits
+
+
+@pytest.mark.parametrize(
+    ("text", "written", "edits"),
+    [
+        ("E. coli K-12 W3110 cells", "W3110", False),
+        # Hu 2009: "the lysogenic E. coli strain DY330 (W3110 background)".
+        ("the lysogenic E. coli strain DY330 (W3110 background)", "DY330", True),
+    ],
+)
+def test_hosts_named_dy330_is_w3110_plus_edits(
+    text: str, written: str, edits: bool
+) -> None:
+    """DY330 resolves to the W3110 assembly as the reference plus edits."""
+    row = bacteria_row(
+        why=text, seq_basis="reference-only", citation="c", genotypes="g"
+    )
+    assert gates.hosts_named(row) == ("W3110",)
+    token = next(h for h in gates.HOSTS if h.name == "W3110")
+    assert gates.written_name(token, text) == written
+    assert gates.is_reference_name(token, written) is not edits
+
+
+def test_the_2026_12_10_deposits_are_readable_and_annotated() -> None:
+    """DH10B and RM11-1a's own assembly have a genome class and read back with gene
+    rows; RM11-1a's set has no token yet (the RM11-1a token is the Peter 2018 member).
+    """
+    for assembly_set in (ECOLI_K12_DH10B, SCEREVISIAE_RM11_1A):
+        assert assembly_set in gates.READABLE_ASSEMBLY_SETS
+        assert assembly_set in gates.ANNOTATED_ASSEMBLY_SETS
+    assert not any(h.assembly_set == SCEREVISIAE_RM11_1A for h in gates.HOSTS)
+    rm11 = next(h for h in gates.HOSTS if h.name == "RM11-1a")
+    assert rm11.assembly_set == PETER2018_1011
 
 
 @pytest.mark.parametrize(

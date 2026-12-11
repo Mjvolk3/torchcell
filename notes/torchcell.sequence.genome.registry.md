@@ -147,3 +147,10 @@ Three additions for FASTA-only assemblies that carry a lifted annotation ([[torc
 ## 2026.12.10 - Two derived sets get names
 
 `SCEREVISIAE_W303_ASM216351V1` and `SCEREVISIAE_YPH499_SCYPH499` name the two derived sets the W303 and YPH499 host tokens point at; the tuple `SCEREVISIAE_DERIVED_ANNOTATION_SETS` uses them and its order is unchanged. The comment above the tuple now says the host gate admits a host on these sets and flags it as derived ([[torchcell.candidates.gates]]). Neither id is an `AssemblySet` member, so `test_schema.py`'s registry-equals-vocabulary check excludes both by name with the reason; `schema.py` is untouched.
+
+## 2026.12.10 - RM11-1a and DH10B sets
+
+Two new set ids, both deposited and verified with `verify_assembly_set`:
+
+- `SCEREVISIAE_RM11_1A = "scerevisiae_RM11-1a_ASM14936v1"`: GCA_000149365.1 (Broad, 2008), 17 unplaced scaffolds, Broad annotation (5,960 GFF gene rows). No paired RefSeq assembly. No host token points at it: the `RM11-1a` token still resolves to the Peter 2018 member AAA.
+- `ECOLI_K12_DH10B = "ecoli_K12_DH10B_ASM1942v1"`: GCA_000019425.1 / GCF_000019425.1 (Durfee 2008), CP000948.1, read by `EcoliK12DH10BGenome`.

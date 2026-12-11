@@ -26,6 +26,9 @@ ontology, plus the E. coli B REL606 set the Caglar 2017 row needs:
 - ``ecoli_B_BL21-DE3_ASM2266v1``: NCBI GCA_000022665.2 and GCF_000022665.1 with the
   RefSeq GAF, the Jeong 2009 assembly (CP001509.3, ``ECD_`` locus tags), for the Fang 2021
   and Jones 2015 rows whose host is BL21(DE3). Deposited; no genome class reads it yet.
+- ``ecoli_K12_DH10B_ASM1942v1``: NCBI GCA_000019425.1 and GCF_000019425.1 with the
+  RefSeq GAF, the Durfee 2008 assembly (CP000948.1, ``ECDH10B_`` locus tags), for the
+  Jervis 2019 row (#1623) whose host is DH10B (written "DH10β").
 
 ``--set`` (repeatable) provisions only the named sets; without it every set is
 provisioned. A set whose manifest already exists in the tier stops the run, so adding a
@@ -82,6 +85,7 @@ from torchcell.sequence.genome.registry import (
     ECOLI_B_BL21_DE3,
     ECOLI_B_REL606,
     ECOLI_K12_BW25113,
+    ECOLI_K12_DH10B,
     ECOLI_K12_MG1655,
     ECOLI_K12_W3110,
     GO_RELEASE_20260805,
@@ -358,6 +362,46 @@ PLAN_DIGESTS: dict[str, tuple[int, str]] = {
         155348,
         "462ab5ee6de688fc4fafa4442e9e6070091e862a91ca6df7ed3b854f00048bd0",
     ),
+    # E. coli K-12 DH10B (ASM1942v1), measured on 2026-12-10 for the Jervis 2019 row
+    # (#1623). Every md5 below was matched against the directory's own
+    # md5checksums.txt on retrieval; the GCA and GCF assembly reports are
+    # byte-identical (sha256 e9cde3a5...), so the report is deposited once, from GCA.
+    "GCA_000019425.1_ASM1942v1_genomic.gbff.gz": (
+        3248667,
+        "e5b98d4e5f17e1446c373fe68e3a8b0ac730207dd261d3bf551721c80e7335c7",
+    ),
+    "GCA_000019425.1_ASM1942v1_genomic.fna.gz": (
+        1393310,
+        "537eee96d3414a3c5dcdaeae12f8a5031c41bc1b8f5001e43cf2523d4c589396",
+    ),
+    "GCA_000019425.1_ASM1942v1_genomic.gff.gz": (
+        281105,
+        "9cbe2fe7fcea870987f69adac5d6b851f8362ef076c1bf0024b7b1090c73502d",
+    ),
+    "GCA_000019425.1_ASM1942v1_protein.faa.gz": (
+        869553,
+        "89552c2c082c88d9e8b52d2025af0493b01cf8cbb8572897ed54066a51db5b69",
+    ),
+    "GCA_000019425.1_ASM1942v1_feature_table.txt.gz": (
+        176401,
+        "bf612331638b0f195e79e55a237b6e1d7cc72056d111e0478152c7bcf2db8bea",
+    ),
+    "GCA_000019425.1_ASM1942v1_assembly_report.txt": (
+        1191,
+        "e9cde3a5edfad63c8f23e3d9d61ae7f9ed65a7fae8cb827ea67ef9206ad457bc",
+    ),
+    "GCF_000019425.1_ASM1942v1_genomic.gbff.gz": (
+        3466990,
+        "75ca4d0146d8500341d148037566e58d0c45892d5f4eb61276db2d7506a5c3e9",
+    ),
+    "GCF_000019425.1_ASM1942v1_genomic.gff.gz": (
+        444378,
+        "ac3a273e110a11e852243067fbbebd3f638b8737b632b2f50f4f0d29d271ef85",
+    ),
+    "GCF_000019425.1_ASM1942v1_gene_ontology.gaf.gz": (
+        154880,
+        "84eeac3b293c1ede6851248c17c0046e1803c83ebc6dbd607e900618e507a070",
+    ),
 }
 
 #: Header keys worth recording from the annotation and ontology files themselves.
@@ -426,7 +470,8 @@ def ncbi_members(name: str, suffixes: dict[str, str]) -> list[MemberSpec]:
 
 
 def set_specs() -> list[SetSpec]:
-    """The sets in deposit order: plan section 1, then REL606, W3110, BL21(DE3)."""
+    """The sets in deposit order: plan section 1, then REL606, W3110, BL21(DE3),
+    DH10B."""
     go_ref = (
         f"The GO ontology is pinned by set id {GO_RELEASE_20260805} (go-basic.obo), "
         "not copied here."
@@ -437,6 +482,7 @@ def set_specs() -> list[SetSpec]:
     rel_gca, rel_gcf = "GCA_000017985.1_ASM1798v1", "GCF_000017985.1_ASM1798v1"
     w3110_gca, w3110_gcf = "GCA_000010245.1_ASM1024v1", "GCF_000010245.2_ASM1024v1"
     bl21_gca, bl21_gcf = "GCA_000022665.2_ASM2266v1", "GCF_000022665.1_ASM2266v1"
+    dh10b_gca, dh10b_gcf = "GCA_000019425.1_ASM1942v1", "GCF_000019425.1_ASM1942v1"
     ecoli_gaf = f"{GO_RELEASE_URL}/annotations/gaf/ECOLI-uniprot.gaf.gz"
     kt_goa = f"{EBI_GOA_PROTEOMES}/109.P_putida_KT2440.goa"
     gaf_with_refseq = {**GCF_SUFFIXES, NCBI_GAF_SUFFIX: ROLE_ANNOTATION}
@@ -629,6 +675,42 @@ def set_specs() -> list[SetSpec]:
                 "refused the connection that day), and which GO source a loader reads "
                 "is not decided here. Deposited but not yet read by a genome class "
                 "and not in the schema's BacterialAssemblySet vocabulary. " + go_ref
+            ),
+        ),
+        SetSpec(
+            assembly_set=ECOLI_K12_DH10B,
+            organism="Escherichia coli",
+            strain_or_population="K-12 DH10B",
+            source="NCBI",
+            release="ASM1942v1",
+            source_url=ncbi_dir(dh10b_gca),
+            members=[
+                *ncbi_members(dh10b_gca, GCA_SUFFIXES),
+                *ncbi_members(dh10b_gcf, gaf_with_refseq),
+            ],
+            notes=(
+                "E. coli K-12 DH10B, the University of Wisconsin assembly whose GenBank "
+                "record cites Durfee et al. 2008, 'The complete genome sequence of "
+                "Escherichia coli DH10B: insights into the biology of a laboratory "
+                "workhorse', J. Bacteriol. 190 (7), 2597-2606, PMID 18245285, as "
+                "REFERENCE 1, with the comment 'DH10B and DH10B-T1R are available from "
+                "Invitrogen Corporation'. Its source feature reads /strain=\"K-12\" "
+                "/sub_strain=\"DH10B\", so it is a fourth K-12 strain and none of the "
+                "MG1655, BW25113 or W3110 sets is its genome. Deposited for the Jervis "
+                "2019 row (#1623), whose paper writes the host as 'DH10β'. "
+                "GenBank (GCA) and RefSeq (GCF) annotations of one sequence, "
+                "CP000948.1 / NC_010473.1 (4,686,137 bp); the GCA and GCF assembly "
+                "reports are byte-identical, so the report is deposited once, from "
+                "GCA. GCA carries the ECDH10B_ locus tags (ECDH10B_NNNN, 4,283 gene "
+                "rows in its GFF); GCF retags to ECDH10B_RS with old_locus_tag. The "
+                "FASTA is deposited once, from GCA. Three other annotated assemblies "
+                "carry the strain label DH10B on NCBI (GCA_030028215.1 ASM3002821v1, "
+                "University of Victoria; GCA_009767665.1 ASM976766v1 and "
+                "GCA_006352235.1 ASM635223v1, contig level) and are not deposited: "
+                "the Durfee assembly is the strain's published reference. GO "
+                "(measured 2026-12-10): the RefSeq GFF carries 2,330 rows with an "
+                "inline Ontology_term, and NCBI's WP_-keyed GAF is a member because "
+                "the GCF listing names it. " + go_ref
             ),
         ),
     ]

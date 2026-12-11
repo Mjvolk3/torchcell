@@ -32,11 +32,13 @@ from torchcell.sequence.genome.scerevisiae.ncbi import (
     MITOCHONDRION,
     NCBI_YEAST_GENOMES,
     PLASMID_2MICRON,
+    RM11_1A_ASSEMBLY,
     SCAFFOLD_KEY_OFFSET,
     YJM789_ASSEMBLY,
     CenPk1137DGenome,
     NcbiYeastAssembly,
     NcbiYeastGenome,
+    RM11_1aGenome,
     YJM320Genome,
     YJM326Genome,
     YJM428Genome,
@@ -47,6 +49,7 @@ from torchcell.sequence.genome.scerevisiae.ncbi import (
     ncbi_yeast_classes,
     read_assembly_report,
     read_scaffold_report,
+    read_unplaced_report,
     scaffold_keys,
 )
 
@@ -118,6 +121,53 @@ def test_a_scaffold_row_is_refused_by_the_replicon_reader_and_read_by_its_own(
     mixed = _report(tmp_path, [("assembled-molecule", "I", "CP000001.1")])
     with pytest.raises(ValueError, match="not an unlocalized scaffold"):
         read_scaffold_report(mixed)
+
+
+def test_an_unplaced_report_keys_each_scaffold_by_its_own_ordinal(
+    tmp_path: Path,
+) -> None:
+    """RM11-1a's report: unplaced ``scaffold_<n>`` rows, keyed past the offset by ``n``
+    whatever their accessions; a placed row or another naming is refused.
+    """
+    path = tmp_path / "unplaced.txt"
+    path.write_text(
+        "# Assembly level: Scaffold\n"
+        "scaffold_1\tunplaced-scaffold\tna\tna\tCH408043.1\t<>\tna\tPrimary\t9\tna\n"
+        "scaffold_10\tunplaced-scaffold\tna\tna\tDS981519.1\t<>\tna\tPrimary\t9\tna\n"
+    )
+    assert read_unplaced_report(str(path)) == {
+        "CH408043.1": SCAFFOLD_KEY_OFFSET + 1,
+        "DS981519.1": SCAFFOLD_KEY_OFFSET + 10,
+    }
+    with pytest.raises(ValueError, match="not an unplaced scaffold"):
+        read_unplaced_report(
+            _report(tmp_path, [("unlocalized-scaffold", "1", "AAFW02000154.1")])
+        )
+    renamed = tmp_path / "renamed.txt"
+    renamed.write_text(
+        "contig7\tunplaced-scaffold\tna\tna\tCH408043.1\t<>\tna\tPrimary\t9\tna\n"
+    )
+    with pytest.raises(ValueError, match="is not scaffold_<n>"):
+        read_unplaced_report(str(renamed))
+
+
+def test_rm11_1a_is_bound_to_its_broad_assembly() -> None:
+    """Set, accession, version, 17 scaffold keys past the offset, SCRG_ tags."""
+    assembly = RM11_1aGenome.ASSEMBLY
+    assert assembly is RM11_1A_ASSEMBLY
+    assert issubclass(RM11_1aGenome, NcbiYeastGenome)
+    assert RM11_1aGenome.gene_class().__name__ == "RM11_1aGene"
+    assert assembly.assembly_set == "scerevisiae_RM11-1a_ASM14936v1"
+    assert (RM11_1aGenome.ANNOTATION_RELEASE, RM11_1aGenome.GENOME_VERSION) == (
+        "GCA_000149365.1",
+        "ASM14936v1",
+    )
+    assert sorted(assembly.replicons.values()) == [
+        SCAFFOLD_KEY_OFFSET + n for n in range(1, 18)
+    ]
+    assert re.fullmatch(assembly.locus_tag_pattern, "SCRG_00001")
+    assert not re.fullmatch(assembly.locus_tag_pattern, "YAL001C")
+    assert pickle.loads(pickle.dumps(RM11_1aGenome)) is RM11_1aGenome
 
 
 def test_scaffold_keys_are_past_every_chromosome_key() -> None:
@@ -261,8 +311,9 @@ def test_the_chromosome_level_tables_key_sixteen_chromosomes_and_the_organelles(
 
 
 def test_the_registry_of_bound_classes_is_keyed_by_assembly_set() -> None:
-    """CEN.PK113-7D and the seven 2026-12-08 sets, each under its own set id."""
-    assert len(NCBI_YEAST_GENOMES) == 8
+    """CEN.PK113-7D, the seven 2026-12-08 sets and RM11-1a, each under its own id."""
+    assert len(NCBI_YEAST_GENOMES) == 9
+    assert NCBI_YEAST_GENOMES[RM11_1A_ASSEMBLY.assembly_set] is RM11_1aGenome
     assert NCBI_YEAST_GENOMES[SCEREVISIAE_CENPK113_7D] is CenPk1137DGenome
     assert {cls for cls, *_ in DEPOSITS} < set(NCBI_YEAST_GENOMES.values())
     assert all(cls.ASSEMBLY_SET == key for key, cls in NCBI_YEAST_GENOMES.items())
@@ -293,6 +344,8 @@ TIER = [
     (YJM981Genome, 7445, 7457, 12, 18, 5464),
     (YJM1133Genome, 6592, 6604, 12, 18, 5325),
     (YJM789Genome, 5902, 5903, 1, 258, 5902),
+    # MEASURED 2026-12-10.
+    (RM11_1aGenome, 5960, 5960, 0, 17, 5320),
 ]
 
 
@@ -330,6 +383,8 @@ def test_a_deposited_set_reads_genbank_first_with_its_measured_counts(
         placed = read_scaffold_report(report)
         assert set(placed) == set(assembly.replicons)
         assert set(placed.values()) == set(range(1, 17))
+    elif genome_cls is RM11_1aGenome:
+        assert read_unplaced_report(report) == assembly.replicons
     else:
         assert read_assembly_report(report) == assembly.replicons
 

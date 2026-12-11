@@ -56,6 +56,7 @@ from torchcell.sequence.genome.base import (
 from torchcell.sequence.genome.registry import (
     GO_RELEASE_20260805,
     SCEREVISIAE_CENPK113_7D,
+    SCEREVISIAE_RM11_1A,
     SCEREVISIAE_YJM320,
     SCEREVISIAE_YJM326,
     SCEREVISIAE_YJM428,
@@ -171,6 +172,9 @@ _MOLECULE_KEYS: Final = MappingProxyType(
 )
 _ASSEMBLED_MOLECULE: Final = "assembled-molecule"
 _UNLOCALIZED_SCAFFOLD: Final = "unlocalized-scaffold"
+_UNPLACED_SCAFFOLD: Final = "unplaced-scaffold"
+#: How the Broad names an unplaced scaffold in an assembly report's Sequence-Name column.
+_BROAD_SCAFFOLD_NAME: Final = re.compile(r"scaffold_(\d+)")
 
 
 def _report_rows(path: str) -> list[list[str]]:
@@ -234,6 +238,32 @@ def read_scaffold_report(path: str) -> dict[str, int]:
                 f"{osp.basename(path)}: molecule {molecule!r} has no chromosome key"
             )
         out[accession] = _MOLECULE_KEYS[molecule]
+    return out
+
+
+def read_unplaced_report(path: str) -> dict[str, int]:
+    """An unplaced-scaffold NCBI assembly report: scaffold accession to its sequence key.
+
+    Every row must be an unplaced scaffold named ``scaffold_<n>`` (the Broad's naming,
+    RM11-1a): no chromosome is known for it, so the key is :data:`SCAFFOLD_KEY_OFFSET`
+    plus the report's own ordinal ``n``. The accessions of such a set need not run in a
+    WGS series (RM11-1a's scaffold_10 is DS981519.1 among CH408043.1 to CH408058.1), so
+    :func:`scaffold_keys` cannot build its table and the report is the source.
+    """
+    out: dict[str, int] = {}
+    for fields in _report_rows(path):
+        name, role, accession = fields[0], fields[1], fields[4]
+        if role != _UNPLACED_SCAFFOLD:
+            raise ValueError(
+                f"{osp.basename(path)}: {accession} is a {role}, not an unplaced "
+                "scaffold"
+            )
+        found = _BROAD_SCAFFOLD_NAME.fullmatch(name)
+        if found is None:
+            raise ValueError(
+                f"{osp.basename(path)}: sequence name {name!r} is not scaffold_<n>"
+            )
+        out[accession] = SCAFFOLD_KEY_OFFSET + int(found.group(1))
     return out
 
 
@@ -743,6 +773,47 @@ YJM789_ASSEMBLY = NcbiYeastAssembly(
     ),
 )
 
+#: RM11-1a, the Broad assembly GCA_000149365.1 (ASM14936v1), deposited 2026-12-10. The
+#: replicon table is the literal of the deposited assembly report (17 unplaced scaffolds,
+#: read by :func:`read_unplaced_report`), which ``test_ncbi_deposits.py`` re-reads.
+RM11_1A_ASSEMBLY = NcbiYeastAssembly(
+    organism="Saccharomyces cerevisiae",
+    strain="RM11-1a",
+    assembly_set=SCEREVISIAE_RM11_1A,
+    genbank_assembly="GCA_000149365.1_ASM14936v1",
+    # MEASURED on the deposited flat file: 5,960 loci, every tag SCRG_<5 digits>.
+    locus_tag_pattern=r"SCRG_\d{5}",
+    replicons={
+        "CH408043.1": SCAFFOLD_KEY_OFFSET + 1,
+        "CH408044.1": SCAFFOLD_KEY_OFFSET + 2,
+        "CH408045.1": SCAFFOLD_KEY_OFFSET + 3,
+        "CH408046.1": SCAFFOLD_KEY_OFFSET + 4,
+        "CH408047.1": SCAFFOLD_KEY_OFFSET + 5,
+        "CH408048.1": SCAFFOLD_KEY_OFFSET + 6,
+        "CH408049.1": SCAFFOLD_KEY_OFFSET + 7,
+        "CH408050.1": SCAFFOLD_KEY_OFFSET + 8,
+        "CH408051.1": SCAFFOLD_KEY_OFFSET + 9,
+        "DS981519.1": SCAFFOLD_KEY_OFFSET + 10,
+        "CH408052.1": SCAFFOLD_KEY_OFFSET + 11,
+        "CH408053.1": SCAFFOLD_KEY_OFFSET + 12,
+        "CH408054.1": SCAFFOLD_KEY_OFFSET + 13,
+        "CH408055.1": SCAFFOLD_KEY_OFFSET + 14,
+        "CH408056.1": SCAFFOLD_KEY_OFFSET + 15,
+        "CH408057.1": SCAFFOLD_KEY_OFFSET + 16,
+        "CH408058.1": SCAFFOLD_KEY_OFFSET + 17,
+    },
+    default_genome_root="data/ncbi/rm11-1a",
+    notes=(
+        "Scaffold level (Broad Institute, 2008, BioProject PRJNA13674): 17 unplaced "
+        "scaffolds, none assigned to a chromosome by the assembly report, so a "
+        "sequence key is a scaffold key (SCAFFOLD_KEY_OFFSET plus the report's "
+        "scaffold_<n> ordinal), never a chromosome number. The Broad annotation "
+        "(released by NCBI 2016-07-26) keys loci SCRG_*, never S288C systematic "
+        "names, and the set carries no GO file. RM11-1a is also the Peter 2018 "
+        "isolate AAA; this set is the strain's own de novo assembly."
+    ),
+)
+
 YJM320Gene, YJM320Genome = ncbi_yeast_classes(YJM320_ASSEMBLY, "YJM320")
 YJM326Gene, YJM326Genome = ncbi_yeast_classes(YJM326_ASSEMBLY, "YJM326")
 YJM428Gene, YJM428Genome = ncbi_yeast_classes(YJM428_ASSEMBLY, "YJM428")
@@ -750,6 +821,7 @@ YJM470Gene, YJM470Genome = ncbi_yeast_classes(YJM470_ASSEMBLY, "YJM470")
 YJM981Gene, YJM981Genome = ncbi_yeast_classes(YJM981_ASSEMBLY, "YJM981")
 YJM1133Gene, YJM1133Genome = ncbi_yeast_classes(YJM1133_ASSEMBLY, "YJM1133")
 YJM789Gene, YJM789Genome = ncbi_yeast_classes(YJM789_ASSEMBLY, "YJM789")
+RM11_1aGene, RM11_1aGenome = ncbi_yeast_classes(RM11_1A_ASSEMBLY, "RM11_1a")
 
 #: Every deposited NCBI yeast set this module reads, by assembly-set id.
 NCBI_YEAST_GENOMES: Final = MappingProxyType(
@@ -764,6 +836,7 @@ NCBI_YEAST_GENOMES: Final = MappingProxyType(
             YJM981Genome,
             YJM1133Genome,
             YJM789Genome,
+            RM11_1aGenome,
         )
     }
 )

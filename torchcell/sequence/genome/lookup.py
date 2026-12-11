@@ -8,9 +8,11 @@ Two documented sources, both read with plain GETs through the injected ``get``:
 
 - **NCBI Datasets v2** (``api.ncbi.nlm.nih.gov/datasets/v2``), the genome dataset
   report of a taxon filtered by search text. A report is kept only when its
-  ``organism.infraspecific_names.strain`` IS the name asked for, compared ignoring
-  case and punctuation (:func:`strain_key`); the search itself is fuzzy (``W303``
-  also returns ``W303-G49``) and a fuzzy hit is counted, never used. Whether a kept
+  ``organism.infraspecific_names.strain`` IS the name asked for, or names it as a
+  substrain (``K-12 substr. DH10B``, :func:`label_names`), compared ignoring case,
+  punctuation and the Greek spelling of a letter (:func:`strain_key`; ``DH10β`` is
+  searched and matched as ``DH10B``); the search itself is fuzzy (``W303`` also
+  returns ``W303-G49``) and a fuzzy hit is counted, never used. Whether a kept
   assembly is annotated is then MEASURED on its own FTP directory: its
   ``md5checksums.txt`` lists ``*_genomic.fna.gz``, and the ``*_genomic.gff.gz`` it
   lists is fetched and its ``gene`` rows counted. A GFF with no gene row is not an
@@ -45,6 +47,7 @@ import json
 import re
 from collections.abc import Callable
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any, Final, Literal
 from urllib.parse import quote, urlencode
 
@@ -120,9 +123,49 @@ ORGANISMS: Final[dict[str, Organism]] = {
 }
 
 
+#: Greek letters a paper writes in a strain name, to the Latin letter the strain's
+#: name is spelled with everywhere else. One entry per letter whose equivalence a
+#: source states: "DH10β" (Jervis 2019, #1623) is DH10B, the name Durfee et al.
+#: 2008 give the strain in the title of its genome paper ("The complete genome
+#: sequence of Escherichia coli DH10B") and NCBI gives its assembly
+#: (sub_strain="DH10B", GCA_000019425.1). A letter not listed is kept as written.
+#: Small beta (U+03B2) and capital beta (U+0392, which prints like a Latin B).
+GREEK_TO_LATIN: Final = MappingProxyType({"\u03b2": "B", "\u0392": "B"})
+_GREEK_TABLE: Final[dict[int, str]] = {
+    ord(letter): latin for letter, latin in GREEK_TO_LATIN.items()
+}
+
+
+def latin_spelling(name: str) -> str:
+    """``name`` with each Greek letter of :data:`GREEK_TO_LATIN` spelled in Latin.
+
+    The spelling the NCBI search is sent and the one :func:`strain_key` compares, so
+    ``DH10β`` is searched and matched as ``DH10B``.
+    """
+    return name.translate(_GREEK_TABLE)
+
+
 def strain_key(name: str) -> str:
-    """A strain name compared ignoring case, punctuation and whitespace."""
-    return re.sub(r"[\W_]+", "", name).casefold()
+    """A strain name compared ignoring case, punctuation, whitespace and the Greek
+    spelling of a letter (:func:`latin_spelling`).
+    """
+    return re.sub(r"[\W_]+", "", latin_spelling(name)).casefold()
+
+
+#: NCBI's label for a substrain: ``<strain> substr. <substrain>``, as in "K-12 substr.
+#: DH10B" (GCA_000019425.1) and "K-12 substr. MG1655" (GCA_000005845.2).
+_SUBSTRAIN: Final = re.compile(r"(?P<strain>.+?)\s+substr\.\s+(?P<substrain>.+)")
+
+
+def label_names(label: str) -> tuple[str, ...]:
+    """The strain names an NCBI strain label states: the label, and for a substrain
+    label (:data:`_SUBSTRAIN`) the substrain it names.
+
+    "K-12 substr. DH10B" names the K-12 substrain DH10B, so a lookup of ``DH10B`` keeps
+    it. The lineage alone ("K-12") is not returned: it names every K-12 substrain.
+    """
+    found = _SUBSTRAIN.fullmatch(label.strip())
+    return (label,) if found is None else (label, found.group("substrain"))
 
 
 def set_name_part(text: str) -> str:
@@ -245,7 +288,10 @@ def search_url(taxon: int | str, strain: str, page_token: str | None = None) -> 
     ``taxon`` is an NCBI Taxonomy id or a species' scientific name; the endpoint
     takes either.
     """
-    params = {"filters.search_text": strain, "page_size": str(PAGE_SIZE)}
+    params = {
+        "filters.search_text": latin_spelling(strain),
+        "page_size": str(PAGE_SIZE),
+    }
     if page_token:
         params["page_token"] = page_token
     return (
@@ -319,7 +365,7 @@ def ncbi_candidates(
             continue
         seen.add(pair[0])
         label = report["organism"].get("infraspecific_names", {}).get("strain")
-        if label is None or strain_key(label) != wanted:
+        if label is None or wanted not in {strain_key(n) for n in label_names(label)}:
             others.append(label or accession)
             continue
         info = report["assembly_info"]

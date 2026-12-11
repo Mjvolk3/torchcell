@@ -25,6 +25,10 @@ that have a public ANNOTATED assembly (FASTA and GFF both released):
   ``https://yjx1217.github.io/Yeast_PacBio_2016/data/``: the nuclear and mitochondrial
   genome, GFF3, CDS and protein files, eight members per strain.
 
+Third wave (2026-12-10): the Broad RM11-1a assembly ``GCA_000149365.1`` (ASM14936v1),
+scaffold level with the Broad annotation in the GenBank directory, the same five
+members as the other NCBI sets.
+
 Integrity for an NCBI set is NCBI's own: every member is checked against the md5 its assembly
 directory publishes in ``md5checksums.txt``, which is fetched with the members and is
 not itself deposited. The sha256 the manifest pins is computed from the bytes that
@@ -87,6 +91,7 @@ from torchcell.sequence.genome.registry import (
     ROLE_SEQUENCE,
     SCEREVISIAE_CENPK113_7D,
     SCEREVISIAE_DBVPG6765_YUE2017,
+    SCEREVISIAE_RM11_1A,
     SCEREVISIAE_SK1_YUE2017,
     SCEREVISIAE_Y12_YUE2017,
     SCEREVISIAE_Y55,
@@ -248,6 +253,28 @@ Y55 = YeastAssemblySpec(
 )
 
 
+RM11_1A = YeastAssemblySpec(
+    assembly_set=SCEREVISIAE_RM11_1A,
+    organism="Saccharomyces cerevisiae",
+    strain="RM11-1a",
+    source="NCBI GenBank (ASM14936v1)",
+    release="2008-05-05 (GCA_000149365.1)",
+    accession="GCA_000149365.1",
+    assembly_name="ASM14936v1",
+    notes=(
+        "The Broad Institute RM11-1a assembly (BioProject PRJNA13674, 'WGS sequencing "
+        "and assembly'). NCBI's dataset report (2026-12-10) states strain=RM11-1a, "
+        "assembly level Scaffold, and 'Annotation submitted by Broad Institute' "
+        "released 2016-07-26 (5,960 genes, 5,377 protein coding); NCBI lists no paired "
+        "RefSeq assembly. The GenBank directory holds the GFF3 and the flat file, so "
+        "the set is annotated from GenBank itself. Its scaffolds are unplaced (the "
+        "directory's assembly_structure holds only unplaced_scaffolds), so no sequence "
+        "is assigned to a chromosome. RM11-1a is also the Peter 2018 isolate AAA. "
+        "Deposited 2026-12-10. No GO file."
+    ),
+)
+
+
 class AuthorSiteMember(BaseModel):
     """One file of an author-hosted release, pinned by the sha256 first measured."""
 
@@ -387,6 +414,7 @@ SPECS: dict[str, YeastAssemblySpec | AuthorSiteAssemblySpec] = {
         YJM981,
         YJM1133,
         Y55,
+        RM11_1A,
         DBVPG6765_YUE2017,
         Y12_YUE2017,
         SK1_YUE2017,

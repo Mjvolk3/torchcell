@@ -42,3 +42,12 @@ The first version of the measurement trusted a listed GFF. W303 then came back `
 ## 2026.12.09 - The lookup takes the species the source states
 
 `lookup(..., species=<binomial>)` searches NCBI under that species by name (`genome/taxon/Saccharomyces%20paradoxus/dataset_report`; the endpoint takes a scientific name as well as a taxonomy id) and the known sites under that binomial. Without it, the candidate table's organism is used as before. Observed on 2026-12-09: CBS432 under taxon 4932 returns no report, and under `Saccharomyces paradoxus` returns GCA_002079055.1 (ASM207905v1) with its RefSeq copy, one direct query to the Datasets API. The host sweep had reported "no public assembly" for the five S. paradoxus strains of Yue 2017 for that reason.
+
+## 2026.12.10 - Greek beta and NCBI substrain labels
+
+Two changes, both found on the Jervis 2019 host (#1623, "DH10β"):
+
+- `latin_spelling` / `GREEK_TO_LATIN`: `β` (and capital `Β`) is read as `B`, in the NCBI search text and in `strain_key`. Before, `DH10β` was sent to NCBI verbatim and returned no report (`none`). Only beta is mapped; `α` is kept as written, because no source read here states a single-letter Latin spelling for a strain written with it.
+- `label_names`: an NCBI label `<strain> substr. <substrain>` also states the substrain. The Durfee DH10B assembly is labeled `K-12 substr. DH10B`, so a lookup of `DH10B` had listed it under "not this strain". The lineage alone (`K-12`) is never returned.
+
+Measured 2026-12-10 with `python -m torchcell.onboarding genome --organism ecoli`: `DH10β` and `DH10B` both return `several_annotated` with four candidates, GCA_030028215.1 (University of Victoria), GCA_000019425.1 (Durfee), GCA_009767665.1 and GCA_006352235.1 (contig level). Before the change: `DH10β` was `none`, and `DH10B` was `several_annotated` with three candidates and the Durfee assembly missing. The lookup still chooses none of them; the deposit of GCA_000019425.1 was made by name through `scripts/provision_bacterial_genomes.py`.

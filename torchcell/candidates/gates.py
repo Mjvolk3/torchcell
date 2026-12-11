@@ -122,6 +122,7 @@ from torchcell.sequence.genome.registry import (
     ECOLI_B_BL21_DE3,
     ECOLI_B_REL606,
     ECOLI_K12_BW25113,
+    ECOLI_K12_DH10B,
     ECOLI_K12_MG1655,
     ECOLI_K12_W3110,
     HALE2024_3S_VARIANTS,
@@ -131,6 +132,7 @@ from torchcell.sequence.genome.registry import (
     SCEREVISIAE_CENPK113_7D,
     SCEREVISIAE_DBVPG6765_YUE2017,
     SCEREVISIAE_DERIVED_ANNOTATION_SETS,
+    SCEREVISIAE_RM11_1A,
     SCEREVISIAE_SK1_YUE2017,
     SCEREVISIAE_W303_ASM216351V1,
     SCEREVISIAE_Y12_YUE2017,
@@ -482,11 +484,23 @@ HAND_HOSTS: Final[tuple[HostToken, ...]] = (
         pattern=r"\bBW25113\b|\bKeio\b",
         assembly_set=ECOLI_K12_BW25113,
     ),
+    # DY330 is W3110 plus edits, never a spelling of it (2026-12-10, for the Taniguchi
+    # 2010 row, #1622, whose host is "an existing chromosomally affinity-tagged E. coli
+    # library (19, 20)", refs. 19 and 20 being Butland 2005 and Hu 2009):
+    #   Hu et al. 2009 (PLoS Biol 7:e96, PMC2672614, Materials and Methods) "The
+    #     cassette was then transformed and integrated using homologous recombination
+    #     in the lysogenic E. coli strain DY330 (W3110 background), which harbors the
+    #     highly efficient λ-phage–encoded homologous recombination enzymes exo, bet,
+    #     and gam under the control of the temperature-sensitive CI857 repressor (the
+    #     “Red” system), to create a C-terminal fusion with the protein of interest."
+    #   Yu et al. 2000 (PNAS 97:5978, PMC18544, Table 1) gives DY330 as "W3110
+    #     ΔlacU169 gal490 λcI857 Δ(cro-bioA)", the edits a loader states.
     HostToken(
         name="W3110",
         organism="E. coli",
-        pattern=r"\bW3110\b",
+        pattern=r"\bW3110\b|\bDY330\b",
         assembly_set=ECOLI_K12_W3110,
+        reference_spellings=r"W3110",
     ),
     HostToken(
         name="REL606",
@@ -523,8 +537,34 @@ HAND_HOSTS: Final[tuple[HostToken, ...]] = (
         pattern=r"\bDH5(?:α|a|alpha)\b",
         assembly_set=None,
     ),
+    # DH10B is written against the Durfee 2008 assembly (GCA_000019425.1, ASM1942v1),
+    # the BL21(DE3) way: a name a paper writes for this strain is a spelling of the
+    # reference or the reference plus edits the loader states.
+    #   Reference spellings: "DH10B", the Greek "DH10β" (Jervis 2019, #1623) and
+    #     "DH10-beta". The genome lookup reads "β" as "B" for the same reason
+    #     (torchcell.sequence.genome.lookup.GREEK_TO_LATIN).
+    #   NEB 10-beta is a DERIVATIVE, not a spelling, so it is matched and never in
+    #     ``reference_spellings``. NEB's product page (C3019, Wayback snapshot
+    #     web.archive.org/web/20250123141822/https://www.neb.com/en-us/products/
+    #     c3019-neb-10-beta-competent-e-coli-high-efficiency, read 2026-12-10; neb.com
+    #     itself answered a security check) reads "NEB 10-beta Competent E. coli is a
+    #     derivative of the popular DH10B. It is T1 phage resistant and endonuclease I
+    #     (endA1) deficient for high-quality plasmid preparations." and gives the
+    #     genotype "Δ(ara-leu) 7697 araD139 fhuA ΔlacX74 galK16 galE15 e14-
+    #     ϕ80dlacZΔM15 recA1 relA1 endA1 nupG rpsL (StrR) rph spoT1
+    #     Δ(mrr-hsdRMS-mcrBC)". The stated difference is the fhuA lesion (T1
+    #     resistance); Durfee 2008 (PMC2293198) records DH10B's own tonA (= fhuA) as
+    #     "Approximately half the tonA sequence reads are wild type and half are
+    #     mutant", so a loader states fhuA as an edit with its source.
+    #   DH10B-T1R (the GenBank record's COMMENT: "DH10B and DH10B-T1R are available
+    #     from Invitrogen Corporation") is matched by ``\bDH10B\b`` and read whole as "DH10B-T1R", which is
+    #     not a reference spelling: reference plus edits.
     HostToken(
-        name="DH10B", organism="E. coli", pattern=r"\bDH10B\b", assembly_set=None
+        name="DH10B",
+        organism="E. coli",
+        pattern=r"\bDH10(?:B|β|-beta)\b|\bNEB[ ]?10-beta\b",
+        assembly_set=ECOLI_K12_DH10B,
+        reference_spellings=r"DH10(?:B|β|-beta)",
     ),
     HostToken(
         name="JM109", organism="E. coli", pattern=r"\bJM109\b", assembly_set=None
@@ -1018,6 +1058,13 @@ READABLE_ASSEMBLY_SETS: Final[frozenset[str]] = frozenset(
         SCEREVISIAE_YJM470,
         SCEREVISIAE_YJM981,
         SCEREVISIAE_YJM1133,
+        # RM11-1a's own Broad assembly (2026-12-10), read by RM11_1aGenome. No host
+        # token resolves to it: the RM11-1a token resolves to the Peter 2018 member
+        # AAA, and which representation the name resolves to is not decided here.
+        SCEREVISIAE_RM11_1A,
+        # Read by EcoliK12DH10BGenome (torchcell/sequence/genome/ecoli/dh10b.py),
+        # GenBank first; not yet in the schema's BacterialAssemblySet.
+        ECOLI_K12_DH10B,
         # Read GFF3 + FASTA by the classes gff3_fasta_classes binds to each set
         # (torchcell/sequence/genome/scerevisiae/gff3_fasta.py, GFF3_FASTA_GENOMES):
         # Y55 because read_genbank refuses its flat file (46 repeated locus tags), the
@@ -1066,6 +1113,10 @@ ANNOTATED_ASSEMBLY_SETS: Final[frozenset[str]] = frozenset(
         SCEREVISIAE_YJM981,
         SCEREVISIAE_YJM1133,
         SCEREVISIAE_Y55,
+        # NCBI deposits of 2026-12-10, read back from the tier: RM11-1a (17 scaffolds,
+        # 5,960 GFF gene rows) and DH10B (one replicon, 4,283 GCA GFF gene rows).
+        SCEREVISIAE_RM11_1A,
+        ECOLI_K12_DH10B,
         # Yue 2017: <strain>.genome.fa.gz with <strain>.all_feature.gff.gz (and the
         # mitochondrial pair), read back the same way. SK1 is declared here because
         # its set is annotated, although no host token resolves to it yet.

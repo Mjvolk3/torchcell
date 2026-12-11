@@ -406,3 +406,7 @@ rsync -a gilahyper:/scratch/projects/torchcell-scratch/torchcell-genomes/ecoli_B
 ```
 
 and `verify_assembly_set(registry.ECOLI_B_BL21_DE3)` returns 9 digests.
+
+## 2026.12.10 - DH10B deposited
+
+New set `ecoli_K12_DH10B_ASM1942v1`: GCA_000019425.1 (flat file, FASTA, GFF, proteins, feature table, assembly report) and GCF_000019425.1 (flat file, GFF, GAF), nine members. The GCA and GCF assembly reports are byte-identical, so the report is deposited once. The plan digests were measured first by a separate fetch on 2026-12-10, then the script re-fetched: every member MATCH against NCBI md5 and SAME against the pinned digest; deposited and verified. `provision.readback` on the set counts both GFFs (GCA 4,283 + GCF 4,383 gene rows = 8,666), one sequence, 4,686,137 bp.

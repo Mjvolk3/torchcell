@@ -338,8 +338,9 @@ ALPHA_PH = _sv(
 )
 SHAKING = _sv(
     "shaken at 250-300 rpm",
-    "in a volume no more than 25% of the vessel maximum at the temperature specified "
-    "in the description of each experiment.",
+    "Cultures of yeast were shaken at 250 –300 rpm, in a volume no more than 25% of "
+    "the vessel maximum at the temperature specified in the description of each "
+    "experiment.",
     page=f"{_MM}, 'Media and Growth Conditions'",
 )
 ALPHA_CULTURE = _sv(
@@ -407,6 +408,13 @@ FLAG_REMOVAL = _sv(
     "Spots of poor quality (as assayed by visual inspection) were removed from "
     "further consideration.",
     page=f"{_MM}, 'Data Acquisition and Processing'",
+)
+ONLINE_DATA_SET = _sv(
+    "www.molbiolcell.org",
+    "A complete data set for this article is available at www.molbiolcell.org.",
+    page="title page footnote",
+    note="the journal's online data set is not mirrored; it is where the alpha-factor "
+    "sample times would be read",
 )
 CLN3_STRAIN = _sv(
     "DBY8725",
@@ -482,6 +490,7 @@ SOURCED_VALUES: tuple[SourcedValue, ...] = (
     CONTROL,
     DYE_ORIENTATION,
     FLAG_REMOVAL,
+    ONLINE_DATA_SET,
     CLN3_STRAIN,
     GEO_VALUE,
     GEO_UNF_VALUE,
@@ -765,12 +774,9 @@ def yep_ethanol() -> Media:
     )
 
 
-def _alpha_gap(field: str, note: str) -> ProvenanceGap:
+def _alpha_gap(field: str, reason: ProvenanceGapReason, note: str) -> ProvenanceGap:
     return ProvenanceGap(
-        field=field,
-        reason=ProvenanceGapReason.not_reported_by_primary,
-        looked_in=ALPHA_SAMPLING.provenance,
-        note=note,
+        field=field, reason=reason, looked_in=ALPHA_SAMPLING.provenance, note=note
     )
 
 
@@ -798,15 +804,21 @@ def environment(series: SeriesKey, hours: float | None) -> Environment:
             provenance_gaps=[
                 _alpha_gap(
                     "temperature",
+                    ProvenanceGapReason.not_reported_by_primary,
                     "the Methods state no temperature for the alpha-factor culture "
                     "(the paper was searched for every degree sign)",
                 ),
                 _alpha_gap(
                     "duration_hours",
+                    ProvenanceGapReason.deferred_pending_source_review,
                     "the released titles carry a sample number (sample013 to "
-                    "sample030) and no time; neither GEO nor the paper maps a sample "
-                    "number to minutes after release. The asynchronous reference has "
-                    "no release time at all",
+                    "sample030) and no time; neither GEO nor the paper text maps a "
+                    "sample number to minutes after release. The paper's online data "
+                    "set (footnote: 'A complete data set for this article is available "
+                    "at www.molbiolcell.org.') is not mirrored and is the source to "
+                    "read; it is a manual download from "
+                    "https://doi.org/10.1091/mbc.9.12.3273. The asynchronous "
+                    "reference has no release time at all",
                 ),
             ],
         )

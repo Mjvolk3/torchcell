@@ -36,6 +36,7 @@ from torchcell.datamodels.schema import (
     Temperature,
 )
 from torchcell.literature.manifest import ArtifactRecord, Manifest
+from torchcell.verification.sourced import ProvenanceGapReason
 
 #: Every released array: accession, title, platform, channel 1, channel 2 and the
 #: count of non-empty VALUE cells in the pinned file, in release order.
@@ -494,7 +495,7 @@ def test_the_pinned_shape_adds_up() -> None:
     assert sp.SERIES_FILES["cdc15"].source_url == (
         "https://ftp.ncbi.nlm.nih.gov/geo/series/GSEnnn/GSE23/soft/GSE23_family.soft.gz"
     )
-    assert len(sp.SOURCED_VALUES) == 30
+    assert len(sp.SOURCED_VALUES) == 31
 
 
 # --------------------------------------------------------------------------- #
@@ -679,10 +680,11 @@ def test_environment_of_each_series() -> None:
     assert alpha.media.name == YPD_LIQUID.name
     assert alpha.media.provenance[-2:] == [sp.YEP, sp.ALPHA_CULTURE]
     assert (alpha.temperature, alpha.duration_hours) == (None, None)
-    assert [gap.field for gap in alpha.provenance_gaps] == [
-        "temperature",
-        "duration_hours",
+    assert [(gap.field, gap.reason) for gap in alpha.provenance_gaps] == [
+        ("temperature", ProvenanceGapReason.not_reported_by_primary),
+        ("duration_hours", ProvenanceGapReason.deferred_pending_source_review),
     ]
+    assert "www.molbiolcell.org" in str(alpha.provenance_gaps[1].note)
     (ph,) = alpha.perturbations
     assert isinstance(ph, EnvironmentPhysicalPerturbation)
     assert ph.factor is PhysicalFactor.ph
@@ -841,9 +843,11 @@ def test_process_stores_one_record_per_stored_array(
     ] == [("YIL015W", "URA3")]
     assert first["environment"]["temperature"] is None
     assert first["environment"]["duration_hours"] is None
-    assert [g["field"] for g in first["environment"]["provenance_gaps"]] == [
-        "temperature",
-        "duration_hours",
+    assert [
+        (g["field"], g["reason"]) for g in first["environment"]["provenance_gaps"]
+    ] == [
+        ("temperature", "not_reported_by_primary"),
+        ("duration_hours", "deferred_pending_source_review"),
     ]
     assert first["phenotype"]["expression_log2_ratio"] == {
         "1": -0.5,
@@ -1284,5 +1288,6 @@ def test_the_release_is_the_pinned_family_soft_files() -> None:
 )
 def test_every_quote_reads_from_its_pinned_mirror_file() -> None:
     assert _sha(Path(_LIBRARY, sp.PAPER_MD)) == sp.PAPER_MD_SHA256
+    assert "250 –300 rpm" in sp.SHAKING.quote
     for sv in sp.SOURCED_VALUES:
         assert sv.quote in sp.sourced_value_text(sv, _data_root()), sv.quote

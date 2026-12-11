@@ -20,8 +20,9 @@ from torchcell.benchmark.grading import SplitScores
 
 
 class Quota(BaseModel):
-    """An account's submission quota."""
+    """An account's submission quota on one dataset."""
 
+    dataset_slug: str
     max_per_window: int
     window_hours: float
     min_gap_minutes: float

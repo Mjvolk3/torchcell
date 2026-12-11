@@ -315,6 +315,8 @@ export type SubmissionResult = {
 };
 
 export type Quota = {
+  /** The dataset the quota is counted on. */
+  dataset_slug: string;
   max_per_window: number;
   window_hours: number;
   min_gap_minutes: number;
@@ -603,7 +605,8 @@ export interface BenchApi {
   /** URL of the JSON Schema for the row and metadata models, or null in mock mode. */
   submissionSchemaUrl(): string | null;
 
-  quota(accessToken: string): Promise<Quota>;
+  /** The account's quota on one dataset; the quota is counted per dataset. */
+  quota(accessToken: string, slug: string): Promise<Quota>;
   /**
    * Uploads predictions. Resolves with the result both when the submission was scored
    * (HTTP 201) and when it was rejected (HTTP 422 with a result-shaped body), so the
@@ -724,7 +727,10 @@ function createHttpApi(baseUrl: string): BenchApi {
     submissionSchema: () => request<Record<string, unknown>>('/submission-schema'),
     submissionSchemaUrl: () => `${baseUrl}/submission-schema`,
 
-    quota: (accessToken) => request<Quota>('/quota', {headers: bearer(accessToken)}),
+    quota: (accessToken, slug) =>
+      request<Quota>(`/quota?dataset=${encodeURIComponent(slug)}`, {
+        headers: bearer(accessToken),
+      }),
 
     async submit(accessToken, datasetSlug, metadata, predictions) {
       const form = new FormData();
@@ -1008,7 +1014,8 @@ function createMockApi(baseUrl: string, mockBaseUrl: string): BenchApi {
     submissionSchema: () => fixture<Record<string, unknown>>('submission-schema'),
     submissionSchemaUrl: () => null,
 
-    quota: () => fixture<Quota>('quota'),
+    quota: (_accessToken, slug) =>
+      fixture<Quota>('quota').then((quota) => ({...quota, dataset_slug: slug})),
     submit: () => fixture<SubmissionResult>('submission-result'),
     mine: () => fixture<SubmissionResult[]>('submissions-mine'),
     async withdraw(_accessToken, submissionId) {

@@ -767,18 +767,22 @@ def create_app(
             raise HTTPException(status_code=404, detail="unknown benchmark dataset")
         return bundle
 
-    def quota_state(session: Session, user_id: str, now: datetime) -> QuotaStatus:
+    def quota_state(
+        session: Session, user_id: str, slug: str, now: datetime
+    ) -> QuotaStatus:
         attempts = session.scalars(
             select(Submission.created_at).where(
                 Submission.user_id == user_id,
+                Submission.dataset_slug == slug,
                 Submission.is_baseline.is_(False),
                 Submission.created_at > now - config.limits.window,
             )
         ).all()
         return evaluate_quota(attempts, now, config.limits)
 
-    def to_quota(state: QuotaStatus) -> Quota:
+    def to_quota(slug: str, state: QuotaStatus) -> Quota:
         return Quota(
+            dataset_slug=slug,
             max_per_window=config.limits.max_per_window,
             window_hours=config.limits.window.total_seconds() / 3600,
             min_gap_minutes=config.limits.min_gap.total_seconds() / 60,
@@ -1287,10 +1291,16 @@ def create_app(
 
     @router.get("/quota", response_model=Quota, tags=["submissions"])
     def quota(
-        user: User = Depends(current_user), session: Session = Depends(get_session)
+        dataset: Annotated[str, Query(description="Slug of the benchmark dataset.")],
+        user: User = Depends(current_user),
+        session: Session = Depends(get_session),
     ) -> Quota:
-        """How many attempts the account has left, and when the next is allowed."""
-        return to_quota(quota_state(session, user.id, clock()))
+        """How many attempts the account has left on one dataset, and when the next is.
+
+        The quota is counted per dataset: attempts on one board do not use up another.
+        """
+        slug = get_bundle(dataset).dataset.slug
+        return to_quota(slug, quota_state(session, user.id, slug, clock()))
 
     @router.post(
         "/submissions",
@@ -1308,8 +1318,9 @@ def create_app(
         """Upload predictions for grading.
 
         Returns 201 with validation and test scores, 422 with the rejection reasons
-        under ``detail``, or 429 with ``next_allowed_at`` when the quota is spent. A
-        rejected upload counts as an attempt; validate locally first with
+        under ``detail``, or 429 with ``next_allowed_at`` when the dataset's quota is
+        spent. The quota is counted per dataset. A rejected upload counts as an
+        attempt; validate locally first with
         ``python -m torchcell.benchmark.validation``.
         """
         if config.require_approval and not user.approved:
@@ -1318,7 +1329,7 @@ def create_app(
         now = clock()
         # Serialize this account's attempts so two uploads cannot both pass the quota.
         session.execute(select(User.id).where(User.id == user.id).with_for_update())
-        state = quota_state(session, user.id, now)
+        state = quota_state(session, user.id, bundle.dataset.slug, now)
         if state.next_allowed_at is not None:
             raise HTTPException(
                 status_code=429,

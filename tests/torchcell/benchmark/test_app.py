@@ -203,12 +203,13 @@ class Bench:
         raw: bytes,
         metadata: dict[str, Any] | None = None,
         path: str = "/submissions",
+        dataset: str = SLUG,
     ) -> Any:
-        """Upload ``raw`` as a submission (or a baseline, by ``path``)."""
+        """Upload ``raw`` to ``dataset`` as a submission (or a baseline, by ``path``)."""
         return self.client.post(
             self.url(path),
             headers=headers,
-            data={"dataset": SLUG, "metadata": json.dumps(metadata or METADATA)},
+            data={"dataset": dataset, "metadata": json.dumps(metadata or METADATA)},
             files={"predictions": ("predictions.csv", raw, "text/csv")},
         )
 
@@ -509,7 +510,7 @@ def test_display_name_comes_from_the_claims_and_can_be_edited(bench: Bench) -> N
 def test_routes_that_need_a_session(bench: Bench) -> None:
     for method, path in [
         ("GET", "/auth/me"),
-        ("GET", "/quota"),
+        ("GET", f"/quota?dataset={SLUG}"),
         ("GET", "/submissions/mine"),
     ]:
         response = bench.client.request(method, bench.url(path))
@@ -573,7 +574,12 @@ def test_api_token_submits_and_reads_but_does_not_manage_the_account(
     me = bench.client.get(bench.url("/auth/me"), headers=api)
     assert me.status_code == 200
     assert me.json()["email"] == "alice@example.org"
-    assert bench.client.get(bench.url("/quota"), headers=api).json()["remaining"] == 3
+    assert (
+        bench.client.get(bench.url(f"/quota?dataset={SLUG}"), headers=api).json()[
+            "remaining"
+        ]
+        == 3
+    )
 
     bench.clock.now = T0 + timedelta(minutes=5)
     scored = bench.submit(api, to_csv(labels))
@@ -583,7 +589,9 @@ def test_api_token_submits_and_reads_but_does_not_manage_the_account(
     assert [m["submission_id"] for m in mine] == [scored.json()["submission_id"]]
     # The quota is the account's: the attempt made with the token is counted for the
     # session too.
-    quota = bench.client.get(bench.url("/quota"), headers=session_headers).json()
+    quota = bench.client.get(
+        bench.url(f"/quota?dataset={SLUG}"), headers=session_headers
+    ).json()
     assert quota["used_in_window"] == 1
 
     listed = bench.client.get(bench.url("/auth/tokens"), headers=session_headers).json()
@@ -610,7 +618,10 @@ def test_revoked_or_unknown_api_token_is_refused(bench: Bench) -> None:
 
     other = bench.register("bob@example.org", "Bob")
     assert bench.client.post(revoke, headers=other).status_code == 404
-    assert bench.client.get(bench.url("/quota"), headers=api).status_code == 200
+    assert (
+        bench.client.get(bench.url(f"/quota?dataset={SLUG}"), headers=api).status_code
+        == 200
+    )
 
     revoked = bench.client.post(revoke, headers=headers)
     assert revoked.json() == {"message": "API token laptop revoked"}
@@ -618,7 +629,8 @@ def test_revoked_or_unknown_api_token_is_refused(bench: Bench) -> None:
     assert bench.client.get(bench.url("/auth/tokens"), headers=headers).json() == []
     for credential in (created["token"], "tcb_" + "x" * 43):
         response = bench.client.get(
-            bench.url("/quota"), headers={"Authorization": f"Bearer {credential}"}
+            bench.url(f"/quota?dataset={SLUG}"),
+            headers={"Authorization": f"Bearer {credential}"},
         )
         assert response.status_code == 401
         assert response.json() == {"detail": "invalid, revoked or expired API token"}
@@ -658,9 +670,12 @@ def test_api_token_expires_and_its_row_is_removed(bench: Bench) -> None:
 
     api = {"Authorization": f"Bearer {short['token']}"}
     bench.clock.now = T0 + timedelta(hours=23, minutes=59)
-    assert bench.client.get(bench.url("/quota"), headers=api).status_code == 200
+    assert (
+        bench.client.get(bench.url(f"/quota?dataset={SLUG}"), headers=api).status_code
+        == 200
+    )
     bench.clock.now = T0 + timedelta(days=1)
-    expired = bench.client.get(bench.url("/quota"), headers=api)
+    expired = bench.client.get(bench.url(f"/quota?dataset={SLUG}"), headers=api)
     assert expired.status_code == 401
     assert expired.json() == {"detail": "invalid, revoked or expired API token"}
 
@@ -719,7 +734,8 @@ def test_disabled_account_loses_its_api_tokens(bench: Bench) -> None:
     user_id = bench.client.get(bench.url("/auth/me"), headers=headers).json()["user_id"]
     bench.client.post(bench.url(f"/admin/users/{user_id}/disable"), headers=ADMIN)
     response = bench.client.get(
-        bench.url("/quota"), headers={"Authorization": f"Bearer {token}"}
+        bench.url(f"/quota?dataset={SLUG}"),
+        headers={"Authorization": f"Bearer {token}"},
     )
     assert response.status_code == 401
 
@@ -1062,8 +1078,11 @@ def test_bad_metadata_is_a_rejection(bench: Bench, labels: Labels, to_csv: Csv) 
 def test_quota_gap_and_window(bench: Bench, labels: Labels, to_csv: Csv) -> None:
     headers = bench.register()
     raw = to_csv(labels)
-    fresh = bench.client.get(bench.url("/quota"), headers=headers).json()
+    fresh = bench.client.get(
+        bench.url(f"/quota?dataset={SLUG}"), headers=headers
+    ).json()
     assert fresh == {
+        "dataset_slug": SLUG,
         "max_per_window": 3,
         "window_hours": 24.0,
         "min_gap_minutes": 60.0,
@@ -1099,7 +1118,9 @@ def test_quota_gap_and_window(bench: Bench, labels: Labels, to_csv: Csv) -> None
             "next_allowed_at": "2026-10-02T12:00:00+00:00",
         }
     }
-    quota = bench.client.get(bench.url("/quota"), headers=headers).json()
+    quota = bench.client.get(
+        bench.url(f"/quota?dataset={SLUG}"), headers=headers
+    ).json()
     assert (quota["used_in_window"], quota["remaining"]) == (3, 0)
     assert quota["next_allowed_at"] == "2026-10-02T12:00:00Z"
     # a refused request is not an attempt: still three rows
@@ -1116,6 +1137,69 @@ def test_quota_is_per_account(bench: Bench, labels: Labels, to_csv: Csv) -> None
     assert bench.submit(alice, to_csv(labels)).status_code == 201
     assert bench.submit(bob, to_csv(labels)).status_code == 201
     assert bench.submit(alice, to_csv(labels)).status_code == 429
+
+
+def test_quota_is_per_dataset(tmp_path: Path, labels: Labels, to_csv: Csv) -> None:
+    from tests.torchcell.benchmark.conftest import (
+        BUILT_AT,
+        LABELS,
+        SPLITS,
+        write_toy_bundle,
+    )
+    from torchcell.benchmark.bundle import write_bundle
+
+    other = "toy-fitness-b"
+    root = tmp_path / "two"
+    root.mkdir()
+    write_toy_bundle(root)
+    write_bundle(
+        root,
+        slug=other,
+        title="Toy fitness B",
+        description="The same eight records under a second slug.",
+        loader_class="ToyFitnessDataset",
+        citation_key="toy2026",
+        version="1",
+        primary_metric="pearson",
+        splits=SPLITS,
+        values=LABELS,
+        built_at=BUILT_AT,
+    )
+    bench = Bench(tmp_path, root)
+    headers = bench.register()
+    raw = to_csv(labels)
+
+    def quota(slug: str) -> tuple[str, int, int, str | None]:
+        url = bench.url(f"/quota?dataset={slug}")
+        q = bench.client.get(url, headers=headers).json()
+        return (
+            q["dataset_slug"],
+            q["used_in_window"],
+            q["remaining"],
+            q["next_allowed_at"],
+        )
+
+    assert bench.submit(headers, raw).status_code == 201
+    # The same minute: the first dataset is inside its gap, the second is untouched.
+    assert quota(SLUG) == (SLUG, 1, 0, "2026-10-01T13:00:00Z")
+    assert quota(other) == (other, 0, 3, None)
+    assert bench.submit(headers, raw).status_code == 429
+    assert bench.submit(headers, raw, dataset=other).status_code == 201
+    assert quota(other) == (other, 1, 0, "2026-10-01T13:00:00Z")
+
+    # Three on the first dataset spend its window and leave the second with two.
+    for hours in (1, 2):
+        bench.clock.now = T0 + timedelta(hours=hours)
+        assert bench.submit(headers, raw).status_code == 201
+    bench.clock.now = T0 + timedelta(hours=5)
+    assert bench.submit(headers, raw).status_code == 429
+    assert quota(SLUG) == (SLUG, 3, 0, "2026-10-02T12:00:00Z")
+    assert quota(other) == (other, 1, 2, None)
+    assert bench.submit(headers, raw, dataset=other).status_code == 201
+
+    unknown = bench.client.get(bench.url("/quota?dataset=nope"), headers=headers)
+    assert unknown.status_code == 404
+    assert bench.client.get(bench.url("/quota"), headers=headers).status_code == 422
 
 
 def test_submission_needs_a_session_and_a_known_dataset(

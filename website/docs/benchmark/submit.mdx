@@ -46,7 +46,7 @@ when it is revoked on the account page. Keep it out of repositories and notebook
 ```bash
 tc-bench datasets                                  # slugs, targets, split sizes
 tc-bench template <dataset> --out template.csv     # every row to predict
-tc-bench quota                                     # attempts left, next allowed time
+tc-bench quota <dataset>                           # attempts left on it, next allowed time
 tc-bench submit --dataset <dataset> \
     --metadata metadata.json --predictions predictions.csv
 tc-bench mine                                      # every attempt of the account

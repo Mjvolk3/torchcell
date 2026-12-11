@@ -37,6 +37,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Protocol, Self
+from urllib.parse import quote
 
 import httpx
 from dotenv import load_dotenv
@@ -156,9 +157,10 @@ class BenchClient:
             )
         return bytes(response.content)
 
-    def quota(self) -> Quota:
-        """How many attempts the account has left and when the next is allowed."""
-        return Quota.model_validate_json(self._get("/quota", auth=True).content)
+    def quota(self, slug: str) -> Quota:
+        """How many attempts the account has left on dataset ``slug``, and when."""
+        path = f"/quota?dataset={quote(slug, safe='')}"
+        return Quota.model_validate_json(self._get(path, auth=True).content)
 
     def mine(self) -> list[SubmissionResult]:
         """Every attempt of the account, newest first, rejected ones included."""
@@ -238,7 +240,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     template = commands.add_parser("template", help="Download a dataset's template.")
     template.add_argument("dataset")
     template.add_argument("--out", type=Path, required=True)
-    commands.add_parser("quota", help="Show the account's quota.")
+    quota = commands.add_parser("quota", help="Show the account's quota on a dataset.")
+    quota.add_argument("dataset")
     commands.add_parser("mine", help="List the account's attempts.")
     withdraw = commands.add_parser(
         "withdraw", help="Take one of your scored submissions off the board."
@@ -263,7 +266,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         args.out.write_bytes(client.template(args.dataset))
         _print({"written": str(args.out)})
     elif args.command == "quota":
-        _print(client.quota().model_dump(mode="json"))
+        _print(client.quota(args.dataset).model_dump(mode="json"))
     elif args.command == "mine":
         _print([r.model_dump(mode="json") for r in client.mine()])
     elif args.command == "withdraw":

@@ -228,6 +228,7 @@ write('tokens', [
 ]);
 
 write('quota', {
+  dataset_slug: DATASETS[0].slug,
   max_per_window: 3,
   window_hours: 24,
   min_gap_minutes: 60,

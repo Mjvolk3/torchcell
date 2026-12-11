@@ -3,9 +3,10 @@
 # https://github.com/Mjvolk3/torchcell/tree/main/torchcell/benchmark/ratelimit.py
 # Test file: tests/torchcell/benchmark/test_ratelimit.py
 
-"""The per-account submission quota.
+"""The submission quota of one account on one dataset.
 
-Two rules, both over an account's attempts on every dataset together: at most
+Two rules, both over an account's attempts on a single dataset (a board), so a task
+with several splits can be submitted to on each split the same day: at most
 ``max_per_window`` attempts in any rolling ``window`` (3 in 24 hours), and at least
 ``min_gap`` between two attempts (1 hour). A rejected upload is an attempt, which is
 why the validator can be run locally first. The function is pure: the caller passes the

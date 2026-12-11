@@ -73,7 +73,7 @@ def test_datasets_template_and_quota(api: BenchClient, datasets_root: Path) -> N
     assert (dataset.slug, dataset.primary_metric) == (SLUG, "pearson")
     template = api.template(SLUG)
     assert template == (datasets_root / SLUG / "template.csv").read_bytes()
-    quota = api.quota()
+    quota = api.quota(SLUG)
     assert (quota.max_per_window, quota.used_in_window, quota.remaining) == (3, 0, 3)
     assert quota.next_allowed_at is None
     assert api.mine() == []
@@ -104,7 +104,7 @@ def test_submit_scores_and_reaches_the_board(
     board = bench.client.get(bench.url(f"/leaderboard/{SLUG}")).json()
     assert [row["submission_id"] for row in board] == [result.submission_id]
     assert [r.submission_id for r in api.mine()] == [result.submission_id]
-    assert api.quota().used_in_window == 1
+    assert api.quota(SLUG).used_in_window == 1
 
 
 def test_local_validation_stops_a_bad_file_before_upload(
@@ -118,7 +118,7 @@ def test_local_validation_stops_a_bad_file_before_upload(
         api.submit(SLUG, META, path)
     assert invalid.value.report.reasons == report.reasons
     assert any("s4" in reason for reason in report.reasons)
-    assert api.quota().used_in_window == 0  # nothing was uploaded
+    assert api.quota(SLUG).used_in_window == 0  # nothing was uploaded
     assert api.mine() == []
 
 
@@ -130,7 +130,7 @@ def test_server_rejection_is_returned_and_counts(
     assert result.status is SubmissionStatus.REJECTED
     assert any("s4" in reason for reason in result.rejection_reasons)
     assert (result.val, result.test) == (None, None)
-    assert api.quota().used_in_window == 1
+    assert api.quota(SLUG).used_in_window == 1
 
 
 def test_quota_refusal_is_raised_with_its_time(
@@ -142,7 +142,7 @@ def test_quota_refusal_is_raised_with_its_time(
     with pytest.raises(QuotaExceeded) as refused:
         api.submit(SLUG, META, path)
     assert refused.value.next_allowed_at == T0 + timedelta(hours=1)
-    assert api.quota().used_in_window == 1  # a 429 is not an attempt
+    assert api.quota(SLUG).used_in_window == 1  # a 429 is not an attempt
 
 
 def test_revoked_token_raises(bench: Bench, tmp_path: Path) -> None:
@@ -151,13 +151,13 @@ def test_revoked_token_raises(bench: Bench, tmp_path: Path) -> None:
         bench.url("/auth/tokens"), headers=headers, json={"name": "ci"}
     ).json()
     api = BenchClient(URL, created["token"], http=bench.client)
-    assert api.quota().remaining == 3
+    assert api.quota(SLUG).remaining == 3
     bench.client.post(
         bench.url(f"/auth/tokens/{created['token_id']}/revoke"), headers=headers
     )
     # The ASGI test client raises its own library's status error.
     with pytest.raises(httpx2.HTTPStatusError, match="401 Unauthorized"):
-        api.quota()
+        api.quota(SLUG)
 
 
 def test_from_env(monkeypatch: pytest.MonkeyPatch, bench: Bench) -> None:
@@ -184,7 +184,7 @@ def test_reading_needs_no_token_and_submitting_does(
     assert anonymous.validate(SLUG, to_csv(labels)).ok
     path = _write(tmp_path, to_csv(labels))
     for call in (
-        anonymous.quota,
+        lambda: anonymous.quota(SLUG),
         anonymous.mine,
         lambda: anonymous.submit(SLUG, META, path),
     ):
@@ -257,7 +257,7 @@ def test_cli_read_commands(
     code, out = _run(monkeypatch, capsys, api, ["template", SLUG, "--out", str(target)])
     assert (code, out) == (0, {"written": str(target)})
     assert target.read_bytes() == (datasets_root / SLUG / "template.csv").read_bytes()
-    code, out = _run(monkeypatch, capsys, api, ["quota"])
+    code, out = _run(monkeypatch, capsys, api, ["quota", SLUG])
     assert (code, out["remaining"]) == (0, 3)
     code, out = _run(monkeypatch, capsys, api, ["mine"])
     assert (code, out) == (0, [])

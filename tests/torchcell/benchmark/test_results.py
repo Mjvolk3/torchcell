@@ -79,6 +79,7 @@ def test_result_outside_the_contract_does_not_validate(broken: dict[str, Any]) -
 def test_quota() -> None:
     quota = Quota.model_validate(
         {
+            "dataset_slug": "toy-fitness",
             "max_per_window": 3,
             "window_hours": 24.0,
             "min_gap_minutes": 60.0,
@@ -88,6 +89,10 @@ def test_quota() -> None:
         }
     )
     assert quota.next_allowed_at == datetime(2026, 10, 1, 13, tzinfo=UTC)
-    assert (quota.used_in_window, quota.remaining) == (1, 2)
+    assert (quota.dataset_slug, quota.used_in_window, quota.remaining) == (
+        "toy-fitness",
+        1,
+        2,
+    )
     with pytest.raises(ValidationError):
         Quota.model_validate({"max_per_window": 3})

@@ -100,7 +100,9 @@ function EquivalentRequest({
 export function QuotaPanel({quota}: {quota: Quota}): ReactNode {
   return (
     <div className={styles.panel}>
-      <p className={styles.panelTitle}>Submission quota</p>
+      <p className={styles.panelTitle}>
+        Submission quota on <code>{quota.dataset_slug}</code>
+      </p>
       <ul className={styles.facts}>
         <li>
           <span className={styles.factLabel}>Used</span>
@@ -119,7 +121,10 @@ export function QuotaPanel({quota}: {quota: Quota}): ReactNode {
           {quota.next_allowed_at ? fmtDateTime(quota.next_allowed_at) : 'now'}
         </li>
       </ul>
-      <p className={clsx(styles.fieldHint)}>Rejected attempts count toward the quota.</p>
+      <p className={clsx(styles.fieldHint)}>
+        Counted per dataset: attempts on one board do not use up another. Rejected
+        attempts count toward the quota.
+      </p>
     </div>
   );
 }
@@ -267,9 +272,14 @@ export function ResultPanel({result}: {result: SubmissionResult}): ReactNode {
 function SubmitForm({accessToken}: {accessToken: string}): ReactNode {
   const api = useBenchApi();
   const [datasetsState, reloadDatasets] = useLoad(() => api.datasets(), [api]);
-  const [quotaState, reloadQuota] = useLoad(() => api.quota(accessToken), [api, accessToken]);
-
   const [slug, setSlug] = useState('');
+  // The quota is counted per dataset, so it is read for the dataset the form names.
+  const activeSlug =
+    slug || (datasetsState.status === 'ok' ? datasetsState.data[0]?.slug ?? '' : '');
+  const [quotaState, reloadQuota] = useLoad(
+    activeSlug === '' ? null : () => api.quota(accessToken, activeSlug),
+    [api, accessToken, activeSlug],
+  );
   const [methodName, setMethodName] = useState('');
   const [description, setDescription] = useState('');
   const [modelFamily, setModelFamily] = useState('');

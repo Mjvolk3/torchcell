@@ -1,4 +1,5 @@
 {
+  "dataset_slug": "mock-single-target",
   "max_per_window": 3,
   "window_hours": 24,
   "min_gap_minutes": 60,

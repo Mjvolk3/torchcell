@@ -438,7 +438,7 @@
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-raw/liFitnessLandscapeTRNA2016/",
       "strain": null,
       "evidence": null,
-      "note": "File raw_data/li_2016/FitnessData.txt inside marks.hms.harvard.edu/rnagym/fitness_prediction/fitness_raw_data.zip, sha256 00833edd..., one fitness value per genotype with no replicates or read counts. The paper's own accession PRJNA311172 is raw reads. If the copy is accepted the row runs without anything further by hand; otherwise the table is requested from the Zhang laboratory."
+      "note": "File FitnessData.txt in the RNAGym raw-data archive (linked at right), sha256 00833edd..., one fitness value per genotype with no replicates or read counts. The paper's own accession PRJNA311172 is raw reads. If the copy is accepted the row runs without anything further by hand; otherwise the table is requested from the Zhang laboratory."
     },
     {
       "slug": "melamed2013",
@@ -1713,12 +1713,12 @@
       "issue": 1441,
       "kind": "download",
       "group": null,
-      "what": "The remaining per-strain tables, by request to the Maerkl laboratory (EPFL): HU_info.mat, Sorbitol_info.mat, strainList.mat and Denervaud_AbundanceInfo.zip. Nothing more to download from PNAS.",
+      "what": "The remaining per-strain tables, by request to the Maerkl laboratory (EPFL): the HU and sorbitol summaries, the strain list and the abundance archive. Nothing more to download from PNAS.",
       "url": "https://doi.org/10.1073/pnas.1308265110",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-raw/denervaudChemostatArrayEnables2013/",
       "strain": null,
       "evidence": null,
-      "note": "Four of the summaries are scriptable from Internet Archive captures of the laboratory's old data directory (128.178.104.170/MMS_screen/datafiles/): MMS_high_info.mat, MMS_low_info.mat, MMS_Pulse_info.mat and UV_Pulse_info.mat, with a README. MMS_low was opened: 576 strains by 40 time points, abundance mean and SD and localization probabilities. Without strainList.mat the rows may not be nameable, which was not checked."
+      "note": "Four of the summaries are scriptable from Internet Archive captures of the laboratory's old data directory: the MMS high, MMS low, MMS pulse and UV pulse summaries, with a README. MMS low was opened: 576 strains by 40 time points, abundance mean and SD and localization probabilities. Without the strain list the rows may not be nameable, which was not checked."
     },
     {
       "slug": "si2017",

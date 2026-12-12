@@ -1,0 +1,306 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>torchcell.tasks.leaderboard &mdash; TorchCell 1.8.9 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/mytheme.css?v=cf917480" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e36e96bc" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/torchcell-mark.png"/>
+    <link rel="canonical" href="https://mjvolk3.github.io/torchcell/_modules/torchcell/tasks/leaderboard.html" />
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=32f5de64"></script>
+      <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../_static/js/on_pyg_load.js?v=755286f6"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/torchcell-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/index.html">User Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Database</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../database/index.html">Database releases</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Datasets</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../datasets/index.html">Datasets</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/adapters.html">torchcell.adapters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/data.html">torchcell.data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/database.html">torchcell.database</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/datamodels.html">torchcell.datamodels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/datamodules.html">torchcell.datamodules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/datasets.html">torchcell.datasets</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/graph.html">torchcell.graph</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/knowledge_graphs.html">torchcell.knowledge_graphs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/literature.html">torchcell.literature</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/loader.html">torchcell.loader</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/losses.html">torchcell.losses</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/metabolism.html">torchcell.metabolism</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/models.html">torchcell.models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/nn.html">torchcell.nn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/ontology.html">torchcell.ontology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/paper.html">torchcell.paper</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/profiling.html">torchcell.profiling</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/provenance.html">torchcell.provenance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/scheduler.html">torchcell.scheduler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/sequence.html">torchcell.sequence</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/sga.html">torchcell.sga</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/tasks.html">torchcell.tasks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/trainers.html">torchcell.trainers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/transforms.html">torchcell.transforms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/utils.html">torchcell.utils</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/verification.html">torchcell.verification</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/viz.html">torchcell.viz</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">TorchCell</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">torchcell.tasks.leaderboard</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for torchcell.tasks.leaderboard</h1><div class="highlight"><pre>
+<span></span><span class="c1"># torchcell/tasks/leaderboard.py</span>
+<span class="c1"># [[torchcell.tasks.leaderboard]]</span>
+<span class="c1"># https://github.com/Mjvolk3/torchcell/tree/main/torchcell/tasks/leaderboard.py</span>
+<span class="c1"># Test file: tests/torchcell/tasks/test_leaderboard.py</span>
+
+<span class="sd">"""Read the public benchmark leaderboard for a task, as a table.</span>
+
+<span class="sd">Reading needs no account and does not count against the submission quota, so the</span>
+<span class="sd">scores already on a board can be compared against during local model development::</span>
+
+<span class="sd">    from torchcell.tasks import leaderboard</span>
+
+<span class="sd">    board = leaderboard("ecoli-growth-rate-campos2018", split="random_s0")</span>
+<span class="sd">    board[["rank", "method", "val_spearman", "test_spearman"]].head()</span>
+
+<span class="sd">    every_split = leaderboard("ecoli-growth-rate-campos2018")  # one block per split</span>
+
+<span class="sd">A board is one task on one split. The service is asked which boards a task has, so a</span>
+<span class="sd">split that has no board is refused with the list of those that do. The service address</span>
+<span class="sd">is ``TC_BENCH_URL`` when that variable is set and :data:`DEFAULT_URL` otherwise.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.parse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">DEFAULT_URL</span> <span class="o">=</span> <span class="s2">"https://torchcell-database.ncsa.illinois.edu/staging/api/v1"</span>
+<span class="n">URL_VAR</span> <span class="o">=</span> <span class="s2">"TC_BENCH_URL"</span>
+<span class="n">MACRO</span> <span class="o">=</span> <span class="s2">"macro"</span>
+<span class="n">TIMEOUT_SECONDS</span> <span class="o">=</span> <span class="mf">60.0</span>
+<span class="n">PAGE_SIZE</span> <span class="o">=</span> <span class="mi">100</span>
+
+<span class="n">Fetch</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="n">Any</span><span class="p">]</span>
+
+<span class="n">_FIELDS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"method"</span><span class="p">:</span> <span class="s2">"method_name"</span><span class="p">,</span>
+    <span class="s2">"user"</span><span class="p">:</span> <span class="s2">"display_name"</span><span class="p">,</span>
+    <span class="s2">"affiliation"</span><span class="p">:</span> <span class="s2">"affiliation"</span><span class="p">,</span>
+    <span class="s2">"encoding"</span><span class="p">:</span> <span class="s2">"encoding"</span><span class="p">,</span>
+    <span class="s2">"model_family"</span><span class="p">:</span> <span class="s2">"model_family"</span><span class="p">,</span>
+    <span class="s2">"data_scope"</span><span class="p">:</span> <span class="s2">"data_scope"</span><span class="p">,</span>
+    <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"status"</span><span class="p">,</span>
+    <span class="s2">"is_baseline"</span><span class="p">:</span> <span class="s2">"is_baseline"</span><span class="p">,</span>
+    <span class="s2">"flags"</span><span class="p">:</span> <span class="s2">"flags"</span><span class="p">,</span>
+    <span class="s2">"submitted_at"</span><span class="p">:</span> <span class="s2">"submitted_at"</span><span class="p">,</span>
+    <span class="s2">"code_url"</span><span class="p">:</span> <span class="s2">"code_url"</span><span class="p">,</span>
+    <span class="s2">"submission_id"</span><span class="p">:</span> <span class="s2">"submission_id"</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_fetch_json</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+    <span class="n">request</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">Request</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Accept"</span><span class="p">:</span> <span class="s2">"application/json"</span><span class="p">})</span>
+    <span class="k">with</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">TIMEOUT_SECONDS</span><span class="p">)</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_base</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">url</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">URL_VAR</span><span class="p">)</span> <span class="ow">or</span> <span class="n">DEFAULT_URL</span><span class="p">)</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="leaderboard_tasks">
+<a class="viewcode-back" href="../../../generated/torchcell.tasks.leaderboard.leaderboard_tasks.html#torchcell.tasks.leaderboard.leaderboard_tasks">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">leaderboard_tasks</span><span class="p">(</span>
+    <span class="n">url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">fetch</span><span class="p">:</span> <span class="n">Fetch</span> <span class="o">=</span> <span class="n">_fetch_json</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Every board the service holds: one row per task and split.</span>
+
+<span class="sd">    Columns: ``task``, ``title``, ``organism``, ``split`` (``None`` for a task with a</span>
+<span class="sd">    single unnamed split) and ``slug``, the board's name on the service.</span>
+<span class="sd">    """</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="n">_base</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">offset</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">page</span> <span class="o">=</span> <span class="n">fetch</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">/tasks/search?limit=</span><span class="si">{</span><span class="n">PAGE_SIZE</span><span class="si">}</span><span class="s2">&amp;offset=</span><span class="si">{</span><span class="n">offset</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">page</span><span class="p">[</span><span class="s2">"results"</span><span class="p">]:</span>
+            <span class="n">rows</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
+                <span class="p">{</span>
+                    <span class="s2">"task"</span><span class="p">:</span> <span class="n">task</span><span class="p">[</span><span class="s2">"key"</span><span class="p">],</span>
+                    <span class="s2">"title"</span><span class="p">:</span> <span class="n">task</span><span class="p">[</span><span class="s2">"title"</span><span class="p">],</span>
+                    <span class="s2">"organism"</span><span class="p">:</span> <span class="n">task</span><span class="p">[</span><span class="s2">"organism"</span><span class="p">],</span>
+                    <span class="s2">"split"</span><span class="p">:</span> <span class="n">board</span><span class="p">[</span><span class="s2">"split_name"</span><span class="p">],</span>
+                    <span class="s2">"slug"</span><span class="p">:</span> <span class="n">board</span><span class="p">[</span><span class="s2">"slug"</span><span class="p">],</span>
+                <span class="p">}</span>
+                <span class="k">for</span> <span class="n">board</span> <span class="ow">in</span> <span class="n">task</span><span class="p">[</span><span class="s2">"boards"</span><span class="p">]</span>
+            <span class="p">)</span>
+        <span class="n">offset</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">page</span><span class="p">[</span><span class="s2">"results"</span><span class="p">])</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">page</span><span class="p">[</span><span class="s2">"results"</span><span class="p">]</span> <span class="ow">or</span> <span class="n">offset</span> <span class="o">&gt;=</span> <span class="n">page</span><span class="p">[</span><span class="s2">"total"</span><span class="p">]:</span>
+            <span class="k">break</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"task"</span><span class="p">,</span> <span class="s2">"title"</span><span class="p">,</span> <span class="s2">"organism"</span><span class="p">,</span> <span class="s2">"split"</span><span class="p">,</span> <span class="s2">"slug"</span><span class="p">])</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_rows</span><span class="p">(</span><span class="n">board</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span> <span class="n">target</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+    <span class="n">records</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">position</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">board</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+        <span class="n">record</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"rank"</span><span class="p">:</span> <span class="n">position</span><span class="p">}</span>
+        <span class="n">record</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="n">name</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="n">field</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">_FIELDS</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+        <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"val"</span><span class="p">,</span> <span class="s2">"test"</span><span class="p">):</span>
+            <span class="n">scores</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="n">part</span><span class="p">]</span>
+            <span class="n">metrics</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">scores</span><span class="p">[</span><span class="s2">"macro"</span><span class="p">]</span> <span class="k">if</span> <span class="n">target</span> <span class="o">==</span> <span class="n">MACRO</span> <span class="k">else</span> <span class="n">scores</span><span class="p">[</span><span class="s2">"per_target"</span><span class="p">][</span><span class="n">target</span><span class="p">]</span>
+            <span class="p">)</span>
+            <span class="n">record</span><span class="p">[</span><span class="sa">f</span><span class="s2">"n_</span><span class="si">{</span><span class="n">part</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">scores</span><span class="p">[</span><span class="s2">"n_records"</span><span class="p">]</span>
+            <span class="n">record</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">part</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">metrics</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">records</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="leaderboard">
+<a class="viewcode-back" href="../../../generated/torchcell.tasks.leaderboard.leaderboard.html#torchcell.tasks.leaderboard.leaderboard">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">leaderboard</span><span class="p">(</span>
+    <span class="n">task</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">split</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">target</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">MACRO</span><span class="p">,</span>
+    <span class="n">verified_only</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">fetch</span><span class="p">:</span> <span class="n">Fetch</span> <span class="o">=</span> <span class="n">_fetch_json</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The scored submissions on a task's boards, best first, one row per submission.</span>
+
+<span class="sd">    ``split`` names one board (``"random_s0"``); ``None`` returns every board of the</span>
+<span class="sd">    task, one block per split. ``rank`` is the service's order within a board: best</span>
+<span class="sd">    test score on the board's primary metric first. Each metric is a ``val_&lt;metric&gt;``</span>
+<span class="sd">    and a ``test_&lt;metric&gt;`` column, the macro average over targets unless ``target``</span>
+<span class="sd">    names one target. ``verified_only`` keeps reproduced submissions only.</span>
+<span class="sd">    """</span>
+    <span class="n">boards</span> <span class="o">=</span> <span class="n">leaderboard_tasks</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">fetch</span><span class="o">=</span><span class="n">fetch</span><span class="p">)</span>
+    <span class="n">mine</span> <span class="o">=</span> <span class="n">boards</span><span class="p">[</span><span class="n">boards</span><span class="p">[</span><span class="s2">"task"</span><span class="p">]</span> <span class="o">==</span> <span class="n">task</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">mine</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+        <span class="n">known</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">boards</span><span class="p">[</span><span class="s2">"task"</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">()))</span>
+        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no leaderboard for task </span><span class="si">{</span><span class="n">task</span><span class="si">!r}</span><span class="s2">; the service has: </span><span class="si">{</span><span class="n">known</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">split</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">chosen</span> <span class="o">=</span> <span class="n">mine</span><span class="p">[</span><span class="n">mine</span><span class="p">[</span><span class="s2">"split"</span><span class="p">]</span> <span class="o">==</span> <span class="n">split</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">chosen</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+            <span class="n">known</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">mine</span><span class="p">[</span><span class="s2">"split"</span><span class="p">])</span>
+            <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"task </span><span class="si">{</span><span class="n">task</span><span class="si">!r}</span><span class="s2"> has no board for split </span><span class="si">{</span><span class="n">split</span><span class="si">!r}</span><span class="s2">; it has: </span><span class="si">{</span><span class="n">known</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="n">mine</span> <span class="o">=</span> <span class="n">chosen</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="n">_base</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+    <span class="n">query</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">parse</span><span class="o">.</span><span class="n">urlencode</span><span class="p">({</span><span class="s2">"verified_only"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">verified_only</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()})</span>
+    <span class="n">blocks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">names</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">mine</span><span class="p">[</span><span class="s2">"split"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+    <span class="n">slugs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">mine</span><span class="p">[</span><span class="s2">"slug"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">raw</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">slugs</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="n">slug</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">parse</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">raw</span><span class="p">),</span> <span class="n">safe</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+        <span class="n">block</span> <span class="o">=</span> <span class="n">_rows</span><span class="p">(</span><span class="n">fetch</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">/leaderboard/</span><span class="si">{</span><span class="n">slug</span><span class="si">}</span><span class="s2">?</span><span class="si">{</span><span class="n">query</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span> <span class="n">target</span><span class="p">)</span>
+        <span class="n">block</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"split"</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+        <span class="n">block</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"task"</span><span class="p">,</span> <span class="n">task</span><span class="p">)</span>
+        <span class="n">blocks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">block</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">blocks</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Michael Volk.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

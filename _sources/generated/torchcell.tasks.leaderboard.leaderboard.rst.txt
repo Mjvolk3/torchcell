@@ -1,0 +1,6 @@
+﻿torchcell.tasks.leaderboard.leaderboard
+=======================================
+
+.. currentmodule:: torchcell.tasks.leaderboard
+
+.. autofunction:: leaderboard

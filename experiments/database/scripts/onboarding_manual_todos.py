@@ -167,6 +167,7 @@ class Group(BaseModel):
     ruling: str = Field(description="The exact ruling, deposit or question needed.")
     evidence: str | None = Field(default=None, description="Public evidence found.")
     links: list[Link] = Field(default_factory=list)
+    link_word: str = Field(default="Link", description="What a link of this group is.")
     note: str | None = None
     options: list[Option] = Field(
         default_factory=list,
@@ -216,6 +217,17 @@ class Entry(BaseModel):
     strain: str | None
     evidence: str | None
     note: str | None
+    action: Literal["download", "request", "decide"] | None = Field(
+        default=None,
+        description="On a download entry: fetch in a browser, ask the authors, or rule.",
+    )
+    files: list[str] = Field(
+        default_factory=list,
+        description="On a download entry: one item per file or table to obtain.",
+    )
+    contact: str | None = Field(
+        default=None, description="Whom to ask, on a request or as the second route."
+    )
     carried: bool = Field(
         default=False,
         description="True on a nothing_to_do entry the pipeline now carries by itself: "
@@ -227,6 +239,8 @@ class Entry(BaseModel):
         """Each kind carries what its table prints."""
         if self.kind is Kind.download and (self.url is None or self.target_dir is None):
             raise ValueError(f"{self.slug}: a download needs url and target_dir")
+        if self.kind is Kind.download and (self.action is None or not self.files):
+            raise ValueError(f"{self.slug}: a download needs action and files")
         if self.kind is Kind.file_paper and self.url is None:
             raise ValueError(f"{self.slug}: a file_paper entry needs url")
         if self.carried and self.kind is not Kind.nothing_to_do:
@@ -691,28 +705,56 @@ def write_tables(
     pr_by_branch = {p.headRefName: p for p in prs}
     campaign_slugs = {c.slug for c in campaign}
 
-    # ---------------- downloads
+    # ---------------- downloads and requests
+    def file_list(e: Entry) -> str:
+        return r"\newline ".join(
+            rf"\textbf{{{i}.}} {tex(f)}" for i, f in enumerate(e.files, 1)
+        )
+
+    def background(e: Entry) -> str:
+        return rf"\newline\emph{{Background:}} {tex(e.note)}" if e.note else ""
+
     rows = []
-    for e in sorted(by_kind[Kind.download], key=sort_key):
-        assert e.url is not None and e.target_dir is not None
-        note = rf"\newline {tex(e.note)}" if e.note else ""
+    for e in sorted(
+        (x for x in by_kind[Kind.download] if x.action == "download"), key=sort_key
+    ):
+        assert e.url is not None
+        second = rf"\newline\emph{{Otherwise:}} {tex(e.contact)}" if e.contact else ""
         rows.append(
-            f"{dataset_cell(e)}{also_cell(e, entries_by_slug)} & {full_stop(tex(e.what))}{note} & "
-            rf"\url{{{e.url}}}\newline\emph{{Put the files in:}}\newline\file{{{e.target_dir}}} \\"
+            rf"{dataset_cell(e)} & {file_list(e)} & \url{{{e.url}}}{second} & "
+            rf"{tex(e.note or '')} \\"
         )
     (TABLES / "t2-downloads.tex").write_text(
         longtable(
             "tab:downloads",
-            r"\textbf{Files to download in a browser.} One row per dataset. \emph{Source} "
-            r"opens the page that offers the files, and the folder under it is where they go, "
-            r"with a \texttt{DEPOSIT.md} and a \texttt{SHA256SUMS.txt} beside them. "
-            r"\emph{Also} names the other tables that list the same dataset.",
-            r"@{}L{40mm} L{64mm} L{70mm}@{}",
-            [
-                "Dataset",
-                "Files and why a browser is needed",
-                "Source, then target folder",
-            ],
+            r"\textbf{Files to download in a browser.} One row per dataset and one "
+            r"numbered line per file. Save each file under the name the page gives it and "
+            r"drop it in \file{/tmp/screenshots/2026-11-10-blockers/}.",
+            r"@{}L{34mm} L{50mm} L{44mm} L{44mm}@{}",
+            ["Dataset", "Files to get", "Page that offers them", "Background"],
+            rows,
+        )
+    )
+    verb = {"request": "Ask", "decide": "Decide"}
+    rows = []
+    for e in sorted(
+        (x for x in by_kind[Kind.download] if x.action != "download"),
+        key=lambda x: (x.action != "decide", sort_key(x)),
+    ):
+        assert e.url is not None and e.action is not None
+        rows.append(
+            f"{dataset_cell(e)}{also_cell(e, entries_by_slug)} & "
+            rf"\textbf{{{verb[e.action]}.}}\newline {file_list(e)} & "
+            rf"{tex(e.contact or '')}\newline\url{{{e.url}}} & {tex(e.note or '')} \\"
+        )
+    (TABLES / "t2b-requests.tex").write_text(
+        longtable(
+            "tab:requests",
+            r"\textbf{Data that no download reaches.} One row per dataset and one numbered "
+            r"line per item. \emph{Ask} is a message to the people named; \emph{Decide} is "
+            r"a yes or no. Nothing in this table is on a publisher page.",
+            r"@{}L{34mm} L{50mm} L{44mm} L{44mm}@{}",
+            ["Dataset", "What is missing", "Whom to ask, and the dead or secondary source", "Background"],
             rows,
         )
     )
@@ -760,10 +802,8 @@ def write_tables(
             cell += rf"\newline\emph{{Example:}} {tex(g.example)}"
         if g.evidence:
             cell += rf"\newline\emph{{Evidence:}} {tex(g.evidence)}"
-        if g.links:
-            cell += r"\newline " + ", ".join(
-                rf"\href{{{lk.url}}}{{{tex(lk.label)}}}" for lk in g.links
-            )
+        for i, lk in enumerate(g.links, 1):
+            cell += rf"\newline\textbf{{{g.link_word} {i}.}} \href{{{lk.url}}}{{{tex(lk.label)}}}"
         if g.note:
             cell += rf"\newline\emph{{Note:}} {tex(g.note)}"
         return cell
@@ -854,8 +894,9 @@ def write_tables(
     (TABLES / "t6-decisions.tex").write_text(
         longtable(
             "tab:decisions",
-            r"\textbf{Decisions.} One row per question; one ruling settles every dataset in "
-            r"its right column. \emph{Before landing} marks a question that holds up a pull "
+            r"\textbf{Decisions.} One row per question. The right column lists the datasets "
+            r"that wait on the answer, not sources to fetch: the paper of every yeast "
+            r"dataset named there is already in the library mirror. \emph{Before landing} marks a question that holds up a pull "
             r"request that is otherwise ready and is shaded yellow; the others hold up "
             r"onboarding itself. O1 to O7 "
             r"are the owner-decision numbers of the late-stage investigation of 2026-12-07; Q3 "
@@ -864,7 +905,7 @@ def write_tables(
             r"\emph{Example} is one real instance the ruling decides, quoted from a "
             r"released file or a mirrored paper.",
             r"@{}L{86mm} L{90mm}@{}",
-            ["Decision", "Datasets it settles"],
+            ["Decision", "Datasets waiting on this answer"],
             rows,
             frozenset(before_landing),
         )
@@ -1017,6 +1058,8 @@ def write_tables(
         "omtNStarted": sum(counts["Started (a pipeline state exists)"].values()),
         "omtNManual": sum(counts["Held up by a manual action (any kind)"].values()),
         "omtNDownload": len({e.slug for e in by_kind[Kind.download]}),
+        "omtNBrowser": len({e.slug for e in by_kind[Kind.download] if e.action == "download"}),
+        "omtNRequest": len({e.slug for e in by_kind[Kind.download] if e.action != "download"}),
         "omtNZotero": len({e.slug for e in by_kind[Kind.file_paper]}),
         "omtNStrainGroups": sum(
             1 for g in curated.groups if g.kind is Kind.strain_ruling

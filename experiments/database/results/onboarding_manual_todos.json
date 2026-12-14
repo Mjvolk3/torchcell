@@ -77,7 +77,8 @@
           "label": "Hughes and Ares 1991, EMBO J 10:4231",
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC453175/pdf/emboj00111-0241.pdf"
         }
-      ]
+      ],
+      "link_word": "Paper to fetch"
     },
     {
       "id": "strain-pj694",
@@ -94,13 +95,14 @@
           "label": "BioTechniques, doi:10.2144/05386RR03",
           "url": "https://www.tandfonline.com/doi/pdf/10.2144/05386RR03"
         }
-      ]
+      ],
+      "link_word": "Paper to fetch"
     },
     {
       "id": "strain-sr8",
       "kind": "strain_ruling",
       "title": "SR8",
-      "ruling": "Ask the Jin laboratory for the SR8 genome or its reads; SR8 has no public sequence. Kim 2013 says the SR7 reads were \"deposited in the SRA\" and gives no accession.",
+      "ruling": "Ask the Jin laboratory for the SR8 genome or its reads; SR8 has no public sequence. Kim 2013 says the SR7 reads were \"deposited in the SRA\" and gives no accession. The supplement of HamediRad 2018 is not held and may state more; it is listed as a download.",
       "evidence": "Closest public sequence: the parent D452-2 (DRR879025, Illumina and PacBio reads, no assembly) and the derivative SR8LDH (SRR13385772)."
     },
     {
@@ -361,12 +363,7 @@
       "title": "E. coli ATCC 21277, no public assembly",
       "ruling": "No deposit is possible from a public source. Rule whether the MG1655 arm of the dataset loads on its own with the ATCC 21277 arm held out and counted, or whether the whole row waits for a genome.",
       "evidence": "NCBI assembly and biosample searches for \"ATCC 21277\" both return zero records (E-utilities esearch, queried 2026-12-08). The paper states only \"All strains are derived from Escherichia coli K-12\" and never names the strain's parent, so it is not read as MG1655. Methods 2.2.2: \"Chromosomal deletions were made in strains MG1655 and ATCC 21277\". The strain comes from US patent 3,580,810 (Ajinomoto, 1968), derived from E. coli PB-8; it has no reads either.",
-      "links": [
-        {
-          "label": "ATCC 21277",
-          "url": "https://www.atcc.org/products/21277"
-        }
-      ]
+      "links": []
     },
     {
       "id": "dec-schulte",
@@ -403,12 +400,17 @@
       "issue": 1369,
       "kind": "download",
       "group": null,
-      "what": "No download: rule whether a secondary copy is accepted. The per-genotype fitness table (65,537 rows, matching the paper) is scriptable from the RNAGym benchmark, not from the authors; no first-party copy was found, and the Zhang laboratory site answers scripts with 403.",
+      "what": "A yes or no; no download.",
       "url": "https://marks.hms.harvard.edu/rnagym/",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-raw/liFitnessLandscapeTRNA2016/",
       "strain": null,
       "evidence": null,
-      "note": "File FitnessData.txt in the RNAGym raw-data archive (linked at right), sha256 00833edd..., one fitness value per genotype with no replicates or read counts. The paper's own accession PRJNA311172 is raw reads. If the copy is accepted the row runs without anything further by hand; otherwise the table is requested from the Zhang laboratory."
+      "note": "The row count matches the paper. No first-party copy was found, and the paper's accession PRJNA311172 is raw reads. On a yes the row runs with nothing further by hand.",
+      "action": "decide",
+      "files": [
+        "FitnessData.txt, 65,537 rows, from the RNAGym raw-data archive: accept this secondary copy, or not"
+      ],
+      "contact": "If not accepted: the Zhang laboratory (University of Michigan)"
     },
     {
       "slug": "melamed2013",
@@ -419,12 +421,18 @@
       "issue": 1444,
       "kind": "download",
       "group": null,
-      "what": "Supplementary_Table_1.xlsx and Supplementary_Table_2.xlsx (per-variant scores), through an institutional login to RNA, or by request to the Fields laboratory",
+      "what": "Two workbooks of per-variant scores, behind an institutional login to RNA.",
       "url": "http://rnajournal.cshlp.org/content/suppl/2013/09/09/rna.040709.113.DC1",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/melamedDeepMutationalScanning2013/si/",
       "strain": null,
       "evidence": null,
-      "note": "The files sit under the same publisher folder and were never archived; the browser attempt of 2026-12-08 was refused. No raw-read accession exists. The only scriptable copy is MaveDB urn:mavedb:00000010-a-1, 40,852 variants (1,244 singles, 39,608 doubles) of the 110,745 released; loading that subset is a decision the owner can take in place of the download."
+      "note": "The browser attempt of 2026-12-08 was refused and no archive holds the files. Alternative without a download: MaveDB urn:mavedb:00000010-a-1 holds 40,852 of the 110,745 variants.",
+      "action": "download",
+      "files": [
+        "Supplementary_Table_1.xlsx",
+        "Supplementary_Table_2.xlsx"
+      ],
+      "contact": "If the login is refused again: the Fields laboratory (University of Washington)"
     },
     {
       "slug": "cubillos2013",
@@ -435,12 +443,17 @@
       "issue": 1514,
       "kind": "download",
       "group": null,
-      "what": "The key that joins Table S2's F12 segregant numbers (201 to 396) to the sequencing ids (6178_5#N, 6178_8#N): ask Liti, Parts or Cubillos. No file remains to download; the complete supplement was deposited on 2026-12-10.",
+      "what": "One table, held only by the authors.",
       "url": "http://www.genetics.org/lookup/suppl/doi:10.1534/genetics.113.155515/-/DC1",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/cubillosHighResolutionMappingComplex2013/si/",
       "strain": null,
       "evidence": null,
-      "note": "The genotypes themselves need nothing by hand: called genotypes for 177 segregants are at ftp.sanger.ac.uk/pub/teams/153/AIL-yeast/AIL-yeast-281012.tar.gz and the reads are ENA ERP000547, both scriptable. A lane-and-tag offset does not join them to Table S2 (11 ids and 18 labels left over). Table S1 (tables1.pdf) is the selected-regions table, already held as si/si13.pdf."
+      "note": "Nothing is left to download: the whole supplement is deposited, and the genotypes and reads are fetched by script. Only this key is missing.",
+      "action": "request",
+      "files": [
+        "A key from each F12 segregant number of Table S2 (201 to 396) to its sequencing id (6178_5#N or 6178_8#N)"
+      ],
+      "contact": "Liti, Parts or Cubillos"
     },
     {
       "slug": "skelly2013",
@@ -451,12 +464,20 @@
       "issue": 1321,
       "kind": "download",
       "group": null,
-      "what": "The processed per-strain tables (protein, metabolite, morphology, RNA levels), by request to the Yeast Resource Center (Riffle, Davis), the MacCoss laboratory or Akey. The supplement itself is done: both files were deposited on 2026-12-10.",
+      "what": "Four processed tables the paper released only through a site that is gone.",
       "url": "http://www.yeastrc.org/g2p/",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-raw/skellyIntegrativePhenomicsReveals2013/",
       "strain": null,
       "evidence": null,
-      "note": "The paper releases its data only through http://www.yeastrc.org/g2p/, which now answers 404; its data folders were never archived apart from four metabolomics raw files. No PRIDE deposit was found. SRA SRP018005 holds the reads (22 genome, 23 RNA-seq runs), which are raw reads only."
+      "note": "The supplement is deposited. The paper's data site, linked here, answers 404 and was never archived; SRA SRP018005 holds raw reads only.",
+      "action": "request",
+      "files": [
+        "Per-strain protein levels",
+        "Per-strain metabolite levels",
+        "Per-strain morphology measurements",
+        "Per-strain RNA levels"
+      ],
+      "contact": "Yeast Resource Center (Riffle, Davis), the MacCoss laboratory, or Akey"
     },
     {
       "slug": "taniguchi2010",
@@ -467,12 +488,22 @@
       "issue": 1622,
       "kind": "download",
       "group": null,
-      "what": "The SOM PDF and Tables S1, S2, S3, S5 and S6 (xls), about 1,018 strain records",
+      "what": "Six files from the Science supplement page.",
       "url": "https://www.science.org/doi/suppl/10.1126/science.1188308",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/taniguchiQuantifyingColiProteome2010/si/",
       "strain": null,
       "evidence": null,
-      "note": "The host check passes as of 2026-12-11; the supplement is the only thing the row waits on. The publisher answers scripts with HTTP 403."
+      "note": "About 1,018 strain records. The host check passes; the row waits only on these files. The publisher answers scripts with HTTP 403.",
+      "action": "download",
+      "files": [
+        "Supporting Online Material (PDF)",
+        "Table S1 (xls)",
+        "Table S2 (xls)",
+        "Table S3 (xls)",
+        "Table S5 (xls)",
+        "Table S6 (xls)"
+      ],
+      "contact": null
     },
     {
       "slug": "opgenorth2019",
@@ -483,12 +514,17 @@
       "issue": 1620,
       "kind": "download",
       "group": null,
-      "what": "The Supporting Information files (about 240 strain records)",
+      "what": "All Supporting Information files.",
       "url": "https://pubs.acs.org/doi/suppl/10.1021/acssynbio.9b00020",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/opgenorthLessonsTwoDesign2019a/si/",
       "strain": null,
       "evidence": null,
-      "note": "The paper is filed and the row ran on 2026-12-10; the publisher answers scripts with HTTP 403."
+      "note": "About 240 strain records. The file list could not be read by script (HTTP 403), so the names are not known here.",
+      "action": "download",
+      "files": [
+        "Every file under Supporting Information on the ACS page"
+      ],
+      "contact": null
     },
     {
       "slug": "jervis2019",
@@ -499,12 +535,17 @@
       "issue": 1623,
       "kind": "download",
       "group": null,
-      "what": "The Supporting Information files",
+      "what": "All Supporting Information files.",
       "url": "https://pubs.acs.org/doi/suppl/10.1021/acssynbio.8b00398",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/jervisMachineLearningDesigned2019a/si/",
       "strain": null,
       "evidence": null,
-      "note": "The host check passes as of 2026-12-11; the supplement is the only thing the row waits on. The publisher answers scripts with HTTP 403."
+      "note": "The host check passes; the row waits only on these files. The file list could not be read by script (HTTP 403).",
+      "action": "download",
+      "files": [
+        "Every file under Supporting Information on the ACS page"
+      ],
+      "contact": null
     },
     {
       "slug": "fong2005",
@@ -520,7 +561,7 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": "Checked 2026-12-14: the group library holds three items for it (CYYEIVGH, P2NLZ2EK, HILZYJCN); each carries a saved web page, not the PDF. Attach the PDF to one."
+      "note": "Checked 2026-12-14: the group library holds four items for it (CYYEIVGH, P2NLZ2EK, HILZYJCN and NUZUW95F, added 2026-12-14); each carries a saved web page (bit.html), not the PDF. Save the PDF from the Wiley page and drop it in the drop folder; it is attached to one item from there and the other three are removed."
     },
     {
       "slug": "gasch2001",
@@ -1528,12 +1569,18 @@
       "issue": 1368,
       "kind": "download",
       "group": null,
-      "what": "The strain-by-screen fitness-defect matrix, by request to the Nislow laboratory (the site's last archived page names it for data inquiries). The eleven supplement workbooks are all in the mirror and none is the matrix: the only fitness-defect values are 455 hit rows (S2) and per-signature medians (S4).",
+      "what": "The full matrix, which is not among the eleven supplement workbooks.",
       "url": "http://matrika.pharmacy.ubc.ca:3838",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/leeMappingCellularResponse2014/si/",
       "strain": null,
       "evidence": null,
-      "note": "Nothing more to download from Science. The Internet Archive holds part of the site's per-screen and per-strain files, roughly two thirds of the heterozygous block and two fifths of the homozygous block (an extrapolation from three files opened), with some files cut at 1 MiB; loading that part is a decision in place of the request. The comparison app at matrika.pharmacy.ubc.ca:3838 still answers and was not tried by hand. No compound is withheld: all 3,356 screens carry a structure."
+      "note": "All eleven Science workbooks are deposited; none is the matrix. Alternative without a request: the Internet Archive holds part of both blocks, some files cut at 1 MiB.",
+      "action": "request",
+      "files": [
+        "The strain-by-screen fitness-defect matrix, heterozygous (HIP) block",
+        "The strain-by-screen fitness-defect matrix, homozygous (HOP) block"
+      ],
+      "contact": "Nislow laboratory (University of British Columbia)"
     },
     {
       "slug": "denervaud2013",
@@ -1544,12 +1591,20 @@
       "issue": 1441,
       "kind": "download",
       "group": null,
-      "what": "The remaining per-strain tables, by request to the Maerkl laboratory (EPFL): the HU and sorbitol summaries, the strain list and the abundance archive. Nothing more to download from PNAS.",
+      "what": "Four items from the laboratory's old data directory.",
       "url": "https://doi.org/10.1073/pnas.1308265110",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-raw/denervaudChemostatArrayEnables2013/",
       "strain": null,
       "evidence": null,
-      "note": "Four of the summaries are scriptable from Internet Archive captures of the laboratory's old data directory: the MMS high, MMS low, MMS pulse and UV pulse summaries, with a README. MMS low was opened: 576 strains by 40 time points, abundance mean and SD and localization probabilities. Without the strain list the rows may not be nameable, which was not checked."
+      "note": "Nothing more to download from PNAS. The four other summaries (MMS high, MMS low, MMS pulse, UV pulse) are fetched by script from the Internet Archive.",
+      "action": "request",
+      "files": [
+        "HU summary table",
+        "Sorbitol summary table",
+        "Strain list",
+        "Abundance archive"
+      ],
+      "contact": "Maerkl laboratory (EPFL)"
     },
     {
       "slug": "si2017",
@@ -1999,6 +2054,27 @@
       "strain": null,
       "evidence": null,
       "note": null
+    },
+    {
+      "slug": "hamedirad2018",
+      "organism": "scerevisiae",
+      "row_name": "HamediRad 2018 (RAGE xylose utilization)",
+      "doi": "10.1002/bit.26570",
+      "citation_key": "hamediradRNAiAssistedGenome2018",
+      "issue": 1417,
+      "kind": "download",
+      "group": null,
+      "what": "The supplement, not held.",
+      "url": "https://doi.org/10.1002/bit.26570",
+      "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/hamediradRNAiAssistedGenome2018/si/",
+      "strain": null,
+      "evidence": null,
+      "note": "Only the article is in the mirror. The supplement may describe strain SR8 further, which was not checked because it is not held.",
+      "action": "download",
+      "files": [
+        "Every file under Supporting Information on the Wiley page"
+      ],
+      "contact": null
     }
   ]
 }

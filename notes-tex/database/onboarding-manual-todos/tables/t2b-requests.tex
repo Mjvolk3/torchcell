@@ -1,0 +1,31 @@
+%% GENERATED FILE -- do not hand-edit.
+%% SOURCE: experiments/database/scripts/onboarding_manual_todos.py
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}L{34mm} L{50mm} L{44mm} L{44mm}@{}}
+\caption[]{\textbf{Data that no download reaches.} One row per dataset and one numbered line per item. \emph{Ask} is a message to the people named; \emph{Decide} is a yes or no. Nothing in this table is on a publisher page.}
+\label{tab:requests}\\
+\toprule
+\textbf{Dataset} & \textbf{What is missing} & \textbf{Whom to ask, and the dead or secondary source} & \textbf{Background} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\footnotesize\emph{Table~\ref{tab:requests}, continued}}\\
+\toprule
+\textbf{Dataset} & \textbf{What is missing} & \textbf{Whom to ask, and the dead or secondary source} & \textbf{Background} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{Li 2016 (tRNA fitness landscape)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1369}{issue~\#1369} & \textbf{Decide.}\newline \textbf{1.} FitnessData.txt, 65,537 rows, from the RNAGym raw-data archive: accept this secondary copy, or not & If not accepted: the Zhang laboratory (University of Michigan)\newline\url{https://marks.hms.harvard.edu/rnagym/} & The row count matches the paper. No first-party copy was found, and the paper's accession PRJNA311172 is raw reads. On a yes the row runs with nothing further by hand. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{Cubillos 2013 (F12 recombinant panel construction)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1514}{issue~\#1514}\newline\emph{Also: decision (Sec.~\ref{sec:decision}).} & \textbf{Ask.}\newline \textbf{1.} A key from each F12 segregant number of Table S2 (201 to 396) to its sequencing id (6178\_5\#N or 6178\_8\#N) & Liti, Parts or Cubillos\newline\url{http://www.genetics.org/lookup/suppl/doi:10.1534/genetics.113.155515/-/DC1} & Nothing is left to download: the whole supplement is deposited, and the genotypes and reads are fetched by script. Only this key is missing. \\
+\addlinespace[4pt]
+\textbf{Denervaud 2013 (microfluidic GFP dynamics)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1441}{issue~\#1441} & \textbf{Ask.}\newline \textbf{1.} HU summary table\newline \textbf{2.} Sorbitol summary table\newline \textbf{3.} Strain list\newline \textbf{4.} Abundance archive & Maerkl laboratory (EPFL)\newline\url{https://doi.org/10.1073/pnas.1308265110} & Nothing more to download from PNAS. The four other summaries (MMS high, MMS low, MMS pulse, UV pulse) are fetched by script from the Internet Archive. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{Lee 2014 (HIP-HOP fitness signatures)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1368}{issue~\#1368} & \textbf{Ask.}\newline \textbf{1.} The strain-by-screen fitness-defect matrix, heterozygous (HIP) block\newline \textbf{2.} The strain-by-screen fitness-defect matrix, homozygous (HOP) block & Nislow laboratory (University of British Columbia)\newline\url{http://matrika.pharmacy.ubc.ca:3838} & All eleven Science workbooks are deposited; none is the matrix. Alternative without a request: the Internet Archive holds part of both blocks, some files cut at 1 MiB. \\
+\addlinespace[4pt]
+\textbf{Skelly 2013 (expression variation across isolates)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1321}{issue~\#1321}\newline\emph{Also: genome (Sec.~\ref{sec:genome}).} & \textbf{Ask.}\newline \textbf{1.} Per-strain protein levels\newline \textbf{2.} Per-strain metabolite levels\newline \textbf{3.} Per-strain morphology measurements\newline \textbf{4.} Per-strain RNA levels & Yeast Resource Center (Riffle, Davis), the MacCoss laboratory, or Akey\newline\url{http://www.yeastrc.org/g2p/} & The supplement is deposited. The paper's data site, linked here, answers 404 and was never archived; SRA SRP018005 holds raw reads only. \\
+\end{longtable}
+\endgroup

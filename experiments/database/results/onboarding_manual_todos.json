@@ -1,14 +1,14 @@
 {
-  "as_of": "2026-12-11",
+  "as_of": "2026-12-14",
   "campaign_file": "campaign_09.json",
   "bacteria_unserved_file": "bacteria_unserved_2026-12-07.json",
   "groups": [
     {
       "id": "dec-schema-signoff",
       "kind": "decision",
-      "title": "Sign off seven finished datasets whose schema additions rebuild the graph",
+      "title": "Sign off ten finished datasets whose schema additions rebuild the graph",
       "ruling": "Each of these pull requests is rebased on main with its tests passing, and each carries a schema-change record whose rebuild scope is the full knowledge graph and whose owner sign-off is unsigned. Sign each record, or send the change back.",
-      "evidence": "Rebased 2026-12-08: handfield2013 5,673 passed, nadalribelles2019 5,816 passed, albert2018 5,679 passed, cuperus2017 5,721 passed (the required test paths, run by the rebasing agent on each branch). Brettner 2024, Causton 2001 and Nagalakshmi 2008 ran from the files deposited on 2026-12-08 through every pipeline stage on 2026-12-09.",
+      "evidence": "Rebased 2026-12-08: handfield2013 5,673 passed, nadalribelles2019 5,816 passed, albert2018 5,679 passed, cuperus2017 5,721 passed (the required test paths, run by the rebasing agent on each branch). Brettner 2024, Causton 2001 and Nagalakshmi 2008 ran from the files deposited on 2026-12-08 through every pipeline stage on 2026-12-09. Gasch 2001, Kaplan 2009 and Sadhu 2016 ran through every pipeline stage on 2026-12-11 after their strains were placed.",
       "links": [
         {
           "label": "#1570",
@@ -37,6 +37,18 @@
         {
           "label": "#1611",
           "url": "https://github.com/Mjvolk3/torchcell/pull/1611"
+        },
+        {
+          "label": "#1631",
+          "url": "https://github.com/Mjvolk3/torchcell/pull/1631"
+        },
+        {
+          "label": "#1634",
+          "url": "https://github.com/Mjvolk3/torchcell/pull/1634"
+        },
+        {
+          "label": "#1635",
+          "url": "https://github.com/Mjvolk3/torchcell/pull/1635"
         }
       ],
       "note": null,
@@ -355,6 +367,30 @@
           "url": "https://www.atcc.org/products/21277"
         }
       ]
+    },
+    {
+      "id": "dec-schulte",
+      "kind": "decision",
+      "title": "Schulte 2023: the complexome sample is not described",
+      "ruling": "The paper never states which wild type the profiled mitochondria came from, nor the carbon source and temperature of that culture. Ask the authors (Pfanner, Fakler), or rule how it is stored.",
+      "options": [
+        {
+          "choice": "Ask the authors",
+          "consequence": "the row waits for their answer and then loads with a quoted strain and culture"
+        },
+        {
+          "choice": "Store with typed gaps",
+          "consequence": "the records load with the strain and the environment recorded as not stated, each gap quoted"
+        },
+        {
+          "choice": "Hold the dataset out",
+          "consequence": "nothing is stored until a source states both"
+        }
+      ],
+      "evidence": "paper.md line 235: \"The yeast strains used in this study are derived from S. cerevisiae BY4741 and YPH499 (Supplementary Table 4).\" Methods, legends, the reporting summary, the peer-review file, PRIDE PXD029548 and CEDAR sample CRS181 (\"wild type genotype\") were all read; none names the strain or the culture.",
+      "links": [],
+      "note": null,
+      "example": null
     }
   ],
   "entries": [
@@ -484,24 +520,7 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": "The group library holds three items for it (CYYEIVGH, P2NLZ2EK, HILZYJCN); each carries a saved web page, not the PDF. Attach the PDF to one."
-    },
-    {
-      "slug": "gasch2000",
-      "organism": "scerevisiae",
-      "row_name": "Gasch 2000 (environmental stress response)",
-      "doi": "10.1091/mbc.11.12.4241",
-      "citation_key": "gaschGenomicExpressionPrograms2000",
-      "issue": 1396,
-      "kind": "in_progress",
-      "group": null,
-      "what": "Passed the host check on 2026-12-11; the later stages are running",
-      "url": null,
-      "target_dir": null,
-      "strain": null,
-      "evidence": null,
-      "note": null,
-      "carried": false
+      "note": "Checked 2026-12-14: the group library holds three items for it (CYYEIVGH, P2NLZ2EK, HILZYJCN); each carries a saved web page, not the PDF. Attach the PDF to one."
     },
     {
       "slug": "gasch2001",
@@ -510,26 +529,9 @@
       "doi": "10.1091/mbc.12.10.2987",
       "citation_key": "gaschGenomicExpressionResponses2001",
       "issue": 1505,
-      "kind": "in_progress",
-      "group": null,
-      "what": "Passed the host check on 2026-12-11; the later stages are running",
-      "url": null,
-      "target_dir": null,
-      "strain": null,
-      "evidence": null,
-      "note": null,
-      "carried": false
-    },
-    {
-      "slug": "spellman1998",
-      "organism": "scerevisiae",
-      "row_name": "Spellman 1998 (cell-cycle transcriptome)",
-      "doi": "10.1091/mbc.9.12.3273",
-      "citation_key": "spellmanComprehensiveIdentificationCell1998",
-      "issue": 1502,
-      "kind": "in_progress",
-      "group": null,
-      "what": "Passed the host check on 2026-12-11; the later stages are running",
+      "kind": "decision",
+      "group": "dec-schema-signoff",
+      "what": "#1631: a genomic-DNA ratio experiment class beside the mRNA one. Ran every pipeline stage on 2026-12-11. CI green.",
       "url": null,
       "target_dir": null,
       "strain": null,
@@ -544,9 +546,9 @@
       "doi": "10.1038/nature07667",
       "citation_key": "kaplanDNAencodedNucleosomeOrganization2009",
       "issue": 1507,
-      "kind": "in_progress",
-      "group": null,
-      "what": "Passed the host check on 2026-12-11; the later stages are running",
+      "kind": "decision",
+      "group": "dec-schema-signoff",
+      "what": "#1634: two sibling leaves in the nucleosome-position family (occupancy and mapped fragments). Ran every pipeline stage on 2026-12-11. CI green.",
       "url": null,
       "target_dir": null,
       "strain": null,
@@ -593,9 +595,9 @@
       "doi": "10.1038/s41586-022-05641-w",
       "citation_key": "schulteMitochondrialComplexomeReveals2023",
       "issue": 1495,
-      "kind": "in_progress",
-      "group": null,
-      "what": "Passed the host check on 2026-12-11; the later stages are running",
+      "kind": "decision",
+      "group": "dec-schulte",
+      "what": "The loader stopped on 2026-12-11: gate and host pass (BY4741 and YPH499 both resolve), and no record can be attributed to a strain or a culture.",
       "url": null,
       "target_dir": null,
       "strain": null,
@@ -626,9 +628,9 @@
       "doi": "10.1126/science.aaf5124",
       "citation_key": "sadhuCRISPRdirectedMitoticRecombination2016a",
       "issue": 1485,
-      "kind": "in_progress",
-      "group": null,
-      "what": "Passed the host check on 2026-12-11; the later stages are running",
+      "kind": "decision",
+      "group": "dec-schema-signoff",
+      "what": "#1635: a diploid mosaic genotype and growth experiment for the LOH lines. Ran every pipeline stage on 2026-12-11. CI green.",
       "url": null,
       "target_dir": null,
       "strain": null,

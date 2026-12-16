@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-14",
+  "as_of": "2026-12-15",
   "campaign_file": "campaign_09.json",
   "bacteria_unserved_file": "bacteria_unserved_2026-12-07.json",
   "groups": [
@@ -546,22 +546,6 @@
         "Every file under Supporting Information on the ACS page"
       ],
       "contact": null
-    },
-    {
-      "slug": "fong2005",
-      "organism": "ecoli",
-      "row_name": "Fong 2005 growth-coupled lactate",
-      "doi": "10.1002/bit.20542",
-      "citation_key": null,
-      "issue": null,
-      "kind": "file_paper",
-      "group": null,
-      "what": "The primary paper with its PDF, publisher version first",
-      "url": "https://doi.org/10.1002/bit.20542",
-      "target_dir": null,
-      "strain": null,
-      "evidence": null,
-      "note": "Checked 2026-12-14: the group library holds four items for it (CYYEIVGH, P2NLZ2EK, HILZYJCN and NUZUW95F, added 2026-12-14); each carries a saved web page (bit.html), not the PDF. Save the PDF from the Wiley page and drop it in the drop folder; it is attached to one item from there and the other three are removed."
     },
     {
       "slug": "gasch2001",
@@ -2075,6 +2059,22 @@
         "Every file under Supporting Information on the Wiley page"
       ],
       "contact": null
+    },
+    {
+      "slug": "fong2005",
+      "organism": "ecoli",
+      "row_name": "Fong 2005 growth-coupled lactate",
+      "doi": "10.1002/bit.20542",
+      "citation_key": null,
+      "issue": null,
+      "kind": "in_progress",
+      "group": null,
+      "what": "The paper carries its PDF in the group library since 2026-12-15 (item NUZUW95F); the row was started that day.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
     }
   ]
 }

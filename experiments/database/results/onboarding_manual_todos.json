@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-15",
+  "as_of": "2026-12-16",
   "campaign_file": "campaign_09.json",
   "bacteria_unserved_file": "bacteria_unserved_2026-12-07.json",
   "groups": [
@@ -388,6 +388,23 @@
       "links": [],
       "note": null,
       "example": null
+    },
+    {
+      "id": "dec-article-table",
+      "kind": "decision",
+      "title": "Data printed only in an article table",
+      "ruling": "May a dataset load from a table printed in the article when the paper has no supplement? The gate counts only files under si/ or data/, so such a row stops there.",
+      "options": [
+        {
+          "choice": "Admit an article table",
+          "consequence": "the gate accepts a table the mirrored OCR text holds, extracted by a committed script and pinned to the article's sha256; a change to the gate code in its own pull request"
+        },
+        {
+          "choice": "Keep the rule",
+          "consequence": "a dataset whose only values sit in an article table stays out"
+        }
+      ],
+      "example": "Fong 2005, Table I: 12 rows (11 evolved strains and the wild type), each with minimum and maximum growth rate, lactate titer and lactate secretion rate. The OCR text holds the whole table, so nothing is transcribed by hand."
     }
   ],
   "entries": [
@@ -2065,11 +2082,11 @@
       "organism": "ecoli",
       "row_name": "Fong 2005 growth-coupled lactate",
       "doi": "10.1002/bit.20542",
-      "citation_key": null,
-      "issue": null,
-      "kind": "in_progress",
-      "group": null,
-      "what": "The paper carries its PDF in the group library since 2026-12-15 (item NUZUW95F); the row was started that day.",
+      "citation_key": "fongSilicoDesignAdaptive2005c",
+      "issue": 1640,
+      "kind": "decision",
+      "group": "dec-article-table",
+      "what": "The paper is filed and mirrored and the host is MG1655 by the paper's own sentence; the gate stopped on 2026-12-15 because no supplement or data file exists.",
       "url": null,
       "target_dir": null,
       "strain": null,

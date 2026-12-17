@@ -4,7 +4,7 @@
   "date": "2026-12-11",
   "pr": 1631,
   "author_kind": "agent",
-  "base_commit": "d78d6b5a17e956b97cddec323a4a0dd1fe0fba0b",
+  "base_commit": "d4a887d65446587d2d928a5f53850f3c1950aedc",
   "python_version": "3.13.0",
   "symbols": [
     {
@@ -13,8 +13,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "9452d215a7ba3f36f49ef6d1e251755e0d33c87a22c9b66ab6cdb9dce3f5d09a",
-      "fingerprint_after": "24e33b2d7e62e656d653dbd65b74068e6a833703d0db25c6b91a926e2c6c11a2",
+      "fingerprint_before": "df6834e6ec57d512960effef37180f1023f240698e76ce0b779e4a39a124f755",
+      "fingerprint_after": "7bf8b650806df5eb3b7469e05a8e5adc765764f39261ae82ad499d752828bb1e",
       "impact": "stale",
       "reasons": [
         "gained members [\"'microarray_genomic_dna_ratio': MicroarrayGenomicDnaRatioExperimentReference\"]"
@@ -26,8 +26,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "3bcbf6772b0e5d8ef9516a380c42d12614125d2b837ef3f3153f5fdb4ce34cbc",
-      "fingerprint_after": "be15411561b7e0c818ce4f90ae7c8e70bd5aee581ddd3abe626d4ae6f45dc4d6",
+      "fingerprint_before": "be72ec0eb9a1359995077fae7d95d8899f2ea1ed5b41dd47969b5be5ad330358",
+      "fingerprint_after": "a3adab5be340af52fa31f74930f0682c57a7ef6309bc2fc959b7e43f283cb01a",
       "impact": "stale",
       "reasons": [
         "gained members [\"'microarray_genomic_dna_ratio': MicroarrayGenomicDnaRatioExperiment\"]"
@@ -39,8 +39,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "27d68356dae5f12ec618d010bcccbe39bdedbb83d48c59444b4c4916ce4de346",
-      "fingerprint_after": "d74680ebf34e4b682ad98101664722299253546b2930991c20c2a9a4b8fbe57b",
+      "fingerprint_before": "d7f2f4295b82484183f47d56b59f82f9923f3811dc84499fcd18187f2bff8ab5",
+      "fingerprint_after": "f3fec771ba5a70eaa0af88d466fd4475253f79e1a409a5426cbf6945242d7f5b",
       "impact": "stale",
       "reasons": [
         "gained members ['MicroarrayGenomicDnaRatioExperimentReference']"
@@ -52,8 +52,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "8acc8a2ef1a646b3edf2470278136b212a52858a437ec1e3cea966259d150614",
-      "fingerprint_after": "01e34bddddae732cf81328cb941f0827fa5d9f174cfe1692fdfa732c6fc52662",
+      "fingerprint_before": "ad47acd6a57006f66f11c72c7b40daf312730294c6c1a48f2117b75cce83cf88",
+      "fingerprint_after": "b34b9a6ebb145a8c5c6541e287482ea3983b7e32dc50a6c59c8feabf423f4ce7",
       "impact": "stale",
       "reasons": [
         "gained members ['MicroarrayGenomicDnaRatioExperiment']"
@@ -104,8 +104,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "0014402e9d7f6353dd1d15220b6c950bca0a6a7fbfeae5f688c35fcd88f3937b",
-      "fingerprint_after": "6e8a20bbd26b260432c43ecfd71d90638361edbb6e7367d97a3615f5fac8d546",
+      "fingerprint_before": "3afc499c62a4d77b9b99848e4b8503725be48b2fb42a1c1e677290e4ef5b6a60",
+      "fingerprint_after": "47c57358d011aa43dc3cff4fa8f7e280459c17aff9357b1580d9c45a1b823c25",
       "impact": "stale",
       "reasons": [
         "gained members ['MicroarrayGenomicDnaRatioPhenotype']"
@@ -335,6 +335,17 @@
       "loader": "torchcell/datasets/scerevisiae/brauer2008.py",
       "dataset_classes": [
         "MicroarrayBrauer2008Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/causton2001.py",
+      "dataset_classes": [
+        "SingleChannelMicroarrayCauston2001Dataset"
       ],
       "served_classes": [],
       "impact": "stale",

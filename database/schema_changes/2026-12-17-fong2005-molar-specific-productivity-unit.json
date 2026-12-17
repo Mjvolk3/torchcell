@@ -2,7 +2,7 @@
   "record_version": 1,
   "slug": "fong2005-molar-specific-productivity-unit",
   "date": "2026-12-17",
-  "pr": null,
+  "pr": 1649,
   "author_kind": "agent",
   "base_commit": "4a020f0e72d93ee0edafa87bf86e0ea26bb3017d",
   "python_version": "3.13.0",

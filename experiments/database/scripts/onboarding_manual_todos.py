@@ -836,7 +836,12 @@ def write_tables(
             why += rf"\newline {tex(g.example)}"
         open_rows.append(rf"{left} & {where} & {why} \\")
     (TABLES / "t2-open.tex").write_text(
-        longtable(
+        HEADER
+        + "\\noindent Nothing is asked of a person as of "
+        + curated.as_of
+        + ".\n"
+        if not open_rows
+        else longtable(
             "tab:open",
             r"\textbf{What is left for a person.} One row per action. The middle column "
             r"is the page, path or command the action uses; the right column names what "

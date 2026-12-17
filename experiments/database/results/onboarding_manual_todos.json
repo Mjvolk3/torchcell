@@ -501,7 +501,7 @@
       "example": "Tian 2019 is blocked because \"a guide-array perturbation carrying more than one target at a graded induction level, and a titer measured on a chassis whose pathway is plasmid-borne rather than integrated\" has no stated representation. Each row below quotes its own reason; the ruling is per row.",
       "resolution": {
         "status": "next_build",
-        "decision": "Each gets a representation. Tian 2019: guides of one array share an array id and carry the inducer level (S4). Yang 2019: deletion ends computed from the primers and labeled derived (S5). Wang 2022: already representable, one titer record per product (S6), but its titers sit only in JBEI's Experiment Data Depot, which needs a login nobody here has, so it joins the author-contact pile. Wang 2023: the owner filed its paper on 2026-12-17 and the row is started.",
+        "decision": "Each gets a representation. Tian 2019: guides of one array share an array id and carry the inducer level (S4). Yang 2019: deletion ends computed from the primers and labeled derived (S5). Wang 2022: already representable, one titer record per product (S6), but its titers sit only in JBEI's Experiment Data Depot, which needs a login nobody here has, so it joins the author-contact pile. Wang 2023: the paper is filed, and it releases no per-record values (titers and fluorescence appear only as charts; \"Data will be made available on request\"), so it joins the author-contact pile too (Yan laboratory).",
         "basis": "owner",
         "date": "2026-12-17",
         "next_step": "Tian 2019 and Yang 2019 wait for S4 and S5.",
@@ -1510,8 +1510,8 @@
       "organism": "ecoli",
       "row_name": "Wang 2023 BATCH biosensor CRISPRi",
       "doi": "10.1016/j.ymben.2022.11.004",
-      "citation_key": null,
-      "issue": null,
+      "citation_key": "wangBiosensorassistedTitratableCRISPRi2023",
+      "issue": 1647,
       "kind": "decision",
       "group": "dec-bacteria-blocked",
       "what": "The candidate table gives the reason quoted",
@@ -2399,12 +2399,5 @@
       "note": null
     }
   ],
-  "owner_actions": [
-    {
-      "title": "Free 113 GB on /db",
-      "do": "Remove the superseded copy of 2026-10-06 (135 GB, two generations old) as the build user.",
-      "where": "/db/database/data.superseded.2026-10-06_04-41-16",
-      "why": "The rebuild script requires 1,500 GB free and the volume has 1,387 GB. The copy of 2026-10-17 stays as the rollback."
-    }
-  ]
+  "owner_actions": []
 }

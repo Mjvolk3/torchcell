@@ -16,9 +16,14 @@ file is the authoritative per-culture table: 238 cultures (one row each, a globa
 unique line name such as ``C1-S11-B1.1-R1``), covering Cycle 1 (``C1-``, 128 cultures),
 Cycle 2 (``C2-``, 93) and the cross-batch quality-control strain (``C0-S9017``, 17). Each
 row carries all four GC-MS fatty-alcohol titers in g/L at the 27 h endpoint
-(``dodecan-1-ol``, ``tetradecan-1-ol``, ``hexadecan-1-ol``, ``octadecan-1-ol``), so this
-loader stores **238 cultures x 4 fatty alcohols = 952** ``ProductTiterExperiment``
-records, one per (culture, alcohol), with ZERO drops. The long-format per-batch EDD
+(``dodecan-1-ol``, ``tetradecan-1-ol``, ``hexadecan-1-ol``, ``octadecan-1-ol``), so the
+master releases **238 cultures x 4 fatty alcohols = 952** per-culture GC-MS cells. This
+loader stores the **221 engineered cultures x 4 = 884** ``ProductTiterExperiment``
+records (one per (culture, alcohol)) and HOLDS OUT the 17 ``C0-S9017`` cultures (68
+cells): they are the external QC strain JBEI-9017 from Haushalter et al. (ref 17), for
+which THIS paper states no genotype, so storing them would mean inventing one. The 68
+held-out cells are counted in the release and proven absent from the store by the
+verifier, never silently dropped. The long-format per-batch EDD
 exports (``ajinomoto.csv`` for Cycle 1, ``Cycle2Batch3.csv`` / ``Cycle2Batch4.csv`` /
 ``Cycle2Batch5.csv`` for Cycle 2) are the inputs aggregated into that master; they are
 pinned in the raw mirror but not read here, because the master already carries every
@@ -31,28 +36,42 @@ triplicate" is a property of a replicate group, not of one culture), and
 ``replicate_id`` set to the row's globally unique line name. The titer IS the released
 cell, g/L verbatim, no arithmetic.
 
-THE GENOTYPE, AND WHAT IS A TYPED GAP. The host is E. coli MG1655 delta-fadE (the
-production host, quoted from the Methods), so every record carries a ``fadE`` deletion as
-a ``ReleasedIdentifierPerturbation`` (symbol-named, no annotation consulted), plus
-``pta`` and/or ``poxB`` deletions for the nine Cycle 2 cultures whose ``Notes`` column
-and line names state them (``delPta`` / ``delPoxB`` / ``delPtaelPoxB``). The engineered
-pathway is one ``HeterologousPathwayPerturbation`` per culture for the thioesterase
-``UcFatB1`` the paper names as the pathway's thioesterase ("a large increase in
-thioesterase (UcFatB1) expression"), carried on the plasmid all designs share (p15A
+THE GENOTYPE, AND WHAT IS A TYPED GAP. The host of the engineered strains is E. coli
+MG1655 delta-fadE (the production host, quoted from the Methods), so every STORED record
+carries a ``fadE`` deletion as a ``ReleasedIdentifierPerturbation`` (symbol-named, no
+annotation consulted), plus ``pta`` and/or ``poxB`` deletions for the nine Cycle 2
+cultures whose ``Notes`` column and line names state them (``delPta`` / ``delPoxB`` /
+``delPtaelPoxB``). The engineered pathway is one ``HeterologousPathwayPerturbation`` per
+culture for the thioesterase ``UcFatB1`` the paper names for the operon of every design
+("a large increase in thioesterase (UcFatB1) expression"; the abstract's operon is "a
+thioesterase (UcFatB1), an acyl-ACP/acyl-CoA reductase (Maqu_2507, Maqu_2220, or Acr1),
+and an acyl-CoA synthetase (FadD)"), carried on the plasmid all designs share (p15A
 origin, Ptrc promoter), with ``copy_number`` the released plasmid copy-number estimate
 (the master's ``Copy Number`` column) and ``construct_name`` the released strain token
-(``C1-S11``), which is what keeps the 55 distinct strains distinct records. The
-per-strain pathway composition BEYOND the shared thioesterase (which of the three
-reductases Acr1 / Maqu_2220 / Maqu_2507 a strain carries, and the per-gene RBS strengths
-the campaign tuned) is deposited in the JBEI registry (folder 385) and Table S1, which
-answer only to a browser login and carry no machine-readable per-S-number map, so it is
-NOT typed here: it is a needs-upstream-data gap recovered through ``construct_name``,
-never guessed. ``source_organism`` is a typed ``ProvenanceGap`` on every pathway
-perturbation (the paper names ``UcFatB1`` by token alone; #915), and ``placement`` is a
-typed gap (no deposited construct). The ``C0-S9017`` strain is the cross-batch
-quality-control strain from Haushalter et al. (ref 17); its exact long-chain-alcohol
-design is likewise registry-deposited, and it is stored under the same uniform
-representation, told apart by its ``construct_name``.
+(``C1-S11``), which is what keeps the distinct strains distinct records. UcFatB1 is
+stored as the representative heterologous thioesterase of the shared operon; the operon's
+other genes (the native ``fadD`` acyl-CoA synthetase shared by every design, which of the
+three reductases Acr1 / Maqu_2220 / Maqu_2507 a strain carries, and the per-gene RBS
+strengths the campaign tuned) are the per-strain composition deposited in the JBEI
+registry (folder 385) and Table S1, which answer only to a browser login and carry no
+machine-readable per-S-number map, so they are NOT typed here: a needs-upstream-data gap
+recovered through ``construct_name``, never guessed. (``fadD`` is the native gene; its
+per-strain presence rides ``construct_name`` with the reductase rather than a separate
+perturbation, since the registry map that would place both is the same gated deposit.) ``source_organism`` is a typed ``ProvenanceGap`` on
+every pathway perturbation (the paper names ``UcFatB1`` by token alone; #915), and
+``placement`` is a typed gap (no deposited construct).
+
+THE HELD-OUT QC STRAIN. ``C0-S9017`` (17 cultures) is the cross-batch quality-control
+strain JBEI-9017, "a long-chain alcohol-producing strain ... studied by Haushalter et
+al." (ref 17), run in replicate in each BioLector batch as a control, NOT one of the
+engineered dodecanol designs (its ``Pathway`` code is 0 in the master, against 1-3 for
+the designs). This paper states no host background and no pathway for it, and it is a
+long-chain (not C12) producer with an orthogonal system, so a ``fadE`` deletion and a
+``UcFatB1`` pathway would both be invented. Rather than guess a genotype, its 68 released
+cells are HELD OUT: counted in the release, left out of the store, and proven absent by
+the verifier (the lessons' named-reason holdout for "an identity the release does not
+state"). Storing them would need a schema way to carry an engineered strain whose edits
+this source does not state, which would be a separate, owner-signed change.
 
 THE ENVIRONMENT. M9-MOPS medium with 2% glucose, 30 C, 27 h in a 48-well BioLector flat-
 bottom plate (1 mL culture), induced with IPTG. The inducer dose is the master's own
@@ -176,8 +195,34 @@ PATHWAY_NAME: Final = (
 THIOESTERASE: Final = "UcFatB1"
 PROMOTER: Final = "Ptrc"
 
+#: The cross-batch quality-control strain JBEI-9017 (line names ``C0-S9017-...``). The
+#: paper runs it "in replicate in each BioLector batch" as an external control; it is
+#: "a long-chain alcohol-producing strain, JBEI-9017, studied by Haushalter et al."
+#: (ref 17), NOT one of the engineered dodecanol designs. This paper states no genotype
+#: for it (its host background and pathway are deposited in Haushalter et al. 2015), so
+#: its cultures fail the minimal record criterion (a stated perturbation) and are HELD
+#: OUT: their released titers are counted but not stored under an invented genotype.
+QC_STRAIN_PREFIX: Final = "C0-"
+
 EXPECTED_CULTURES: Final = 238
-EXPECTED_RECORDS: Final = EXPECTED_CULTURES * len(FATTY_ALCOHOLS)
+#: Cultures whose genotype this paper states (every ``C1-``/``C2-`` engineered design).
+EXPECTED_HELD_OUT_CULTURES: Final = 17
+EXPECTED_STORED_CULTURES: Final = EXPECTED_CULTURES - EXPECTED_HELD_OUT_CULTURES
+#: Released GC-MS cells (one per culture x fatty alcohol); the full master, nothing lost.
+EXPECTED_RELEASED_CELLS: Final = EXPECTED_CULTURES * len(FATTY_ALCOHOLS)
+#: Stored records: the engineered cultures only, one per (culture, fatty alcohol).
+EXPECTED_RECORDS: Final = EXPECTED_STORED_CULTURES * len(FATTY_ALCOHOLS)
+
+
+def is_held_out(line_name: str) -> bool:
+    """True for the external QC strain JBEI-9017, whose genotype this paper never states.
+
+    Decided from the released line name alone (the ``C0-`` cycle prefix the authors gave
+    their cross-batch control), never from an annotation: the strain is held out because
+    THIS source carries no genotype for it, the named-reason holdout the lessons allow.
+    """
+    return line_name.startswith(QC_STRAIN_PREFIX)
+
 
 #: How the master encodes the three host-deletion annotations of its ``Notes`` column.
 NOTES_DELETIONS: Final[dict[str, tuple[str, ...]]] = {
@@ -656,12 +701,19 @@ class DodecanolTiterOpgenorth2019Dataset(ExperimentDataset):
         os.makedirs(self.processed_dir, exist_ok=True)
         env, interned_env = self._open_write_lmdb(osp.join(self.processed_dir, "lmdb"))
         idx = 0
+        held_out = 0
         accounting: list[dict[str, Any]] = []
         with env.begin(write=True) as txn, interned_env.begin(write=True) as itxn:
             for _, row in tqdm(
                 frame.iterrows(), total=len(frame), desc="opgenorth2019"
             ):
                 line_name = str(row[_LINE_COL])
+                if is_held_out(line_name):
+                    # JBEI-9017 external QC strain: this paper states no genotype for it,
+                    # so its released titers are counted (below) but not stored under an
+                    # invented genotype. See is_held_out and the module docstring.
+                    held_out += len(FATTY_ALCOHOLS)
+                    continue
                 token = strain_token(line_name)
                 copy_number = float(row[_meta("Copy Number")])
                 iptg_mm = float(row[_meta("IPTG")])
@@ -699,7 +751,20 @@ class DodecanolTiterOpgenorth2019Dataset(ExperimentDataset):
         if idx != EXPECTED_RECORDS:
             raise RuntimeError(
                 f"wrote {idx} records, not the expected {EXPECTED_RECORDS} "
-                f"({EXPECTED_CULTURES} cultures x {len(FATTY_ALCOHOLS)} fatty alcohols)"
+                f"({EXPECTED_STORED_CULTURES} engineered cultures x "
+                f"{len(FATTY_ALCOHOLS)} fatty alcohols)"
+            )
+        expected_held_out = EXPECTED_HELD_OUT_CULTURES * len(FATTY_ALCOHOLS)
+        if held_out != expected_held_out:
+            raise RuntimeError(
+                f"held out {held_out} QC cells, not the expected {expected_held_out} "
+                f"({EXPECTED_HELD_OUT_CULTURES} C0-S9017 cultures x "
+                f"{len(FATTY_ALCOHOLS)} fatty alcohols)"
+            )
+        if idx + held_out != EXPECTED_RELEASED_CELLS:
+            raise RuntimeError(
+                f"{idx} stored + {held_out} held out != the {EXPECTED_RELEASED_CELLS} "
+                "released master cells; a cell was lost"
             )
         pd.DataFrame(accounting).to_csv(
             osp.join(self.preprocess_dir, "titer_records.csv"), index=False
@@ -721,7 +786,10 @@ def titer_report(
 
     L0-L3 are the shared product-titer gate. L4 joins every stored titer back to its
     master cell by (line name, fatty alcohol): the store must hold exactly the released
-    cells, each value verbatim. No rule here reads a genome.
+    cells of the engineered cultures, each value verbatim. The external QC strain
+    JBEI-9017 (``C0-`` lines) is held out because this paper states no genotype for it;
+    its released cells are counted and proven absent from the store, never silently
+    dropped. No rule here reads a genome.
     """
     from torchcell.verification.product_titer import verify_product_titer_dataset
 
@@ -737,7 +805,9 @@ def titer_report(
             sha256=SOURCE_SHA256,
             method=(
                 "GC-MS fatty-alcohol titer in g/L at the 27 h endpoint, one record per "
-                "(culture, alcohol) cell of the aggregated EDD master, no row held out"
+                "(culture, alcohol) cell of the aggregated EDD master's engineered "
+                "cultures; the external QC strain JBEI-9017 is held out (no genotype "
+                "stated in this source)"
             ),
         ),
         expected_count=expected_count,
@@ -752,6 +822,8 @@ def titer_report(
         for _, row in frame.iterrows()
         for alcohol in FATTY_ALCOHOLS
     }
+    held_out = {key for key in released if is_held_out(key[0])}
+    expected_stored = set(released) - held_out
     stored_keys = [
         (
             str(record["experiment"]["phenotype"]["replicate_id"]),
@@ -761,12 +833,26 @@ def titer_report(
     ]
     report.add(
         l3_convention(
-            "every_record_is_one_master_cell",
+            "every_engineered_record_is_one_master_cell",
             len(stored_keys) == len(set(stored_keys))
-            and set(stored_keys) == set(released),
+            and set(stored_keys) == expected_stored,
             detail=(
                 f"{len(stored_keys)} stored records ({len(set(stored_keys))} distinct "
-                f"(line name, alcohol) keys) against {len(released)} released cells"
+                f"(line name, alcohol) keys) against {len(expected_stored)} engineered "
+                f"released cells ({len(released)} released, {len(held_out)} QC held out)"
+            ),
+        )
+    )
+    report.add(
+        l3_convention(
+            "the_qc_strain_is_held_out_and_counted",
+            not (set(stored_keys) & held_out)
+            and len(set(stored_keys)) + len(held_out) == len(released),
+            detail=(
+                f"{len(held_out)} JBEI-9017 QC cells (C0-) held out, "
+                f"{len(set(stored_keys))} engineered cells stored, "
+                f"summing to the {len(released)} released master cells with none lost; "
+                "no QC cell appears among the stored keys"
             ),
         )
     )

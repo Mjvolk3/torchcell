@@ -9460,8 +9460,10 @@ PRODUCT_TITER_DATASETS: dict[str, dict[str, Any]] = {
     },
     "dodecanol_titer_opgenorth2019": {
         "root": "data/torchcell/dodecanol_titer_opgenorth2019",
-        # 952 = 238 cultures of the EDD master x 4 GC-MS fatty alcohols.
-        "expected_count": 952,
+        # 884 = 221 engineered cultures x 4 GC-MS fatty alcohols. The EDD master
+        # releases 952 (238 cultures x 4); the 17 C0-S9017 QC-strain cultures (68 cells)
+        # are held out because this paper states no genotype for JBEI-9017 (ref 17).
+        "expected_count": 884,
         "verify": _verify_opgenorth_titer,
     },
     "muconate_titer_ling2022": {

@@ -3,9 +3,10 @@
 # https://github.com/Mjvolk3/torchcell/tree/main/tests/torchcell/datasets/ecoli/test_opgenorth2019.py
 """The Opgenorth 2019 E. coli fatty-alcohol product-titer loader.
 
-Pure tests run everywhere: the strain-token parser, the genotype / environment /
-phenotype builders and the typed gaps they force, and the derived record arithmetic
-(238 cultures x 4 fatty alcohols = 952).
+Pure tests run everywhere: the strain-token parser, the QC-strain holdout, the genotype
+/ environment / phenotype builders and the typed gaps they force, and the derived record
+arithmetic (238 released cultures x 4 = 952 cells; 17 QC cultures held out -> 221 x 4 =
+884 stored records).
 
 The ``@pytest.mark.data`` tests read the real ``$DATA_ROOT``: they pin the master file's
 sha256 and the OCR mirror's digest, re-read every sourced quote, build the LMDB into a
@@ -53,15 +54,25 @@ requires_library = pytest.mark.skipif(
 # Pure arithmetic and derived constants
 # --------------------------------------------------------------------------- #
 def test_record_arithmetic() -> None:
-    """238 cultures x 4 fatty alcohols = 952 records, with the four alcohols fixed."""
+    """Master releases 238x4=952 cells; 17 QC cultures held out -> 221x4=884 stored."""
     assert op.EXPECTED_CULTURES == 238
+    assert op.EXPECTED_HELD_OUT_CULTURES == 17
+    assert op.EXPECTED_STORED_CULTURES == 221
     assert op.FATTY_ALCOHOLS == (
         "dodecan-1-ol",
         "tetradecan-1-ol",
         "hexadecan-1-ol",
         "octadecan-1-ol",
     )
-    assert op.EXPECTED_RECORDS == 238 * 4 == 952
+    assert op.EXPECTED_RELEASED_CELLS == 238 * 4 == 952
+    assert op.EXPECTED_RECORDS == 221 * 4 == 884
+
+
+def test_is_held_out() -> None:
+    """The C0- QC strain is held out; every engineered C1-/C2- culture is stored."""
+    assert op.is_held_out("C0-S9017-B1.1-R1") is True
+    assert op.is_held_out("C1-S11-B1.1-R1") is False
+    assert op.is_held_out("C2-S40-B3.1-R2") is False
 
 
 def test_strain_token() -> None:
@@ -264,12 +275,73 @@ def test_titer_report_passes_on_the_released_cells() -> None:
     report = op.titer_report(_synthetic_records(), _synthetic_frame(), expected_count=8)
     assert report.passed, report.summary()
     by_name = {result.name: result for result in report.results}
-    assert by_name["every_record_is_one_master_cell"].passed
+    assert by_name["every_engineered_record_is_one_master_cell"].passed
+    assert by_name["the_qc_strain_is_held_out_and_counted"].passed
     assert by_name["the_reference_titer_is_a_declared_absence"].passed
     assert by_name["stored_titer_is_the_master_cell"].passed
     assert (
         "8 overlapping entities" in by_name["stored_titer_is_the_master_cell"].message
     )
+
+
+def test_titer_report_holds_out_the_qc_strain() -> None:
+    """A frame with a C0- QC culture: its cells are held out and proven absent."""
+    columns = pd.MultiIndex.from_tuples(
+        [op._LINE_COL, *(("GC-MS", alcohol) for alcohol in op.FATTY_ALCOHOLS)]
+    )
+    frame = pd.DataFrame(
+        [
+            ["C1-S11-B1.1-R1", 0.25, 0.0, 0.03, 0.001],
+            ["C0-S9017-B1.1-R1", 0.9, 0.8, 0.7, 0.6],
+        ],
+        columns=columns,
+    )
+    # Only the engineered C1 culture is stored (4 records); the QC culture is held out.
+    records: list[dict[str, Any]] = []
+    genotype = op.strain_genotype("C1-S11", 10.0, None)
+    for alcohol, titer in zip(op.FATTY_ALCOHOLS, (0.25, 0.0, 0.03, 0.001), strict=True):
+        product = resolved_compound(alcohol)
+        records.append(
+            {
+                "experiment": ProductTiterExperiment(
+                    dataset_name="dodecanol_titer_opgenorth2019",
+                    genotype=genotype,
+                    environment=op.production_environment(0.1),
+                    phenotype=op.titer_phenotype(product, titer, "C1-S11-B1.1-R1"),
+                ).model_dump(mode="json"),
+                "reference": op.titer_reference(product).model_dump(mode="json"),
+            }
+        )
+    report = op.titer_report(records, frame, expected_count=4)
+    assert report.passed, report.summary()
+    by_name = {result.name: result for result in report.results}
+    assert (
+        "4 engineered cells stored"
+        in by_name["the_qc_strain_is_held_out_and_counted"].message
+    )
+
+
+def test_titer_report_fails_when_a_qc_cell_is_stored() -> None:
+    """Storing a held-out C0- cell fails the QC-holdout rule."""
+    columns = pd.MultiIndex.from_tuples(
+        [op._LINE_COL, *(("GC-MS", alcohol) for alcohol in op.FATTY_ALCOHOLS)]
+    )
+    frame = pd.DataFrame([["C0-S9017-B1.1-R1", 0.9, 0.8, 0.7, 0.6]], columns=columns)
+    product = resolved_compound("dodecan-1-ol")
+    records = [
+        {
+            "experiment": ProductTiterExperiment(
+                dataset_name="dodecanol_titer_opgenorth2019",
+                genotype=op.strain_genotype("C0-S9017", 10.0, None),
+                environment=op.production_environment(0.1),
+                phenotype=op.titer_phenotype(product, 0.9, "C0-S9017-B1.1-R1"),
+            ).model_dump(mode="json"),
+            "reference": op.titer_reference(product).model_dump(mode="json"),
+        }
+    ]
+    report = op.titer_report(records, frame, expected_count=1)
+    failed = {result.name for result in report.results if not result.passed}
+    assert "the_qc_strain_is_held_out_and_counted" in failed
 
 
 def test_titer_report_fails_the_join_on_a_changed_value() -> None:
@@ -286,12 +358,12 @@ def test_titer_report_fails_on_a_missing_or_duplicated_cell() -> None:
     records = _synthetic_records()
     dropped = op.titer_report(records[:-1], _synthetic_frame(), expected_count=8)
     failed = {result.name for result in dropped.results if not result.passed}
-    assert "every_record_is_one_master_cell" in failed
+    assert "every_engineered_record_is_one_master_cell" in failed
     doubled = op.titer_report(
         [*records[:-1], records[0]], _synthetic_frame(), expected_count=8
     )
     failed = {result.name for result in doubled.results if not result.passed}
-    assert "every_record_is_one_master_cell" in failed
+    assert "every_engineered_record_is_one_master_cell" in failed
 
 
 def test_verify_build_refuses_a_master_off_its_pin(tmp_path: Path) -> None:
@@ -346,8 +418,8 @@ def built_dataset(
 @pytest.mark.data
 @requires_mirror
 def test_record_count(built_dataset: op.DodecanolTiterOpgenorth2019Dataset) -> None:
-    """The store holds exactly 952 records, one per (culture, fatty alcohol)."""
-    assert len(built_dataset) == op.EXPECTED_RECORDS
+    """The store holds exactly 884 records (221 engineered cultures x 4 alcohols)."""
+    assert len(built_dataset) == op.EXPECTED_RECORDS == 884
 
 
 @pytest.mark.data
@@ -376,7 +448,8 @@ def test_named_record_values(
     assert by_key[("C1-S1-B1.1-R1", "dodecan-1-ol")] == 0.72127
     assert by_key[("C1-S1-B1.1-R1", "tetradecan-1-ol")] == 0.05971
     assert by_key[("C2-S23-B2.3-R3", "dodecan-1-ol")] == 0.0
-    assert by_key[("C0-S9017-B2.5-R3", "hexadecan-1-ol")] == 0.7155100000000001
+    # The C0-S9017 QC strain is held out: no C0- culture is stored.
+    assert not any(replicate.startswith("C0-") for replicate, _ in by_key)
 
 
 @pytest.mark.data
@@ -402,7 +475,8 @@ def test_every_culture_four_alcohols(
         else:
             replicates[phenotype.replicate_id] += 1
             products[phenotype.product.name] += 1
-    assert len(replicates) == op.EXPECTED_CULTURES
+    assert len(replicates) == op.EXPECTED_STORED_CULTURES == 221
+    assert not any(line.startswith("C0-") for line in replicates)
     assert set(replicates.values()) == {len(op.FATTY_ALCOHOLS)}
     assert set(products) == set(op.FATTY_ALCOHOLS)
-    assert set(products.values()) == {op.EXPECTED_CULTURES}
+    assert set(products.values()) == {op.EXPECTED_STORED_CULTURES}

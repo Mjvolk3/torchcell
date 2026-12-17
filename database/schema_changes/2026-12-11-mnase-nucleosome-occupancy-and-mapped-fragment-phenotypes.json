@@ -4,7 +4,7 @@
   "date": "2026-12-11",
   "pr": 1634,
   "author_kind": "agent",
-  "base_commit": "d78d6b5a17e956b97cddec323a4a0dd1fe0fba0b",
+  "base_commit": "12126904008acdbb3503e86e55116b3db5ff0237",
   "python_version": "3.13.0",
   "symbols": [
     {
@@ -26,8 +26,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "9452d215a7ba3f36f49ef6d1e251755e0d33c87a22c9b66ab6cdb9dce3f5d09a",
-      "fingerprint_after": "0dd780bde52ee619e74fbd5b9e63c8b955375b6f6007227a30eff42fc63d06a9",
+      "fingerprint_before": "7bf8b650806df5eb3b7469e05a8e5adc765764f39261ae82ad499d752828bb1e",
+      "fingerprint_after": "e940068bab146fe90388a2b9d0ecff0877dcafde2d433671ccd2f5d0629f661b",
       "impact": "stale",
       "reasons": [
         "gained members [\"'mnase_mapped_fragment': MnaseMappedFragmentExperimentReference\", \"'mnase_nucleosome_occupancy': MnaseNucleosomeOccupancyExperimentReference\"]"
@@ -39,8 +39,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "3bcbf6772b0e5d8ef9516a380c42d12614125d2b837ef3f3153f5fdb4ce34cbc",
-      "fingerprint_after": "718b7e966bc925cebff874cce8161fb2131742825a35b0f18a49e46b50647cc0",
+      "fingerprint_before": "a3adab5be340af52fa31f74930f0682c57a7ef6309bc2fc959b7e43f283cb01a",
+      "fingerprint_after": "47757628d268c63c74a158e603612850ba3509e542aab8fc538f7ed6ce30a17f",
       "impact": "stale",
       "reasons": [
         "gained members [\"'mnase_mapped_fragment': MnaseMappedFragmentExperiment\", \"'mnase_nucleosome_occupancy': MnaseNucleosomeOccupancyExperiment\"]"
@@ -52,8 +52,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "27d68356dae5f12ec618d010bcccbe39bdedbb83d48c59444b4c4916ce4de346",
-      "fingerprint_after": "6ba9b672792102518f1fe5a351254557d143966dfc1945e647f75876ce0b64ab",
+      "fingerprint_before": "f3fec771ba5a70eaa0af88d466fd4475253f79e1a409a5426cbf6945242d7f5b",
+      "fingerprint_after": "3ec3bb47009d218fcb832b0a9231b6ae00f04a0b8f51adbccda340fa0156d471",
       "impact": "stale",
       "reasons": [
         "gained members ['MnaseMappedFragmentExperimentReference', 'MnaseNucleosomeOccupancyExperimentReference']"
@@ -65,8 +65,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "8acc8a2ef1a646b3edf2470278136b212a52858a437ec1e3cea966259d150614",
-      "fingerprint_after": "da5e3fed353bfd00c15180765e00cee0ff263191b5519fca2447707103acbe76",
+      "fingerprint_before": "b34b9a6ebb145a8c5c6541e287482ea3983b7e32dc50a6c59c8feabf423f4ce7",
+      "fingerprint_after": "526be532492fd25cd2f1e1e7aeabf42172ab34148b35cbc3920f52c2162d0223",
       "impact": "stale",
       "reasons": [
         "gained members ['MnaseMappedFragmentExperiment', 'MnaseNucleosomeOccupancyExperiment']"
@@ -182,8 +182,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "0014402e9d7f6353dd1d15220b6c950bca0a6a7fbfeae5f688c35fcd88f3937b",
-      "fingerprint_after": "738cd43713e2d9424e362d051c0376834e172def58a1ea8df323204a6d634f2d",
+      "fingerprint_before": "47c57358d011aa43dc3cff4fa8f7e280459c17aff9357b1580d9c45a1b823c25",
+      "fingerprint_after": "081ea79834e4990e43d5625aaee28eafacbc1e81044f1e64932fe5fe54246bba",
       "impact": "stale",
       "reasons": [
         "gained members ['MnaseMappedFragmentPhenotype', 'MnaseNucleosomeOccupancyPhenotype']"
@@ -511,6 +511,17 @@
       ]
     },
     {
+      "loader": "torchcell/datasets/scerevisiae/causton2001.py",
+      "dataset_classes": [
+        "SingleChannelMicroarrayCauston2001Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
       "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
       "dataset_classes": [
         "_DeChiara2022Dataset",
@@ -528,6 +539,19 @@
       "via": [
         "EXPERIMENT_REFERENCE_TYPE_MAP",
         "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/gasch2001.py",
+      "dataset_classes": [
+        "_Gasch2001Dataset",
+        "MicroarrayRatioGasch2001Dataset",
+        "GenomicDnaRatioGasch2001Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
       ]
     },
     {

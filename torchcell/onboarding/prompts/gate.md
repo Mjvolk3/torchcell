@@ -30,6 +30,17 @@ Decide whether this dataset is admissible, and commit the verdict.
    reopened, and a session that returns `blocked` must have written one too.
 4. If the release needs an inventory (gate G3), write it as a committed script
    under `experiments/database/scripts/` and run it.
+   When the paper has no data supplement in the mirror (nothing under `si/` or
+   `data/`) and the per-record values are a table printed in the article, that
+   table is the release (owner, 2026-12-17). The script calls
+   `torchcell.candidates.gates.extract_article_table` on the mirrored `paper.md`
+   (a caption regex and a row regex; it never types a value) and
+   `write_article_table`, which writes
+   `database/candidates/article_tables/{citation_key}.json`. Commit the script and
+   that file, then run the gate: it admits the table for G1 and G3 only when the
+   mirror holds no supplement, the script is committed at HEAD byte for byte, and
+   the extraction is pinned to the manifest's sha256 of `paper.md`, and names the
+   condition that failed otherwise.
 5. Commit `database/candidates/{citation_key}.json` and anything else you wrote.
 
 A refusal at one gate does not end the inventory. The gate command evaluates

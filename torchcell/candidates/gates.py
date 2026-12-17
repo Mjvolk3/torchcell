@@ -18,7 +18,9 @@ What each gate reads:
   ``accession_confirmed``: a row marked as an aggregation without a finding is a borderline
   row and stays ``unmeasured``, as does a row whose accession was never confirmed. An
   aggregation's per-source decomposition (decision 16) is measured by the experiment-036
-  audit and folded in by :func:`with_decomposition`; nothing here measures it.
+  audit and folded in by :func:`with_decomposition`; nothing here measures it. An
+  unconfirmed accession passes as primary when the values are an admitted article table
+  (below).
 - **G2** host strains named in the row's text against :data:`HOSTS`, then the genomes tier
   through :func:`torchcell.sequence.genome.registry.resolve`. Readable means the set is in
   the schema's ``BacterialAssemblySet`` vocabulary or is a set a genome class or a loader
@@ -35,7 +37,10 @@ What each gate reads:
   because a released name or position disagrees with that assembly; that comparison is a
   ``report``-class verification finding.
 - **G3** the ``si/`` and ``data/`` entries of ``torchcell-library/<key>/manifest.json`` and
-  ``torchcell-raw/<key>/manifest.json``, kept apart (#495).
+  ``torchcell-raw/<key>/manifest.json``, kept apart (#495). When neither lists one, a
+  table printed in the article is the release (owner, 2026-12-17) if a committed script
+  extracted it from the mirrored ``paper.md`` and the extraction is pinned to the
+  manifest's sha256 (:func:`admit_article_table`); G1 and G3 are then measured on it.
 - **G4** DOI, accessions and PMID against every module under ``torchcell/datasets`` (G4-key),
   then a released table against a dev store's records on matched samples (G4-value).
   G4 refuses duplicate CONTENT, not a shared identifier: a key another module holds makes
@@ -55,6 +60,7 @@ import logging
 import os.path as osp
 import pickle
 import re
+import subprocess
 import zipfile
 import zlib
 from collections.abc import Iterable, Mapping
@@ -154,6 +160,7 @@ from torchcell.sequence.genome.registry import (
     load_genome_manifest,
     resolve,
 )
+from torchcell.verification.report import Provenance
 from torchcell.verification.sourced import SourcedValue
 
 log = logging.getLogger(__name__)
@@ -380,8 +387,16 @@ def with_decomposition(
 AGGREGATION_KLASS: Final = "Aggregation / support"
 
 
-def evaluate_g1(row: CandidateRow, finding: SourceKindFinding | None) -> G1Run:
-    """Classify the row's source kind; pass primary and recorded aggregations."""
+def evaluate_g1(
+    row: CandidateRow,
+    finding: SourceKindFinding | None,
+    article: ArticleTableAdmission | None = None,
+) -> G1Run:
+    """Classify the row's source kind; pass primary and recorded aggregations.
+
+    An unconfirmed accession passes as primary when the values are an admitted table
+    of the article itself (:func:`admit_article_table`); the caption is the evidence.
+    """
     if finding is not None:
         if finding.row_name != row.name:
             raise ValueError(f"finding for {finding.row_name!r} given for {row.name!r}")
@@ -407,12 +422,24 @@ def evaluate_g1(row: CandidateRow, finding: SourceKindFinding | None) -> G1Run:
             source_kind=None,
             aggregation=None,
         )
+    if row.accession_confirmed is False and article is not None and article.admitted:
+        return G1Run(
+            result=GateResult(
+                gate="G1",
+                outcome="pass",
+                reason=f"primary: {article.summary()}",
+                evidence=(article_table_evidence(article),),
+            ),
+            source_kind="primary",
+            aggregation=None,
+        )
     if row.accession_confirmed is False:
+        route = "" if article is None else f"; {article.summary()}"
         return G1Run(
             result=unmeasured(
                 "G1",
                 "accession_confirmed=False: whether the values sit in a deposited "
-                "artifact is not established",
+                f"artifact is not established{route}",
             ),
             source_kind=None,
             aggregation=None,
@@ -2052,17 +2079,302 @@ def inventory(citation_key: str, data_root: str) -> InventoryRecord | None:
     )
 
 
-def evaluate_g3(record: InventoryRecord | None) -> GateRun:
-    """Pass an intact deposit; block on a wall or a missing scripted file; fail on drift."""
+# --------------------------------------------------------------------------- #
+# G1 + G3: a table printed in the article as the released artifact
+# --------------------------------------------------------------------------- #
+#: Owner, 2026-12-17: "Yes, if it has strains, then we need them, so this should be
+#: admitted and we should adjust our rule accordingly." A paper with no data supplement
+#: whose per-strain values are a table of the article itself is admitted with that table
+#: as the release, under three conditions :func:`admit_article_table` checks.
+ARTICLE_TABLES_DIR: Final = REPO / "database" / "candidates" / "article_tables"
+ARTICLE_SOURCE: Final = "paper.md"
+_SHA256: Final = r"^[0-9a-f]{64}$"
+
+#: The conditions of the route, in the order they are checked:
+#:   no_supplement      neither mirror lists a file under si/ or data/
+#:   committed_script   the extraction was made by a script committed at HEAD, byte for
+#:                      byte (its sha256 at HEAD is the one the extraction records)
+#:   pinned_to_article  the extraction's sha256 is the library manifest's for paper.md,
+#:                      the bytes on disk hash the same, and every extracted line is that
+#:                      line of paper.md verbatim
+ArticleTableCondition = Literal[
+    "no_supplement", "committed_script", "pinned_to_article"
+]
+
+
+class ArticleTableLine(_Frozen):
+    """One line of the article's OCR text, by its 1-based line number."""
+
+    line: int = Field(ge=1)
+    text: str = Field(min_length=1)
+
+
+class ArticleTableExtraction(_Frozen):
+    """A table printed in the article, as a committed script extracted it from paper.md.
+
+    Written by :func:`extract_article_table` to
+    ``database/candidates/article_tables/<citation_key>.json``; the gate never trusts it,
+    it re-checks every condition against the mirror and the repository.
+    """
+
+    citation_key: str = Field(min_length=1)
+    label: str = Field(min_length=1, description="the article's name, e.g. 'Table I'")
+    source_path: Literal["paper.md"]
+    source_sha256: str = Field(pattern=_SHA256)
+    script: str = Field(min_length=1, description="repo-relative path of the script")
+    script_sha256: str = Field(pattern=_SHA256)
+    caption: ArticleTableLine
+    rows: tuple[ArticleTableLine, ...] = Field(min_length=1)
+
+
+class ArticleTableAdmission(_Frozen):
+    """Whether an extraction is admitted as the release, and the condition that failed."""
+
+    extraction: ArticleTableExtraction
+    failed: ArticleTableCondition | None
+    reason: str = Field(min_length=1)
+    article_file: InventoryFile | None = Field(
+        description="paper.md as G3 measured it; set when, and only when, admitted"
+    )
+
+    @model_validator(mode="after")
+    def _file_iff_admitted(self) -> ArticleTableAdmission:
+        if (self.failed is None) != (self.article_file is not None):
+            raise ValueError("article_file is set when, and only when, admitted")
+        return self
+
+    @property
+    def admitted(self) -> bool:
+        """Every condition held."""
+        return self.failed is None
+
+    def summary(self) -> str:
+        """The route's verdict in one clause, for a gate reason."""
+        if self.admitted:
+            return f"article table: {self.reason}"
+        return f"article-table route not used, {self.failed} failed: {self.reason}"
+
+
+def _manifest_entry(root: Path, path: str) -> Any:
+    """The library manifest's entry for ``path`` under ``root``, None if not listed."""
+    manifest_path = root / MANIFEST_FILENAME
+    if not manifest_path.is_file():
+        return None
+    manifest = Manifest.model_validate_json(manifest_path.read_text())
+    return next((e for e in manifest.files if e.path == path), None)
+
+
+def extract_article_table(
+    citation_key: str,
+    data_root: str,
+    *,
+    label: str,
+    caption: str,
+    rows: str,
+    script: str,
+    repo: Path = REPO,
+) -> ArticleTableExtraction:
+    """Extract an article table from the mirrored paper.md, for a committed script.
+
+    ``caption`` and ``rows`` are regexes matched (``re.match``) against each line of
+    paper.md; exactly one line must match ``caption`` and at least one ``rows``. The
+    bytes must hash as the library manifest pins them. ``script`` is the calling
+    script's path relative to ``repo``, hashed from disk.
+    """
+    root = Path(data_root) / LIBRARY_DIR / citation_key
+    entry = _manifest_entry(root, ARTICLE_SOURCE)
+    if entry is None:
+        raise ValueError(f"{citation_key}: the library manifest lists no paper.md")
+    data = (root / ARTICLE_SOURCE).read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    if digest != entry.sha256:
+        raise ValueError(
+            f"{citation_key}: paper.md hashes {digest}, the manifest pins {entry.sha256}"
+        )
+    lines = data.decode("utf-8").splitlines()
+    captions = [
+        ArticleTableLine(line=n, text=t)
+        for n, t in enumerate(lines, 1)
+        if re.match(caption, t)
+    ]
+    if len(captions) != 1:
+        raise ValueError(f"{citation_key}: {len(captions)} lines match {caption!r}")
+    matched = tuple(
+        ArticleTableLine(line=n, text=t)
+        for n, t in enumerate(lines, 1)
+        if re.match(rows, t)
+    )
+    if not matched:
+        raise ValueError(f"{citation_key}: no line matches {rows!r}")
+    return ArticleTableExtraction(
+        citation_key=citation_key,
+        label=label,
+        source_path=ARTICLE_SOURCE,
+        source_sha256=digest,
+        script=script,
+        script_sha256=hashlib.sha256((repo / script).read_bytes()).hexdigest(),
+        caption=captions[0],
+        rows=matched,
+    )
+
+
+def article_table_path(citation_key: str, store_dir: Path = ARTICLE_TABLES_DIR) -> Path:
+    """Where the extraction for ``citation_key`` is committed."""
+    return store_dir / f"{citation_key}.json"
+
+
+def write_article_table(
+    extraction: ArticleTableExtraction, store_dir: Path = ARTICLE_TABLES_DIR
+) -> Path:
+    """Write the extraction as JSON; the script's caller commits it."""
+    path = article_table_path(extraction.citation_key, store_dir)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(extraction.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def _committed_sha256(repo: Path, path: str) -> str | None:
+    """sha256 of ``path`` as committed at HEAD of ``repo``; None when not committed."""
+    shown = subprocess.run(
+        ["git", "-C", str(repo), "show", f"HEAD:{path}"],
+        capture_output=True,
+        check=False,
+    )
+    if shown.returncode != 0:
+        return None
+    return hashlib.sha256(shown.stdout).hexdigest()
+
+
+def admit_article_table(
+    extraction: ArticleTableExtraction,
+    record: InventoryRecord | None,
+    data_root: str,
+    *,
+    repo: Path = REPO,
+) -> ArticleTableAdmission:
+    """Check the three conditions in order; the first that fails is named."""
+
+    def refuse(condition: ArticleTableCondition, reason: str) -> ArticleTableAdmission:
+        return ArticleTableAdmission(
+            extraction=extraction, failed=condition, reason=reason, article_file=None
+        )
+
+    x = extraction
+    if record is not None and record.files:
+        held = ", ".join(f"{f.tree}:{f.path}" for f in record.files)
+        return refuse("no_supplement", f"the mirror holds a supplement ({held})")
+    committed = _committed_sha256(repo, x.script)
+    if committed is None:
+        return refuse("committed_script", f"{x.script} is not committed at HEAD")
+    if committed != x.script_sha256:
+        return refuse(
+            "committed_script",
+            f"{x.script} at HEAD hashes {committed}, the extraction was made by "
+            f"{x.script_sha256}: re-run the script and commit its output",
+        )
+    root = Path(data_root) / LIBRARY_DIR / x.citation_key
+    entry = _manifest_entry(root, x.source_path)
+    if entry is None:
+        return refuse(
+            "pinned_to_article", f"the library manifest lists no {x.source_path}"
+        )
+    if x.source_sha256 != entry.sha256:
+        return refuse(
+            "pinned_to_article",
+            f"the extraction pins {x.source_path} at {x.source_sha256}, the manifest "
+            f"at {entry.sha256}",
+        )
+    measured = inventory_file("library", root, entry)
+    if not measured.intact:
+        return refuse(
+            "pinned_to_article",
+            f"{x.source_path} on disk hashes {measured.sha256_disk}, the manifest "
+            f"pins {entry.sha256}",
+        )
+    lines = (root / x.source_path).read_text(encoding="utf-8").splitlines()
+    for kept in (x.caption, *x.rows):
+        on_disk = lines[kept.line - 1] if kept.line <= len(lines) else None
+        if on_disk != kept.text:
+            return refuse(
+                "pinned_to_article",
+                f"line {kept.line} of {x.source_path} is not the extracted text "
+                f"{kept.text!r}",
+            )
+    return ArticleTableAdmission(
+        extraction=x,
+        failed=None,
+        reason=f"{x.label} of {x.source_path} (sha256 {x.source_sha256}), "
+        f"{len(x.rows)} row(s) extracted by {x.script}; the mirror holds no supplement",
+        article_file=measured,
+    )
+
+
+def article_table_admission(
+    citation_key: str,
+    data_root: str,
+    record: InventoryRecord | None,
+    *,
+    store_dir: Path = ARTICLE_TABLES_DIR,
+    repo: Path = REPO,
+) -> ArticleTableAdmission | None:
+    """The committed extraction for ``citation_key`` checked; None when none exists."""
+    path = article_table_path(citation_key, store_dir)
+    if not path.is_file():
+        return None
+    extraction = ArticleTableExtraction.model_validate_json(path.read_text())
+    if extraction.citation_key != citation_key:
+        raise ValueError(f"{path} holds the extraction for {extraction.citation_key}")
+    return admit_article_table(extraction, record, data_root, repo=repo)
+
+
+def article_table_evidence(admission: ArticleTableAdmission) -> SourcedValue:
+    """The table's caption, quoted from paper.md at the pinned sha256."""
+    x = admission.extraction
+    return SourcedValue(
+        value=x.label,
+        provenance=Provenance(
+            source_uri=x.source_path,
+            citation_key=x.citation_key,
+            sha256=x.source_sha256,
+            method=x.script,
+            page=f"line {x.caption.line}",
+        ),
+        quote=x.caption.text,
+    )
+
+
+def evaluate_g3(
+    record: InventoryRecord | None, article: ArticleTableAdmission | None = None
+) -> GateRun:
+    """Pass an intact deposit; block on a wall or a missing scripted file; fail on drift.
+
+    With no supplement, an admitted article table (:func:`admit_article_table`) is the
+    inventory: paper.md, measured, is the record's one file.
+    """
+    if article is not None and article.admitted:
+        if record is None or article.article_file is None:
+            raise ValueError("an admitted article table implies a library manifest")
+        return GateRun(
+            result=GateResult(gate="G3", outcome="pass", reason=article.summary()),
+            record=InventoryRecord(
+                citation_key=record.citation_key,
+                trees_read=record.trees_read,
+                files=(article.article_file,),
+            ),
+        )
+    route = "" if article is None else f"; {article.summary()}"
     if record is None:
         return GateRun(
-            result=unmeasured("G3", "no manifest in the literature or the raw mirror")
+            result=unmeasured(
+                "G3", f"no manifest in the literature or the raw mirror{route}"
+            )
         )
     if not record.files:
         return GateRun(
             result=unmeasured(
                 "G3",
-                f"the manifests in {record.trees_read} list nothing under si/ or data/",
+                f"the manifests in {record.trees_read} list nothing under si/ or "
+                f"data/{route}",
             ),
             record=None,
         )

@@ -14,6 +14,7 @@ Thompson-shaped fixture (one released column, the right sample and a wrong one).
 
 import io
 import re
+import subprocess
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -40,7 +41,9 @@ from torchcell.candidates.verdict import (
     G2Record,
     G4KeyRecord,
     G4ValueRecord,
+    G5Record,
     GateResult,
+    InventoryRecord,
 )
 from torchcell.sequence.genome.registry import (
     ECOLI_B_BL21_DE3,
@@ -2453,3 +2456,244 @@ def test_g2_two_spores_alone_are_two_parents_named_as_written(
     )
     assert run.record is not None
     assert [h.name for h in run.record.hosts] == ["MTF2621", "MTF2622"]
+
+
+# --------------------------------------------------------------------------- #
+# G1 + G3: an article table as the release (owner, 2026-12-17)
+# --------------------------------------------------------------------------- #
+ARTICLE_KEY = "fongShaped2005"
+ARTICLE_SCRIPT = "experiments/database/scripts/fixture_table1.py"
+ARTICLE_PAPER = (
+    b"# In silico design\n"
+    b"\n"
+    b"Table I. Phenotype measurements for individual strains.\n"
+    b"\n"
+    b"| Strain | Max GR (1/h) |\n"
+    b"| --- | --- |\n"
+    b"| Unevolved wild-type | 0.48 |\n"
+    b"| pta-adhE 1 | 0.25 |\n"
+    b"| pta-pfk 1 | 0.26 |\n"
+)
+
+
+def _git(repo: Path, *args: str) -> None:
+    subprocess.run(
+        ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+        check=True,
+        capture_output=True,
+    )
+
+
+def article_fixture(
+    tmp_path: Path, *, supplement: bool
+) -> tuple[str, Path, Path, gates.ArticleTableExtraction]:
+    """A Fong-shaped mirror, a repo with the script committed, and its extraction."""
+    data_root = tmp_path / "data"
+    files: dict[str, bytes | None] = {"paper.md": ARTICLE_PAPER}
+    if supplement:
+        files["si/s1.csv"] = b"strain,gr\n"
+    write_mirror(data_root, "torchcell-library", ARTICLE_KEY, files)
+    repo = tmp_path / "repo"
+    (repo / ARTICLE_SCRIPT).parent.mkdir(parents=True)
+    (repo / ARTICLE_SCRIPT).write_text("# extracts Table I\n")
+    _git(repo, "init", "-q")
+    _git(repo, "add", ARTICLE_SCRIPT)
+    _git(repo, "commit", "-q", "-m", "script")
+    extraction = gates.extract_article_table(
+        ARTICLE_KEY,
+        str(data_root),
+        label="Table I",
+        caption=r"Table I\.",
+        rows=r"\| (Unevolved wild-type|pta-)",
+        script=ARTICLE_SCRIPT,
+        repo=repo,
+    )
+    return str(data_root), repo, tmp_path / "article_tables", extraction
+
+
+def admission_of(
+    data_root: str, repo: Path, store: Path, extraction: gates.ArticleTableExtraction
+) -> tuple[InventoryRecord | None, gates.ArticleTableAdmission | None]:
+    """Write the extraction, then inventory and admit as the CLI does."""
+    gates.write_article_table(extraction, store)
+    record = gates.inventory(ARTICLE_KEY, data_root)
+    return record, gates.article_table_admission(
+        ARTICLE_KEY, data_root, record, store_dir=store, repo=repo
+    )
+
+
+def article_verdict(g1: G1Run, g3: GateRun) -> str:
+    """The verdict outcome with G2, G4 and G5 passing, so G1 and G3 decide it."""
+    passing = GateRun(
+        result=GateResult(gate="G5", outcome="pass", reason="x"),
+        record=G5Record(phenotype_class="ProductTiterPhenotype", class_exists=True),
+    )
+    verdict = gates.compose_verdict(
+        row=bacteria_row(accession_confirmed=False),
+        citation_key=ARTICLE_KEY,
+        g1=g1,
+        runs={"G3": g3, "G5": passing},
+        zotero="present",
+        decided_at="2026-12-17",
+        torchcell_commit=COMMIT,
+    )
+    return verdict.outcome
+
+
+def test_article_table_extraction_keeps_lines_verbatim(tmp_path: Path) -> None:
+    """The caption and every row are paper.md lines, by number, hash-pinned."""
+    _, _, _, extraction = article_fixture(tmp_path, supplement=False)
+    assert (extraction.caption.line, extraction.caption.text) == (
+        3,
+        "Table I. Phenotype measurements for individual strains.",
+    )
+    assert [(r.line, r.text) for r in extraction.rows] == [
+        (7, "| Unevolved wild-type | 0.48 |"),
+        (8, "| pta-adhE 1 | 0.25 |"),
+        (9, "| pta-pfk 1 | 0.26 |"),
+    ]
+    assert extraction.source_sha256 == sha(ARTICLE_PAPER)
+    assert extraction.script_sha256 == sha(b"# extracts Table I\n")
+
+
+def test_article_table_admitted_passes_g1_and_g3(tmp_path: Path) -> None:
+    """No supplement, a committed script, a pinned extraction: G1 and G3 pass on it."""
+    data_root, repo, store, extraction = article_fixture(tmp_path, supplement=False)
+    record, admission = admission_of(data_root, repo, store, extraction)
+    assert admission is not None
+    reason = (
+        f"Table I of paper.md (sha256 {sha(ARTICLE_PAPER)}), 3 row(s) extracted by "
+        f"{ARTICLE_SCRIPT}; the mirror holds no supplement"
+    )
+    assert (admission.admitted, admission.failed, admission.reason) == (
+        True,
+        None,
+        reason,
+    )
+    g1 = gates.evaluate_g1(bacteria_row(accession_confirmed=False), None, admission)
+    assert (g1.result.outcome, g1.source_kind, g1.result.reason) == (
+        "pass",
+        "primary",
+        f"primary: article table: {reason}",
+    )
+    (quoted,) = g1.result.evidence
+    assert (quoted.value, quoted.quote) == (
+        "Table I",
+        "Table I. Phenotype measurements for individual strains.",
+    )
+    assert (quoted.provenance.source_uri, quoted.provenance.sha256) == (
+        "paper.md",
+        sha(ARTICLE_PAPER),
+    )
+    g3 = gates.evaluate_g3(record, admission)
+    assert (g3.result.outcome, g3.result.reason) == ("pass", f"article table: {reason}")
+    (only,) = g3.record.files
+    assert (only.tree, only.path, only.sha256_disk, only.intact) == (
+        "library",
+        "paper.md",
+        sha(ARTICLE_PAPER),
+        True,
+    )
+    assert article_verdict(g1, g3) == "pending"  # G2 and G4 not run here
+    assert gates.evaluate_g3(record).result.outcome == "unmeasured"
+
+
+def test_article_table_route_not_used_when_a_supplement_exists(tmp_path: Path) -> None:
+    """A supplement in the mirror is the release: G3 reads it as before, G1 waits."""
+    data_root, repo, store, extraction = article_fixture(tmp_path, supplement=True)
+    record, admission = admission_of(data_root, repo, store, extraction)
+    assert admission is not None
+    assert (admission.admitted, admission.failed, admission.reason) == (
+        False,
+        "no_supplement",
+        "the mirror holds a supplement (library:si/s1.csv)",
+    )
+    g3 = gates.evaluate_g3(record, admission)
+    assert g3 == gates.evaluate_g3(record)
+    assert (g3.result.outcome, g3.result.reason) == (
+        "pass",
+        "1 file(s) in library, 0 worksheet row(s) counted; all intact",
+    )
+    g1 = gates.evaluate_g1(bacteria_row(accession_confirmed=False), None, admission)
+    assert (g1.result.outcome, g1.source_kind, g1.result.reason) == (
+        "unmeasured",
+        None,
+        "accession_confirmed=False: whether the values sit in a deposited artifact "
+        "is not established; article-table route not used, no_supplement failed: "
+        "the mirror holds a supplement (library:si/s1.csv)",
+    )
+
+
+def test_article_table_sha256_not_the_manifest_blocks(tmp_path: Path) -> None:
+    """An extraction pinned to other bytes than the manifest's leaves G1, G3 unmeasured."""
+    data_root, repo, store, extraction = article_fixture(tmp_path, supplement=False)
+    stale = extraction.model_copy(update={"source_sha256": "0" * 64})
+    record, admission = admission_of(data_root, repo, store, stale)
+    assert admission is not None
+    why = (
+        f"pinned_to_article failed: the extraction pins paper.md at {'0' * 64}, the "
+        f"manifest at {sha(ARTICLE_PAPER)}"
+    )
+    assert (admission.admitted, admission.failed) == (False, "pinned_to_article")
+    g1 = gates.evaluate_g1(bacteria_row(accession_confirmed=False), None, admission)
+    assert (g1.result.outcome, g1.source_kind, g1.result.reason) == (
+        "unmeasured",
+        None,
+        "accession_confirmed=False: whether the values sit in a deposited artifact "
+        f"is not established; article-table route not used, {why}",
+    )
+    g3 = gates.evaluate_g3(record, admission)
+    assert (g3.result.outcome, g3.record, g3.result.reason) == (
+        "unmeasured",
+        None,
+        f"the manifests in ('library',) list nothing under si/ or data/; "
+        f"article-table route not used, {why}",
+    )
+    assert article_verdict(g1, g3) == "pending"
+
+
+def test_article_table_script_must_be_committed_as_run(tmp_path: Path) -> None:
+    """A script edited after the extraction, or never committed, fails the route."""
+    data_root, repo, store, extraction = article_fixture(tmp_path, supplement=False)
+    (repo / ARTICLE_SCRIPT).write_text("# edited\n")
+    _git(repo, "commit", "-q", "-am", "edit")
+    _, edited = admission_of(data_root, repo, store, extraction)
+    assert edited is not None
+    at_head, as_run = sha(b"# edited\n"), sha(b"# extracts Table I\n")
+    assert (edited.failed, edited.reason) == (
+        "committed_script",
+        f"{ARTICLE_SCRIPT} at HEAD hashes {at_head}, the extraction was made by "
+        f"{as_run}: re-run the script and commit its output",
+    )
+    uncommitted = extraction.model_copy(update={"script": "experiments/new.py"})
+    _, absent = admission_of(data_root, repo, store, uncommitted)
+    assert absent is not None
+    assert (absent.failed, absent.reason) == (
+        "committed_script",
+        "experiments/new.py is not committed at HEAD",
+    )
+
+
+def test_article_table_line_not_in_paper_fails_the_pin(tmp_path: Path) -> None:
+    """A row whose text is not that line of paper.md (typed, not extracted) fails."""
+    data_root, repo, store, extraction = article_fixture(tmp_path, supplement=False)
+    typed = gates.ArticleTableLine(line=8, text="| pta-adhE 1 | 0.27 |")
+    edited = extraction.model_copy(update={"rows": (typed,)})
+    _, admission = admission_of(data_root, repo, store, edited)
+    assert admission is not None
+    assert (admission.failed, admission.reason) == (
+        "pinned_to_article",
+        "line 8 of paper.md is not the extracted text '| pta-adhE 1 | 0.27 |'",
+    )
+
+
+def test_no_article_table_extraction_is_none(tmp_path: Path) -> None:
+    """Without a committed extraction the route is absent and G3 reads as before."""
+    write_mirror(tmp_path, "torchcell-library", "paperonly", {"paper.md": b"x"})
+    record = gates.inventory("paperonly", str(tmp_path))
+    assert (
+        gates.article_table_admission(
+            "paperonly", str(tmp_path), record, store_dir=tmp_path / "none"
+        )
+        is None
+    )

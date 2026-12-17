@@ -251,7 +251,9 @@ def cmd_gate(args: argparse.Namespace) -> int:
             citation_key=args.derived_from_compendium, note=args.compendium_note
         )
     )
-    g1 = gates.evaluate_g1(row, finding)
+    deposit = gates.inventory(key, root)
+    article = gates.article_table_admission(key, root, deposit)
+    g1 = gates.evaluate_g1(row, finding, article)
     if args.decomposition is not None:
         records = gates.read_decompositions(Path(args.decomposition))
         if key not in records:
@@ -288,7 +290,7 @@ def cmd_gate(args: argparse.Namespace) -> int:
                 else None
             ),
         ),
-        "G3": gates.evaluate_g3(gates.inventory(key, root)),
+        "G3": gates.evaluate_g3(deposit, article),
         "G4": gates.evaluate_g4_key(
             row,
             key,
@@ -380,12 +382,14 @@ def cmd_rehost(args: argparse.Namespace) -> int:
 
 def cmd_inventory(args: argparse.Namespace) -> int:
     """Print G3's inventory of a key's deposit."""
-    record = gates.inventory(args.citation_key, data_root(args.data_root))
+    root = data_root(args.data_root)
+    record = gates.inventory(args.citation_key, root)
     if record is None:
         print(f"{args.citation_key}: no manifest in the literature or the raw mirror")
         return 1
+    article = gates.article_table_admission(args.citation_key, root, record)
     print(record.model_dump_json(indent=2))
-    print(gates.evaluate_g3(record).result.reason, file=sys.stderr)
+    print(gates.evaluate_g3(record, article).result.reason, file=sys.stderr)
     return 0
 
 

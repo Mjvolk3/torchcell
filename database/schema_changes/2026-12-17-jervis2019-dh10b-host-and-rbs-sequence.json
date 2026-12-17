@@ -2,7 +2,7 @@
   "record_version": 1,
   "slug": "jervis2019-dh10b-host-and-rbs-sequence",
   "date": "2026-12-17",
-  "pr": null,
+  "pr": 1645,
   "author_kind": "agent",
   "base_commit": "973e767cc25877d126df86bb044e3fc6e561ac8f",
   "python_version": "3.13.0",

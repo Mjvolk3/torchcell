@@ -133,7 +133,52 @@ WERNER2023_OWN_STRAINS: Final = SourcedValue(
     quote="All strains are derivatives of P. putida KT2440 ATCC 47054 (P. putida).",
 )
 
+_OPGENORTH_PROVENANCE: Final = Provenance(
+    source_uri="paper.md",
+    citation_key="opgenorthLessonsTwoDesign2019a",
+    sha256="44ca7edbcd56c2e51802e2606d2c3c52639cf3feed052ce2d8cf60cca72297e3",
+)
+
+OPGENORTH2019_EDD: Final = SourcedValue(
+    value={
+        "chemical_data": "public EDD study, https://public-edd.jbei.org/s/ajinomoto/"
+    },
+    provenance=_OPGENORTH_PROVENANCE,
+    quote="Chemical and proteomic data, predicted RBS strength (TIR and EMOPEC values), "
+    "and links to synthetic biology parts characterization data from this study are "
+    "available on the public version of the Experiment Data Depot",
+)
+
+OPGENORTH2019_REPO: Final = SourcedValue(
+    value={"analysis_repository": "https://github.com/JBEI/Ajinomoto"},
+    provenance=_OPGENORTH_PROVENANCE,
+    quote="All code used to perform the analysis is publicly available under a BSD "
+    "license at",
+)
+
+OPGENORTH2019_OWN_STRAINS: Final = SourcedValue(
+    value={"host": "MG1655"},
+    provenance=_OPGENORTH_PROVENANCE,
+    quote="Plasmids were transformed into the production strain, E. coli MG1655 "
+    "ΔfadE, and colonies were picked",
+)
+
 FINDINGS: Final[tuple[SourceKindFinding, ...]] = (
+    # Opgenorth 2019: the candidate row's accession is unconfirmed, which leaves G1
+    # unmeasured; the dodecanol titers are the authors' own BioLector measurements of
+    # strains they built, per replicate line in the public JBEI/Ajinomoto repository
+    # (EDD exports under data/), with the SI holding design and LC/MS tables only.
+    SourceKindFinding(
+        row_name="Opgenorth 2019",
+        citation_key="opgenorthLessonsTwoDesign2019a",
+        source_kind="primary",
+        reason="per-replicate dodecanol titers (g/L) of the authors' own plasmid strains "
+        "in MG1655 delta-fadE, exported from their EDD studies and committed in the "
+        "public JBEI/Ajinomoto repository (data/EDD_Ajinomoto_Data.csv and "
+        "Cycle2Batch3-5.csv); the article's EDD site is login-gated",
+        evidence=(OPGENORTH2019_EDD, OPGENORTH2019_REPO, OPGENORTH2019_OWN_STRAINS),
+        aggregation=None,
+    ),
     # Werner 2023: no repository accession exists, which leaves G1 unmeasured; the
     # values are the paper's own Data S1 (publisher SI, in the mirror), measured by the
     # authors in strains they built.

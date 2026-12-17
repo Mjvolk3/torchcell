@@ -68,7 +68,7 @@
     {
       "gate": "G3",
       "outcome": "pass",
-      "reason": "30 file(s) in library, 477 worksheet row(s) counted; all intact",
+      "reason": "30 file(s) in library+raw, 477 worksheet row(s) counted; all intact",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -117,7 +117,8 @@
   "g3": {
     "citation_key": "opgenorthLessonsTwoDesign2019a",
     "trees_read": [
-      "library"
+      "library",
+      "raw"
     ],
     "files": [
       {
@@ -551,5 +552,5 @@
   },
   "derived_from_compendium": null,
   "decided_at": "2026-12-17",
-  "torchcell_commit": "1c9161be85f29411ee9d4ce9aad95320f53b0257"
+  "torchcell_commit": "f0a0bc79f1361abc45a74a2b608265c7b5d8721c"
 }

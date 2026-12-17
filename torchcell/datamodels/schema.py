@@ -334,6 +334,9 @@ BacterialGeneNamespace = Literal[
     # --- begin #910: E. coli K-12 W3110, read RefSeq-primary --------------------- #
     "ecoli_k12_w3110_refseq_locus_tag",
     # --- end #910 ---------------------------------------------------------------- #
+    # --- begin #1621: E. coli K-12 DH10B, the Jervis 2019 host ------------------- #
+    "ecoli_k12_dh10b_locus_tag",
+    # --- end #1621 --------------------------------------------------------------- #
 ]
 """The bacterial members of :data:`GeneIdNamespace`: the locus-tag space of one
 deposited bacterial assembly set.
@@ -357,6 +360,7 @@ GeneIdNamespace = Literal[
     "pputida_kt2440_locus_tag",
     "ecoli_b_rel606_locus_tag",
     "ecoli_k12_w3110_refseq_locus_tag",
+    "ecoli_k12_dh10b_locus_tag",
 ]
 """The HOST genome a gene perturbation's identifiers are written against (P1).
 
@@ -386,6 +390,7 @@ GENE_ID_NAMESPACE_PATTERNS: dict[str, str] = {
     ),
     "ecoli_b_rel606_locus_tag": r"^ECB_[rt]?\d{5}$",
     "ecoli_k12_w3110_refseq_locus_tag": r"^Y75_RS\d{5}$",
+    "ecoli_k12_dh10b_locus_tag": r"^ECDH10B_\d{4}$",
     "scerevisiae_s288c_sgd_systematic": (
         r"^(Y[A-P][LR]\d{3}[WC](-[A-Z])?|Q\d{4}|YNC[A-Q]\d{4}[WC])$"
     ),
@@ -744,6 +749,9 @@ BacterialReferenceStrain = Literal[
     # --- begin #910: E. coli K-12 W3110, read RefSeq-primary --------------------- #
     "W3110",
     # --- end #910 ---------------------------------------------------------------- #
+    # --- begin #1621: E. coli K-12 DH10B, the Jervis 2019 host ------------------- #
+    "DH10B",
+    # --- end #1621 --------------------------------------------------------------- #
 ]
 """The sequenced strain a bacterial background's alleles are edits against.
 
@@ -766,6 +774,9 @@ BACTERIAL_ASSEMBLY_SETS: dict[str, str] = {
     # --- begin #910: E. coli K-12 W3110, read RefSeq-primary --------------------- #
     "W3110": "ecoli_K12_W3110_ASM1024v1",
     # --- end #910 ---------------------------------------------------------------- #
+    # --- begin #1621: E. coli K-12 DH10B, the Jervis 2019 host ------------------- #
+    "DH10B": "ecoli_K12_DH10B_ASM1942v1",
+    # --- end #1621 --------------------------------------------------------------- #
 }
 
 BacterialAssemblySet = Literal[
@@ -776,6 +787,9 @@ BacterialAssemblySet = Literal[
     # --- begin #910: E. coli K-12 W3110, read RefSeq-primary --------------------- #
     "ecoli_K12_W3110_ASM1024v1",
     # --- end #910 ---------------------------------------------------------------- #
+    # --- begin #1621: E. coli K-12 DH10B, the Jervis 2019 host ------------------- #
+    "ecoli_K12_DH10B_ASM1942v1",
+    # --- end #1621 --------------------------------------------------------------- #
 ]
 """A deposited bacterial assembly set id: the bacterial rows of :data:`AssemblySet`, one
 per ``BacterialReferenceStrain`` (``BACTERIAL_ASSEMBLY_SETS``), which the loaders'
@@ -794,6 +808,7 @@ AssemblySet = Literal[
     "pputida_KT2440_ASM756v2",
     "ecoli_B_REL606_ASM1798v1",
     "ecoli_K12_W3110_ASM1024v1",
+    "ecoli_K12_DH10B_ASM1942v1",
     "sgd_S288C_R64-4-1_20230830",
     "scerevisiae_CENPK113-7D_ASM257140v2",
 ]
@@ -842,6 +857,12 @@ ASSEMBLY_SET_ACCESSIONS: dict[str, tuple[str, ...]] = {
     # release GCF_000010245.1 (AC_000091.1), whose files are not in the set.
     "ecoli_K12_W3110_ASM1024v1": ("GCA_000010245.1", "GCF_000010245.2"),
     # --- end #910 ---------------------------------------------------------------- #
+    # --- begin #1621: E. coli K-12 DH10B, the Jervis 2019 host ------------------- #
+    # Read off the deposited GenBank report (GCA_000019425.1_ASM1942v1_assembly_report
+    # .txt): GenBank-primary, so the ``ECDH10B_`` locus tags and the accession pair the
+    # loaders pin are the GCA annotation's.
+    "ecoli_K12_DH10B_ASM1942v1": ("GCA_000019425.1", "GCF_000019425.1"),
+    # --- end #1621 --------------------------------------------------------------- #
     # The SGD release ships no assembly report. Its sequence is NCBI assembly "R64",
     # GCA_000146045.2 (SGD, 2011-04-18; RefSeq pair GCF_000146045.2), MEASURED on
     # 2026-10-15: all 16 nuclear chromosomes of the deposited
@@ -857,7 +878,7 @@ ASSEMBLY_SET_ACCESSIONS: dict[str, tuple[str, ...]] = {
 ASSEMBLY_ACCESSION_PATTERN = r"^GC[AF]_\d{9}\.\d+$"
 
 ReferenceStrain = Literal[
-    "S288C", "CENPK113-7D", "MG1655", "BW25113", "KT2440", "REL606", "W3110"
+    "S288C", "CENPK113-7D", "MG1655", "BW25113", "KT2440", "REL606", "W3110", "DH10B"
 ]
 """The sequenced strain a ``StrainBackground``'s alleles are edits against (P5).
 
@@ -4158,6 +4179,19 @@ class RbsVariantPathwayPerturbation(HeterologousPathwayPerturbation, ModelStrict
         description="the predictor and version the au value is from, verbatim "
         "(e.g. 'RBS Calculator v1.1')"
     )
+    # --- begin #1621: the realized per-variant RBS sequence, when the source sequenced
+    # each clone (Jervis 2019) rather than depositing only the degenerate library
+    # template (Farasat 2014). Optional and defaulting to None, so Farasat's records and
+    # any future TIR-only release stay a typed ``placement`` gap, unchanged. ---------- #
+    rbs_sequence: str | None = Field(
+        default=None,
+        description="the realized ribosome binding site sequence of this gene's "
+        "designed 5' UTR as the source SEQUENCED it per clone, verbatim and uppercase "
+        "(e.g. Jervis 2019 Table S2's 'ACGATCTTAAGTAAACGCGGAAAATAATG'); None when the "
+        "release deposits only the degenerate library template and a predicted TIR, "
+        "where the per-variant sequence is a typed placement gap (Farasat 2014)",
+    )
+    # --- end #1621 --------------------------------------------------------------- #
 
     @field_validator("predicted_translation_initiation_rate_au", mode="after")
     @classmethod
@@ -4177,6 +4211,22 @@ class RbsVariantPathwayPerturbation(HeterologousPathwayPerturbation, ModelStrict
         if not v.strip():
             raise ValueError("translation_rate_prediction_method cannot be empty")
         return v
+
+    # --- begin #1621: the realized RBS sequence, when set, is uppercase DNA ------ #
+    @field_validator("rbs_sequence", mode="after")
+    @classmethod
+    def _rbs_sequence_dna(cls, v: str | None) -> str | None:
+        """A stated RBS sequence is a non-empty run of uppercase A/C/G/T/N bases."""
+        if v is None:
+            return v
+        if not v or any(base not in "ACGTN" for base in v):
+            raise ValueError(
+                "rbs_sequence must be a non-empty uppercase A/C/G/T/N string, "
+                f"got {v!r}"
+            )
+        return v
+
+    # --- end #1621 --------------------------------------------------------------- #
 
 
 # --------------------------------------------------------------------------- #

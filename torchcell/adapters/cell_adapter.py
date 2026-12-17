@@ -45,6 +45,7 @@ from torchcell.loader import CpuExperimentLoaderMultiprocessing
 from torchcell.sequence.genome.registry import (
     ECOLI_B_REL606,
     ECOLI_K12_BW25113,
+    ECOLI_K12_DH10B,
     ECOLI_K12_MG1655,
     ECOLI_K12_W3110,
     PETER2018_1011,
@@ -86,6 +87,7 @@ REGISTRY_SET_OF_NAMESPACE: dict[str, str] = {
     "pputida_kt2440_locus_tag": PPUTIDA_KT2440,
     "ecoli_b_rel606_locus_tag": ECOLI_B_REL606,
     "ecoli_k12_w3110_refseq_locus_tag": ECOLI_K12_W3110,
+    "ecoli_k12_dh10b_locus_tag": ECOLI_K12_DH10B,
 }
 """``GeneIdNamespace`` member -> the registry set its identifiers are written in.
 

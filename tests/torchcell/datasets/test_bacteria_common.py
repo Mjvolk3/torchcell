@@ -69,6 +69,7 @@ from torchcell.datamodels.schema import (
 )
 from torchcell.sequence.genome.bacterial import GenomeAnnotationMismatchError
 from torchcell.sequence.genome.base import GeneNameResolution, GeneNameStatus
+from torchcell.sequence.genome.ecoli.dh10b import EcoliK12DH10BGenome
 from torchcell.sequence.genome.ecoli.k12 import (
     BW25113_ASSEMBLY,
     MG1655_ASSEMBLY,
@@ -82,6 +83,7 @@ from torchcell.sequence.genome.pputida.kt2440 import PPutidaKT2440Genome
 from torchcell.sequence.genome.registry import (
     ECOLI_B_REL606,
     ECOLI_K12_BW25113,
+    ECOLI_K12_DH10B,
     ECOLI_K12_MG1655,
     ECOLI_K12_W3110,
     GO_RELEASE_20260805,
@@ -107,19 +109,20 @@ def test_the_namespace_vocabulary_is_the_schema_s_own_objects() -> None:
 
 
 def test_each_strain_has_its_own_namespace_host_and_genome_class() -> None:
-    """Five strains, five namespaces, two hosts; each genome class reads its set."""
+    """Six strains, six namespaces, two hosts; each genome class reads its set."""
     assert bc.STRAIN_GENE_NAMESPACES == {
         "MG1655": "ecoli_k12_mg1655_bnumber",
         "BW25113": "ecoli_k12_bw25113_locus_tag",
         "KT2440": "pputida_kt2440_locus_tag",
         "REL606": "ecoli_b_rel606_locus_tag",
         "W3110": "ecoli_k12_w3110_refseq_locus_tag",
+        "DH10B": "ecoli_k12_dh10b_locus_tag",
     }
     assert set(bc.STRAIN_GENE_NAMESPACES.values()) == set(
         schema.BACTERIAL_LOCUS_TAG_PATTERNS
     )
     assert bc.HOST_STRAINS == {
-        "ecoli": ("MG1655", "BW25113", "REL606", "W3110"),
+        "ecoli": ("MG1655", "BW25113", "REL606", "W3110", "DH10B"),
         "pputida": ("KT2440",),
     }
     assert {s: bc.host_of_strain(s) for s in bc.STRAIN_GENE_NAMESPACES} == {
@@ -128,6 +131,7 @@ def test_each_strain_has_its_own_namespace_host_and_genome_class() -> None:
         "KT2440": "pputida",
         "REL606": "ecoli",
         "W3110": "ecoli",
+        "DH10B": "ecoli",
     }
     assert {
         strain: cls.ASSEMBLY.assembly_set
@@ -138,6 +142,7 @@ def test_each_strain_has_its_own_namespace_host_and_genome_class() -> None:
         "KT2440": PPUTIDA_KT2440,
         "REL606": ECOLI_B_REL606,
         "W3110": ECOLI_K12_W3110,
+        "DH10B": ECOLI_K12_DH10B,
     }
     assert bc.BACTERIAL_GENOME_CLASSES == {
         "MG1655": EcoliK12MG1655Genome,
@@ -145,6 +150,7 @@ def test_each_strain_has_its_own_namespace_host_and_genome_class() -> None:
         "KT2440": PPutidaKT2440Genome,
         "REL606": EcoliBREL606Genome,
         "W3110": EcoliK12W3110Genome,
+        "DH10B": EcoliK12DH10BGenome,
     }
 
 
@@ -633,7 +639,8 @@ class _UnknownStrain:
         (
             _UnknownStrain,
             ValidationError,
-            "Input should be 'MG1655', 'BW25113', 'KT2440', 'REL606' or 'W3110'",
+            "Input should be 'MG1655', 'BW25113', 'KT2440', 'REL606', 'W3110' or "
+            "'DH10B'",
         ),
     ],
     ids=[

@@ -793,6 +793,7 @@ def test_the_identity_families_do_not_overlap() -> None:
         "pputida_kt2440_locus_tag": ["PP_0002", "PP_16SA", "PP_t01", "PP_mr01"],
         "ecoli_b_rel606_locus_tag": ["ECB_00002", "ECB_t00085"],
         "ecoli_k12_w3110_refseq_locus_tag": ["Y75_RS00005"],
+        "ecoli_k12_dh10b_locus_tag": ["ECDH10B_0001"],
     }
     assert set(samples) == set(_NAMESPACE_RES)
     for owner, names in samples.items():

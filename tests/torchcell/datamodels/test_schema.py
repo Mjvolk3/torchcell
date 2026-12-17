@@ -1599,6 +1599,7 @@ _NAMESPACE_SAMPLES: dict[str, list[str]] = {
     "pputida_kt2440_locus_tag": ["PP_0002", "PP_16SA", "PP_23SG", "PP_t01", "PP_mr01"],
     "ecoli_b_rel606_locus_tag": ["ECB_00001", "ECB_t00085", "ECB_r00022"],
     "ecoli_k12_w3110_refseq_locus_tag": ["Y75_RS00005", "Y75_RS25635"],
+    "ecoli_k12_dh10b_locus_tag": ["ECDH10B_0001", "ECDH10B_4357"],
     "scerevisiae_s288c_sgd_systematic": ["YAL001C", "YAL001C-A", "Q0010", "YNCA0001W"],
     "scerevisiae_cenpk113_7d_locus_tag": [
         "SCEN_A00120",
@@ -2120,6 +2121,7 @@ def test_the_assembly_set_vocabulary_equals_the_registry_ids() -> None:
         registry.PPUTIDA_KT2440,
         registry.ECOLI_B_REL606,
         registry.ECOLI_K12_W3110,
+        registry.ECOLI_K12_DH10B,
     }
     assert set(typing.get_args(s.YeastAssemblySet)) == {
         registry.SGD_S288C_R64,
@@ -2184,16 +2186,16 @@ def test_the_assembly_set_vocabulary_equals_the_registry_ids() -> None:
             # is an AssemblySet member and no genome class reads them.
             "SCEREVISIAE_W303_ASM216351V1",
             "SCEREVISIAE_YPH499_SCYPH499",
-            # deposited 2026-12-10 (RM11-1a's own Broad assembly GCA_000149365.1, and
-            # E. coli K-12 DH10B GCA_000019425.1 / GCF_000019425.1 for the Jervis 2019
-            # row), and no record can pin either YET: neither is a
-            # YeastAssemblySet / BacterialAssemblySet / ReferenceStrain member nor has
-            # a GeneIdNamespace member for its SCRG_ or ECDH10B_ tags. Genome classes
-            # read them (RM11_1aGenome, EcoliK12DH10BGenome). Admitting one to
-            # AssemblySet is the schema change owed by the first loader that writes
-            # records against it.
+            # deposited 2026-12-10 (RM11-1a's own Broad assembly GCA_000149365.1), and
+            # no record can pin it YET: it is neither a YeastAssemblySet /
+            # ReferenceStrain member nor has a GeneIdNamespace member for its SCRG_
+            # tags. Genome class reads it (RM11_1aGenome). Admitting it to AssemblySet
+            # is the schema change owed by the first loader that writes records against
+            # it. E. coli K-12 DH10B (GCA_000019425.1 / GCF_000019425.1) was admitted
+            # #1621 for the Jervis 2019 row: it IS now a BacterialAssemblySet /
+            # ReferenceStrain member with the ecoli_k12_dh10b_locus_tag namespace, so it
+            # is no longer excluded here.
             "SCEREVISIAE_RM11_1A",
-            "ECOLI_K12_DH10B",
         }
         and not name.startswith("ROLE_")
     }
@@ -2209,6 +2211,7 @@ def test_the_assembly_set_vocabulary_equals_the_registry_ids() -> None:
         "KT2440": registry.PPUTIDA_KT2440,
         "REL606": registry.ECOLI_B_REL606,
         "W3110": registry.ECOLI_K12_W3110,
+        "DH10B": registry.ECOLI_K12_DH10B,
     }
     # every strain of the background vocabulary has a set, and every set an accession pair
     assert set(typing.get_args(s.BacterialReferenceStrain)) == set(

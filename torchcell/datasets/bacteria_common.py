@@ -67,6 +67,7 @@ from torchcell.sequence.genome.bacterial import (
     GenomeAnnotationMismatchError,
 )
 from torchcell.sequence.genome.base import GeneNameResolution, GeneNameStatus
+from torchcell.sequence.genome.ecoli.dh10b import EcoliK12DH10BGenome
 from torchcell.sequence.genome.ecoli.k12 import (
     EckCrosswalk,
     EckPair,
@@ -131,7 +132,7 @@ BacterialHost = Literal["ecoli", "pputida"]
 #: B strain) and a ``Y75_RS`` tag is W3110's own RefSeq locus (#910), so an E. coli
 #: loader states which strain it is written against (plan D5).
 HOST_STRAINS: dict[BacterialHost, tuple[BacterialReferenceStrain, ...]] = {
-    "ecoli": ("MG1655", "BW25113", "REL606", "W3110"),
+    "ecoli": ("MG1655", "BW25113", "REL606", "W3110", "DH10B"),
     "pputida": ("KT2440",),
 }
 
@@ -144,6 +145,7 @@ STRAIN_GENE_NAMESPACES: dict[BacterialReferenceStrain, BacterialGeneNamespace] =
     "KT2440": "pputida_kt2440_locus_tag",
     "REL606": "ecoli_b_rel606_locus_tag",
     "W3110": "ecoli_k12_w3110_refseq_locus_tag",
+    "DH10B": "ecoli_k12_dh10b_locus_tag",
 }
 
 #: The schema's per-namespace locus-tag patterns (``BACTERIAL_LOCUS_TAG_PATTERNS``),
@@ -155,7 +157,11 @@ LOCUS_TAG_PATTERNS: dict[str, re.Pattern[str]] = {
 
 #: A genome of one reference strain, as :func:`bacterial_genome` returns it.
 BacterialStrainGenome = (
-    EcoliK12Genome | EcoliBREL606Genome | EcoliK12W3110Genome | PPutidaKT2440Genome
+    EcoliK12Genome
+    | EcoliBREL606Genome
+    | EcoliK12W3110Genome
+    | EcoliK12DH10BGenome
+    | PPutidaKT2440Genome
 )
 
 #: The genome class of each reference strain.
@@ -164,6 +170,7 @@ BACTERIAL_GENOME_CLASSES: dict[
     type[EcoliK12Genome]
     | type[EcoliBREL606Genome]
     | type[EcoliK12W3110Genome]
+    | type[EcoliK12DH10BGenome]
     | type[PPutidaKT2440Genome],
 ] = {
     "MG1655": EcoliK12MG1655Genome,
@@ -171,6 +178,7 @@ BACTERIAL_GENOME_CLASSES: dict[
     "KT2440": PPutidaKT2440Genome,
     "REL606": EcoliBREL606Genome,
     "W3110": EcoliK12W3110Genome,
+    "DH10B": EcoliK12DH10BGenome,
 }
 
 _STRAIN: TypeAdapter[BacterialReferenceStrain] = TypeAdapter(BacterialReferenceStrain)

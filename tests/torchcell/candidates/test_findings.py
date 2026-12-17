@@ -49,7 +49,9 @@ def test_unrecorded_row_has_no_finding() -> None:
     """
     assert findings.finding_for("Oyetunde 2019") is None
     assert (
-        len(findings.FINDINGS) == len(findings.FINDINGS_BY_ROW) == 5 + 2 + 1 + 1 + 1 + 1
+        len(findings.FINDINGS)
+        == len(findings.FINDINGS_BY_ROW)
+        == 5 + 2 + 1 + 1 + 1 + 1 + 1
     )
 
 

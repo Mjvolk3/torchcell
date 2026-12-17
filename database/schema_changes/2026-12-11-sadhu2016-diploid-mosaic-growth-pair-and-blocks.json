@@ -4,7 +4,7 @@
   "date": "2026-12-11",
   "pr": 1635,
   "author_kind": "agent",
-  "base_commit": "d78d6b5a17e956b97cddec323a4a0dd1fe0fba0b",
+  "base_commit": "c85bfdb61b63d3074aa67bc10d0df38210dd366c",
   "python_version": "3.13.0",
   "symbols": [
     {
@@ -78,8 +78,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "9452d215a7ba3f36f49ef6d1e251755e0d33c87a22c9b66ab6cdb9dce3f5d09a",
-      "fingerprint_after": "0d8ef1ff24d65a949f8a8fef35e4bb345df207c54352baac414805dfd5307c70",
+      "fingerprint_before": "e940068bab146fe90388a2b9d0ecff0877dcafde2d433671ccd2f5d0629f661b",
+      "fingerprint_after": "d7a991a9eef4b2c6a281fd8f492ca82b9757acd4ceb60af69873aac90441d1b1",
       "impact": "stale",
       "reasons": [
         "gained members [\"'diploid_mosaic_growth': DiploidMosaicGrowthExperimentReference\"]"
@@ -91,8 +91,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "3bcbf6772b0e5d8ef9516a380c42d12614125d2b837ef3f3153f5fdb4ce34cbc",
-      "fingerprint_after": "19aa34a29c59da59d1779fcf694032100776094dfe1aec2bb10c2b0bb5699321",
+      "fingerprint_before": "47757628d268c63c74a158e603612850ba3509e542aab8fc538f7ed6ce30a17f",
+      "fingerprint_after": "b081751bc5efa8d559abd2e37df1c490d117b0869fab8f8c4a329f70845eb1f9",
       "impact": "stale",
       "reasons": [
         "gained members [\"'diploid_mosaic_growth': DiploidMosaicGrowthExperiment\"]"
@@ -104,8 +104,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "27d68356dae5f12ec618d010bcccbe39bdedbb83d48c59444b4c4916ce4de346",
-      "fingerprint_after": "aa55207ddb12d0bea299c43cfee2a82ff1fe7e9f3d8441540bba4254e076d6cd",
+      "fingerprint_before": "3ec3bb47009d218fcb832b0a9231b6ae00f04a0b8f51adbccda340fa0156d471",
+      "fingerprint_after": "9e4e4b4370b07c299197434728e7827e0a61fef426d4b66847dd72169734014a",
       "impact": "stale",
       "reasons": [
         "gained members ['DiploidMosaicGrowthExperimentReference']"
@@ -117,8 +117,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "8acc8a2ef1a646b3edf2470278136b212a52858a437ec1e3cea966259d150614",
-      "fingerprint_after": "752d3d4d46c113394f253701af4ebb41964bbccac8f030f0d0b1d3cc9694a9b7",
+      "fingerprint_before": "526be532492fd25cd2f1e1e7aeabf42172ab34148b35cbc3920f52c2162d0223",
+      "fingerprint_after": "d2b67f00fccffb73d341dac8f671142e1b9d817adb8dcd676fa1fc6e141ebc70",
       "impact": "stale",
       "reasons": [
         "gained members ['DiploidMosaicGrowthExperiment']"
@@ -343,6 +343,17 @@
       ]
     },
     {
+      "loader": "torchcell/datasets/scerevisiae/causton2001.py",
+      "dataset_classes": [
+        "SingleChannelMicroarrayCauston2001Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
       "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
       "dataset_classes": [
         "_DeChiara2022Dataset",
@@ -360,6 +371,19 @@
       "via": [
         "EXPERIMENT_REFERENCE_TYPE_MAP",
         "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/gasch2001.py",
+      "dataset_classes": [
+        "_Gasch2001Dataset",
+        "MicroarrayRatioGasch2001Dataset",
+        "GenomicDnaRatioGasch2001Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
       ]
     },
     {

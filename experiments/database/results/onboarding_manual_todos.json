@@ -501,10 +501,10 @@
       "example": "Tian 2019 is blocked because \"a guide-array perturbation carrying more than one target at a graded induction level, and a titer measured on a chassis whose pathway is plasmid-borne rather than integrated\" has no stated representation. Each row below quotes its own reason; the ruling is per row.",
       "resolution": {
         "status": "next_build",
-        "decision": "Each gets a representation. Tian 2019: guides of one array share an array id and carry the inducer level (S4). Yang 2019: deletion ends computed from the primers and labeled derived (S5). Wang 2022: already representable, one titer record per product (S6), so it runs now. Wang 2023: its paper is not filed yet (Table 1).",
+        "decision": "Each gets a representation. Tian 2019: guides of one array share an array id and carry the inducer level (S4). Yang 2019: deletion ends computed from the primers and labeled derived (S5). Wang 2022: already representable, one titer record per product (S6), but its titers sit only in JBEI's Experiment Data Depot, which needs a login nobody here has, so it joins the author-contact pile. Wang 2023: the owner filed its paper on 2026-12-17 and the row is started.",
         "basis": "owner",
         "date": "2026-12-17",
-        "next_step": "Wang 2022 is started in the pipeline; Tian 2019 and Yang 2019 wait for S4 and S5.",
+        "next_step": "Tian 2019 and Yang 2019 wait for S4 and S5.",
         "bucket": "ontology"
       }
     },
@@ -547,8 +547,16 @@
           "consequence": "the cell is not stored, and the count and reason are carried on the store"
         }
       ],
-      "example": "Czajka 2022's row CO2_unlabeled to CO2 wraps over two lines in si/si4.pdf and every OCR text keeps the first line only: Table S5 (page 35) Std Err reads 22019 and UB reads '-', Table S6 (page 40) Std Err reads 1868. A stores those three numbers with a transcription record; B holds the three cells out.",
-      "ask": "Look at pages 35 and 40 of si4.pdf (open in the torchcell editor window) and choose."
+      "example": "The page shows the second line of each wrapped cell. Read with it: Table S5 (page 35) Std Err 220190 and UB -124; Table S6 (page 40) Std Err 186820. Every OCR text keeps only the first line (22019, -, 1868). A stores the three full numbers with a transcription record; B holds the three cells out.",
+      "ask": null,
+      "resolution": {
+        "status": "decided",
+        "decision": "Nothing is unextractable. The page prints the three values, each wrapped over two lines, and the OCR drops the second line; the PDF's own text layer holds both. The three cells are read from the text layer of the pinned PDF by a committed script, with their own provenance record: Table S5 Std Err 220190 and UB -124, Table S6 Std Err 186820. This is an exception to the rule that PDF text comes from the OCR, for these three cells only.",
+        "basis": "judgment",
+        "date": "2026-12-17",
+        "next_step": "The Czajka 2022 loader is reopened with this ruling.",
+        "bucket": null
+      }
     },
     {
       "id": "genome-atcc21277",
@@ -2392,18 +2400,6 @@
     }
   ],
   "owner_actions": [
-    {
-      "title": "Wang 2023: download the article PDF",
-      "do": "Save the PDF to the drop folder; it is filed in Zotero from there.",
-      "where": "https://doi.org/10.1016/j.ymben.2022.11.004",
-      "why": "Wang 2023 BATCH biosensor CRISPRi (E. coli). The publisher answers scripts with HTTP 403 and PubMed Central holds no PDF. The other four bacterial papers are filed."
-    },
-    {
-      "title": "Wang 2022: export the study from JBEI's data depot",
-      "do": "Log in, open the study of Wang 2022 (strains JPUB_019914 to JPUB_019988) and export its measurements as CSV to the drop folder.",
-      "where": "https://edd.jbei.org/",
-      "why": "Wang 2022 P. putida isoprenoids. The representation passes (one titer record per product); the triplicate titers sit only behind this login."
-    },
     {
       "title": "Free 113 GB on /db",
       "do": "Remove the superseded copy of 2026-10-06 (135 GB, two generations old) as the build user.",

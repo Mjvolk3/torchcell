@@ -1,0 +1,68 @@
+---
+id: 7n5cn39f1gsluboifx0in0h
+title: 2026 12 17 Full Kg Rebuild
+desc: ''
+updated: 1797499466002
+created: 1797499466002
+---
+
+## 2026.12.17 - Why
+
+Owner, 2026-12-16 and 2026-12-17: land every pull request that touches the database build, clean the repository, and run a full knowledge-graph rebuild on GilaHyper ("ok try to get as far as possible to get db build launch on ghyper"). The rebuild is full, not incremental, because the schema closure of every served store changed (enum and namespace additions from the bacterial and segregant waves), so incremental admission cannot apply.
+
+## 2026.12.17 - What is in this build
+
+Main at `1bc7a3d261`. Landed for this build on 2026-12-16 and 2026-12-17:
+
+- Schema-carrying dataset pull requests: #1293 Nadal-Ribelles 2019, #1300 Albert 2018, #1607 Brettner 2024, #1610 Causton 2001, #1611 Nagalakshmi 2008, #1631 Gasch 2001, #1634 Kaplan 2009, #1635 Sadhu 2016, and Handfield 2013 before them. Every schema-change record is additive; `python -m torchcell.provenance.schema_change check` reads "61 record(s) carry every change" on the stacked tip.
+- E. coli pull requests from the 2026-12-16 deposits: #1646 Opgenorth 2019, #1648 Taniguchi 2010, #1645 Jervis 2019, #1649 Fong 2005, plus the deposit record #1643 and the article-table gate route #1641.
+- 307 public and 1 private mapped datasets (`dataset_adapter_map`, `PRIVATE_DATASET_ADAPTER_MAP`).
+
+Left out, with the reason:
+
+- #1458 Cuperus 2017: conflicts with main, three failing checks, and a possible duplicate of `ProteinFragmentComplementationPhenotype` not yet reviewed.
+- #1303, #1344, #1388, #1389, #1411, #1455, #1471, #1515: the schema-grounding review of 2026-12-08 returned `reuse_existing`, `expand_existing` or `needs_owner` for a new class and the branch has not applied it.
+- #1410 Decourty 2021, #1580 Si 2017, #1612 Chica 2026: a pipeline stage is blocked. #1597 Van Brempt 2022: never ran CI.
+- Czajka 2022: the independent review blocked the loader, because three wrapped table cells are read from the PDF text layer with `pdftotext` on an operator instruction and not on a written owner ruling. It waits for the owner.
+- #1155 and #1325 do not change what the build produces.
+
+## 2026.12.17 - Preflight, measured
+
+- `python -m torchcell.database.build_dataset_lmdb --list-stale --include-private --organisms scerevisiae,ecoli,pputida` at `1bc7a3d261`: 306 of 308 mapped stores stale. `python -m torchcell.provenance.build_manifest` names the changed symbols, for example `smf_costanzo2016`: `ASSEMBLY_SET_ACCESSIONS, AssemblySet, BACTERIAL_ASSEMBLY_SETS, BacterialGeneNamespace, FitnessPhenotype, GENE_ID_NAMESPACE_PATTERNS, GeneIdNamespace, GeneInteractionPhenotype, GenePerturbationType, ReferenceStrain`.
+- Space: `/db` 3.7 T free (need 1.5 T), `/scratch` 878 G free, `/bulk` 20 T free. Dev stores outside `experiments/` total about 0.9 T, so retiring them in place would fill `/scratch`; the retired copies are moved to `/bulk/torchcell-superseded/2026-12-17/` while the sweep runs.
+- Containers: `tc-neo4j-readonly` up, no `tc-neo4j-gen` or `tc-neo4j-build` left over.
+- Node: 128 CPUs, 513 G. The owner's 031 training jobs hold 16 CPUs, 72 G and two cards, and are not touched.
+- Store sizing from past sweep jobs (`sacct` MaxRSS joined with each task's log, 151 of the 306 stores): peak 73 G for `NadalRibellesPerturbSeq2025Dataset`, at most 38 G for every other known store; longest `RbTnseqBorchert2024Dataset` 5.5 h, the two Costanzo 2016 interaction stores 4.6 h and 4.4 h. 155 stores have only been built in process by the onboarding pipeline and have no slurm measurement.
+
+## 2026.12.17 - How the store sweep is queued
+
+Code: the detached worktree `torchcell.worktrees/build/kg-2026-12-17` at `1bc7a3d261`, so a later landing cannot change the code under a running task.
+
+```bash
+BW=$HOME/Documents/projects/torchcell.worktrees/build/kg-2026-12-17
+L=/scratch/projects/torchcell/database/slurm
+# 305 stores, longest known first, 64 G and 8 CPUs each, six at a time
+sbatch --array=1-305%6 --cpus-per-task=8 --mem=64G \
+    --export=ALL,CLASSES_FILE=$L/stale_classes_2026-12-17.txt,TORCHCELL_SRC=$BW \
+    $BW/database/slurm/scripts/gilahyper_build_dataset_lmdbs_array.slurm
+# the one store above 64 G
+sbatch --array=1-1 --cpus-per-task=8 --mem=128G \
+    --export=ALL,CLASSES_FILE=$L/stale_classes_2026-12-17_large.txt,TORCHCELL_SRC=$BW \
+    $BW/database/slurm/scripts/gilahyper_build_dataset_lmdbs_array.slurm
+# retired copies leave /scratch while the sweep runs
+sbatch --export=ALL,WATCH_JOBS=<array id>:<large id> \
+    database/slurm/scripts/gilahyper_move_superseded_stores_to_bulk.slurm
+```
+
+Each task runs `build_dataset_lmdb --retire-existing --verify`. A store whose verification fails loses its build manifest and reads stale again.
+
+## 2026.12.17 - Decision rules, fixed before results
+
+- A task that fails is read from its log and rebuilt after the cause is fixed; the graph build is not submitted while `--list-stale` prints anything.
+- `python scripts/served_count_drift.py` after the sweep: a served count that decreased stops the build.
+- The graph build runs from a worktree at the release tag's commit (`git rev-parse 'vX.Y.Z^{commit}'`), with `KG_ORGANISMS=scerevisiae,ecoli,pputida INCLUDE_PRIVATE=1` in the environment.
+- Nothing here touches the owner's training jobs or `/db/experiments`.
+
+## 2026.12.17 - Job ids and pick-up
+
+Filled in after submission.

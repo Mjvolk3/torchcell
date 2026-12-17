@@ -31,6 +31,7 @@ from torchcell.datamodels.schema import (
     Localization,
     ProductTiterExperiment,
     ProductTiterExperimentReference,
+    ReferenceGenome,
     ReleasedIdentifierPerturbation,
     ReleasedKind,
     SampleUnit,
@@ -39,6 +40,20 @@ from torchcell.datamodels.schema import (
 DATA_ROOT = os.environ.get("DATA_ROOT", "")
 _LIBRARY = Path(DATA_ROOT, "torchcell-library", op.CITATION_KEY) if DATA_ROOT else None
 _MIRROR = Path(DATA_ROOT, "torchcell-raw", op.CITATION_KEY) if DATA_ROOT else None
+
+_REFERENCE = ReferenceGenome(
+    species="Escherichia coli",
+    strain="MG1655",
+    assembly_set="ecoli_K12_MG1655_ASM584v2",
+    assembly_accession="GCA_000005845.2",
+)
+
+
+@pytest.fixture(autouse=True)
+def _pinned_reference(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Serve the MG1655 assembly pin without the genomes tier (absent in CI)."""
+    monkeypatch.setattr(op, "assembly_reference", lambda strain, **_: _REFERENCE)
+
 
 requires_mirror = pytest.mark.skipif(
     _MIRROR is None or not (_MIRROR / op.SOURCE_REL).exists(),

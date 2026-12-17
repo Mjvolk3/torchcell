@@ -1,0 +1,62 @@
+{
+  "citation_key": "fongSilicoDesignAdaptive2005c",
+  "label": "Table I",
+  "source_path": "paper.md",
+  "source_sha256": "384ec92b3ba6b1637c93efbc005401ded1e0f6a1c343efec670ce1e9cf2eb88c",
+  "script": "experiments/database/scripts/fong2005_table1_inventory.py",
+  "script_sha256": "5ec6fd953c5ed18f933f94b4ae7712692a56e877c1f37dca91f43c2dfeab2df9",
+  "caption": {
+    "line": 71,
+    "text": "Table I. Phenotype measurements for individual strains on 2 g/L glucose minimal medium with designed evolution strains designated by deleted genes."
+  },
+  "rows": [
+    {
+      "line": 76,
+      "text": "| Unevolved wild-type |  | 0.48 |  | 0.0 |  | 0.0 |"
+    },
+    {
+      "line": 77,
+      "text": "| pta-adhE 1 | 0.19 | 0.25 | 1.25 | 1.66 | 22.9 | 30.6 |"
+    },
+    {
+      "line": 78,
+      "text": "| pta-adhE 2 | 0.19 | 0.25 | 1.25 | 1.75 | 20.5 | 30.0 |"
+    },
+    {
+      "line": 79,
+      "text": "| pta-adhE 3 | 0.19 | 0.28 | 1.25 | 1.67 | 22.8 | 34.9 |"
+    },
+    {
+      "line": 80,
+      "text": "| pta-adhE 4 | 0.18 | 0.26 | 1.25 | 1.69 | 22.1 | 30.6 |"
+    },
+    {
+      "line": 81,
+      "text": "| pta-adhE 5 | 0.16 | 0.24 | 1.25 | 1.66 | 17.0 | 31.6 |"
+    },
+    {
+      "line": 82,
+      "text": "| pta-pfk 1 | 0.09 | 0.26 | 0.91 | 1.32 | 8.2 | 16.6 |"
+    },
+    {
+      "line": 83,
+      "text": "| pta-pfk 2 | 0.09 | 0.26 | 0.90 | 1.32 | 8.2 | 20.2 |"
+    },
+    {
+      "line": 84,
+      "text": "| pta-pfk 3 | 0.09 | 0.26 | 0.85 | 1.32 | 8.2 | 17.7 |"
+    },
+    {
+      "line": 85,
+      "text": "| pta-adhE-pfk-glk 1 | 0.11 | 0.24 | 0.88 | 1.32 | 9.6 | 17.4 |"
+    },
+    {
+      "line": 86,
+      "text": "| pta-adhE-pfk-glk 2 | 0.12 | 0.25 | 0.87 | 1.32 | 10.5 | 18.6 |"
+    },
+    {
+      "line": 87,
+      "text": "| pta-adhE-pfk-glk 3 | 0.12 | 0.26 | 0.87 | 1.32 | 10.6 | 19.7 |"
+    }
+  ]
+}

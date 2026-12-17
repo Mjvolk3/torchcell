@@ -5,9 +5,23 @@
   "gates": [
     {
       "gate": "G1",
-      "outcome": "unmeasured",
-      "reason": "accession_confirmed=False: whether the values sit in a deposited artifact is not established",
-      "evidence": [],
+      "outcome": "pass",
+      "reason": "primary: article table: Table I of paper.md (sha256 384ec92b3ba6b1637c93efbc005401ded1e0f6a1c343efec670ce1e9cf2eb88c), 12 row(s) extracted by experiments/database/scripts/fong2005_table1_inventory.py; the mirror holds no supplement",
+      "evidence": [
+        {
+          "value": "Table I",
+          "provenance": {
+            "source_uri": "paper.md",
+            "citation_key": "fongSilicoDesignAdaptive2005c",
+            "sha256": "384ec92b3ba6b1637c93efbc005401ded1e0f6a1c343efec670ce1e9cf2eb88c",
+            "method": "experiments/database/scripts/fong2005_table1_inventory.py",
+            "page": "line 71",
+            "retrieved": null
+          },
+          "quote": "Table I. Phenotype measurements for individual strains on 2 g/L glucose minimal medium with designed evolution strains designated by deleted genes.",
+          "note": null
+        }
+      ],
       "issue": null,
       "blocked_kind": null
     },
@@ -21,8 +35,8 @@
     },
     {
       "gate": "G3",
-      "outcome": "unmeasured",
-      "reason": "the manifests in ('library',) list nothing under si/ or data/",
+      "outcome": "pass",
+      "reason": "article table: Table I of paper.md (sha256 384ec92b3ba6b1637c93efbc005401ded1e0f6a1c343efec670ce1e9cf2eb88c), 12 row(s) extracted by experiments/database/scripts/fong2005_table1_inventory.py; the mirror holds no supplement",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -45,7 +59,7 @@
     }
   ],
   "zotero_item": "present",
-  "source_kind": null,
+  "source_kind": "primary",
   "aggregation": null,
   "g2": {
     "branch": "assembly_set",
@@ -83,7 +97,28 @@
       }
     ]
   },
-  "g3": null,
+  "g3": {
+    "citation_key": "fongSilicoDesignAdaptive2005c",
+    "trees_read": [
+      "library"
+    ],
+    "files": [
+      {
+        "tree": "library",
+        "path": "paper.md",
+        "role": "paper_ocr",
+        "bytes": 27111,
+        "sha256_manifest": "384ec92b3ba6b1637c93efbc005401ded1e0f6a1c343efec670ce1e9cf2eb88c",
+        "sha256_disk": "384ec92b3ba6b1637c93efbc005401ded1e0f6a1c343efec670ce1e9cf2eb88c",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
   "g4_key": {
     "doi": "10.1002/bit.20542",
     "pmid": null,
@@ -99,6 +134,6 @@
     "proposed_class": null
   },
   "derived_from_compendium": null,
-  "decided_at": "2026-12-15",
-  "torchcell_commit": "ca8c1485cab030e95785c70a836a7c9f2a8a32b8"
+  "decided_at": "2026-12-17",
+  "torchcell_commit": "7c81d570a77f00e8c937860ad418f174e3cf895b"
 }

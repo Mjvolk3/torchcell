@@ -672,6 +672,9 @@ from .synth_leth_db_adapter import (
 from .synth_leth_db_adapter import (
     SynthRescueYeastSynthLethDbAdapter as SynthRescueYeastSynthLethDbAdapter,
 )
+from .taniguchi2010_adapter import (
+    ProteinCopyNumberTaniguchi2010Adapter as ProteinCopyNumberTaniguchi2010Adapter,
+)
 from .tengolics2024_adapter import (
     AminoAcidTengolics2024Adapter as AminoAcidTengolics2024Adapter,
 )
@@ -1167,6 +1170,7 @@ ecoli_adapters = [
     "MorphologySilvis2021Adapter",
     "NeurosporeneProductivityFarasat2014Adapter",
     "PromoterActivityKochanowski2017Adapter",
+    "ProteinCopyNumberTaniguchi2010Adapter",
     "RnaseqDong2021Adapter",
 ]
 

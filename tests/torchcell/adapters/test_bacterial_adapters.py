@@ -97,6 +97,7 @@ def test_every_registered_bacterial_dataset_is_mapped_to_its_adapter() -> None:
         + 1  # reyes2011
         + 4  # kochanowski2017
         + 1  # opgenorth2019
+        + 1  # taniguchi2010
     )
     assert registered_bacterial_classes() == set(expected)
     mapped = {
@@ -153,6 +154,7 @@ def test_each_adapter_has_its_own_module() -> None:
         + 1  # reyes2011
         + 4  # kochanowski2017
         + 1  # opgenorth2019
+        + 1  # taniguchi2010
     )
     assert modules == [f"torchcell.adapters.{b.module}" for b in BACTERIAL]
 
@@ -212,6 +214,7 @@ def test_kg_bacteria_names_exactly_the_registered_bacterial_datasets() -> None:
         + 1  # reyes2011
         + 4  # kochanowski2017
         + 1  # opgenorth2019
+        + 1  # taniguchi2010
     )
     classes = [dataset_registry[name] for name in names]
     assert all(cls in dataset_adapter_map for cls in classes)

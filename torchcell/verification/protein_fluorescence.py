@@ -117,9 +117,15 @@ def l1_reading_uniqueness(
 
 
 def l2_uncertainty_over_cells(records: Iterable[Record]) -> LevelResult:
-    """L2: a stated spread is non-negative and names the samples it is over."""
+    """L2: a stated spread is non-negative and names the samples it is over.
+
+    The count of samples is a positive ``n_samples``, or, for a release that prints
+    the spread and not the number of cells behind it (Taniguchi 2010's Table S6), a
+    typed ``ProvenanceGap`` on ``n_samples``. A bare None is still incomplete.
+    """
     n = 0
     n_with = 0
+    n_count_gap = 0
     bad: list[str] = []
     for record in records:
         n += 1
@@ -129,11 +135,14 @@ def l2_uncertainty_over_cells(records: Iterable[Record]) -> LevelResult:
             continue
         n_with += 1
         count = phenotype.get("n_samples")
+        counted = isinstance(count, int) and count >= 1
+        if count is None and "n_samples" in _gapped_fields(phenotype):
+            n_count_gap += 1
+            counted = True
         complete = (
             spread >= 0
             and phenotype.get("protein_fluorescence_uncertainty_type") is not None
-            and isinstance(count, int)
-            and count >= 1
+            and counted
             and phenotype.get("sample_unit") is not None
         )
         if not complete and len(bad) < 20:
@@ -144,12 +153,22 @@ def l2_uncertainty_over_cells(records: Iterable[Record]) -> LevelResult:
         passed=not bad,
         message=(
             f"{n_with} of {n} records state a spread, each with its type, a positive "
-            "n_samples and a sample_unit"
+            f"n_samples ({n_count_gap} a typed gap instead) and a sample_unit"
             if not bad
             else f"{len(bad)}+ records state a spread without what it is over"
         ),
-        details={"n_records": n, "n_with_uncertainty": n_with, "incomplete": bad},
+        details={
+            "n_records": n,
+            "n_with_uncertainty": n_with,
+            "n_samples_typed_gap": n_count_gap,
+            "incomplete": bad,
+        },
     )
+
+
+def _gapped_fields(carrier: Mapping[str, Any]) -> set[str]:
+    """The fields a stored carrier declares a typed provenance gap on."""
+    return {str(gap["field"]) for gap in carrier.get("provenance_gaps") or []}
 
 
 def l2_released_values(

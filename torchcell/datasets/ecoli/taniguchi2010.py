@@ -404,6 +404,27 @@ def read_table(path: str | Path) -> list[StrainRow]:
     return rows
 
 
+def released_triplets(
+    rows: Sequence[StrainRow],
+) -> dict[tuple[str, str, str, str], list[tuple[float, float | None, int | None]]]:
+    """Every released (mean, SD, cell count) of Table S6, keyed as the verifier keys.
+
+    The key is (b-number, per-cell quantity, signal units, growth-environment
+    signature); the cell count is None on every row because the release has none.
+    """
+    from torchcell.verification.protein_fluorescence import environment_signature
+
+    signature = environment_signature(environment().model_dump())
+    quantity = ProteinFluorescenceQuantity.total_intensity_per_cell.value
+    out: dict[
+        tuple[str, str, str, str], list[tuple[float, float | None, int | None]]
+    ] = {}
+    for row in rows:
+        key = (row.b_number, quantity, SIGNAL_UNITS, signature)
+        out.setdefault(key, []).append((row.mean, row.sd, None))
+    return out
+
+
 # --------------------------------------------------------------------------- #
 # Record construction (no genome tier is read here)
 # --------------------------------------------------------------------------- #

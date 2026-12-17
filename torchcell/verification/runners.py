@@ -7436,6 +7436,33 @@ def run_protein_fragment_complementation(data_root: str) -> bool:
 # over a strain's imaged cells in one session.
 # --------------------------------------------------------------------------- #
 PROTEIN_FLUORESCENCE_DATASETS: dict[str, dict[str, Any]] = {
+    "protein_copy_number_taniguchi2010": {
+        "root": "data/torchcell/protein_copy_number_taniguchi2010",
+        # Table S6: 1,018 data rows, 1,018 distinct b-numbers, one record each.
+        "expected_count": 1018,
+        "expected_duplicated": 0,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/taniguchiQuantifyingColiProteome2010/si/"
+                "si2/TableS6.xls (Science supporting online material, Table S6)"
+            ),
+            citation_key="taniguchiQuantifyingColiProteome2010",
+            sha256="c170d9b14e9d6e446eb05602b7d8b7f9dbb3686b29718b037a92878ba495b197",
+            method=(
+                "one record per Table S6 row, a DY330 strain with a C-terminal Venus "
+                "fusion on the released b-number; the center is 'Mean_Protein' (YFP "
+                "copies per average cell volume, autofluorescence deconvolved), the "
+                "spread 'SD_Protein' over the strain's cells and the standard error "
+                "the released bootstrap 'Mean err_Protein'; the number of cells per "
+                "strain is not released and is a typed gap; the reference is the "
+                "fluorophore-free control, zero copies on the released scale"
+            ),
+            page=(
+                "Science 329:533 (doi:10.1126/science.1188308); Table S6 and the "
+                "SOM section 'Determination of protein copy number distribution'"
+            ),
+        ),
+    },
     "protein_fluorescence_valenti2025": {
         "root": "data/torchcell/protein_fluorescence_valenti2025",
         # Eight (session, quantity) column triplets of Table S1: 4 x 5,168 +
@@ -7463,8 +7490,38 @@ PROTEIN_FLUORESCENCE_DATASETS: dict[str, dict[str, Any]] = {
                 "sheet 'Legends'"
             ),
         ),
-    }
+    },
 }
+
+
+def _protein_fluorescence_release(
+    name: str, root: str
+) -> tuple[Mapping[Any, Sequence[Any]], list[Any]]:
+    """The released triplets of one entry and its quotes from the mirrored OCR text.
+
+    Each loader owns the reading of its pinned release, re-read here from the store's
+    own ``raw/`` directory. The quotes returned are those the library mirror holds as
+    text; a spreadsheet-cell quote is pinned by the raw file's sha256 instead.
+    """
+    if name == "protein_copy_number_taniguchi2010":
+        import torchcell.datasets.ecoli.taniguchi2010 as taniguchi
+
+        rows = taniguchi.read_table(osp.join(root, "raw", taniguchi.TABLE_S6_FILE))
+        return (
+            taniguchi.released_triplets(rows),
+            list(taniguchi.SOURCED_VALUES.values()),
+        )
+    import torchcell.datasets.scerevisiae.valenti2025 as valenti
+
+    table = valenti.read_library_table(osp.join(root, "raw", valenti.S1_FILENAME))
+    return (
+        valenti.released_triplets(table),
+        [
+            value
+            for value in valenti.SOURCED_VALUES.values()
+            if value.provenance.source_uri == valenti.PAPER_MD
+        ],
+    )
 
 
 def verify_protein_fluorescence_dataset(
@@ -7483,7 +7540,6 @@ def verify_protein_fluorescence_dataset(
     are re-read in the library mirror. The host's gene universe feeds the genome-reference
     rules, which are reported and never gate.
     """
-    import torchcell.datasets.scerevisiae.valenti2025 as valenti
     from torchcell.verification.protein_fluorescence import (
         l2_released_values,
         verify_protein_fluorescence_dataset_streaming,
@@ -7508,17 +7564,14 @@ def verify_protein_fluorescence_dataset(
         gene_universe_label=host.label,
         min_containment=MIN_RNASEQ_GENE_CONTAINMENT,
     )
-    table = valenti.read_library_table(osp.join(root, "raw", valenti.S1_FILENAME))
-    report.add(
-        l2_released_values(stream_records(root), valenti.released_triplets(table))
-    )
+    released, quotes = _protein_fluorescence_release(name, root)
+    report.add(l2_released_values(stream_records(root), released))
     library_root = osp.join(data_root, "torchcell-library")
     if library_available(library_root):
         # The spreadsheet-cell quotes are pinned by the raw file's sha256, which the
-        # build verifies; the text audit covers the quotes read from the paper's OCR.
-        for value in valenti.SOURCED_VALUES.values():
-            if value.provenance.source_uri == valenti.PAPER_MD:
-                report.add(audit_sourced_value(value, library_root))
+        # build verifies; the text audit covers the quotes read from the OCR text.
+        for value in quotes:
+            report.add(audit_sourced_value(value, library_root))
     return report
 
 

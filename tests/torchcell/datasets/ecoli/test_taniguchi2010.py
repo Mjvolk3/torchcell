@@ -164,6 +164,18 @@ def test_the_phenotype_stores_the_mean_the_cell_sd_and_the_released_error() -> N
     assert gap.looked_in is not None and gap.looked_in.sha256 == tan.SOM_MD_SHA256
 
 
+def test_released_triplets_key_each_row_as_the_verifier_keys_a_record() -> None:
+    rows = tan.parse_rows(SYNTHETIC_ROWS)
+    released = tan.released_triplets(rows)
+    assert len(released) == 3
+    key = next(k for k in released if k[0] == "b0014")
+    assert key[1:3] == ("total_intensity_per_cell", tan.SIGNAL_UNITS)
+    assert released[key] == [(2435.911, 912.887, None)]
+    # a b-number the release lists twice keeps both triplets, in file order
+    twice = tan.released_triplets([rows[0], rows[0]])
+    assert list(twice.values()) == [[(14.738, 6.95, None)] * 2]
+
+
 def test_the_reference_phenotype_is_the_fluorophore_free_control() -> None:
     phenotype = tan.reference_phenotype()
     assert phenotype.tagged_protein is None
@@ -328,6 +340,20 @@ def test_an_end_to_end_build_stores_one_record_per_row(
     assert reference["phenotype_reference"]["tagged_protein"] is None
     accounting = Path(root) / "preprocess" / "build_accounting.json"
     assert '"kept_records": 3' in accounting.read_text()
+
+    # The verification family re-reads the release from the store's own raw/ and
+    # finds every stored (mean, SD, no cell count) in it, each exactly once.
+    from torchcell.verification import protein_fluorescence as pf
+    from torchcell.verification.runners import _protein_fluorescence_release
+
+    released, quotes = _protein_fluorescence_release(tan.DATASET_SLUG, root)
+    assert sorted(key[0] for key in released) == ["b0006", "b0014", "b0725"]
+    assert quotes == list(tan.SOURCED_VALUES.values())
+    fidelity = pf.l2_released_values(records, released)
+    assert fidelity.passed and fidelity.details["n_released"] == 3
+    spread = pf.l2_uncertainty_over_cells(records)
+    assert spread.passed and spread.details["n_samples_typed_gap"] == 3
+    assert pf.l3_reference_is_the_untagged_control(records).passed
 
     tan._build(str(tmp_path))
 

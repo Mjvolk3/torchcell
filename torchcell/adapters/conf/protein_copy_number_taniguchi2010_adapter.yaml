@@ -1,0 +1,60 @@
+# torchcell/adapters/conf/protein_copy_number_taniguchi2010_adapter.yaml
+# [[torchcell.adapters.conf.protein_copy_number_taniguchi2010_adapter.yaml]]
+# https://github.com/Mjvolk3/torchcell/tree/main/torchcell/adapters/conf/protein_copy_number_taniguchi2010_adapter.yaml
+# Test file: tests/torchcell/adapters/test_taniguchi2010_adapter.py
+#
+# Taniguchi 2010 YFP-library protein copy numbers: 1,018 strains of E. coli DY330,
+# ProteinFluorescenceExperiment. Every genotype carries one perturbation (the
+# C-terminal Venus fusion on the released b-number), so the perturbation pair is
+# enabled. All strains grew in one M9 medium with no added compound, so the
+# environment-perturbation pair is not. The reference phenotype is the
+# fluorophore-free control.
+
+cell_adapter:
+  node_methods:
+  - method_name: experiment reference
+  - method_name: genome
+  - method_name: experiment (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: genotype (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: perturbation (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: environment (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: environment reference
+  - method_name: media (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: media reference
+  - method_name: temperature (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: temperature reference
+  - method_name: protein fluorescence phenotype (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: protein fluorescence phenotype reference
+  - method_name: dataset
+  - method_name: publication (chunked)
+    memory_reduction_factor: 1.0
+  edge_methods:
+  - method_name: experiment reference to dataset
+  - method_name: experiment to dataset (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: experiment reference to experiment (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: genotype to experiment (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: perturbation to genotype (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: environment to experiment (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: environment to experiment reference
+  - method_name: phenotype to experiment (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: media to environment (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: temperature to environment (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: genome to experiment reference
+  - method_name: phenotype to experiment reference
+  - method_name: publication to experiment (chunked)
+    memory_reduction_factor: 1.0

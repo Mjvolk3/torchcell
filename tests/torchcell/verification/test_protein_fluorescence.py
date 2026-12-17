@@ -98,6 +98,7 @@ def test_uncertainty_over_cells_requires_what_the_spread_is_over() -> None:
     assert complete.details == {
         "n_records": 2,
         "n_with_uncertainty": 1,
+        "n_samples_typed_gap": 0,
         "incomplete": [],
     }
     assert complete.message.startswith("1 of 2 records state a spread")
@@ -112,6 +113,25 @@ def test_uncertainty_over_cells_requires_what_the_spread_is_over() -> None:
         assert not result.passed
         assert result.details["incomplete"] == ["YAL001C"]
         assert result.message == "1+ records state a spread without what it is over"
+
+
+def test_uncertainty_over_cells_accepts_a_typed_gap_on_the_cell_count() -> None:
+    """A release that prints the SD and not the number of cells behind it states the
+    count as a typed gap; a gap on another field does not stand in for it.
+    """
+    gapped = _record(n=None, sample_unit="cell")
+    gapped["experiment"]["phenotype"]["provenance_gaps"] = [{"field": "n_samples"}]
+    result = pf.l2_uncertainty_over_cells([gapped, _record("YBR002C")])
+    assert result.passed
+    assert result.details["n_samples_typed_gap"] == 1
+    assert "(1 a typed gap instead)" in result.message
+    other = _record(n=None, sample_unit="cell")
+    other["experiment"]["phenotype"]["provenance_gaps"] = [{"field": "replicate_id"}]
+    assert not pf.l2_uncertainty_over_cells([other]).passed
+    # a stated count of zero is wrong whatever the gaps say
+    zero = _record(n=0)
+    zero["experiment"]["phenotype"]["provenance_gaps"] = [{"field": "n_samples"}]
+    assert not pf.l2_uncertainty_over_cells([zero]).passed
 
 
 def test_released_values_consumes_one_released_triplet_per_record() -> None:

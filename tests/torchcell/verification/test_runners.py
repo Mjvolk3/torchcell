@@ -2588,15 +2588,17 @@ def test_run_all_calls_every_family_in_order_without_short_circuit(
 def test_protein_fluorescence_family_pins_its_count_and_runs_every_entry(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """#1516: the family holds Valenti 2025's 41,342 triplets with no declared repeat,
-    and ``run_protein_fluorescence`` verifies each entry once, sharing one host cache,
+    """#1516: the family holds Valenti 2025's 41,342 triplets and Taniguchi 2010's
+    1,018 Table S6 strains, neither with a declared repeat, and
+    ``run_protein_fluorescence`` verifies each entry once, sharing one host cache,
     writes its report under the store's ``preprocess/`` and returns the conjunction.
     """
     assert _oracles(runners.PROTEIN_FLUORESCENCE_DATASETS) == {
-        "protein_fluorescence_valenti2025": 41342
+        "protein_copy_number_taniguchi2010": 1018,
+        "protein_fluorescence_valenti2025": 41342,
     }
-    spec = runners.PROTEIN_FLUORESCENCE_DATASETS["protein_fluorescence_valenti2025"]
-    assert spec["expected_duplicated"] == 0
+    for spec in runners.PROTEIN_FLUORESCENCE_DATASETS.values():
+        assert spec["expected_duplicated"] == 0
     monkeypatch.setattr(
         runners,
         "PROTEIN_FLUORESCENCE_DATASETS",
@@ -3204,7 +3206,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # NUCLEOSOME_POSITION_DATASETS
         + 1  # PHOSPHOSITE_INTENSITY_DATASETS
         + 1  # PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS
-        + 1  # PROTEIN_FLUORESCENCE_DATASETS
+        + 2  # PROTEIN_FLUORESCENCE_DATASETS
         + 4  # PROMOTER_ACTIVITY_DATASETS
         + 2  # MNASE_NUCLEOSOME_DATASETS
         + 1  # OBJECT_MORPHOLOGY_DATASETS

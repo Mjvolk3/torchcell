@@ -218,6 +218,7 @@ from torchcell.adapters import (
     ProteinAbundanceNop1prGfpWeill2018Adapter,
     ProteinAbundanceTef2prMcherryWeill2018Adapter,
     ProteinAbundanceTkach2012Adapter,
+    ProteinCopyNumberTaniguchi2010Adapter,
     ProteinFluorescenceValenti2025Adapter,
     ProteinFoldChangeCaglar2017Adapter,
     ProteinFoldChangeChong2015Adapter,
@@ -451,6 +452,7 @@ from torchcell.datasets.ecoli.schmidt2016_srm import (
 )
 from torchcell.datasets.ecoli.shiver2016 import EnvChemgenShiver2016Dataset
 from torchcell.datasets.ecoli.silvis2021 import MorphologySilvis2021Dataset
+from torchcell.datasets.ecoli.taniguchi2010 import ProteinCopyNumberTaniguchi2010Dataset
 from torchcell.datasets.ecoli.teteneva2024 import RbTnseqTeteneva2024Dataset
 from torchcell.datasets.ecoli.tong2020 import CarbonSourceTong2020Dataset
 from torchcell.datasets.ecoli.wang2015 import EnvChemgenWang2015Dataset
@@ -1119,6 +1121,7 @@ dataset_adapter_map: dict[type, type] = {
     MetaboliteRelativeKochanowski2017Dataset: MetaboliteRelativeKochanowski2017Adapter,
     NeurosporeneProductivityFarasat2014Dataset: NeurosporeneProductivityFarasat2014Adapter,
     PromoterActivityKochanowski2017Dataset: PromoterActivityKochanowski2017Adapter,
+    ProteinCopyNumberTaniguchi2010Dataset: ProteinCopyNumberTaniguchi2010Adapter,
     ProteomeBanerjee2025Dataset: ProteomeBanerjee2025Adapter,
     RbTnseqBorchert2023Dataset: RbTnseqBorchert2023Adapter,
     FitnessContrastBorchert2023Dataset: FitnessContrastBorchert2023Adapter,

@@ -140,6 +140,7 @@ from torchcell.adapters import (
     PineneFoldChangeNiu2019Adapter,
     PromoterActivityKochanowski2017Adapter,
     PromoterReporterMohiuddin2022Adapter,
+    ProteinCopyNumberTaniguchi2010Adapter,
     ProteinFoldChangeCaglar2017Adapter,
     ProteinSynthesisRateLi2014Adapter,
     ProteinTurnoverGupta2024Adapter,
@@ -295,6 +296,7 @@ from torchcell.datasets.ecoli.schmidt2016_srm import (
 )
 from torchcell.datasets.ecoli.shiver2016 import EnvChemgenShiver2016Dataset
 from torchcell.datasets.ecoli.silvis2021 import MorphologySilvis2021Dataset
+from torchcell.datasets.ecoli.taniguchi2010 import ProteinCopyNumberTaniguchi2010Dataset
 from torchcell.datasets.ecoli.teteneva2024 import RbTnseqTeteneva2024Dataset
 from torchcell.datasets.ecoli.tong2020 import CarbonSourceTong2020Dataset
 from torchcell.datasets.ecoli.wang2015 import EnvChemgenWang2015Dataset
@@ -436,6 +438,8 @@ MRNA_FRACTION = "mrna number fraction phenotype"
 PHOSPHOSITE = "phosphosite intensity phenotype"
 # #913: the two-arm significance test of a gene's fitness.
 FITNESS_CONTRAST = "fitness contrast phenotype"
+# Taniguchi 2010: a tagged protein's own fluorescence, read per strain by microscopy.
+PROTEIN_FLUORESCENCE = "protein fluorescence phenotype"
 
 # The shape of each dataset's records, measured on its dev-tree LMDB on 2026-10-07 (and,
 # for the two RB-TnSeq stores rebuilding at the time, read off `build_genotype` /
@@ -1406,6 +1410,16 @@ BACTERIAL: list[Bacterial] = [
         "promoter_activity_kochanowski2017",
         PromoterActivityKochanowski2017Dataset,
         PROMOTER_ACTIVITY,
+    ),
+    # Taniguchi 2010 YFP library: one Venus fusion per record (1,018 of 1,018), one
+    # M9 medium with no added compound.
+    _case(
+        ProteinCopyNumberTaniguchi2010Adapter,
+        "taniguchi2010",
+        "protein_copy_number_taniguchi2010",
+        ProteinCopyNumberTaniguchi2010Dataset,
+        PROTEIN_FLUORESCENCE,
+        env_perturbation=False,
     ),
 ]
 IDS = [b.case.adapter_cls.__name__ for b in BACTERIAL]

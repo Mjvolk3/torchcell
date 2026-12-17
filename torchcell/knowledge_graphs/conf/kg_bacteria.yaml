@@ -176,3 +176,4 @@ datasets:
   - TaleGrowthRateMohamed2020Dataset
   - DodecanolTiterOpgenorth2019Dataset
   - PromoterActivityKochanowski2017Dataset
+  - ProteinCopyNumberTaniguchi2010Dataset

@@ -405,6 +405,9 @@ from .schmidt2016_srm import (
 )
 from .shiver2016 import EnvChemgenShiver2016Dataset as EnvChemgenShiver2016Dataset
 from .silvis2021 import MorphologySilvis2021Dataset as MorphologySilvis2021Dataset
+from .taniguchi2010 import (
+    ProteinCopyNumberTaniguchi2010Dataset as ProteinCopyNumberTaniguchi2010Dataset,
+)
 from .teteneva2024 import RbTnseqTeteneva2024Dataset as RbTnseqTeteneva2024Dataset
 from .tong2020 import CarbonSourceTong2020Dataset as CarbonSourceTong2020Dataset
 from .wang2015 import EnvChemgenWang2015Dataset as EnvChemgenWang2015Dataset

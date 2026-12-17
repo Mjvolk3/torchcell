@@ -4,7 +4,7 @@
   "date": "2026-12-09",
   "pr": 1610,
   "author_kind": "agent",
-  "base_commit": "2c0ab52330d9695f6308a6802a1577262e6da386",
+  "base_commit": "5a91a0f493d16c8b7b586457400ba0a79ff1e283",
   "python_version": "3.13.0",
   "symbols": [
     {
@@ -13,8 +13,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "9452d215a7ba3f36f49ef6d1e251755e0d33c87a22c9b66ab6cdb9dce3f5d09a",
-      "fingerprint_after": "87fc18df68115a2b5fcd5d248bffb1587877e11fd951f79615579a9c5d9988fc",
+      "fingerprint_before": "84bf1bdb2ecdb6e98c0c76f76cdc543b60bcba237f9a5f68ccef6f466501617b",
+      "fingerprint_after": "cd0be9b14d93dd6d42025045867d47a8287b87dec577d5ee6cb9401ffc2e40cf",
       "impact": "stale",
       "reasons": [
         "gained members [\"'single_channel_microarray_expression': SingleChannelMicroarrayExpressionExperimentReference\"]"
@@ -26,8 +26,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "3bcbf6772b0e5d8ef9516a380c42d12614125d2b837ef3f3153f5fdb4ce34cbc",
-      "fingerprint_after": "e2d5a5c9a994c93a316df2e0df6babc7589efa0d730bde1a78684d91968294c3",
+      "fingerprint_before": "82f487451fc743f2feaa70a6ead0472dedd6a91ee4d68cfb771d2747d732193f",
+      "fingerprint_after": "c99a66afcfed3788f3c85e1db31abc5dd41b51adc4e9c4cdff3be434cb355669",
       "impact": "stale",
       "reasons": [
         "gained members [\"'single_channel_microarray_expression': SingleChannelMicroarrayExpressionExperiment\"]"
@@ -39,8 +39,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "27d68356dae5f12ec618d010bcccbe39bdedbb83d48c59444b4c4916ce4de346",
-      "fingerprint_after": "45f4ca4292929663657b829c5454ffb21591f6b810e6ed856ba6a2b883a7eddf",
+      "fingerprint_before": "6f6874a29a2f7d7999cfd8cf31a22fcc09bed0136cc0351cb952624fcc0cf57d",
+      "fingerprint_after": "b742ab5be978fae49aac6476da37f0d8aa44a26945295095370166e565c22eda",
       "impact": "stale",
       "reasons": [
         "gained members ['SingleChannelMicroarrayExpressionExperimentReference']"
@@ -52,8 +52,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "8acc8a2ef1a646b3edf2470278136b212a52858a437ec1e3cea966259d150614",
-      "fingerprint_after": "e971fe1768466557c5f59050e7791dc349808c41c48a7af451bd1aea2e7551bc",
+      "fingerprint_before": "7b56eab8f41302d9a2393518426ac62c7b111c8e96342625d08010d231a7a96c",
+      "fingerprint_after": "000fac583cb9818e9e8dc7180b6ac0fc6c937c04ea9146eac13c684b0520143c",
       "impact": "stale",
       "reasons": [
         "gained members ['SingleChannelMicroarrayExpressionExperiment']"
@@ -78,8 +78,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "0014402e9d7f6353dd1d15220b6c950bca0a6a7fbfeae5f688c35fcd88f3937b",
-      "fingerprint_after": "f56842730fbd776cb2ee9eb3bb99ef99e4f9b173659f220c55c5412755d84442",
+      "fingerprint_before": "c8112adab479b90e1ab9a6e9c88986caa3cc848de9316f042b2d39ff46a93d97",
+      "fingerprint_after": "5e21f0d1c62644ae480b81a1f12b2cfa253a73b57335597536a8d6bcc61b4f09",
       "impact": "stale",
       "reasons": [
         "gained members ['SingleChannelMicroarrayExpressionPhenotype']"

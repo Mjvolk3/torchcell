@@ -1,0 +1,2591 @@
+{
+  "record_version": 1,
+  "branch": "feat/ecoli-jervis2019",
+  "schema_change_records": [
+    "2026-12-17-jervis2019-dh10b-host-and-rbs-sequence.json"
+  ],
+  "base_commit": "973e767cc25877d126df86bb044e3fc6e561ac8f",
+  "main_commit": "fccf811e5770122dbb24793d79a97ddaad0c9ea0",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "048e6fea-1c2d-41e1-b120-d02fb8fa98e8"
+  ],
+  "written_at": "2026-12-17T07:02:44+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "AminoAcidCooper2010Dataset",
+    "AminoAcidMulleder2016Dataset",
+    "BetaxanthinCachera2023Dataset",
+    "BiofuelTiterBrunk2016Dataset",
+    "Bloom2019Dataset",
+    "Boocock2025Dataset",
+    "CampaignProteomeCarruthers2025Dataset",
+    "CarbonSourceTong2020Dataset",
+    "CarotenoidOzaydin2013Dataset",
+    "CaudalPanTranscriptome2024Dataset",
+    "CellYieldDeChiara2022Dataset",
+    "CrisprMagicLian2019Dataset",
+    "CrisprPineneToleranceNiu2019Dataset",
+    "CrispriArrayYunus2026Dataset",
+    "CrispriChemgenChoe2025Dataset",
+    "CrispriChemgenSmith2016Dataset",
+    "CrispriCrossRachwalski2024Dataset",
+    "CrispriDifferentialProteomeYunus2026Dataset",
+    "CrispriGeneFitnessWang2018Dataset",
+    "CrispriGuideFfaEnrichmentFang2025Dataset",
+    "CrispriGuideFitnessWang2018Dataset",
+    "CrispriKnockdownCui2018Dataset",
+    "CrispriKnockdownYunus2026Dataset",
+    "CrispriMormino2022Dataset",
+    "CrispriPanelProteomeYunus2026Dataset",
+    "CrispriScreenRousset2018Dataset",
+    "CrispriSegregantHale2024Dataset",
+    "DmMicroarraySameith2015Dataset",
+    "DmfCostanzo2016Dataset",
+    "DmfKuzmin2018Dataset",
+    "DmfKuzmin2020Dataset",
+    "DmiCostanzo2016Dataset",
+    "DmiKuzmin2018Dataset",
+    "DmiKuzmin2020Dataset",
+    "DoublingTimeCaglar2017Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenAuesukaree2009Dataset",
+    "EnvChemgenCostanzo2021Dataset",
+    "EnvChemgenGirgis2009Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenMota2024Dataset",
+    "EnvChemgenNichols2011Dataset",
+    "EnvChemgenParsons2006Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "EnvChemgenShiver2016Dataset",
+    "EnvChemgenVanacloig2022Dataset",
+    "EnvChemgenWang2015Dataset",
+    "EnvChemgenWang2024Dataset",
+    "EnvChemgenWildenhain2015Dataset",
+    "EnvChemgenYoshikawa2009Dataset",
+    "EnvMetalTnseqRoyet2025Dataset",
+    "ExometaboliteBrunk2016Dataset",
+    "FattyAcidSmith2006Dataset",
+    "FattyAcidXue2025Dataset",
+    "FitnessBrowserEcoliDataset",
+    "FitnessBrowserPutidaDataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "GeneEssentialityBaba2006Dataset",
+    "GeneEssentialityGerdes2003Dataset",
+    "GeneEssentialityGoodall2018Dataset",
+    "GeneEssentialityPrice2018EcoliDataset",
+    "GeneEssentialitySgdDataset",
+    "GeneInteractionBabu2014Dataset",
+    "GeneInteractionButland2008Dataset",
+    "GenomeArchitecturePuddu2019Dataset",
+    "GradedGeneEssentialityGoodall2018Dataset",
+    "GradedGeneEssentialityRoyet2025Dataset",
+    "GrowthAucRapp2026Dataset",
+    "GrowthRateCampos2018Dataset",
+    "GrowthRateChoe2019Dataset",
+    "GrowthRateLamoureux2023Dataset",
+    "GrowthRateS23Schmidt2016Dataset",
+    "GrowthRateSchmidt2016Dataset",
+    "GrowthWang2015Dataset",
+    "GrowthYieldBaba2006Dataset",
+    "HetHillenmeyer2008Dataset",
+    "HomHillenmeyer2008Dataset",
+    "InductionTimecourseHackett2020Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsobutanolScreenLopez2024Dataset",
+    "IsobutanolValidatedLopez2024Dataset",
+    "IsolateGrowthPeter2018Dataset",
+    "IsopentenolTiterFoo2014Dataset",
+    "IsoprenolSelectionMenasalvas2025Dataset",
+    "IsoprenolTiterBanerjee2024Dataset",
+    "IsoprenolTiterCarruthers2025Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "IsoprenolTiterYunus2026Dataset",
+    "IsoprenolToleranceLim2025Dataset",
+    "IsoprenylAcetateTiterKang2026Dataset",
+    "LactamGrowthRateThompson2019Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetaboliteDaSilveira2014Dataset",
+    "MetaboliteGrowthPhaseMenasalvas2025Dataset",
+    "MetaboliteIntensityRapp2026Dataset",
+    "MetaboliteProductionPhaseMenasalvas2025Dataset",
+    "MetaboliteZelezniak2018Dataset",
+    "MetabolomeBrunk2016Dataset",
+    "MetabolomeFuhrer2017Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeRapp2026Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "MicroarrayKemmeren2014Dataset",
+    "MicroarrayScoreHu2007Dataset",
+    "MismatchCrispriFitnessHawkins2020Dataset",
+    "MorphologyCampos2018Dataset",
+    "MrnaFractionBalakrishnan2022Dataset",
+    "NadalRibellesPerturbSeq2025Dataset",
+    "Nguessan2025Dataset",
+    "OrganicAcidYoshida2012Dataset",
+    "PhageRbTnseqMutalik2020Dataset",
+    "PhosphositeIntensityPotel2018Dataset",
+    "PineneFoldChangeNiu2019Dataset",
+    "PooledPromoterExpressionVaishnav2022Dataset",
+    "PromoterReporterMohiuddin2022Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteinTurnoverMuenzner2024Dataset",
+    "ProteomeBanerjee2025Dataset",
+    "ProteomeBrunk2016Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeCarruthers2025Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeFoldChangeCarruthers2025Dataset",
+    "ProteomeFoldChangeLim2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLim2025Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomeMenasalvas2025Dataset",
+    "ProteomeMessner2021Dataset",
+    "ProteomeMessner2023Dataset",
+    "ProteomeMori2021Dataset",
+    "ProteomeMuenzner2024Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "ProteomeSchmidt2016Dataset",
+    "ProteomeSrmSet1Schmidt2016Dataset",
+    "ProteomeSrmSet2Schmidt2016Dataset",
+    "ProteomeZelezniak2018Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RbTnseqBorchert2023Dataset",
+    "RbTnseqBorchert2024Dataset",
+    "RbTnseqPrice2018EcoliDataset",
+    "RbTnseqTeteneva2024Dataset",
+    "RbTnseqWetmore2015Dataset",
+    "RnaseqCaglar2017Dataset",
+    "RnaseqGuzman2018Dataset",
+    "RnaseqLamoureux2023Dataset",
+    "RnaseqPublicK12Lamoureux2023Dataset",
+    "ScmdOhnuki2018Dataset",
+    "ScmdOhnuki2022Dataset",
+    "ScmdOhya2005Dataset",
+    "SmMicroarraySameith2015Dataset",
+    "SmfBaryshnikova2010Dataset",
+    "SmfCostanzo2016Dataset",
+    "SmfKuzmin2018Dataset",
+    "SmfKuzmin2020Dataset",
+    "SmfODuibhir2014Dataset",
+    "SynthLethalityYeastSynthLethDbDataset",
+    "SynthRescueYeastSynthLethDbDataset",
+    "TargetedMetabolomeRapp2026Dataset",
+    "TfDeletionPseudobulkJackson2020Dataset",
+    "TmfKuzmin2018Dataset",
+    "TmfKuzmin2020Dataset",
+    "TmiKuzmin2018Dataset",
+    "TmiKuzmin2020Dataset",
+    "TranscriptionFactorKnockoutChoe2019Dataset",
+    "ValerolactamTiterThompson2019Dataset"
+  ],
+  "other_changes": [
+    "binding GENE_ID_NAMESPACE_PATTERNS changed; gains ECDH10B_, ecoli_k12_dh10b_locus_tag",
+    "binding BACTERIAL_ASSEMBLY_SETS changed; gains DH10B, ecoli_K12_DH10B_ASM1942v1",
+    "binding ASSEMBLY_SET_ACCESSIONS changed; gains GCA_000019425.1, GCF_000019425.1, ecoli_K12_DH10B_ASM1942v1",
+    "validators of RbsVariantPathwayPerturbation changed: ['_tir_positive', '_method_nonempty'] -> ['_tir_positive', '_method_nonempty', '_rbs_sequence_dna']"
+  ],
+  "symbols": [
+    {
+      "symbol": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag",
+      "kind": "enum_member",
+      "definition_sha256": "a9f5c793a02dfd5fd4797d49ac6ac20ba6a2f5dfab5b9d202391f7c662ce8560",
+      "present": true,
+      "family": [
+        "BacterialGeneNamespace"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "BacterialGeneNamespace",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": true,
+          "score": {
+            "total": 1.0,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 1.0,
+            "doc": 1.0
+          },
+          "rows": [
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|BacterialGeneNamespace|member|ecoli_k12_mg1655_bnumber",
+              "category": "member",
+              "name": "ecoli_k12_mg1655_bnumber",
+              "new": "",
+              "neighbor": "'ecoli_k12_mg1655_bnumber'",
+              "note": ""
+            },
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|BacterialGeneNamespace|member|ecoli_k12_bw25113_locus_tag",
+              "category": "member",
+              "name": "ecoli_k12_bw25113_locus_tag",
+              "new": "",
+              "neighbor": "'ecoli_k12_bw25113_locus_tag'",
+              "note": ""
+            },
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|BacterialGeneNamespace|member|pputida_kt2440_locus_tag",
+              "category": "member",
+              "name": "pputida_kt2440_locus_tag",
+              "new": "",
+              "neighbor": "'pputida_kt2440_locus_tag'",
+              "note": ""
+            },
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|BacterialGeneNamespace|member|ecoli_b_rel606_locus_tag",
+              "category": "member",
+              "name": "ecoli_b_rel606_locus_tag",
+              "new": "",
+              "neighbor": "'ecoli_b_rel606_locus_tag'",
+              "note": ""
+            },
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|BacterialGeneNamespace|member|ecoli_k12_w3110_refseq_locus_tag",
+              "category": "member",
+              "name": "ecoli_k12_w3110_refseq_locus_tag",
+              "new": "",
+              "neighbor": "'ecoli_k12_w3110_refseq_locus_tag'",
+              "note": ""
+            },
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|BacterialGeneNamespace|only_new|ecoli_k12_dh10b_locus_tag",
+              "category": "only_new",
+              "name": "ecoli_k12_dh10b_locus_tag",
+              "new": "'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialGeneNamespace.ecoli_k12_bw25113_locus_tag",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.3464,
+            "fields": 0.2334,
+            "names": 0.4589,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|BacterialGeneNamespace.ecoli_k12_bw25113_locus_tag|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag",
+              "neighbor": "BacterialGeneNamespace.ecoli_k12_bw25113_locus_tag",
+              "note": ""
+            },
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|BacterialGeneNamespace.ecoli_k12_bw25113_locus_tag|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_k12_dh10b_locus_tag = 'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "ecoli_k12_bw25113_locus_tag = 'ecoli_k12_bw25113_locus_tag'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialGeneNamespace.ecoli_k12_w3110_refseq_locus_tag",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.3253,
+            "fields": 0.2087,
+            "names": 0.409,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|BacterialGeneNamespace.ecoli_k12_w3110_refseq_locus_tag|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag",
+              "neighbor": "BacterialGeneNamespace.ecoli_k12_w3110_refseq_locus_tag",
+              "note": ""
+            },
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|BacterialGeneNamespace.ecoli_k12_w3110_refseq_locus_tag|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_k12_dh10b_locus_tag = 'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "ecoli_k12_w3110_refseq_locus_tag = 'ecoli_k12_w3110_refseq_locus_tag'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneIdNamespace.ecoli_k12_bw25113_locus_tag",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1964,
+            "fields": 0.2334,
+            "names": 0.4589,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace.ecoli_k12_bw25113_locus_tag|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag",
+              "neighbor": "GeneIdNamespace.ecoli_k12_bw25113_locus_tag",
+              "note": ""
+            },
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace.ecoli_k12_bw25113_locus_tag|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_k12_dh10b_locus_tag = 'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "ecoli_k12_bw25113_locus_tag = 'ecoli_k12_bw25113_locus_tag'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneIdNamespace.ecoli_k12_w3110_refseq_locus_tag",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1753,
+            "fields": 0.2087,
+            "names": 0.409,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace.ecoli_k12_w3110_refseq_locus_tag|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag",
+              "neighbor": "GeneIdNamespace.ecoli_k12_w3110_refseq_locus_tag",
+              "note": ""
+            },
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace.ecoli_k12_w3110_refseq_locus_tag|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_k12_dh10b_locus_tag = 'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "ecoli_k12_w3110_refseq_locus_tag = 'ecoli_k12_w3110_refseq_locus_tag'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneIdNamespace.ecoli_b_rel606_locus_tag",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1588,
+            "fields": 0.1884,
+            "names": 0.3716,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace.ecoli_b_rel606_locus_tag|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag",
+              "neighbor": "GeneIdNamespace.ecoli_b_rel606_locus_tag",
+              "note": ""
+            },
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace.ecoli_b_rel606_locus_tag|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_k12_dh10b_locus_tag = 'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "ecoli_b_rel606_locus_tag = 'ecoli_b_rel606_locus_tag'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneIdNamespace.ecoli_k12_mg1655_bnumber",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1056,
+            "fields": 0.125,
+            "names": 0.2476,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace.ecoli_k12_mg1655_bnumber|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag",
+              "neighbor": "GeneIdNamespace.ecoli_k12_mg1655_bnumber",
+              "note": ""
+            },
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace.ecoli_k12_mg1655_bnumber|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_k12_dh10b_locus_tag = 'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "ecoli_k12_mg1655_bnumber = 'ecoli_k12_mg1655_bnumber'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "DerivedIdentifierRoute.locus_tag_synonym",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0857,
+            "fields": 0.102,
+            "names": 0.2,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|DerivedIdentifierRoute.locus_tag_synonym|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag",
+              "neighbor": "DerivedIdentifierRoute.locus_tag_synonym",
+              "note": ""
+            },
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|DerivedIdentifierRoute.locus_tag_synonym|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_k12_dh10b_locus_tag = 'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "locus_tag_synonym = 'locus_tag_synonym'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "AssemblySet.ecoli_K12_MG1655_ASM584v2",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0847,
+            "fields": 0.1001,
+            "names": 0.1986,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|AssemblySet.ecoli_K12_MG1655_ASM584v2|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag",
+              "neighbor": "AssemblySet.ecoli_K12_MG1655_ASM584v2",
+              "note": ""
+            },
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|AssemblySet.ecoli_K12_MG1655_ASM584v2|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_k12_dh10b_locus_tag = 'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "ecoli_K12_MG1655_ASM584v2 = 'ecoli_K12_MG1655_ASM584v2'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialAssemblySet.ecoli_K12_MG1655_ASM584v2",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0847,
+            "fields": 0.1001,
+            "names": 0.1986,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|BacterialAssemblySet.ecoli_K12_MG1655_ASM584v2|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag",
+              "neighbor": "BacterialAssemblySet.ecoli_K12_MG1655_ASM584v2",
+              "note": ""
+            },
+            {
+              "id": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|BacterialAssemblySet.ecoli_K12_MG1655_ASM584v2|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_k12_dh10b_locus_tag = 'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "ecoli_K12_MG1655_ASM584v2 = 'ecoli_K12_MG1655_ASM584v2'",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Names the ECDH10B_ locus-tag space of the deposited DH10B assembly, a different host genome from the existing MG1655/BW25113/W3110/REL606/KT2440 namespaces; the vocabulary deliberately has one typed member per deposited assembly set and no catch-all (principle 5), so a new host needs its own member.",
+        "difference_rows": [
+          "BacterialGeneNamespace.ecoli_k12_dh10b_locus_tag|BacterialGeneNamespace|only_new|ecoli_k12_dh10b_locus_tag"
+        ],
+        "also_read": []
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag",
+      "kind": "enum_member",
+      "definition_sha256": "a9f5c793a02dfd5fd4797d49ac6ac20ba6a2f5dfab5b9d202391f7c662ce8560",
+      "present": true,
+      "family": [
+        "GeneIdNamespace"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "GeneIdNamespace",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": true,
+          "score": {
+            "total": 1.0,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 1.0,
+            "doc": 1.0
+          },
+          "rows": [
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace|member|scerevisiae_s288c_sgd_systematic",
+              "category": "member",
+              "name": "scerevisiae_s288c_sgd_systematic",
+              "new": "",
+              "neighbor": "'scerevisiae_s288c_sgd_systematic'",
+              "note": ""
+            },
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace|member|scerevisiae_cenpk113_7d_locus_tag",
+              "category": "member",
+              "name": "scerevisiae_cenpk113_7d_locus_tag",
+              "new": "",
+              "neighbor": "'scerevisiae_cenpk113_7d_locus_tag'",
+              "note": ""
+            },
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace|member|scerevisiae_peter2018_pangenome_orf",
+              "category": "member",
+              "name": "scerevisiae_peter2018_pangenome_orf",
+              "new": "",
+              "neighbor": "'scerevisiae_peter2018_pangenome_orf'",
+              "note": ""
+            },
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace|member|ecoli_k12_mg1655_bnumber",
+              "category": "member",
+              "name": "ecoli_k12_mg1655_bnumber",
+              "new": "",
+              "neighbor": "'ecoli_k12_mg1655_bnumber'",
+              "note": ""
+            },
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace|member|ecoli_k12_bw25113_locus_tag",
+              "category": "member",
+              "name": "ecoli_k12_bw25113_locus_tag",
+              "new": "",
+              "neighbor": "'ecoli_k12_bw25113_locus_tag'",
+              "note": ""
+            },
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace|member|pputida_kt2440_locus_tag",
+              "category": "member",
+              "name": "pputida_kt2440_locus_tag",
+              "new": "",
+              "neighbor": "'pputida_kt2440_locus_tag'",
+              "note": ""
+            },
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace|member|ecoli_b_rel606_locus_tag",
+              "category": "member",
+              "name": "ecoli_b_rel606_locus_tag",
+              "new": "",
+              "neighbor": "'ecoli_b_rel606_locus_tag'",
+              "note": ""
+            },
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace|member|ecoli_k12_w3110_refseq_locus_tag",
+              "category": "member",
+              "name": "ecoli_k12_w3110_refseq_locus_tag",
+              "new": "",
+              "neighbor": "'ecoli_k12_w3110_refseq_locus_tag'",
+              "note": ""
+            },
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace|only_new|ecoli_k12_dh10b_locus_tag",
+              "category": "only_new",
+              "name": "ecoli_k12_dh10b_locus_tag",
+              "new": "'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneIdNamespace.ecoli_k12_bw25113_locus_tag",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.3464,
+            "fields": 0.2334,
+            "names": 0.4589,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace.ecoli_k12_bw25113_locus_tag|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag",
+              "neighbor": "GeneIdNamespace.ecoli_k12_bw25113_locus_tag",
+              "note": ""
+            },
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace.ecoli_k12_bw25113_locus_tag|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_k12_dh10b_locus_tag = 'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "ecoli_k12_bw25113_locus_tag = 'ecoli_k12_bw25113_locus_tag'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneIdNamespace.ecoli_k12_w3110_refseq_locus_tag",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.3253,
+            "fields": 0.2087,
+            "names": 0.409,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace.ecoli_k12_w3110_refseq_locus_tag|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag",
+              "neighbor": "GeneIdNamespace.ecoli_k12_w3110_refseq_locus_tag",
+              "note": ""
+            },
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace.ecoli_k12_w3110_refseq_locus_tag|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_k12_dh10b_locus_tag = 'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "ecoli_k12_w3110_refseq_locus_tag = 'ecoli_k12_w3110_refseq_locus_tag'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialGeneNamespace.ecoli_k12_bw25113_locus_tag",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1964,
+            "fields": 0.2334,
+            "names": 0.4589,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|BacterialGeneNamespace.ecoli_k12_bw25113_locus_tag|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag",
+              "neighbor": "BacterialGeneNamespace.ecoli_k12_bw25113_locus_tag",
+              "note": ""
+            },
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|BacterialGeneNamespace.ecoli_k12_bw25113_locus_tag|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_k12_dh10b_locus_tag = 'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "ecoli_k12_bw25113_locus_tag = 'ecoli_k12_bw25113_locus_tag'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialGeneNamespace.ecoli_k12_w3110_refseq_locus_tag",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1753,
+            "fields": 0.2087,
+            "names": 0.409,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|BacterialGeneNamespace.ecoli_k12_w3110_refseq_locus_tag|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag",
+              "neighbor": "BacterialGeneNamespace.ecoli_k12_w3110_refseq_locus_tag",
+              "note": ""
+            },
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|BacterialGeneNamespace.ecoli_k12_w3110_refseq_locus_tag|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_k12_dh10b_locus_tag = 'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "ecoli_k12_w3110_refseq_locus_tag = 'ecoli_k12_w3110_refseq_locus_tag'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialGeneNamespace.ecoli_b_rel606_locus_tag",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1588,
+            "fields": 0.1884,
+            "names": 0.3716,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|BacterialGeneNamespace.ecoli_b_rel606_locus_tag|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag",
+              "neighbor": "BacterialGeneNamespace.ecoli_b_rel606_locus_tag",
+              "note": ""
+            },
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|BacterialGeneNamespace.ecoli_b_rel606_locus_tag|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_k12_dh10b_locus_tag = 'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "ecoli_b_rel606_locus_tag = 'ecoli_b_rel606_locus_tag'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialGeneNamespace.ecoli_k12_mg1655_bnumber",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1056,
+            "fields": 0.125,
+            "names": 0.2476,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|BacterialGeneNamespace.ecoli_k12_mg1655_bnumber|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag",
+              "neighbor": "BacterialGeneNamespace.ecoli_k12_mg1655_bnumber",
+              "note": ""
+            },
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|BacterialGeneNamespace.ecoli_k12_mg1655_bnumber|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_k12_dh10b_locus_tag = 'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "ecoli_k12_mg1655_bnumber = 'ecoli_k12_mg1655_bnumber'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "DerivedIdentifierRoute.locus_tag_synonym",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0857,
+            "fields": 0.102,
+            "names": 0.2,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|DerivedIdentifierRoute.locus_tag_synonym|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag",
+              "neighbor": "DerivedIdentifierRoute.locus_tag_synonym",
+              "note": ""
+            },
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|DerivedIdentifierRoute.locus_tag_synonym|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_k12_dh10b_locus_tag = 'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "locus_tag_synonym = 'locus_tag_synonym'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "AssemblySet.ecoli_K12_MG1655_ASM584v2",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0847,
+            "fields": 0.1001,
+            "names": 0.1986,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|AssemblySet.ecoli_K12_MG1655_ASM584v2|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag",
+              "neighbor": "AssemblySet.ecoli_K12_MG1655_ASM584v2",
+              "note": ""
+            },
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|AssemblySet.ecoli_K12_MG1655_ASM584v2|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_k12_dh10b_locus_tag = 'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "ecoli_K12_MG1655_ASM584v2 = 'ecoli_K12_MG1655_ASM584v2'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialAssemblySet.ecoli_K12_MG1655_ASM584v2",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0847,
+            "fields": 0.1001,
+            "names": 0.1986,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|BacterialAssemblySet.ecoli_K12_MG1655_ASM584v2|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag",
+              "neighbor": "BacterialAssemblySet.ecoli_K12_MG1655_ASM584v2",
+              "note": ""
+            },
+            {
+              "id": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|BacterialAssemblySet.ecoli_K12_MG1655_ASM584v2|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_k12_dh10b_locus_tag = 'ecoli_k12_dh10b_locus_tag'",
+              "neighbor": "ecoli_K12_MG1655_ASM584v2 = 'ecoli_K12_MG1655_ASM584v2'",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "GeneIdNamespace.ecoli_k12_dh10b_locus_tag",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "The host-genome vocabulary every gene perturbation carries (P1); DH10B is a distinct host whose locus-tag space is not any existing member, following the #910 W3110 pattern of one member per host.",
+        "difference_rows": [
+          "GeneIdNamespace.ecoli_k12_dh10b_locus_tag|GeneIdNamespace|only_new|ecoli_k12_dh10b_locus_tag"
+        ],
+        "also_read": []
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "BacterialReferenceStrain.DH10B",
+      "kind": "enum_member",
+      "definition_sha256": "6b6817659d4ff9c7f4181f47782f5bff1af468c27ed33a3f3be211e90af73eca",
+      "present": true,
+      "family": [
+        "BacterialReferenceStrain"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "BacterialReferenceStrain",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": true,
+          "score": {
+            "total": 1.0,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 1.0,
+            "doc": 1.0
+          },
+          "rows": [
+            {
+              "id": "BacterialReferenceStrain.DH10B|BacterialReferenceStrain|member|MG1655",
+              "category": "member",
+              "name": "MG1655",
+              "new": "",
+              "neighbor": "'MG1655'",
+              "note": ""
+            },
+            {
+              "id": "BacterialReferenceStrain.DH10B|BacterialReferenceStrain|member|BW25113",
+              "category": "member",
+              "name": "BW25113",
+              "new": "",
+              "neighbor": "'BW25113'",
+              "note": ""
+            },
+            {
+              "id": "BacterialReferenceStrain.DH10B|BacterialReferenceStrain|member|KT2440",
+              "category": "member",
+              "name": "KT2440",
+              "new": "",
+              "neighbor": "'KT2440'",
+              "note": ""
+            },
+            {
+              "id": "BacterialReferenceStrain.DH10B|BacterialReferenceStrain|member|REL606",
+              "category": "member",
+              "name": "REL606",
+              "new": "",
+              "neighbor": "'REL606'",
+              "note": ""
+            },
+            {
+              "id": "BacterialReferenceStrain.DH10B|BacterialReferenceStrain|member|W3110",
+              "category": "member",
+              "name": "W3110",
+              "new": "",
+              "neighbor": "'W3110'",
+              "note": ""
+            },
+            {
+              "id": "BacterialReferenceStrain.DH10B|BacterialReferenceStrain|only_new|DH10B",
+              "category": "only_new",
+              "name": "DH10B",
+              "new": "'DH10B'",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialReferenceStrain.BW25113",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.15,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialReferenceStrain.DH10B|BacterialReferenceStrain.BW25113|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialReferenceStrain.DH10B",
+              "neighbor": "BacterialReferenceStrain.BW25113",
+              "note": ""
+            },
+            {
+              "id": "BacterialReferenceStrain.DH10B|BacterialReferenceStrain.BW25113|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "DH10B = 'DH10B'",
+              "neighbor": "BW25113 = 'BW25113'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialReferenceStrain.KT2440",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.15,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialReferenceStrain.DH10B|BacterialReferenceStrain.KT2440|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialReferenceStrain.DH10B",
+              "neighbor": "BacterialReferenceStrain.KT2440",
+              "note": ""
+            },
+            {
+              "id": "BacterialReferenceStrain.DH10B|BacterialReferenceStrain.KT2440|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "DH10B = 'DH10B'",
+              "neighbor": "KT2440 = 'KT2440'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FoldChangeScale.log10",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1135,
+            "fields": 0.1331,
+            "names": 0.2674,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialReferenceStrain.DH10B|FoldChangeScale.log10|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialReferenceStrain.DH10B",
+              "neighbor": "FoldChangeScale.log10",
+              "note": ""
+            },
+            {
+              "id": "BacterialReferenceStrain.DH10B|FoldChangeScale.log10|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "DH10B = 'DH10B'",
+              "neighbor": "log10 = 'log10'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialGeneNamespace.ecoli_b_rel606_locus_tag",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0522,
+            "fields": 0.0606,
+            "names": 0.1238,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialReferenceStrain.DH10B|BacterialGeneNamespace.ecoli_b_rel606_locus_tag|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialReferenceStrain.DH10B",
+              "neighbor": "BacterialGeneNamespace.ecoli_b_rel606_locus_tag",
+              "note": ""
+            },
+            {
+              "id": "BacterialReferenceStrain.DH10B|BacterialGeneNamespace.ecoli_b_rel606_locus_tag|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "DH10B = 'DH10B'",
+              "neighbor": "ecoli_b_rel606_locus_tag = 'ecoli_b_rel606_locus_tag'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneIdNamespace.ecoli_b_rel606_locus_tag",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0522,
+            "fields": 0.0606,
+            "names": 0.1238,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialReferenceStrain.DH10B|GeneIdNamespace.ecoli_b_rel606_locus_tag|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialReferenceStrain.DH10B",
+              "neighbor": "GeneIdNamespace.ecoli_b_rel606_locus_tag",
+              "note": ""
+            },
+            {
+              "id": "BacterialReferenceStrain.DH10B|GeneIdNamespace.ecoli_b_rel606_locus_tag|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "DH10B = 'DH10B'",
+              "neighbor": "ecoli_b_rel606_locus_tag = 'ecoli_b_rel606_locus_tag'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "AssemblySet.ecoli_B_REL606_ASM1798v1",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0407,
+            "fields": 0.0477,
+            "names": 0.096,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialReferenceStrain.DH10B|AssemblySet.ecoli_B_REL606_ASM1798v1|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialReferenceStrain.DH10B",
+              "neighbor": "AssemblySet.ecoli_B_REL606_ASM1798v1",
+              "note": ""
+            },
+            {
+              "id": "BacterialReferenceStrain.DH10B|AssemblySet.ecoli_B_REL606_ASM1798v1|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "DH10B = 'DH10B'",
+              "neighbor": "ecoli_B_REL606_ASM1798v1 = 'ecoli_B_REL606_ASM1798v1'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialAssemblySet.ecoli_B_REL606_ASM1798v1",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0407,
+            "fields": 0.0477,
+            "names": 0.096,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialReferenceStrain.DH10B|BacterialAssemblySet.ecoli_B_REL606_ASM1798v1|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialReferenceStrain.DH10B",
+              "neighbor": "BacterialAssemblySet.ecoli_B_REL606_ASM1798v1",
+              "note": ""
+            },
+            {
+              "id": "BacterialReferenceStrain.DH10B|BacterialAssemblySet.ecoli_B_REL606_ASM1798v1|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "DH10B = 'DH10B'",
+              "neighbor": "ecoli_B_REL606_ASM1798v1 = 'ecoli_B_REL606_ASM1798v1'",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "BacterialReferenceStrain.DH10B",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "A distinct sequenced K-12 cloning strain (DH10B, Jervis 2019 host) with its own deposited genome, not interchangeable with MG1655/BW25113/W3110; the vocabulary's own docstring states one member per deposited assembly set because the K-12 strains are not interchangeable.",
+        "difference_rows": [
+          "BacterialReferenceStrain.DH10B|BacterialReferenceStrain|only_new|DH10B"
+        ],
+        "also_read": []
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1",
+      "kind": "enum_member",
+      "definition_sha256": "2d9647c256fd4e1c103a118c63cb19a8903191eb8ccd0239b48d77e7e44cecdc",
+      "present": true,
+      "family": [
+        "BacterialAssemblySet"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "BacterialAssemblySet",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": true,
+          "score": {
+            "total": 1.0,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 1.0,
+            "doc": 1.0
+          },
+          "rows": [
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialAssemblySet|member|ecoli_K12_MG1655_ASM584v2",
+              "category": "member",
+              "name": "ecoli_K12_MG1655_ASM584v2",
+              "new": "",
+              "neighbor": "'ecoli_K12_MG1655_ASM584v2'",
+              "note": ""
+            },
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialAssemblySet|member|ecoli_K12_BW25113_ASM75055v1",
+              "category": "member",
+              "name": "ecoli_K12_BW25113_ASM75055v1",
+              "new": "",
+              "neighbor": "'ecoli_K12_BW25113_ASM75055v1'",
+              "note": ""
+            },
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialAssemblySet|member|pputida_KT2440_ASM756v2",
+              "category": "member",
+              "name": "pputida_KT2440_ASM756v2",
+              "new": "",
+              "neighbor": "'pputida_KT2440_ASM756v2'",
+              "note": ""
+            },
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialAssemblySet|member|ecoli_B_REL606_ASM1798v1",
+              "category": "member",
+              "name": "ecoli_B_REL606_ASM1798v1",
+              "new": "",
+              "neighbor": "'ecoli_B_REL606_ASM1798v1'",
+              "note": ""
+            },
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialAssemblySet|member|ecoli_K12_W3110_ASM1024v1",
+              "category": "member",
+              "name": "ecoli_K12_W3110_ASM1024v1",
+              "new": "",
+              "neighbor": "'ecoli_K12_W3110_ASM1024v1'",
+              "note": ""
+            },
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialAssemblySet|only_new|ecoli_K12_DH10B_ASM1942v1",
+              "category": "only_new",
+              "name": "ecoli_K12_DH10B_ASM1942v1",
+              "new": "'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialAssemblySet.ecoli_K12_W3110_ASM1024v1",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.3277,
+            "fields": 0.2093,
+            "names": 0.4179,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialAssemblySet.ecoli_K12_W3110_ASM1024v1|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1",
+              "neighbor": "BacterialAssemblySet.ecoli_K12_W3110_ASM1024v1",
+              "note": ""
+            },
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialAssemblySet.ecoli_K12_W3110_ASM1024v1|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_K12_DH10B_ASM1942v1 = 'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "ecoli_K12_W3110_ASM1024v1 = 'ecoli_K12_W3110_ASM1024v1'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialAssemblySet.ecoli_K12_BW25113_ASM75055v1",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.3271,
+            "fields": 0.2087,
+            "names": 0.4164,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialAssemblySet.ecoli_K12_BW25113_ASM75055v1|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1",
+              "neighbor": "BacterialAssemblySet.ecoli_K12_BW25113_ASM75055v1",
+              "note": ""
+            },
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialAssemblySet.ecoli_K12_BW25113_ASM75055v1|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_K12_DH10B_ASM1942v1 = 'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "ecoli_K12_BW25113_ASM75055v1 = 'ecoli_K12_BW25113_ASM75055v1'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "AssemblySet.ecoli_K12_W3110_ASM1024v1",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1777,
+            "fields": 0.2093,
+            "names": 0.4179,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet.ecoli_K12_W3110_ASM1024v1|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1",
+              "neighbor": "AssemblySet.ecoli_K12_W3110_ASM1024v1",
+              "note": ""
+            },
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet.ecoli_K12_W3110_ASM1024v1|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_K12_DH10B_ASM1942v1 = 'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "ecoli_K12_W3110_ASM1024v1 = 'ecoli_K12_W3110_ASM1024v1'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "AssemblySet.ecoli_K12_BW25113_ASM75055v1",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1771,
+            "fields": 0.2087,
+            "names": 0.4164,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet.ecoli_K12_BW25113_ASM75055v1|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1",
+              "neighbor": "AssemblySet.ecoli_K12_BW25113_ASM75055v1",
+              "note": ""
+            },
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet.ecoli_K12_BW25113_ASM75055v1|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_K12_DH10B_ASM1942v1 = 'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "ecoli_K12_BW25113_ASM75055v1 = 'ecoli_K12_BW25113_ASM75055v1'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "AssemblySet.ecoli_B_REL606_ASM1798v1",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1495,
+            "fields": 0.1754,
+            "names": 0.3523,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet.ecoli_B_REL606_ASM1798v1|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1",
+              "neighbor": "AssemblySet.ecoli_B_REL606_ASM1798v1",
+              "note": ""
+            },
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet.ecoli_B_REL606_ASM1798v1|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_K12_DH10B_ASM1942v1 = 'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "ecoli_B_REL606_ASM1798v1 = 'ecoli_B_REL606_ASM1798v1'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "AssemblySet.ecoli_K12_MG1655_ASM584v2",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1385,
+            "fields": 0.1641,
+            "names": 0.3242,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet.ecoli_K12_MG1655_ASM584v2|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1",
+              "neighbor": "AssemblySet.ecoli_K12_MG1655_ASM584v2",
+              "note": ""
+            },
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet.ecoli_K12_MG1655_ASM584v2|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_K12_DH10B_ASM1942v1 = 'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "ecoli_K12_MG1655_ASM584v2 = 'ecoli_K12_MG1655_ASM584v2'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialGeneNamespace.ecoli_k12_mg1655_bnumber",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0874,
+            "fields": 0.1035,
+            "names": 0.2047,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialGeneNamespace.ecoli_k12_mg1655_bnumber|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1",
+              "neighbor": "BacterialGeneNamespace.ecoli_k12_mg1655_bnumber",
+              "note": ""
+            },
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialGeneNamespace.ecoli_k12_mg1655_bnumber|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_K12_DH10B_ASM1942v1 = 'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "ecoli_k12_mg1655_bnumber = 'ecoli_k12_mg1655_bnumber'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneIdNamespace.ecoli_k12_mg1655_bnumber",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0874,
+            "fields": 0.1035,
+            "names": 0.2047,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|GeneIdNamespace.ecoli_k12_mg1655_bnumber|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1",
+              "neighbor": "GeneIdNamespace.ecoli_k12_mg1655_bnumber",
+              "note": ""
+            },
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|GeneIdNamespace.ecoli_k12_mg1655_bnumber|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_K12_DH10B_ASM1942v1 = 'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "ecoli_k12_mg1655_bnumber = 'ecoli_k12_mg1655_bnumber'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialGeneNamespace.ecoli_k12_bw25113_locus_tag",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0835,
+            "fields": 0.0984,
+            "names": 0.1962,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialGeneNamespace.ecoli_k12_bw25113_locus_tag|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1",
+              "neighbor": "BacterialGeneNamespace.ecoli_k12_bw25113_locus_tag",
+              "note": ""
+            },
+            {
+              "id": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialGeneNamespace.ecoli_k12_bw25113_locus_tag|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_K12_DH10B_ASM1942v1 = 'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "ecoli_k12_bw25113_locus_tag = 'ecoli_k12_bw25113_locus_tag'",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "A distinct deposited assembly set (GCA_000019425.1/ASM1942v1) for the DH10B host, one per BacterialReferenceStrain; not any existing set.",
+        "difference_rows": [
+          "BacterialAssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialAssemblySet|only_new|ecoli_K12_DH10B_ASM1942v1"
+        ],
+        "also_read": []
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "AssemblySet.ecoli_K12_DH10B_ASM1942v1",
+      "kind": "enum_member",
+      "definition_sha256": "2d9647c256fd4e1c103a118c63cb19a8903191eb8ccd0239b48d77e7e44cecdc",
+      "present": true,
+      "family": [
+        "AssemblySet"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "AssemblySet",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": true,
+          "score": {
+            "total": 1.0,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 1.0,
+            "doc": 1.0
+          },
+          "rows": [
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet|member|ecoli_K12_MG1655_ASM584v2",
+              "category": "member",
+              "name": "ecoli_K12_MG1655_ASM584v2",
+              "new": "",
+              "neighbor": "'ecoli_K12_MG1655_ASM584v2'",
+              "note": ""
+            },
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet|member|ecoli_K12_BW25113_ASM75055v1",
+              "category": "member",
+              "name": "ecoli_K12_BW25113_ASM75055v1",
+              "new": "",
+              "neighbor": "'ecoli_K12_BW25113_ASM75055v1'",
+              "note": ""
+            },
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet|member|pputida_KT2440_ASM756v2",
+              "category": "member",
+              "name": "pputida_KT2440_ASM756v2",
+              "new": "",
+              "neighbor": "'pputida_KT2440_ASM756v2'",
+              "note": ""
+            },
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet|member|ecoli_B_REL606_ASM1798v1",
+              "category": "member",
+              "name": "ecoli_B_REL606_ASM1798v1",
+              "new": "",
+              "neighbor": "'ecoli_B_REL606_ASM1798v1'",
+              "note": ""
+            },
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet|member|ecoli_K12_W3110_ASM1024v1",
+              "category": "member",
+              "name": "ecoli_K12_W3110_ASM1024v1",
+              "new": "",
+              "neighbor": "'ecoli_K12_W3110_ASM1024v1'",
+              "note": ""
+            },
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet|only_new|ecoli_K12_DH10B_ASM1942v1",
+              "category": "only_new",
+              "name": "ecoli_K12_DH10B_ASM1942v1",
+              "new": "'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet|member|sgd_S288C_R64-4-1_20230830",
+              "category": "member",
+              "name": "sgd_S288C_R64-4-1_20230830",
+              "new": "",
+              "neighbor": "'sgd_S288C_R64-4-1_20230830'",
+              "note": ""
+            },
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet|member|scerevisiae_CENPK113-7D_ASM257140v2",
+              "category": "member",
+              "name": "scerevisiae_CENPK113-7D_ASM257140v2",
+              "new": "",
+              "neighbor": "'scerevisiae_CENPK113-7D_ASM257140v2'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "AssemblySet.ecoli_K12_W3110_ASM1024v1",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.3277,
+            "fields": 0.2093,
+            "names": 0.4179,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet.ecoli_K12_W3110_ASM1024v1|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "AssemblySet.ecoli_K12_DH10B_ASM1942v1",
+              "neighbor": "AssemblySet.ecoli_K12_W3110_ASM1024v1",
+              "note": ""
+            },
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet.ecoli_K12_W3110_ASM1024v1|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_K12_DH10B_ASM1942v1 = 'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "ecoli_K12_W3110_ASM1024v1 = 'ecoli_K12_W3110_ASM1024v1'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "AssemblySet.ecoli_K12_BW25113_ASM75055v1",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.3271,
+            "fields": 0.2087,
+            "names": 0.4164,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet.ecoli_K12_BW25113_ASM75055v1|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "AssemblySet.ecoli_K12_DH10B_ASM1942v1",
+              "neighbor": "AssemblySet.ecoli_K12_BW25113_ASM75055v1",
+              "note": ""
+            },
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet.ecoli_K12_BW25113_ASM75055v1|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_K12_DH10B_ASM1942v1 = 'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "ecoli_K12_BW25113_ASM75055v1 = 'ecoli_K12_BW25113_ASM75055v1'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialAssemblySet.ecoli_K12_W3110_ASM1024v1",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1777,
+            "fields": 0.2093,
+            "names": 0.4179,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialAssemblySet.ecoli_K12_W3110_ASM1024v1|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "AssemblySet.ecoli_K12_DH10B_ASM1942v1",
+              "neighbor": "BacterialAssemblySet.ecoli_K12_W3110_ASM1024v1",
+              "note": ""
+            },
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialAssemblySet.ecoli_K12_W3110_ASM1024v1|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_K12_DH10B_ASM1942v1 = 'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "ecoli_K12_W3110_ASM1024v1 = 'ecoli_K12_W3110_ASM1024v1'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialAssemblySet.ecoli_K12_BW25113_ASM75055v1",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1771,
+            "fields": 0.2087,
+            "names": 0.4164,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialAssemblySet.ecoli_K12_BW25113_ASM75055v1|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "AssemblySet.ecoli_K12_DH10B_ASM1942v1",
+              "neighbor": "BacterialAssemblySet.ecoli_K12_BW25113_ASM75055v1",
+              "note": ""
+            },
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialAssemblySet.ecoli_K12_BW25113_ASM75055v1|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_K12_DH10B_ASM1942v1 = 'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "ecoli_K12_BW25113_ASM75055v1 = 'ecoli_K12_BW25113_ASM75055v1'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialAssemblySet.ecoli_B_REL606_ASM1798v1",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1495,
+            "fields": 0.1754,
+            "names": 0.3523,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialAssemblySet.ecoli_B_REL606_ASM1798v1|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "AssemblySet.ecoli_K12_DH10B_ASM1942v1",
+              "neighbor": "BacterialAssemblySet.ecoli_B_REL606_ASM1798v1",
+              "note": ""
+            },
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialAssemblySet.ecoli_B_REL606_ASM1798v1|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_K12_DH10B_ASM1942v1 = 'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "ecoli_B_REL606_ASM1798v1 = 'ecoli_B_REL606_ASM1798v1'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialAssemblySet.ecoli_K12_MG1655_ASM584v2",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1385,
+            "fields": 0.1641,
+            "names": 0.3242,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialAssemblySet.ecoli_K12_MG1655_ASM584v2|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "AssemblySet.ecoli_K12_DH10B_ASM1942v1",
+              "neighbor": "BacterialAssemblySet.ecoli_K12_MG1655_ASM584v2",
+              "note": ""
+            },
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialAssemblySet.ecoli_K12_MG1655_ASM584v2|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_K12_DH10B_ASM1942v1 = 'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "ecoli_K12_MG1655_ASM584v2 = 'ecoli_K12_MG1655_ASM584v2'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialGeneNamespace.ecoli_k12_mg1655_bnumber",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0874,
+            "fields": 0.1035,
+            "names": 0.2047,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialGeneNamespace.ecoli_k12_mg1655_bnumber|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "AssemblySet.ecoli_K12_DH10B_ASM1942v1",
+              "neighbor": "BacterialGeneNamespace.ecoli_k12_mg1655_bnumber",
+              "note": ""
+            },
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialGeneNamespace.ecoli_k12_mg1655_bnumber|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_K12_DH10B_ASM1942v1 = 'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "ecoli_k12_mg1655_bnumber = 'ecoli_k12_mg1655_bnumber'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneIdNamespace.ecoli_k12_mg1655_bnumber",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0874,
+            "fields": 0.1035,
+            "names": 0.2047,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|GeneIdNamespace.ecoli_k12_mg1655_bnumber|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "AssemblySet.ecoli_K12_DH10B_ASM1942v1",
+              "neighbor": "GeneIdNamespace.ecoli_k12_mg1655_bnumber",
+              "note": ""
+            },
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|GeneIdNamespace.ecoli_k12_mg1655_bnumber|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_K12_DH10B_ASM1942v1 = 'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "ecoli_k12_mg1655_bnumber = 'ecoli_k12_mg1655_bnumber'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialGeneNamespace.ecoli_k12_bw25113_locus_tag",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0835,
+            "fields": 0.0984,
+            "names": 0.1962,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialGeneNamespace.ecoli_k12_bw25113_locus_tag|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "AssemblySet.ecoli_K12_DH10B_ASM1942v1",
+              "neighbor": "BacterialGeneNamespace.ecoli_k12_bw25113_locus_tag",
+              "note": ""
+            },
+            {
+              "id": "AssemblySet.ecoli_K12_DH10B_ASM1942v1|BacterialGeneNamespace.ecoli_k12_bw25113_locus_tag|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ecoli_K12_DH10B_ASM1942v1 = 'ecoli_K12_DH10B_ASM1942v1'",
+              "neighbor": "ecoli_k12_bw25113_locus_tag = 'ecoli_k12_bw25113_locus_tag'",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "AssemblySet.ecoli_K12_DH10B_ASM1942v1",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "The union assembly-set vocabulary must carry the new DH10B set so a record pinning it type-checks against the closed set; follows the bacterial set added above.",
+        "difference_rows": [
+          "AssemblySet.ecoli_K12_DH10B_ASM1942v1|AssemblySet|only_new|ecoli_K12_DH10B_ASM1942v1"
+        ],
+        "also_read": []
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "ReferenceStrain.DH10B",
+      "kind": "enum_member",
+      "definition_sha256": "6b6817659d4ff9c7f4181f47782f5bff1af468c27ed33a3f3be211e90af73eca",
+      "present": true,
+      "family": [
+        "ReferenceStrain"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "ReferenceStrain",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": true,
+          "score": {
+            "total": 1.0,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 1.0,
+            "doc": 1.0
+          },
+          "rows": [
+            {
+              "id": "ReferenceStrain.DH10B|ReferenceStrain|member|S288C",
+              "category": "member",
+              "name": "S288C",
+              "new": "",
+              "neighbor": "'S288C'",
+              "note": ""
+            },
+            {
+              "id": "ReferenceStrain.DH10B|ReferenceStrain|member|CENPK113-7D",
+              "category": "member",
+              "name": "CENPK113-7D",
+              "new": "",
+              "neighbor": "'CENPK113-7D'",
+              "note": ""
+            },
+            {
+              "id": "ReferenceStrain.DH10B|ReferenceStrain|member|MG1655",
+              "category": "member",
+              "name": "MG1655",
+              "new": "",
+              "neighbor": "'MG1655'",
+              "note": ""
+            },
+            {
+              "id": "ReferenceStrain.DH10B|ReferenceStrain|member|BW25113",
+              "category": "member",
+              "name": "BW25113",
+              "new": "",
+              "neighbor": "'BW25113'",
+              "note": ""
+            },
+            {
+              "id": "ReferenceStrain.DH10B|ReferenceStrain|member|KT2440",
+              "category": "member",
+              "name": "KT2440",
+              "new": "",
+              "neighbor": "'KT2440'",
+              "note": ""
+            },
+            {
+              "id": "ReferenceStrain.DH10B|ReferenceStrain|member|REL606",
+              "category": "member",
+              "name": "REL606",
+              "new": "",
+              "neighbor": "'REL606'",
+              "note": ""
+            },
+            {
+              "id": "ReferenceStrain.DH10B|ReferenceStrain|member|W3110",
+              "category": "member",
+              "name": "W3110",
+              "new": "",
+              "neighbor": "'W3110'",
+              "note": ""
+            },
+            {
+              "id": "ReferenceStrain.DH10B|ReferenceStrain|only_new|DH10B",
+              "category": "only_new",
+              "name": "DH10B",
+              "new": "'DH10B'",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ReferenceStrain.BW25113",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.15,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "ReferenceStrain.DH10B|ReferenceStrain.BW25113|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReferenceStrain.DH10B",
+              "neighbor": "ReferenceStrain.BW25113",
+              "note": ""
+            },
+            {
+              "id": "ReferenceStrain.DH10B|ReferenceStrain.BW25113|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "DH10B = 'DH10B'",
+              "neighbor": "BW25113 = 'BW25113'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ReferenceStrain.CENPK113-7D",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.15,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "ReferenceStrain.DH10B|ReferenceStrain.CENPK113-7D|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReferenceStrain.DH10B",
+              "neighbor": "ReferenceStrain.CENPK113-7D",
+              "note": ""
+            },
+            {
+              "id": "ReferenceStrain.DH10B|ReferenceStrain.CENPK113-7D|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "DH10B = 'DH10B'",
+              "neighbor": "CENPK113-7D = 'CENPK113-7D'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FoldChangeScale.log10",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1135,
+            "fields": 0.1331,
+            "names": 0.2674,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "ReferenceStrain.DH10B|FoldChangeScale.log10|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReferenceStrain.DH10B",
+              "neighbor": "FoldChangeScale.log10",
+              "note": ""
+            },
+            {
+              "id": "ReferenceStrain.DH10B|FoldChangeScale.log10|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "DH10B = 'DH10B'",
+              "neighbor": "log10 = 'log10'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialGeneNamespace.ecoli_b_rel606_locus_tag",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0522,
+            "fields": 0.0606,
+            "names": 0.1238,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "ReferenceStrain.DH10B|BacterialGeneNamespace.ecoli_b_rel606_locus_tag|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReferenceStrain.DH10B",
+              "neighbor": "BacterialGeneNamespace.ecoli_b_rel606_locus_tag",
+              "note": ""
+            },
+            {
+              "id": "ReferenceStrain.DH10B|BacterialGeneNamespace.ecoli_b_rel606_locus_tag|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "DH10B = 'DH10B'",
+              "neighbor": "ecoli_b_rel606_locus_tag = 'ecoli_b_rel606_locus_tag'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneIdNamespace.ecoli_b_rel606_locus_tag",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0522,
+            "fields": 0.0606,
+            "names": 0.1238,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "ReferenceStrain.DH10B|GeneIdNamespace.ecoli_b_rel606_locus_tag|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReferenceStrain.DH10B",
+              "neighbor": "GeneIdNamespace.ecoli_b_rel606_locus_tag",
+              "note": ""
+            },
+            {
+              "id": "ReferenceStrain.DH10B|GeneIdNamespace.ecoli_b_rel606_locus_tag|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "DH10B = 'DH10B'",
+              "neighbor": "ecoli_b_rel606_locus_tag = 'ecoli_b_rel606_locus_tag'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "AssemblySet.ecoli_B_REL606_ASM1798v1",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0407,
+            "fields": 0.0477,
+            "names": 0.096,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "ReferenceStrain.DH10B|AssemblySet.ecoli_B_REL606_ASM1798v1|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReferenceStrain.DH10B",
+              "neighbor": "AssemblySet.ecoli_B_REL606_ASM1798v1",
+              "note": ""
+            },
+            {
+              "id": "ReferenceStrain.DH10B|AssemblySet.ecoli_B_REL606_ASM1798v1|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "DH10B = 'DH10B'",
+              "neighbor": "ecoli_B_REL606_ASM1798v1 = 'ecoli_B_REL606_ASM1798v1'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialAssemblySet.ecoli_B_REL606_ASM1798v1",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0407,
+            "fields": 0.0477,
+            "names": 0.096,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "ReferenceStrain.DH10B|BacterialAssemblySet.ecoli_B_REL606_ASM1798v1|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReferenceStrain.DH10B",
+              "neighbor": "BacterialAssemblySet.ecoli_B_REL606_ASM1798v1",
+              "note": ""
+            },
+            {
+              "id": "ReferenceStrain.DH10B|BacterialAssemblySet.ecoli_B_REL606_ASM1798v1|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "DH10B = 'DH10B'",
+              "neighbor": "ecoli_B_REL606_ASM1798v1 = 'ecoli_B_REL606_ASM1798v1'",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "ReferenceStrain.DH10B",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "The P5 StrainBackground reference vocabulary needs the DH10B member so a background on the new host can name the bytes it is an edit against; one member per deposited assembly set.",
+        "difference_rows": [
+          "ReferenceStrain.DH10B|ReferenceStrain|only_new|DH10B"
+        ],
+        "also_read": []
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "RbsVariantPathwayPerturbation.rbs_sequence",
+      "kind": "field",
+      "definition_sha256": "edf02688458513c33affbfc1223a077195ea0095c75ded9622af78c32d98ae32",
+      "present": true,
+      "family": [
+        "GenePerturbation"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "PromoterDrivenGeneIntegrationPerturbation.promoter_sequence",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.3645,
+            "fields": 0.5773,
+            "names": 0.2852,
+            "bases": 0.5,
+            "doc": 0.0645
+          },
+          "rows": [
+            {
+              "id": "RbsVariantPathwayPerturbation.rbs_sequence|PromoterDrivenGeneIntegrationPerturbation.promoter_sequence|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "RbsVariantPathwayPerturbation.rbs_sequence",
+              "neighbor": "PromoterDrivenGeneIntegrationPerturbation.promoter_sequence",
+              "note": ""
+            },
+            {
+              "id": "RbsVariantPathwayPerturbation.rbs_sequence|PromoterDrivenGeneIntegrationPerturbation.promoter_sequence|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "rbs_sequence: str | None = None -- the realized ribosome binding site sequence of this gene's designed 5' UTR as the source SEQUENCED it per clone, verbatim and uppercase (e.g. Jervis 2019 Table S2...",
+              "neighbor": "promoter_sequence: str | None = None -- sequence of the promoter part, when the release deposits it; None when the release names the part without its sequence",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "HeterologousPathwayPerturbation.strain_id",
+          "origin": "#1597",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.3315,
+            "fields": 0.5851,
+            "names": 0.0,
+            "bases": 0.8,
+            "doc": 0.0268
+          },
+          "rows": [
+            {
+              "id": "RbsVariantPathwayPerturbation.rbs_sequence|HeterologousPathwayPerturbation.strain_id@#1597|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "RbsVariantPathwayPerturbation.rbs_sequence",
+              "neighbor": "HeterologousPathwayPerturbation.strain_id",
+              "note": ""
+            },
+            {
+              "id": "RbsVariantPathwayPerturbation.rbs_sequence|HeterologousPathwayPerturbation.strain_id@#1597|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "rbs_sequence: str | None = None -- the realized ribosome binding site sequence of this gene's designed 5' UTR as the source SEQUENCED it per clone, verbatim and uppercase (e.g. Jervis 2019 Table S2...",
+              "neighbor": "strain_id: str | None = None -- the library strain label the source releases for the strain this cassette was read in, verbatim (Van Brempt 2022's picked-colony ids '135', '220'), so a combinatoria...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "HeterologousPathwayPerturbation.promoter_name",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.3306,
+            "fields": 0.5794,
+            "names": 0.0,
+            "bases": 0.8,
+            "doc": 0.0311
+          },
+          "rows": [
+            {
+              "id": "RbsVariantPathwayPerturbation.rbs_sequence|HeterologousPathwayPerturbation.promoter_name|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "RbsVariantPathwayPerturbation.rbs_sequence",
+              "neighbor": "HeterologousPathwayPerturbation.promoter_name",
+              "note": ""
+            },
+            {
+              "id": "RbsVariantPathwayPerturbation.rbs_sequence|HeterologousPathwayPerturbation.promoter_name|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "rbs_sequence: str | None = None -- the realized ribosome binding site sequence of this gene's designed 5' UTR as the source SEQUENCED it per clone, verbatim and uppercase (e.g. Jervis 2019 Table S2...",
+              "neighbor": "promoter_name: str | None = None -- the promoter driving this gene on the cassette, verbatim",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "NaturalGenePresencePerturbation.sequence_source",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.3278,
+            "fields": 0.5784,
+            "names": 0.2803,
+            "bases": 0.3333,
+            "doc": 0.0209
+          },
+          "rows": [
+            {
+              "id": "RbsVariantPathwayPerturbation.rbs_sequence|NaturalGenePresencePerturbation.sequence_source|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "RbsVariantPathwayPerturbation.rbs_sequence",
+              "neighbor": "NaturalGenePresencePerturbation.sequence_source",
+              "note": ""
+            },
+            {
+              "id": "RbsVariantPathwayPerturbation.rbs_sequence|NaturalGenePresencePerturbation.sequence_source|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "rbs_sequence: str | None = None -- the realized ribosome binding site sequence of this gene's designed 5' UTR as the source SEQUENCED it per clone, verbatim and uppercase (e.g. Jervis 2019 Table S2...",
+              "neighbor": "sequence_source: str | None = None -- off-graph store key / citation for the ORF sequence",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "NaturalGeneAbsencePerturbation.sequence_source",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.326,
+            "fields": 0.5784,
+            "names": 0.2803,
+            "bases": 0.3333,
+            "doc": 0.014
+          },
+          "rows": [
+            {
+              "id": "RbsVariantPathwayPerturbation.rbs_sequence|NaturalGeneAbsencePerturbation.sequence_source|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "RbsVariantPathwayPerturbation.rbs_sequence",
+              "neighbor": "NaturalGeneAbsencePerturbation.sequence_source",
+              "note": ""
+            },
+            {
+              "id": "RbsVariantPathwayPerturbation.rbs_sequence|NaturalGeneAbsencePerturbation.sequence_source|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "rbs_sequence: str | None = None -- the realized ribosome binding site sequence of this gene's designed 5' UTR as the source SEQUENCED it per clone, verbatim and uppercase (e.g. Jervis 2019 Table S2...",
+              "neighbor": "sequence_source: str | None = None -- off-graph store key / citation for the reference gene",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "HeterologousPathwayPerturbation.source_organism",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.3249,
+            "fields": 0.576,
+            "names": 0.0,
+            "bases": 0.8,
+            "doc": 0.0133
+          },
+          "rows": [
+            {
+              "id": "RbsVariantPathwayPerturbation.rbs_sequence|HeterologousPathwayPerturbation.source_organism|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "RbsVariantPathwayPerturbation.rbs_sequence",
+              "neighbor": "HeterologousPathwayPerturbation.source_organism",
+              "note": ""
+            },
+            {
+              "id": "RbsVariantPathwayPerturbation.rbs_sequence|HeterologousPathwayPerturbation.source_organism|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "rbs_sequence: str | None = None -- the realized ribosome binding site sequence of this gene's designed 5' UTR as the source SEQUENCED it per clone, verbatim and uppercase (e.g. Jervis 2019 Table S2...",
+              "neighbor": "source_organism: str | None -- organism the added gene is from, e.g. 'Staphylococcus aureus'; None ONLY with a ProvenanceGap(field='source_organism') when the source names no organism for this part",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BiologicPerturbation.sequence",
+          "origin": "main",
+          "kind": "field",
+          "same_family": false,
+          "score": {
+            "total": 0.3068,
+            "fields": 0.5741,
+            "names": 0.4017,
+            "bases": 0.0,
+            "doc": 0.0217
+          },
+          "rows": [
+            {
+              "id": "RbsVariantPathwayPerturbation.rbs_sequence|BiologicPerturbation.sequence|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "RbsVariantPathwayPerturbation.rbs_sequence",
+              "neighbor": "BiologicPerturbation.sequence",
+              "note": ""
+            },
+            {
+              "id": "RbsVariantPathwayPerturbation.rbs_sequence|BiologicPerturbation.sequence|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "rbs_sequence: str | None = None -- the realized ribosome binding site sequence of this gene's designed 5' UTR as the source SEQUENCED it per clone, verbatim and uppercase (e.g. Jervis 2019 Table S2...",
+              "neighbor": "sequence: str | None = None -- amino-acid sequence of the agent; None if unknown",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GenomeVariantCall.sequence_change",
+          "origin": "main",
+          "kind": "field",
+          "same_family": false,
+          "score": {
+            "total": 0.2766,
+            "fields": 0.576,
+            "names": 0.2873,
+            "bases": 0.0,
+            "doc": 0.0126
+          },
+          "rows": [
+            {
+              "id": "RbsVariantPathwayPerturbation.rbs_sequence|GenomeVariantCall.sequence_change|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "RbsVariantPathwayPerturbation.rbs_sequence",
+              "neighbor": "GenomeVariantCall.sequence_change",
+              "note": ""
+            },
+            {
+              "id": "RbsVariantPathwayPerturbation.rbs_sequence|GenomeVariantCall.sequence_change|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "rbs_sequence: str | None = None -- the realized ribosome binding site sequence of this gene's designed 5' UTR as the source SEQUENCED it per clone, verbatim and uppercase (e.g. Jervis 2019 Table S2...",
+              "neighbor": "sequence_change: str | None = None -- the released change cell, verbatim (e.g. 'G->A', 'A -> G', '+C', '2 bp->CG', the delta-bp form of a deletion); None when the release gives the two alleles in t...",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "RbsVariantPathwayPerturbation.rbs_sequence",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Records the realized per-clone sequenced 5' UTR/RBS bases (Jervis 2019 Table S2), a different physical measurement from the existing predicted_translation_initiation_rate_au scalar and not stored by any existing field: promoter_sequence is a promoter part on a different leaf, BiologicPerturbation.sequence is an amino-acid sequence, GenomeVariantCall.sequence_change is a variant delta; it is optional-by-construction (default None) so Farasat 2014's placement gap is unchanged.",
+        "difference_rows": [
+          "RbsVariantPathwayPerturbation.rbs_sequence|PromoterDrivenGeneIntegrationPerturbation.promoter_sequence|different|definition",
+          "RbsVariantPathwayPerturbation.rbs_sequence|BiologicPerturbation.sequence|different|definition",
+          "RbsVariantPathwayPerturbation.rbs_sequence|GenomeVariantCall.sequence_change|different|definition"
+        ],
+        "also_read": []
+      },
+      "decided_by": "review"
+    }
+  ]
+}

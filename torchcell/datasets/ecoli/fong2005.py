@@ -563,6 +563,7 @@ class _Fong2005Dataset(ExperimentDataset):
 class LactateTiterFong2005Dataset(_Fong2005Dataset):
     """Fong 2005 lactate titers (g/L): the Min and Max per strain, plus the wild type."""
 
+    organism = Organism.ecoli
     QUANTITY = "titer"
     EXPERIMENT_CLASS = ProductTiterExperiment
     REFERENCE_CLASS = ProductTiterExperimentReference
@@ -593,6 +594,7 @@ class LactateTiterFong2005Dataset(_Fong2005Dataset):
 class LactateSecretionRateFong2005Dataset(_Fong2005Dataset):
     """Fong 2005 lactate secretion rates (mmol/g-DW.h): the Min and Max per strain."""
 
+    organism = Organism.ecoli
     QUANTITY = "secretion"
     EXPERIMENT_CLASS = SpecificProductivityExperiment
     REFERENCE_CLASS = SpecificProductivityExperimentReference
@@ -623,6 +625,7 @@ class LactateSecretionRateFong2005Dataset(_Fong2005Dataset):
 class GrowthRateFong2005Dataset(_Fong2005Dataset):
     """Fong 2005 absolute growth rates (1/h): the Min and Max per strain."""
 
+    organism = Organism.ecoli
     QUANTITY = "growth_rate"
     EXPERIMENT_CLASS = EnvironmentResponseExperiment
     REFERENCE_CLASS = EnvironmentResponseExperimentReference

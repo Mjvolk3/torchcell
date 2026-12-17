@@ -266,14 +266,14 @@ class GeneSpec(BaseModel):
     source_quote: SourcedValue
 
 
-#: Table S1 enzyme-source quote (one, cited by every gene's source organism).
-def _si1_source_quote(value: str) -> SourcedValue:
+#: Table S1 (Enzymes used in this study) states each gene's source organism; the quote
+#: is that gene's OWN verbatim row, so each SourcedValue's quote contains its value.
+def _si1_source_quote(value: str, row: str) -> SourcedValue:
     return _si1_quote(
         value,
-        "| Ef-mvaE | Acetyl-CoA acetyltransferase/HMG-CoA reductase | Enterococcus "
-        "faecalis | Q9FD70 | 1 |",
-        note="Table S1 (Enzymes used in this study) states each gene's source organism; "
-        "the gpps and limS rows read 'Abies grandis' and 'Mentha spicata'",
+        row,
+        note="Table S1 (Enzymes used in this study), the row for this gene, states its "
+        "source organism verbatim",
     )
 
 
@@ -287,7 +287,10 @@ PGL_GENES: Final = (
         source_organism="Abies grandis",
         is_heterologous=True,
         promoter_name="Ptet",
-        source_quote=_si1_source_quote("Abies grandis"),
+        source_quote=_si1_source_quote(
+            "Abies grandis",
+            "| trAg-GPPS | Geranyl diphosphate synthase | Abies grandis | Q8LKJ2 | 5 |",
+        ),
     ),
     GeneSpec(
         token="trMs-limS",
@@ -296,7 +299,10 @@ PGL_GENES: Final = (
         source_organism="Mentha spicata",
         is_heterologous=True,
         promoter_name="Ptet",
-        source_quote=_si1_source_quote("Mentha spicata"),
+        source_quote=_si1_source_quote(
+            "Mentha spicata",
+            "| trMs-limS | 4S-limonene synthase | Mentha spicata | Q40322 | 6 |",
+        ),
     ),
 )
 PGL_FC_COL: Final = 5
@@ -312,7 +318,11 @@ PMVA_GENES: Final = (
         source_organism="Enterococcus faecalis",
         is_heterologous=True,
         promoter_name="Ptrc",
-        source_quote=_si1_source_quote("Enterococcus faecalis"),
+        source_quote=_si1_source_quote(
+            "Enterococcus faecalis",
+            "| Ef-mvaE | Acetyl-CoA acetyltransferase/HMG-CoA reductase | Enterococcus "
+            "faecalis | Q9FD70 | 1 |",
+        ),
     ),
     GeneSpec(
         token="Ef-mvaS",
@@ -321,7 +331,11 @@ PMVA_GENES: Final = (
         source_organism="Enterococcus faecalis",
         is_heterologous=True,
         promoter_name="Ptrc",
-        source_quote=_si1_source_quote("Enterococcus faecalis"),
+        source_quote=_si1_source_quote(
+            "Enterococcus faecalis",
+            "| Ef-mvaS | Hydroxymethylglutaryl-CoA synthase | Enterococcus faecalis | "
+            "Q9FD71* (A110G) | 2 |",
+        ),
     ),
     GeneSpec(
         token="Sp-mvaK1",
@@ -330,7 +344,11 @@ PMVA_GENES: Final = (
         source_organism="Streptococcus pneumoniae",
         is_heterologous=True,
         promoter_name="Ptrc",
-        source_quote=_si1_source_quote("Streptococcus pneumoniae"),
+        source_quote=_si1_source_quote(
+            "Streptococcus pneumoniae",
+            "| Sp-mvaK1 | Mevalonate kinase | Streptococcus pneumoniae | A0A0H2UNK6 "
+            "| 3 |",
+        ),
     ),
     GeneSpec(
         token="Ec-idi",
@@ -339,7 +357,12 @@ PMVA_GENES: Final = (
         source_organism="Escherichia coli",
         is_heterologous=False,
         promoter_name="Ptrc",
-        source_quote=_si1_source_quote("Escherichia coli"),
+        source_quote=_si1_quote(
+            "Escherichia coli",
+            "| Ec-idi | Isopentenyl-diphosphate Delta-isomerase | E. coli | Q46822 | 4 |",
+            note="Table S1's idi row; the table abbreviates the source organism 'E. "
+            "coli', stored as the full binomial 'Escherichia coli' the paper body uses",
+        ),
     ),
 )
 PMVA_FC_COL: Final = 9

@@ -56,6 +56,7 @@ from torchcell.sequence.genome.bacterial import (
     read_genbank,
     read_refseq_gff,
 )
+from torchcell.sequence.genome.ecoli.dh10b import DH10B_ASSEMBLY
 from torchcell.sequence.genome.ecoli.k12 import (
     BW25113_ASSEMBLY,
     MG1655_ASSEMBLY,
@@ -2368,6 +2369,7 @@ BACTERIAL_GENE_ASSEMBLIES: dict[str, BacterialAssembly] = {
     for assembly in (
         MG1655_ASSEMBLY,
         BW25113_ASSEMBLY,
+        DH10B_ASSEMBLY,
         KT2440_ASSEMBLY,
         REL606_ASSEMBLY,
         W3110_ASSEMBLY,

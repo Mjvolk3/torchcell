@@ -1,0 +1,29 @@
+%% notes-tex/wet-lab/betaxanthin-strain-build/tables/t1-cassette.tex
+%% SOURCE: pBTX001(ante113).gb feature table, sha256 bbaca60509e07922...,
+%%         $DATA_ROOT/torchcell-library/cacheraCRISPAHighthroughputMethod2023/si/plasmids/
+%% Coordinates are read directly off the deposited GenBank map, not retyped from
+%% the paper. Sizes are end minus start plus one.
+\begin{table}[H]
+\centering
+\caption{The cassette as it sits at \gene{XII-5}, in order, with coordinates in
+\gene{pBTX1} (\texttt{pBTX001(ante113).gb}, 15{,}098\,bp). The promoters work as
+two divergent pairs and \gene{tTDH3} is bidirectional, so each drives two genes.
+\gene{tADH1} through \gene{AgTEF1t} is 9{,}275\,bp, the 9.3\,kb the paper quotes.}
+\label{tab:cassette}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrr@{\hskip 18pt}llrr}
+\toprule
+Element & Role & bp & Coords & Element & Role & bp & Coords \\
+\midrule
+\gene{tADH1}          & terminator           & 162   & 261--422       & \gene{TPI1p}    & promoter, leftward  & 583 & 5{,}888--6{,}470 \\
+\gene{ARO7$^{G141S}$} & chorismate mutase    & 771   & 472--1{,}242   & \gene{CCW12p}   & promoter, rightward & 700 & 6{,}480--7{,}179 \\
+\gene{TEF1p}          & promoter, leftward   & 420   & 1{,}256--1{,}675 & \gene{MjDOD}  & DOPA 4,5-dioxygenase & 810 & 7{,}190--7{,}999 \\
+\gene{PGK1p}          & promoter, rightward  & 984   & 1{,}685--2{,}668 & \gene{tCYC1}  & terminator          & 171 & 8{,}013--8{,}183 \\
+\gene{ARO4$^{K229L}$} & DAHP synthase        & 1{,}113 & 2{,}684--3{,}796 & \gene{loxP} & excision site       & 34  & 8{,}266--8{,}299 \\
+\gene{tTDH3}          & bidirectional term.\ & 580   & 3{,}808--4{,}387 & \gene{AgTEF1p} & promoter           & 397 & 8{,}300--8{,}696 \\
+\gene{BvCYP76AD1}     & P450, Tyr to L-DOPA  & 1{,}500 & 4{,}388--5{,}887 & \gene{natMX} & NTC resistance     & 573 & 8{,}698--9{,}270 \\
+                      &                      &       &                & \gene{AgTEF1t}  & terminator          & 265 & 9{,}271--9{,}535 \\
+\bottomrule
+\end{tabular}
+\end{table}

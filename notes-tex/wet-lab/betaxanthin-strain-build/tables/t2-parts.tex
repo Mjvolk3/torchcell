@@ -1,0 +1,28 @@
+%% notes-tex/wet-lab/betaxanthin-strain-build/tables/t2-parts.tex
+%% SOURCE: Cachera et al. 2023 Supplementary Tables S1 and S2, from
+%%         si/gkad656_supplemental_files.zip, sha256 a8a52cccdd10764d...;
+%%         plasmid sizes measured on the deposited GenBank maps.
+%% Each description is written to fit ONE line at \scriptsize. A row that wraps
+%% costs a line, and four wrapped rows are the difference between one page and
+%% two. Keep them short if this table gains a row.
+\begin{table}[H]
+\centering
+\caption{Parts list. A producer needs the rows marked P; the CRI-SPA donor needs
+those marked D as well. Sizes measured on the deposited maps.}
+\label{tab:parts}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llp{0.58\linewidth}}
+\toprule
+ & Part & What it is \\
+\midrule
+P & \gene{BY4741}   & \org{MATa his3$\Delta$1 leu2$\Delta$0 met15$\Delta$0 ura3$\Delta$0}; host for the producer \\
+P & \gene{pBTX2}    & 12{,}096\,bp, no marker; \gene{XII-5} arms (454, 676\,bp) between \gene{NotI} at 1{,}527 and 10{,}797 \\
+D & \gene{W8164-2B} & \org{MAT$\alpha$} SPA strain, \gene{Kl\_URA3-GAL1p} at all 16 centromeres (Reid et al.\ 2011) \\
+D & \gene{pHO8}     & \gene{pTEF1-SpCas9-tCYC1}, \gene{KlLEU2}, integrative at \gene{X-3}; cut with \gene{NotI} \\
+D & \gene{pHO25}    & \gene{SNR52p-gRNA(dw XII-5)-SUP4t}, \gene{natMX}; with \gene{pCfB390} as \gene{Kl\_URA3} donor \\
+D & \gene{pBTX1}    & 15{,}098\,bp, integrative at \gene{XII-5}; cassette, \gene{natMX}, own gRNA; no \gene{NotI} site \\
+D & \gene{pHO29}    & \gene{SNR52p-gRNA(XII-5)-SUP4t}, \gene{hphNT1}, 2$\mu$; the CRI-SPA vector \\
+\bottomrule
+\end{tabular}
+\end{table}

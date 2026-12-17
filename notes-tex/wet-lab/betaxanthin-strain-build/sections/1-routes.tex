@@ -1,0 +1,66 @@
+%% notes-tex/wet-lab/betaxanthin-strain-build/sections/1-routes.tex
+%% Run-in headings, not \section: see the note in the main .tex. The one-page
+%% budget does not have room for numbered headings.
+
+\notesec{The four genes}
+\gene{BvCYP76AD1}, a heme-dependent, ER-anchored cytochrome P450 from
+\org{Beta vulgaris}, hydroxylates tyrosine to L-DOPA. \gene{MjDOD}, a
+DOPA 4,5-dioxygenase from \org{Mirabilis jalapa}, opens the ring to betalamic
+acid, which condenses spontaneously with free amino acids to give the yellow,
+fluorescent betaxanthins. The other two are yeast genes carried as
+feedback-resistant point mutants that push carbon into the shikimate pathway
+rather than make pigment: \gene{ARO4$^{K229L}$}, a DAHP synthase, and
+\gene{ARO7$^{G141S}$}, a chorismate mutase, neither tyrosine-inhibited. The
+fifth element, \gene{natMX}, is the marker, hence four genes in the abstract and
+a five-gene cassette in the results.
+
+\notesec{Building BY-Btx, the producer}
+Digest \gene{pBTX2} with \gene{NotI} to release a 9{,}270\,bp fragment carrying
+both \gene{XII-5} homology arms and the four genes. Transform \gene{BY4741} by
+the LiAc/ss-carrier-DNA/PEG method, pick yellow colonies on YPD, and verify both
+junctions by colony PCR, pairing a primer outside the arm with one inside the
+cassette. The arms target the EasyClone \gene{XII-5} site of Mikkelsen et al.\ 2012.
+
+\notesec{Settle this before ordering}
+The deposited \gene{pBTX2} map carries no \gene{natMX}, and the supplementary
+methods say \gene{pBTX2} is \gene{pBTX1} with the NTC marker excluded.
+Supplementary Table S1 nevertheless writes the
+\gene{AgTEF1p}-\gene{natMX}-\gene{AgTEF1t} marker into \gene{BY-Btx} and all 22
+knockout derivatives. Map and methods agree with each other, so \gene{BY-Btx} is
+most likely markerless and picked by color, with Table S1 copied from
+\gene{CD-Btx}; unconfirmed with the authors. For a selectable producer take the
+cassette from \gene{pBTX1} with a \gene{XII-5} gRNA, since \gene{pBTX1} has no
+\gene{NotI} site.
+
+\notesec{Building CD-Btx, the CRI-SPA donor}
+Three constructions on a SPA background, needed only to run a screen.
+(i) Integrate the \gene{NotI}-liberated \gene{cas9::LEU2} substrate from
+\gene{pHO8} at \gene{X-3} in \gene{W8164-2B}, giving \gene{UC1$\alpha$}.
+(ii) Co-transform \gene{pHO25} with a linear \gene{Kl\_URA3} substrate from
+\gene{pCfB390} to place \gene{Kl\_URA3} between \gene{XII-5} and the telomere,
+then cure the gRNA plasmid, giving \gene{UC+XII5$\alpha$}; that extra marker
+counter-selects crossover and break-induced-replication products at step 4.
+(iii) Transform \gene{pBTX1}, which supplies both cassette and \gene{XII-5} gRNA,
+selecting on nourseothricin; then introduce \gene{pHO29} on hygromycin. TAPE-test
+the \gene{XII-5} guide first: a usable one gives several-fold more transformants
+with a repair template than without, 915 against 145 for \gene{ADE2} here.
+
+\notesec{Media, selection, readout}
+Nourseothricin at 100\,mg/l selects \gene{natMX}, hygromycin at 200\,mg/l
+\gene{hphNT1}, G418 at 200\,mg/l \gene{kanMX}, each at half strength in liquid;
+5-FOA at 1\,g/l with 30\,mg/l uracil counter-selects \gene{Kl\_URA3}. Score
+yellow on solid YPD as the geometric mean of Value and Saturation in HSV, or
+read fluorescence in liquid SC at 465/20\,nm excitation and 525/20\,nm emission.
+\gene{BY-Btx} reads about 5-fold over \gene{BY4741} on color, 6-fold on
+fluorescence, at the reference growth rate.
+
+\notesec{The knockout panel on top of BY-Btx}
+Twenty-two hits were rebuilt in \gene{BY-Btx}, each ORF replaced by
+\gene{kanMX} from \gene{pCfB2312}. Thirteen by transforming the up, down, and
+\gene{kanMX} amplicons for in vivo assembly: \gene{DLD2}, \gene{KGD2},
+\gene{MIP1}, \gene{RCR2}, \gene{YER084W}, \gene{COX12}, \gene{QCR10},
+\gene{SHY1}, \gene{SGM1}, \gene{VPS34}, \gene{SSM4}, \gene{UBC7}, \gene{RPN4}.
+Nine by USER-fusing the arms to \gene{kanMX} in \gene{pCCM023} and cutting with
+\gene{NotI} (maps \gene{pBTX013} to \gene{pBTX023}):
+\gene{PRO2}, \gene{VMA16}, \gene{GET4}, \gene{PRY1}, \gene{STV1},
+\gene{YCR101C}, \gene{YLR271W}, \gene{GLR1}, \gene{HEM25}.

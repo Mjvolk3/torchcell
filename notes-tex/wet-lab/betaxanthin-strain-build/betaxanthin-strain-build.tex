@@ -1,0 +1,81 @@
+%% notes-tex/wet-lab/betaxanthin-strain-build/betaxanthin-strain-build.tex
+%% [[experiments.020-cachera-betaxanthin.strain-build]]
+%% https://github.com/Mjvolk3/torchcell/tree/main/notes-tex/wet-lab/betaxanthin-strain-build/betaxanthin-strain-build.tex
+%%
+%% Bench sheet: what it takes to rebuild the betaxanthin strain of
+%% Cachera et al. 2023 (NAR, doi:10.1093/nar/gkad656).
+%%
+%% Every part number, coordinate, and size is read from the mirrored artifacts
+%% under $DATA_ROOT/torchcell-library/cacheraCRISPAHighthroughputMethod2023/:
+%%   paper.pdf                           sha256 b4416702f500a407...
+%%   si/gkad656_supplemental_files.zip   sha256 a8a52cccdd10764d...
+%%   si/plasmids/pBTX001(ante113).gb     sha256 bbaca60509e07922...
+%%   si/plasmids/pBTX002.gb              sha256 63f89c1eaa13f888...
+%% Nothing here is retyped from memory. Coordinates come off the GenBank maps.
+%%
+%% ONE PAGE is the design constraint: this is a bench sheet, meant to print and
+%% sit beside the pipettes. That is why the title block is set by hand rather
+%% than with \maketitle, and why the headings are run-in (\notesec) rather than
+%% numbered \section: \maketitle plus five numbered headings cost about 105 mm
+%% of vertical space, which is the difference between one page and two. Adding
+%% a section back will push it to two pages.
+%%
+%% Build:  make            -> betaxanthin-strain-build.pdf
+%%         make clean-view -> betaxanthin-strain-build-clean.pdf
+%%         make check      -> formatting / provenance / style gate
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[draft]{tcdoc}
+%% Tables sit under the prose that explains them.
+\usepackage{float}
+
+%% One-page budget, continued. These three tighten vertical space without
+%% touching the type size, which stays at the 10pt the other notes-tex
+%% documents use. Float separation is the largest single saving: the default
+%% 20pt above and below each table costs 14 mm across two tables.
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.0}
+
+\title{Rebuilding the CRI-SPA Betaxanthin Strain}
+\author{Michael Volk}
+\date{\today}
+
+\begin{document}
+\thispagestyle{empty}
+%% Body at \small. A bench sheet is read standing up with the page flat on the
+%% bench, not in a chair, and the whole point is that every part number is on
+%% the one page. 10pt body put the last two paragraphs on a second sheet.
+\small
+
+{\large\bfseries Rebuilding the CRI-SPA Betaxanthin Strain}\par
+\vspace{0.15em}
+{\small\color{tcgray}Michael Volk \quad\textperiodcentered\quad \today}\par
+\vspace{0.6em}
+\hrule
+\vspace{0.7em}
+
+%% The last line of the final paragraph lands one line past the text block.
+%% Everything that could be cut without losing a part number has been; this
+%% borrows the one line from the bottom margin, which is what the macro is for.
+\enlargethispage{\baselineskip}
+
+\noindent
+Four genes make betaxanthin in yeast and a fifth element selects for them, all
+carried as one 9.3\,kb cassette at the \gene{XII-5} site of chromosome XII. Two
+strains carry it: \gene{BY-Btx}, a \gene{BY4741} producer and the parent of every
+rebuilt hit, and \gene{CD-Btx}, the donor that pushes the cassette into the
+deletion collection. Decide one thing before ordering: the supplementary genotype
+table and the deposited plasmid map disagree on whether \gene{BY-Btx} has a marker.
+
+\vspace{0.3em}
+{\scriptsize\color{tcgray}\raggedright
+Cachera et al.\ 2023, \textit{Nucleic Acids Research}, doi:10.1093/nar/gkad656. Mirror
+\file{$DATA_ROOT/torchcell-library/}, key \file{cacheraCRISPAHighthroughputMethod2023}.
+Coordinates and plasmid sizes measured on the deposited GenBank maps, not retyped from the text.\par}
+
+\input{tables/t1-cassette}
+\input{tables/t2-parts}
+\input{sections/1-routes}
+
+\end{document}

@@ -1,0 +1,52 @@
+{
+  "script": "experiments/database/scripts/manual_deposits_2026_12_16.py",
+  "source_folder": "/tmp/screenshots/12_16_ 26_filling_gaps",
+  "deposited_at": "2026-12-17",
+  "verification": {
+    "deposited_files_verified": 12,
+    "archive_members_verified_against_their_archive": 122,
+    "docx_text_rendering_verified": 1,
+    "melamed_mavedb_files_verified": 4,
+    "owner_folder_files_accounted_and_unchanged": 12
+  },
+  "melamed2013_mavedb": {
+    "score_set": "urn:mavedb:00000010-a-1",
+    "title": "Deep mutational scan of Pab1 RRM domain",
+    "num_variants_declared": 40852,
+    "license": "CC0",
+    "publication_doi": "10.1261/rna.040709.113",
+    "publication_pubmed": "24064791",
+    "target": "PAB1",
+    "score_columns": [
+      "score"
+    ],
+    "count_columns": [],
+    "scores_rows": 40852,
+    "scores_header": [
+      "accession",
+      "hgvs_nt",
+      "hgvs_splice",
+      "hgvs_pro",
+      "score"
+    ],
+    "scores_distinct_hgvs_pro": 40852,
+    "scores_missing_score": 0,
+    "scores_hgvs_nt_all_NA": true,
+    "rows_by_amino_acid_substitutions": {
+      "1": 1244,
+      "2": 39608
+    },
+    "counts_rows": 40852,
+    "counts_header": [
+      "accession",
+      "hgvs_nt",
+      "hgvs_splice",
+      "hgvs_pro"
+    ],
+    "counts_accessions_equal_scores": true,
+    "paper_variants_passing_cutoff": 110745,
+    "paper_variants_not_in_mavedb": 69893,
+    "paper_quote": "This cutoff provided data for 110,745 protein variants, including 1246 single amino acid substitutions (∼83% of all possible ones in each library); 39,912 double amino acid substitutions (∼11% of all possible ones in each library); and many other variants with three or more mutations.",
+    "paper_quote_file": "torchcell-library/melamedDeepMutationalScanning2013/paper.md"
+  }
+}

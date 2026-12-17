@@ -690,6 +690,26 @@
       ]
     },
     {
+      "loader": "torchcell/datasets/ecoli/jervis2019.py",
+      "dataset_classes": [
+        "_Jervis2019LimoneneDataset",
+        "LimoneneFoldChangePglLibJervis2019Dataset",
+        "LimoneneFoldChangePmvaLibJervis2019Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ASSEMBLY_SET_ACCESSIONS",
+        "AssemblySet",
+        "BACTERIAL_ASSEMBLY_SETS",
+        "BacterialGeneNamespace",
+        "GENE_ID_NAMESPACE_PATTERNS",
+        "GeneIdNamespace",
+        "RbsVariantPathwayPerturbation",
+        "ReferenceStrain"
+      ]
+    },
+    {
       "loader": "torchcell/datasets/ecoli/kochanowski2017.py",
       "dataset_classes": [
         "PromoterActivityKochanowski2017Dataset",

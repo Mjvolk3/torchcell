@@ -2351,6 +2351,11 @@ _WANG2018 = Provenance(
     sha256="9980415d606835ab1ae3a1ad92a64784c822aad1ca01b514662d2fb21d1a3a55",
     source_uri="paper.md",
 )
+_JERVIS2019 = Provenance(
+    citation_key="jervisMachineLearningDesigned2019a",
+    sha256="97b78936157c9498bc4f78e0a74fca6cd71270840d0fb62d8ff2ff526ef02d26",
+    source_uri="paper.md",
+)
 #: Wetmore 2015 Data Set S1 ("The defined medium formulations used for each experiment
 #: are contained in Data Set S1"), sheets ``Media`` and ``Expts_Keio``.
 _WETMORE2015_DS1 = Provenance(
@@ -2931,6 +2936,53 @@ LB_LENNOX = Media(
 
 The two RB-TnSeq papers call it "LB" in prose; their own media tables state 5 g/L NaCl,
 so their loaders take this object, not ``LB``.
+"""
+
+_Q_JERVIS_TB = (
+    "Fresh overnight colonies from transformations were inoculated into Terrific Broth "
+    "(TB) with 0.4% glucose (no glycerol) and appropriate antibiotics in 96-deep-well "
+    "plates"
+)
+
+TB_GLUCOSE = Media(
+    name="Terrific Broth (TB) with 0.4% glucose, no glycerol, liquid",
+    state="liquid",
+    is_synthetic=False,
+    base_medium="TB",
+    components=[
+        _mixture(
+            "Terrific Broth",
+            _COMPLEX,
+            _DEFERRED,
+            provenance=[_cite(_JERVIS2019, "Terrific Broth (TB)", _Q_JERVIS_TB)],
+            note="the paper names the complex base 'Terrific Broth' but prints no "
+            "recipe; its tryptone / yeast-extract / phosphate formulation is deferred, "
+            "not guessed",
+        ),
+        _defined(
+            "D-glucose",
+            _CSRC,
+            concentration=_c(0.4, _PCT),
+            provenance=[_cite(_JERVIS2019, "0.4% glucose", _Q_JERVIS_TB)],
+            note="replaces the glycerol of standard TB ('no glycerol'); the source "
+            "writes '%' with no basis, recorded w/v",
+        ),
+    ],
+    provenance=[
+        _cite(
+            _JERVIS2019,
+            "Terrific Broth (TB) with 0.4% glucose (no glycerol)",
+            _Q_JERVIS_TB,
+            note="Jervis 2019's limonene-production growth medium at every scale",
+        )
+    ],
+)
+"""Terrific Broth with 0.4% w/v glucose and no glycerol: Jervis 2019's production medium.
+
+The 1 mL deep-well-plate, 5 mL and 25 mL limonene cultures are all grown in this medium
+(Methods, Limonene Production). The complex TB base is ``composition_deferred``: the
+paper names it but gives no recipe, and the one component it does state (0.4% glucose,
+substituted for TB's usual glycerol) is defined.
 """
 
 YT_2X = Media(

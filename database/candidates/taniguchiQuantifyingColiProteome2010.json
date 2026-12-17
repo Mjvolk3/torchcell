@@ -63,7 +63,8 @@
         "written_as": "DY330",
         "edits_on_reference": true,
         "panel_member": null,
-        "derived_annotation": null
+        "derived_annotation": null,
+        "placement": null
       }
     ]
   },
@@ -1470,5 +1471,5 @@
   },
   "derived_from_compendium": null,
   "decided_at": "2026-12-17",
-  "torchcell_commit": "6a6f2d7f90b9c3b4338b010b141a061804878f70"
+  "torchcell_commit": "2befb394f65046608ee8a81dc0d03d422f3bc950"
 }

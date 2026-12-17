@@ -64,3 +64,22 @@ What the numbers say, labeled:
 - Variant B is reported when 4921 writes `DONE`; at 32 workers the question is whether the node pass holds its rate with half the forks per recycle and the edge pass stays unthrottled.
 
 For the tier table the baseline sets the Hoepfner tier's expectation at about 1.5 h with 320 G, well inside the 36 h reservation; the reservation stays as it is (the owner's rule: overestimate).
+
+## 2026.10.15 - Variant B (32 workers), and the study's conclusion
+
+Job `4921_64`, COMPLETED in 1 h 24 min 21 s. Generation wall **4,795 s**, peak memory **219.2 GiB**, 60,650,204 nodes and 181,879,823 edges from 30,308,574 records, `torchcell` 1.7.5 at build commit `9a7d1c2e`. Row counts identical to the baseline and to variant A.
+
+Full comparison, all three runs on the same dev store at 64 CPUs:
+
+| run | job | reservation | generation wall | peak memory | pool recycles |
+|---|---|---|---|---|---|
+| KG 4.0 attempt (serial build) | 4901 | 256 G container cap | 6 h 29 min | at the cap | 139 |
+| baseline | 4919_64 | 320 G | **1 h 16 min** | 257.2 GiB | 4 |
+| variant A, chunk 256 MiB | 4920_64 | 320 G | 1 h 17 min | 297.9 GiB | 59 |
+| variant B, 32 workers | 4921_64 | 320 G | 1 h 20 min | 219.2 GiB | 0 |
+
+**Conclusion: the reservation was the whole problem, and neither knob improves on it.** Raising the container cap from 256 G to 320 G cut the adapter from 6 h 29 min to 1 h 16 min, a 5.1x speedup, with pool recycles falling from 139 to 4. Variant A was 1 min slower and recycled 59 times, so a smaller chunk budget trades memory headroom back for throttling. Variant B was 4 min slower at 0 recycles and 38 GiB less peak, so halving the workers buys memory the adapter does not need and costs a little wall time. The baseline configuration is what the build should use.
+
+Interpretation, labeled: the 5.1x is measured. The claim that the node pass is now parent-bound (1.00 core in the sink) is a hypothesis from the baseline telemetry and has not been tested by changing the sink.
+
+Artifacts: `/db/database/biocypher-out/hoepfner-study-2026-10-15_04-20-20` (baseline), `...04-21-22-chunk256`, `...04-21-22-w32`, 138 G each, 414 G in total. They are reproducible from the jobs above and hold no unique provenance, so they can be reclaimed before the 4.0 build, which writes about 380 G of CSV to the same filesystem.

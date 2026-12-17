@@ -4,7 +4,7 @@
   "date": "2026-12-07",
   "pr": 1570,
   "author_kind": "agent",
-  "base_commit": "2adb348b8d3e1e44d95295459cb00be9723171fe",
+  "base_commit": "aaa84d41f96363eb1788502eda229d35ecc20444",
   "python_version": "3.13.0",
   "symbols": [
     {
@@ -91,9 +91,32 @@
       ]
     },
     {
+      "loader": "torchcell/datasets/ecoli/silvis2021.py",
+      "dataset_classes": [
+        "MorphologySilvis2021Dataset"
+      ],
+      "served_classes": [],
+      "impact": "breaking",
+      "via": [
+        "MorphologyPhenotype"
+      ]
+    },
+    {
       "loader": "torchcell/datasets/scerevisiae/handfield2013.py",
       "dataset_classes": [
         "ObjectFeaturesHandfield2013Dataset"
+      ],
+      "served_classes": [],
+      "impact": "breaking",
+      "via": [
+        "MorphologyPhenotype"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/kofoed2015.py",
+      "dataset_classes": [
+        "BarcodeIntensityKofoed2015Dataset",
+        "PBodyKofoed2015Dataset"
       ],
       "served_classes": [],
       "impact": "breaking",

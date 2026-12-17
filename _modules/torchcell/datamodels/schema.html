@@ -461,6 +461,9 @@
     <span class="c1"># --- begin #910: E. coli K-12 W3110, read RefSeq-primary --------------------- #</span>
     <span class="s2">"ecoli_k12_w3110_refseq_locus_tag"</span><span class="p">,</span>
     <span class="c1"># --- end #910 ---------------------------------------------------------------- #</span>
+    <span class="c1"># --- begin #1621: E. coli K-12 DH10B, the Jervis 2019 host ------------------- #</span>
+    <span class="s2">"ecoli_k12_dh10b_locus_tag"</span><span class="p">,</span>
+    <span class="c1"># --- end #1621 --------------------------------------------------------------- #</span>
 <span class="p">]</span>
 <span class="sd">"""The bacterial members of :data:`GeneIdNamespace`: the locus-tag space of one</span>
 <span class="sd">deposited bacterial assembly set.</span>
@@ -484,6 +487,7 @@
     <span class="s2">"pputida_kt2440_locus_tag"</span><span class="p">,</span>
     <span class="s2">"ecoli_b_rel606_locus_tag"</span><span class="p">,</span>
     <span class="s2">"ecoli_k12_w3110_refseq_locus_tag"</span><span class="p">,</span>
+    <span class="s2">"ecoli_k12_dh10b_locus_tag"</span><span class="p">,</span>
 <span class="p">]</span>
 <span class="sd">"""The HOST genome a gene perturbation's identifiers are written against (P1).</span>
 
@@ -513,6 +517,7 @@
     <span class="p">),</span>
     <span class="s2">"ecoli_b_rel606_locus_tag"</span><span class="p">:</span> <span class="sa">r</span><span class="s2">"^ECB_[rt]?\d</span><span class="si">{5}</span><span class="s2">$"</span><span class="p">,</span>
     <span class="s2">"ecoli_k12_w3110_refseq_locus_tag"</span><span class="p">:</span> <span class="sa">r</span><span class="s2">"^Y75_RS\d</span><span class="si">{5}</span><span class="s2">$"</span><span class="p">,</span>
+    <span class="s2">"ecoli_k12_dh10b_locus_tag"</span><span class="p">:</span> <span class="sa">r</span><span class="s2">"^ECDH10B_\d</span><span class="si">{4}</span><span class="s2">$"</span><span class="p">,</span>
     <span class="s2">"scerevisiae_s288c_sgd_systematic"</span><span class="p">:</span> <span class="p">(</span>
         <span class="sa">r</span><span class="s2">"^(Y[A-P][LR]\d</span><span class="si">{3}</span><span class="s2">[WC](-[A-Z])?|Q\d</span><span class="si">{4}</span><span class="s2">|YNC[A-Q]\d</span><span class="si">{4}</span><span class="s2">[WC])$"</span>
     <span class="p">),</span>
@@ -880,6 +885,9 @@
     <span class="c1"># --- begin #910: E. coli K-12 W3110, read RefSeq-primary --------------------- #</span>
     <span class="s2">"W3110"</span><span class="p">,</span>
     <span class="c1"># --- end #910 ---------------------------------------------------------------- #</span>
+    <span class="c1"># --- begin #1621: E. coli K-12 DH10B, the Jervis 2019 host ------------------- #</span>
+    <span class="s2">"DH10B"</span><span class="p">,</span>
+    <span class="c1"># --- end #1621 --------------------------------------------------------------- #</span>
 <span class="p">]</span>
 <span class="sd">"""The sequenced strain a bacterial background's alleles are edits against.</span>
 
@@ -902,6 +910,9 @@
     <span class="c1"># --- begin #910: E. coli K-12 W3110, read RefSeq-primary --------------------- #</span>
     <span class="s2">"W3110"</span><span class="p">:</span> <span class="s2">"ecoli_K12_W3110_ASM1024v1"</span><span class="p">,</span>
     <span class="c1"># --- end #910 ---------------------------------------------------------------- #</span>
+    <span class="c1"># --- begin #1621: E. coli K-12 DH10B, the Jervis 2019 host ------------------- #</span>
+    <span class="s2">"DH10B"</span><span class="p">:</span> <span class="s2">"ecoli_K12_DH10B_ASM1942v1"</span><span class="p">,</span>
+    <span class="c1"># --- end #1621 --------------------------------------------------------------- #</span>
 <span class="p">}</span>
 
 <span class="n">BacterialAssemblySet</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span>
@@ -912,6 +923,9 @@
     <span class="c1"># --- begin #910: E. coli K-12 W3110, read RefSeq-primary --------------------- #</span>
     <span class="s2">"ecoli_K12_W3110_ASM1024v1"</span><span class="p">,</span>
     <span class="c1"># --- end #910 ---------------------------------------------------------------- #</span>
+    <span class="c1"># --- begin #1621: E. coli K-12 DH10B, the Jervis 2019 host ------------------- #</span>
+    <span class="s2">"ecoli_K12_DH10B_ASM1942v1"</span><span class="p">,</span>
+    <span class="c1"># --- end #1621 --------------------------------------------------------------- #</span>
 <span class="p">]</span>
 <span class="sd">"""A deposited bacterial assembly set id: the bacterial rows of :data:`AssemblySet`, one</span>
 <span class="sd">per ``BacterialReferenceStrain`` (``BACTERIAL_ASSEMBLY_SETS``), which the loaders'</span>
@@ -930,6 +944,7 @@
     <span class="s2">"pputida_KT2440_ASM756v2"</span><span class="p">,</span>
     <span class="s2">"ecoli_B_REL606_ASM1798v1"</span><span class="p">,</span>
     <span class="s2">"ecoli_K12_W3110_ASM1024v1"</span><span class="p">,</span>
+    <span class="s2">"ecoli_K12_DH10B_ASM1942v1"</span><span class="p">,</span>
     <span class="s2">"sgd_S288C_R64-4-1_20230830"</span><span class="p">,</span>
     <span class="s2">"scerevisiae_CENPK113-7D_ASM257140v2"</span><span class="p">,</span>
 <span class="p">]</span>
@@ -978,6 +993,12 @@
     <span class="c1"># release GCF_000010245.1 (AC_000091.1), whose files are not in the set.</span>
     <span class="s2">"ecoli_K12_W3110_ASM1024v1"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"GCA_000010245.1"</span><span class="p">,</span> <span class="s2">"GCF_000010245.2"</span><span class="p">),</span>
     <span class="c1"># --- end #910 ---------------------------------------------------------------- #</span>
+    <span class="c1"># --- begin #1621: E. coli K-12 DH10B, the Jervis 2019 host ------------------- #</span>
+    <span class="c1"># Read off the deposited GenBank report (GCA_000019425.1_ASM1942v1_assembly_report</span>
+    <span class="c1"># .txt): GenBank-primary, so the ``ECDH10B_`` locus tags and the accession pair the</span>
+    <span class="c1"># loaders pin are the GCA annotation's.</span>
+    <span class="s2">"ecoli_K12_DH10B_ASM1942v1"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"GCA_000019425.1"</span><span class="p">,</span> <span class="s2">"GCF_000019425.1"</span><span class="p">),</span>
+    <span class="c1"># --- end #1621 --------------------------------------------------------------- #</span>
     <span class="c1"># The SGD release ships no assembly report. Its sequence is NCBI assembly "R64",</span>
     <span class="c1"># GCA_000146045.2 (SGD, 2011-04-18; RefSeq pair GCF_000146045.2), MEASURED on</span>
     <span class="c1"># 2026-10-15: all 16 nuclear chromosomes of the deposited</span>
@@ -993,7 +1014,7 @@
 <span class="n">ASSEMBLY_ACCESSION_PATTERN</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">"^GC[AF]_\d</span><span class="si">{9}</span><span class="s2">\.\d+$"</span>
 
 <span class="n">ReferenceStrain</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span>
-    <span class="s2">"S288C"</span><span class="p">,</span> <span class="s2">"CENPK113-7D"</span><span class="p">,</span> <span class="s2">"MG1655"</span><span class="p">,</span> <span class="s2">"BW25113"</span><span class="p">,</span> <span class="s2">"KT2440"</span><span class="p">,</span> <span class="s2">"REL606"</span><span class="p">,</span> <span class="s2">"W3110"</span>
+    <span class="s2">"S288C"</span><span class="p">,</span> <span class="s2">"CENPK113-7D"</span><span class="p">,</span> <span class="s2">"MG1655"</span><span class="p">,</span> <span class="s2">"BW25113"</span><span class="p">,</span> <span class="s2">"KT2440"</span><span class="p">,</span> <span class="s2">"REL606"</span><span class="p">,</span> <span class="s2">"W3110"</span><span class="p">,</span> <span class="s2">"DH10B"</span>
 <span class="p">]</span>
 <span class="sd">"""The sequenced strain a ``StrainBackground``'s alleles are edits against (P5).</span>
 
@@ -4483,6 +4504,19 @@
         <span class="n">description</span><span class="o">=</span><span class="s2">"the predictor and version the au value is from, verbatim "</span>
         <span class="s2">"(e.g. 'RBS Calculator v1.1')"</span>
     <span class="p">)</span>
+    <span class="c1"># --- begin #1621: the realized per-variant RBS sequence, when the source sequenced</span>
+    <span class="c1"># each clone (Jervis 2019) rather than depositing only the degenerate library</span>
+    <span class="c1"># template (Farasat 2014). Optional and defaulting to None, so Farasat's records and</span>
+    <span class="c1"># any future TIR-only release stay a typed ``placement`` gap, unchanged. ---------- #</span>
+    <span class="n">rbs_sequence</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the realized ribosome binding site sequence of this gene's "</span>
+        <span class="s2">"designed 5' UTR as the source SEQUENCED it per clone, verbatim and uppercase "</span>
+        <span class="s2">"(e.g. Jervis 2019 Table S2's 'ACGATCTTAAGTAAACGCGGAAAATAATG'); None when the "</span>
+        <span class="s2">"release deposits only the degenerate library template and a predicted TIR, "</span>
+        <span class="s2">"where the per-variant sequence is a typed placement gap (Farasat 2014)"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="c1"># --- end #1621 --------------------------------------------------------------- #</span>
 
     <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"predicted_translation_initiation_rate_au"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
     <span class="nd">@classmethod</span>
@@ -4502,6 +4536,22 @@
         <span class="k">if</span> <span class="ow">not</span> <span class="n">v</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"translation_rate_prediction_method cannot be empty"</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">v</span>
+
+    <span class="c1"># --- begin #1621: the realized RBS sequence, when set, is uppercase DNA ------ #</span>
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"rbs_sequence"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_rbs_sequence_dna</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""A stated RBS sequence is a non-empty run of uppercase A/C/G/T/N bases."""</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">v</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">v</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="n">base</span> <span class="ow">not</span> <span class="ow">in</span> <span class="s2">"ACGTN"</span> <span class="k">for</span> <span class="n">base</span> <span class="ow">in</span> <span class="n">v</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"rbs_sequence must be a non-empty uppercase A/C/G/T/N string, "</span>
+                <span class="sa">f</span><span class="s2">"got </span><span class="si">{</span><span class="n">v</span><span class="si">!r}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span>
+
+    <span class="c1"># --- end #1621 --------------------------------------------------------------- #</span>
 
 
 <span class="c1"># --------------------------------------------------------------------------- #</span>
@@ -14894,6 +14944,13 @@
 <span class="sd">    """</span>
 
     <span class="n">ug_per_gdcw_per_h</span> <span class="o">=</span> <span class="s2">"ug/gDCW/h"</span>
+    <span class="c1"># MOLAR biomass-specific rate (Fong 2005 lactate secretion rate): the same physical</span>
+    <span class="c1"># quantity ``ug_per_gdcw_per_h`` holds (product formed per dry cell weight per hour),</span>
+    <span class="c1"># expressed on a molar rather than a mass basis. A source that reports mmol of</span>
+    <span class="c1"># product (Fong 2005 reports mmol/g-DW.h) cannot be stored under the mass unit</span>
+    <span class="c1"># without a molar-mass conversion, which would alter a released value, so the unit is</span>
+    <span class="c1"># added rather than the number converted.</span>
+    <span class="n">mmol_per_gdcw_per_h</span> <span class="o">=</span> <span class="s2">"mmol/gDCW/h"</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">SpecificProductivityPhenotype</span><span class="p">(</span><span class="n">Phenotype</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>

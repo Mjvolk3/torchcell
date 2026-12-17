@@ -2472,6 +2472,11 @@
     <span class="n">sha256</span><span class="o">=</span><span class="s2">"9980415d606835ab1ae3a1ad92a64784c822aad1ca01b514662d2fb21d1a3a55"</span><span class="p">,</span>
     <span class="n">source_uri</span><span class="o">=</span><span class="s2">"paper.md"</span><span class="p">,</span>
 <span class="p">)</span>
+<span class="n">_JERVIS2019</span> <span class="o">=</span> <span class="n">Provenance</span><span class="p">(</span>
+    <span class="n">citation_key</span><span class="o">=</span><span class="s2">"jervisMachineLearningDesigned2019a"</span><span class="p">,</span>
+    <span class="n">sha256</span><span class="o">=</span><span class="s2">"97b78936157c9498bc4f78e0a74fca6cd71270840d0fb62d8ff2ff526ef02d26"</span><span class="p">,</span>
+    <span class="n">source_uri</span><span class="o">=</span><span class="s2">"paper.md"</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="c1">#: Wetmore 2015 Data Set S1 ("The defined medium formulations used for each experiment</span>
 <span class="c1">#: are contained in Data Set S1"), sheets ``Media`` and ``Expts_Keio``.</span>
 <span class="n">_WETMORE2015_DS1</span> <span class="o">=</span> <span class="n">Provenance</span><span class="p">(</span>
@@ -3054,6 +3059,53 @@
 <span class="sd">so their loaders take this object, not ``LB``.</span>
 <span class="sd">"""</span>
 
+<span class="n">_Q_JERVIS_TB</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"Fresh overnight colonies from transformations were inoculated into Terrific Broth "</span>
+    <span class="s2">"(TB) with 0.4</span><span class="si">% g</span><span class="s2">lucose (no glycerol) and appropriate antibiotics in 96-deep-well "</span>
+    <span class="s2">"plates"</span>
+<span class="p">)</span>
+
+<span class="n">TB_GLUCOSE</span> <span class="o">=</span> <span class="n">Media</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">"Terrific Broth (TB) with 0.4</span><span class="si">% g</span><span class="s2">lucose, no glycerol, liquid"</span><span class="p">,</span>
+    <span class="n">state</span><span class="o">=</span><span class="s2">"liquid"</span><span class="p">,</span>
+    <span class="n">is_synthetic</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">base_medium</span><span class="o">=</span><span class="s2">"TB"</span><span class="p">,</span>
+    <span class="n">components</span><span class="o">=</span><span class="p">[</span>
+        <span class="n">_mixture</span><span class="p">(</span>
+            <span class="s2">"Terrific Broth"</span><span class="p">,</span>
+            <span class="n">_COMPLEX</span><span class="p">,</span>
+            <span class="n">_DEFERRED</span><span class="p">,</span>
+            <span class="n">provenance</span><span class="o">=</span><span class="p">[</span><span class="n">_cite</span><span class="p">(</span><span class="n">_JERVIS2019</span><span class="p">,</span> <span class="s2">"Terrific Broth (TB)"</span><span class="p">,</span> <span class="n">_Q_JERVIS_TB</span><span class="p">)],</span>
+            <span class="n">note</span><span class="o">=</span><span class="s2">"the paper names the complex base 'Terrific Broth' but prints no "</span>
+            <span class="s2">"recipe; its tryptone / yeast-extract / phosphate formulation is deferred, "</span>
+            <span class="s2">"not guessed"</span><span class="p">,</span>
+        <span class="p">),</span>
+        <span class="n">_defined</span><span class="p">(</span>
+            <span class="s2">"D-glucose"</span><span class="p">,</span>
+            <span class="n">_CSRC</span><span class="p">,</span>
+            <span class="n">concentration</span><span class="o">=</span><span class="n">_c</span><span class="p">(</span><span class="mf">0.4</span><span class="p">,</span> <span class="n">_PCT</span><span class="p">),</span>
+            <span class="n">provenance</span><span class="o">=</span><span class="p">[</span><span class="n">_cite</span><span class="p">(</span><span class="n">_JERVIS2019</span><span class="p">,</span> <span class="s2">"0.4</span><span class="si">% g</span><span class="s2">lucose"</span><span class="p">,</span> <span class="n">_Q_JERVIS_TB</span><span class="p">)],</span>
+            <span class="n">note</span><span class="o">=</span><span class="s2">"replaces the glycerol of standard TB ('no glycerol'); the source "</span>
+            <span class="s2">"writes '%' with no basis, recorded w/v"</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">],</span>
+    <span class="n">provenance</span><span class="o">=</span><span class="p">[</span>
+        <span class="n">_cite</span><span class="p">(</span>
+            <span class="n">_JERVIS2019</span><span class="p">,</span>
+            <span class="s2">"Terrific Broth (TB) with 0.4</span><span class="si">% g</span><span class="s2">lucose (no glycerol)"</span><span class="p">,</span>
+            <span class="n">_Q_JERVIS_TB</span><span class="p">,</span>
+            <span class="n">note</span><span class="o">=</span><span class="s2">"Jervis 2019's limonene-production growth medium at every scale"</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="p">],</span>
+<span class="p">)</span>
+<span class="sd">"""Terrific Broth with 0.4% w/v glucose and no glycerol: Jervis 2019's production medium.</span>
+
+<span class="sd">The 1 mL deep-well-plate, 5 mL and 25 mL limonene cultures are all grown in this medium</span>
+<span class="sd">(Methods, Limonene Production). The complex TB base is ``composition_deferred``: the</span>
+<span class="sd">paper names it but gives no recipe, and the one component it does state (0.4% glucose,</span>
+<span class="sd">substituted for TB's usual glycerol) is defined.</span>
+<span class="sd">"""</span>
+
 <span class="n">YT_2X</span> <span class="o">=</span> <span class="n">Media</span><span class="p">(</span>
     <span class="n">name</span><span class="o">=</span><span class="s2">"2YT (16 g/L tryptone, 10 g/L yeast extract, 5 g/L NaCl), liquid"</span><span class="p">,</span>
     <span class="n">state</span><span class="o">=</span><span class="s2">"liquid"</span><span class="p">,</span>
@@ -3223,6 +3275,53 @@
     <span class="p">],</span>
 <span class="p">)</span>
 <span class="sd">"""Choe 2019's M9 glucose: the complete classic recipe, salts plus Mg, Ca and glucose."""</span>
+
+
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="c1"># Fong 2005 (row of the E. coli candidate table, growth-coupled lactate): the M9 + 2 g/L</span>
+<span class="c1"># glucose minimal medium of Table I's phenotype assays and of the 60-day adaptive</span>
+<span class="c1"># evolution. Fong 2005 states only "M9 minimal medium supplemented with 2 g/L glucose";</span>
+<span class="c1"># it prints NO salt amounts, so the glucose is the one stated component and the M9 salts</span>
+<span class="c1"># are carried as ONE composition-deferred mixture rather than copying another paper's</span>
+<span class="c1"># salt figures in (the Banerjee 2025 treatment). The cultures are anaerobic (nitrogen</span>
+<span class="c1"># sparged and sealed), which the loader carries on ``Environment.aerobicity``, not here.</span>
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="n">_FONG2005</span> <span class="o">=</span> <span class="n">Provenance</span><span class="p">(</span>
+    <span class="n">citation_key</span><span class="o">=</span><span class="s2">"fongSilicoDesignAdaptive2005c"</span><span class="p">,</span>
+    <span class="n">sha256</span><span class="o">=</span><span class="s2">"384ec92b3ba6b1637c93efbc005401ded1e0f6a1c343efec670ce1e9cf2eb88c"</span><span class="p">,</span>
+    <span class="n">source_uri</span><span class="o">=</span><span class="s2">"paper.md"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">_Q_FONG_M9</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"Each strain was tested in a batch culture in M9 minimal medium supplemented with "</span>
+    <span class="s2">"2 g/L glucose at $37^{</span><span class="se">\\</span><span class="s2">circ}</span><span class="se">\\</span><span class="s2">mathrm</span><span class="si">{C}</span><span class="s2">$"</span>
+<span class="p">)</span>
+<span class="n">M9_GLUCOSE_FONG2005</span> <span class="o">=</span> <span class="n">Media</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">"M9 minimal medium + 2 g/L glucose (Fong 2005; salt amounts not stated)"</span><span class="p">,</span>
+    <span class="n">state</span><span class="o">=</span><span class="s2">"liquid"</span><span class="p">,</span>
+    <span class="n">is_synthetic</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">base_medium</span><span class="o">=</span><span class="s2">"M9"</span><span class="p">,</span>
+    <span class="n">components</span><span class="o">=</span><span class="p">[</span>
+        <span class="n">_stated</span><span class="p">(</span>
+            <span class="s2">"D-glucose"</span><span class="p">,</span> <span class="n">_CSRC</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="n">_GL</span><span class="p">,</span> <span class="n">_cite</span><span class="p">(</span><span class="n">_FONG2005</span><span class="p">,</span> <span class="s2">"2 g/L glucose"</span><span class="p">,</span> <span class="n">_Q_FONG_M9</span><span class="p">)</span>
+        <span class="p">),</span>
+        <span class="n">_mixture</span><span class="p">(</span>
+            <span class="s2">"M9 salts (standard; amounts not stated by Fong 2005)"</span><span class="p">,</span>
+            <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">bulk_salt</span><span class="p">,</span>
+            <span class="n">_DEFERRED</span><span class="p">,</span>
+            <span class="n">provenance</span><span class="o">=</span><span class="p">[</span><span class="n">_cite</span><span class="p">(</span><span class="n">_FONG2005</span><span class="p">,</span> <span class="s2">"M9 minimal medium"</span><span class="p">,</span> <span class="n">_Q_FONG_M9</span><span class="p">)],</span>
+            <span class="n">note</span><span class="o">=</span><span class="s2">"the paper names only 'M9 minimal medium' and prints no gram figure "</span>
+            <span class="s2">"for any salt, so no salt amount is copied in from another paper's M9; the "</span>
+            <span class="s2">"salts are carried as one composition-deferred mixture (the Banerjee 2025 "</span>
+            <span class="s2">"treatment) rather than restated"</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">],</span>
+    <span class="n">provenance</span><span class="o">=</span><span class="p">[</span>
+        <span class="n">_cite</span><span class="p">(</span>
+            <span class="n">_FONG2005</span><span class="p">,</span> <span class="s2">"M9 minimal medium supplemented with 2 g/L glucose"</span><span class="p">,</span> <span class="n">_Q_FONG_M9</span>
+        <span class="p">)</span>
+    <span class="p">],</span>
+<span class="p">)</span>
+<span class="sd">"""Fong 2005's M9 + 2 g/L glucose: glucose stated, M9 salts composition-deferred."""</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_rbtnseq_m9</span><span class="p">(</span>

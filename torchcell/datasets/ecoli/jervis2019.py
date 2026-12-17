@@ -723,6 +723,7 @@ class _Jervis2019LimoneneDataset(ExperimentDataset):
 class LimoneneFoldChangePglLibJervis2019Dataset(_Jervis2019LimoneneDataset):
     """Jervis 2019 Table S2: limonene fold change of 60 sequenced pGLlib clones."""
 
+    organism = Organism.ecoli
     TABLE: ClassVar[TableSpec] = TABLE_S2
 
     def __init__(
@@ -741,6 +742,7 @@ class LimoneneFoldChangePglLibJervis2019Dataset(_Jervis2019LimoneneDataset):
 class LimoneneFoldChangePmvaLibJervis2019Dataset(_Jervis2019LimoneneDataset):
     """Jervis 2019 Table S4: limonene fold change of 39 sequenced pMVAlib clones."""
 
+    organism = Organism.ecoli
     TABLE: ClassVar[TableSpec] = TABLE_S4
 
     def __init__(

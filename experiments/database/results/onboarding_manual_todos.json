@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-16",
+  "as_of": "2026-12-17",
   "campaign_file": "campaign_09.json",
   "bacteria_unserved_file": "bacteria_unserved_2026-12-07.json",
   "groups": [
@@ -64,7 +64,15 @@
       ],
       "example": "cuperus2017 adds the member growth_selection to the served enum ReporterReadout. That changes the closure recorded for the Vaishnav 2022 dataset, so the supported query expression_proteome_morphology_043 drifts (13 drifting queries on the branch, 12 on main). Signing accepts the drift; sending it back asks for a separate enum. Main also gained ProteinFragmentComplementationPhenotype (#1457), a pooled growth selection read by sequencing, which the branch never compares itself with.",
       "scope": "entries",
-      "blocks": "landing"
+      "blocks": "landing",
+      "resolution": {
+        "status": "done",
+        "decision": "No signature is needed. All ten records only add classes or enum members, and the policy asks for the owner's sign-off only on a removal, a rename, a loosened field or a changed meaning. The unsigned field had been read as a hold out of caution.",
+        "basis": "source",
+        "date": "2026-12-17",
+        "next_step": "The ten pull requests are being rebased on main and landed one at a time (#1570 first); #1300 and #1458 have failing checks that are fixed on the way.",
+        "bucket": null
+      }
     },
     {
       "id": "strain-d343",
@@ -78,7 +86,15 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC453175/pdf/emboj00111-0241.pdf"
         }
       ],
-      "link_word": "Paper to fetch"
+      "link_word": "Paper to fetch",
+      "resolution": {
+        "status": "next_build",
+        "decision": "Hughes and Ares 1991 (fetched) defines JH44, built from GY127, and names neither D343 nor a background. Samarsky and Fournier 1998, which Puchta cites, gives none either. Only the Tollervey laboratory can say what D343 is.",
+        "basis": "source",
+        "date": "2026-12-17",
+        "next_step": null,
+        "bucket": "author_contact"
+      }
     },
     {
       "id": "strain-pj694",
@@ -96,28 +112,60 @@
           "url": "https://www.tandfonline.com/doi/pdf/10.2144/05386RR03"
         }
       ],
-      "link_word": "Paper to fetch"
+      "link_word": "Paper to fetch",
+      "resolution": {
+        "status": "next_build",
+        "decision": "Uetz 2000 (fetched) says PJ69-4alpha is PJ69-4a switched with an HO plasmid, so the BioTechniques paper is no longer needed. PJ69-4a comes from DGY63::171 (James 1996), which no document gives a background; the Gietz laboratory would have to say.",
+        "basis": "source",
+        "date": "2026-12-17",
+        "next_step": null,
+        "bucket": "author_contact"
+      }
     },
     {
       "id": "strain-sr8",
       "kind": "strain_ruling",
       "title": "SR8",
       "ruling": "Ask the Jin laboratory for the SR8 genome or its reads; SR8 has no public sequence. Kim 2013 says the SR7 reads were \"deposited in the SRA\" and gives no accession. The supplement of HamediRad 2018 is not held and may state more; it is listed as a download.",
-      "evidence": "Closest public sequence: the parent D452-2 (DRR879025, Illumina and PacBio reads, no assembly) and the derivative SR8LDH (SRR13385772)."
+      "evidence": "Closest public sequence: the parent D452-2 (DRR879025, Illumina and PacBio reads, no assembly) and the derivative SR8LDH (SRR13385772).",
+      "resolution": {
+        "status": "next_build",
+        "decision": "The supplement you supplied names SR8 once, in a table caption, with no background, parent or accession. SR8 has no public sequence; the Jin laboratory would have to supply reads.",
+        "basis": "source",
+        "date": "2026-12-17",
+        "next_step": null,
+        "bucket": "author_contact"
+      }
     },
     {
       "id": "genome-fasta-only",
       "kind": "genome",
       "title": "Isolate panels: FASTA-only assemblies",
       "ruling": "Nothing by hand. A derived (Liftoff) annotation is admitted since 2026-12-11, labeled as derived, and 14 sets are deposited; W303 and YPH499 pass the host check on theirs. These panel rows still stop because other isolates of each panel have a FASTA-only assembly with no derived set yet (CLIB382, YJM145, DBVPG1788 among them), which the pipeline deposits, and because of the partial-panel decision.",
-      "evidence": "Rerun on 2026-12-11: each row resolves the isolates that have a set and names the rest. Skelly 2013 additionally needs its supplement docx converted to text, which the pipeline does."
+      "evidence": "Rerun on 2026-12-11: each row resolves the isolates that have a set and names the rest. Skelly 2013 additionally needs its supplement docx converted to text, which the pipeline does.",
+      "resolution": {
+        "status": "decided",
+        "decision": "Nothing by hand. A FASTA-only assembly gets a derived (Liftoff) annotation, labeled as derived, deposited by the pipeline.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": "The pipeline deposits the remaining derived sets (CLIB382, YJM145, DBVPG1788 among them) and reruns the panel rows.",
+        "bucket": null
+      }
     },
     {
       "id": "genome-none",
       "kind": "genome",
       "title": "No public assembly found",
       "ruling": "No assembly exists, but reads do for nearly all of these isolates: rule whether a genome assembled from public reads is admitted. Warringer's 273614X is probably a misprint of 273614N, which is in the Peter 2018 panel (SACE_MAA); no source confirms the misprint, so it is not equated.",
-      "evidence": "Illumina reads sit in PRJNA320792 (the SGRP-type isolates), PRJNA261496 (the Sardi panel) and PRJNA287022 (DCM16, DCM6). Sardi's Yllc17_E5 is deposited as YIIc17_E5, and NCY3455 as 322134S. T73 has FASTA-only assemblies (GCA_000209305.1). YS2, YS4, DBVPG1853, DBVPG6040 and CLIB157 are not in the Peter 2018 panel under any spelling (checked 2026-12-10)."
+      "evidence": "Illumina reads sit in PRJNA320792 (the SGRP-type isolates), PRJNA261496 (the Sardi panel) and PRJNA287022 (DCM16, DCM6). Sardi's Yllc17_E5 is deposited as YIIc17_E5, and NCY3455 as 322134S. T73 has FASTA-only assemblies (GCA_000209305.1). YS2, YS4, DBVPG1853, DBVPG6040 and CLIB157 are not in the Peter 2018 panel under any spelling (checked 2026-12-10).",
+      "resolution": {
+        "status": "next_build",
+        "decision": "An isolate with public reads and no assembly keeps its read accession on record and is marked reads only, queued for assembly; its records are held out and counted until an assembly exists.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": "Assembly runs in a small separate repository that rebuilds FASTA and GFF from the public reads and hosts the result, so no raw reads are stored here.",
+        "bucket": "assembly"
+      }
     },
     {
       "id": "dec-sga",
@@ -135,7 +183,15 @@
           "consequence": "the subclasses stay, and a loader that needs a base class works around them, which is what stopped Decourty 2021"
         }
       ],
-      "example": "A would let Decourty 2021's loader write DampPerturbation directly; B leaves it to name SgaDampPerturbation, the only member of GenePerturbationType, even where no SGA screen is involved."
+      "example": "A would let Decourty 2021's loader write DampPerturbation directly; B leaves it to name SgaDampPerturbation, the only member of GenePerturbationType, even where no SGA screen is involved.",
+      "resolution": {
+        "status": "next_build",
+        "decision": "Unify: the six Sga* subclasses fold into their base classes (S1 of Sec. 3). Updating to the correct ontology is the default even when it breaks stored records; the queries are updated with it.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": "A removal needs the owner's written sign-off on its record: one comment on the pull request when it opens.",
+        "bucket": "ontology"
+      }
     },
     {
       "id": "dec-censoring",
@@ -153,7 +209,15 @@
           "consequence": "the five cells stay out with their count and reason, and no served class changes"
         }
       ],
-      "example": "Breslow 2008 prints \"< 0.5\" in five cells (si6.xls BUD31, IPK1 and OPI3; si5.xls CCT4 Replicate1 and ALG7 tunicamycin replicate 1). A stores 0.5 with the censoring flag set; B stores nothing for those five and carries the count."
+      "example": "Breslow 2008 prints \"< 0.5\" in five cells (si6.xls BUD31, IPK1 and OPI3; si5.xls CCT4 Replicate1 and ALG7 tunicamycin replicate 1). A stores 0.5 with the censoring flag set; B stores nothing for those five and carries the count.",
+      "resolution": {
+        "status": "next_build",
+        "decision": "Store the five cells as censored: 0.5 is kept as a ceiling with a flag saying the true value is at or below it (S2 of Sec. 3).",
+        "basis": "judgment",
+        "date": "2026-12-17",
+        "next_step": "Until the field lands the five cells stay held out and counted.",
+        "bucket": "ontology"
+      }
     },
     {
       "id": "dec-heldout",
@@ -171,7 +235,15 @@
           "consequence": "no branch lands while any row is held out, so one unreadable row keeps a whole dataset unserved"
         }
       ],
-      "example": "de Boer 2020 holds out 48,933 rows whose released sequence contains an N. A lands the other rows now with those 48,933 counted and quoted; B keeps the whole dataset unserved until they are resolved."
+      "example": "de Boer 2020 holds out 48,933 rows whose released sequence contains an N. A lands the other rows now with those 48,933 counted and quoted; B keeps the whole dataset unserved until they are resolved.",
+      "resolution": {
+        "status": "decided",
+        "decision": "A dataset lands when every row it could not store is counted, quoted and given a named reason; those rows become a follow-up issue instead of holding the other rows back.",
+        "basis": "judgment",
+        "date": "2026-12-17",
+        "next_step": "de Boer 2020 lands its other rows; the 48,933 rows whose released sequence contains an N are counted and filed as a follow-up. Same rule as the per-dataset rulings of 2026-12-07.",
+        "bucket": null
+      }
     },
     {
       "id": "dec-rawreads",
@@ -189,7 +261,15 @@
           "consequence": "a loader may re-derive per-record values from reads under a pinned pipeline and its own provenance record, which puts terabytes of raw data and a derivation step inside the loader"
         }
       ],
-      "example": "Zhang 2022 releases per-strain SCRaMbLE events only as 1,403 SRA runs, about 6.7 TB (PRJNA876960); its Source Data are aggregates. A stores nothing for it; B puts that re-derivation inside the loader."
+      "example": "Zhang 2022 releases per-strain SCRaMbLE events only as 1,403 SRA runs, about 6.7 TB (PRJNA876960); its Source Data are aggregates. A stores nothing for it; B puts that re-derivation inside the loader.",
+      "resolution": {
+        "status": "next_build",
+        "decision": "No re-derivation from raw reads or spectra in this build. Each dataset keeps a note of its accession and size so the derivation can be added later, case by case.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": "Bao 2018 PRJNA419352 (24 runs, 8.17 GB); Zhang 2022 PRJNA876960 (1,403 runs, about 6.7 TB); Shen 2016 SRA reads and a figure image; Michaelis 2023 PRIDE PXD031940 (46.4 GB), which loads its released edge table meanwhile; Puchta 2016 stores its released barcode counts as counts, with no fitness fitted.",
+        "bucket": "raw_reads"
+      }
     },
     {
       "id": "dec-storesize",
@@ -205,7 +285,15 @@
           "choice": "Defer the five",
           "consequence": "the five large stores wait and the dataset is served from the stores that already fit"
         }
-      ]
+      ],
+      "resolution": {
+        "status": "next_build",
+        "decision": "The five large de Boer 2020 stores (about 2.2 TB at 21 KB per record over 102M records) are not built for this rebuild; the dataset is served from the four stores that fit.",
+        "basis": "judgment",
+        "date": "2026-12-17",
+        "next_step": "Next build: cut the record size first (21 KB for an 80-base promoter and one value is mostly repeated constants), build on /bulk (20 TB free) instead of /scratch (879 GB free), and move each finished store to Taiga as it is generated.",
+        "bucket": "storage"
+      }
     },
     {
       "id": "dec-kfounder",
@@ -222,7 +310,15 @@
           "consequence": "a four-founder panel stays blocked at G2, because the representation cannot say what its genome is"
         }
       ],
-      "example": "Cubillos 2013 and 2017 are four-founder panels: YPS128, DBVPG6044, DBVPG6765 and Y12. A lets both pass G2; B leaves both blocked."
+      "example": "Cubillos 2013 and 2017 are four-founder panels: YPS128, DBVPG6044, DBVPG6765 and Y12. A lets both pass G2; B leaves both blocked.",
+      "resolution": {
+        "status": "next_build",
+        "decision": "Extend the haplotype mosaic from two parents to any number of founders (S3 of Sec. 3). A four-founder genome is reconstructable: each block is assigned to one founder with a probability, the same probabilistic record the eQTL crosses use.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": "Cubillos 2017 passes the host check once the change lands; Cubillos 2013 also waits on its segregant key.",
+        "bucket": "ontology"
+      }
     },
     {
       "id": "dec-suffix",
@@ -240,7 +336,15 @@
           "consequence": "those isolates stay unplaced and are held out with their count; K1 and K11 stay out either way, since both strip to K1_1"
         }
       ],
-      "example": "Yvert 2013 has 30 of its 33 unplaced isolates matching a Peter 2018 name only after a clone suffix is stripped, and Eder 2020's T73 matches T73_1b. A reads them as those isolates; B holds all 31 out."
+      "example": "Yvert 2013 has 30 of its 33 unplaced isolates matching a Peter 2018 name only after a clone suffix is stripped, and Eder 2020's T73 matches T73_1b. A reads them as those isolates; B holds all 31 out.",
+      "resolution": {
+        "status": "decided",
+        "decision": "A name is not matched by stripping a suffix automatically. Every suffixed Peter 2018 entry is a Schacherer 2009 (Kruglyak laboratory) derivative, most of them HO-deleted haploids. Yvert 2013 says it used that panel, so its 30 names map to those entries, labeled as the same lineage by inference. Sardi 2018 does not say which stock it used, so its 24 are held out and counted. Eder 2020 made its own spores (MTF2621, MTF2622), which are hosts in their own right.",
+        "basis": "source",
+        "date": "2026-12-17",
+        "next_step": "The Schacherer 2009 supplement is fetched by script to confirm the Yvert mapping; the Eder parents join the assembly pile (reads in PRJNA433287).",
+        "bucket": null
+      }
     },
     {
       "id": "dec-partialpanel",
@@ -257,13 +361,29 @@
           "consequence": "the dataset stays unserved until the last isolate has an assembly"
         }
       ],
-      "example": "Strope 2015 resolves 85 of 100 hosts and Sardi 2018 resolves 102 of 165. A loads those and counts the remainder; B serves neither dataset."
+      "example": "Strope 2015 resolves 85 of 100 hosts and Sardi 2018 resolves 102 of 165. A loads those and counts the remainder; B serves neither dataset.",
+      "resolution": {
+        "status": "decided",
+        "decision": "Load a panel now for the isolates that resolve; the rest are counted and marked queued for assembly.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": "Strope 2015 loads 85 of 100 hosts and Sardi 2018 loads 102 of 165.",
+        "bucket": null
+      }
     },
     {
       "id": "dec-paradoxus",
       "kind": "decision",
       "title": "Non-cerevisiae strains in a release",
-      "ruling": "Are the S. paradoxus and other non-cerevisiae strains in a release stored, which needs their genomes, or held out with their count?"
+      "ruling": "Are the S. paradoxus and other non-cerevisiae strains in a release stored, which needs their genomes, or held out with their count?",
+      "resolution": {
+        "status": "decided",
+        "decision": "Store the non-cerevisiae strains; their genomes are fetched where a public assembly exists, and a strain without one is held out and counted.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": "The pipeline looks up assemblies for the 35 S. paradoxus and 14 other columns of Warringer 2011 Dataset S1.",
+        "bucket": null
+      }
     },
     {
       "id": "dec-ho2018",
@@ -279,50 +399,114 @@
           "choice": "Aggregation",
           "consequence": "it is held and reached through its 21 source studies, each onboarded on its own"
         }
-      ]
+      ],
+      "resolution": {
+        "status": "next_build",
+        "decision": "An aggregation, by the paper's own words: \"By normalizing and converting 21 protein abundance datasets\". It names no strain. It is kept as a cross-check and reached through its 21 source studies.",
+        "basis": "source",
+        "date": "2026-12-17",
+        "next_step": "Each of the 21 studies is onboarded on its own; Ghaemmaghami 2003 and Denervaud 2013 are already rows.",
+        "bucket": "aggregation"
+      }
     },
     {
       "id": "dec-galardini",
       "kind": "decision",
       "title": "Galardini 2019 and YeastPhenome (O7)",
-      "ruling": "Does the primary release replace the served YeastPhenome screen 31885205 (the served count drops by 179,477, a full rebuild), coexist with it, or wait; and are its WT rows, extra conditions and per-batch scores stored?"
+      "ruling": "Does the primary release replace the served YeastPhenome screen 31885205 (the served count drops by 179,477, a full rebuild), coexist with it, or wait; and are its WT rows, extra conditions and per-batch scores stored?",
+      "resolution": {
+        "status": "decided",
+        "decision": "Both are served. Galardini 2019 loads in full from its primary release, and the YeastPhenome screen stays; the pair shows what a primary source carries that a secondary source drops.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": "No record is lost. The primary S288C arm adds 219,566 records (one per plate position), plus 20,389 wild-type rows, 673,066 rows in three other backgrounds, 396,240 rows in 71 extra conditions and 519,643 per-batch scores. The 179,477 quoted before is the size of the YeastPhenome copy, which would have been retired and now stays.",
+        "bucket": null
+      }
     },
     {
       "id": "dec-leutert",
       "kind": "decision",
       "title": "Leutert 2023 phosphoproteome (O7)",
-      "ruling": "Share the Potel 2018 phosphosite leaf by generalizing its site evidence (a full rebuild) or add a DIA log2 sibling; store the site-sample pairs released as four rows each how; and is si8 (imputed, batch-corrected) a second store?"
+      "ruling": "Share the Potel 2018 phosphosite leaf by generalizing its site evidence (a full rebuild) or add a DIA log2 sibling; store the site-sample pairs released as four rows each how; and is si8 (imputed, batch-corrected) a second store?",
+      "resolution": {
+        "status": "decided",
+        "decision": "A sibling leaf for DIA log2 intensity, since Leutert releases none of the five MaxQuant site fields the Potel 2018 leaf requires; one record per released row, the 33,624 exact duplicate rows stored once with their count; si8 (imputed, batch-corrected) is not stored because it is an analysis of si7.",
+        "basis": "judgment",
+        "date": "2026-12-17",
+        "next_step": "The loader stage reruns with this ruling. Additive, so Potel 2018 is not rebuilt.",
+        "bucket": null
+      }
     },
     {
       "id": "dec-michaelis",
       "kind": "decision",
       "title": "Michaelis 2023 interactome (O7)",
-      "ruling": "Is the interactome a graph layer or an experiment dataset, and is the damaged cor_val column stored only through its reliable flags?"
+      "ruling": "Is the interactome a graph layer or an experiment dataset, and is the damaged cor_val column stored only through its reliable flags?",
+      "resolution": {
+        "status": "decided",
+        "decision": "An experiment dataset: each edge is a measurement, stored with its evidence type. The cor_val column lost its decimal separator in all 26,744 cells, so it is stored through its reliable flags and the value is a typed gap.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": "The loader stage reruns. Comparing this graph with the served interaction graphs, and with model attention, is analysis for later.",
+        "bucket": null
+      }
     },
     {
       "id": "dec-levy",
       "kind": "decision",
       "title": "Levy 2008 derived score (O7)",
-      "ruling": "Store Levy 2008's per-gene phenotypic potential, a statistic derived from served data, or only link its genes to Ohya 2005?"
+      "ruling": "Store Levy 2008's per-gene phenotypic potential, a statistic derived from served data, or only link its genes to Ohya 2005?",
+      "resolution": {
+        "status": "decided",
+        "decision": "The phenotypic potential is computed from Ohya 2005 alone: the mean of the top 35 of 70 residuals of standard deviation, over the CalMorph means and variances of 4,718 deletion strains. It is stored as a derived score that points at the served Ohya 2005 records. The three other columns of Table S1 (interaction degrees, haploid fitness) come from other sources and are not stored as Levy measurements.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": "The loader stage reruns with this ruling.",
+        "bucket": null
+      }
     },
     {
       "id": "dec-liu2021",
       "kind": "decision",
       "title": "Liu 2021 provenance (O7)",
-      "ruling": "Load the isobutanol screen from the yp-data copy by appending it to the YeastPhenome loader's SCREENS (an aggregator, not the primary), re-scope the row to the GEO RNA-seq, or drop it?"
+      "ruling": "Load the isobutanol screen from the yp-data copy by appending it to the YeastPhenome loader's SCREENS (an aggregator, not the primary), re-scope the row to the GEO RNA-seq, or drop it?",
+      "resolution": {
+        "status": "decided",
+        "decision": "Nothing to fetch. Table S1 (161 genes with log ratio and p-value) is inside the one supplementary PDF the mirror already holds; the earlier note that it was missing was wrong. The 161 rows load from it, and the full screen is read through the YeastPhenome copy.",
+        "basis": "source",
+        "date": "2026-12-17",
+        "next_step": "Issue #1392 is corrected and the row reruns.",
+        "bucket": null
+      }
     },
     {
       "id": "dec-lenstra",
       "kind": "decision",
       "title": "Lenstra 2011 attribution",
-      "ruling": "Should the 319 Kemmeren 2014 arrays that are GSE25909 also carry Lenstra 2011 as their publication?"
+      "ruling": "Should the 319 Kemmeren 2014 arrays that are GSE25909 also carry Lenstra 2011 as their publication?",
+      "resolution": {
+        "status": "decided",
+        "decision": "The same hybridizations, measured and published first by Lenstra 2011 and reused by Kemmeren 2014 (\"Some of the profiles in the data set were generated in the course of previous studies\"). The 319 arrays stay one record each and gain Lenstra 2011 as their originating publication; no second copy is loaded.",
+        "basis": "source",
+        "date": "2026-12-17",
+        "next_step": "An attribution change on served records, made with the next schema batch.",
+        "bucket": null
+      }
     },
     {
       "id": "dec-bacteria-blocked",
       "kind": "decision",
       "title": "Bacterial rows marked blocked",
       "ruling": "For each row, state how the genotype and phenotype the reason names are represented, or drop the row.",
-      "example": "Tian 2019 is blocked because \"a guide-array perturbation carrying more than one target at a graded induction level, and a titer measured on a chassis whose pathway is plasmid-borne rather than integrated\" has no stated representation. Each row below quotes its own reason; the ruling is per row."
+      "example": "Tian 2019 is blocked because \"a guide-array perturbation carrying more than one target at a graded induction level, and a titer measured on a chassis whose pathway is plasmid-borne rather than integrated\" has no stated representation. Each row below quotes its own reason; the ruling is per row.",
+      "resolution": {
+        "status": "next_build",
+        "decision": "Each gets a representation. Tian 2019: guides of one array share an array id and carry the inducer level (S4). Yang 2019: deletion ends computed from the primers and labeled derived (S5). Wang 2022: already representable, one titer record per product (S6), so it runs now. Wang 2023: its paper is not filed yet (Table 1).",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": "Wang 2022 is started in the pipeline; Tian 2019 and Yang 2019 wait for S4 and S5.",
+        "bucket": "ontology"
+      }
     },
     {
       "id": "dec-bacteria-aggregation",
@@ -338,7 +522,15 @@
           "choice": "Drop the row",
           "consequence": "Oyetunde 2019 leaves the candidate table"
         }
-      ]
+      ],
+      "resolution": {
+        "status": "next_build",
+        "decision": "Oyetunde 2019 aggregates 1,209 designs from 109 papers, too many to split now, so it joins the aggregate pile with SPELL and YeastPhenome. The paper is filed and the data workbook is fetched and hashed; the host check stops because the strain is per source paper.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": "The aggregate loads once hosts are resolved per source paper; the 109 papers are collected over time.",
+        "bucket": "aggregation"
+      }
     },
     {
       "id": "dec-wrapped-cells",
@@ -355,7 +547,8 @@
           "consequence": "the cell is not stored, and the count and reason are carried on the store"
         }
       ],
-      "example": "Czajka 2022's row CO2_unlabeled to CO2 wraps over two lines in si/si4.pdf and every OCR text keeps the first line only: Table S5 (page 35) Std Err reads 22019 and UB reads '-', Table S6 (page 40) Std Err reads 1868. A stores those three numbers with a transcription record; B holds the three cells out."
+      "example": "Czajka 2022's row CO2_unlabeled to CO2 wraps over two lines in si/si4.pdf and every OCR text keeps the first line only: Table S5 (page 35) Std Err reads 22019 and UB reads '-', Table S6 (page 40) Std Err reads 1868. A stores those three numbers with a transcription record; B holds the three cells out.",
+      "ask": "Look at pages 35 and 40 of si4.pdf (open in the torchcell editor window) and choose."
     },
     {
       "id": "genome-atcc21277",
@@ -363,7 +556,15 @@
       "title": "E. coli ATCC 21277, no public assembly",
       "ruling": "No deposit is possible from a public source. Rule whether the MG1655 arm of the dataset loads on its own with the ATCC 21277 arm held out and counted, or whether the whole row waits for a genome.",
       "evidence": "NCBI assembly and biosample searches for \"ATCC 21277\" both return zero records (E-utilities esearch, queried 2026-12-08). The paper states only \"All strains are derived from Escherichia coli K-12\" and never names the strain's parent, so it is not read as MG1655. Methods 2.2.2: \"Chromosomal deletions were made in strains MG1655 and ATCC 21277\". The strain comes from US patent 3,580,810 (Ajinomoto, 1968), derived from E. coli PB-8; it has no reads either.",
-      "links": []
+      "links": [],
+      "resolution": {
+        "status": "decided",
+        "decision": "Hanke 2023 loads its MG1655 arm; the ATCC 21277 arm is held out and counted, because no assembly and no reads of that strain exist anywhere public.",
+        "basis": "judgment",
+        "date": "2026-12-17",
+        "next_step": "The loader stage reruns with this ruling.",
+        "bucket": null
+      }
     },
     {
       "id": "dec-schulte",
@@ -387,7 +588,15 @@
       "evidence": "paper.md line 235: \"The yeast strains used in this study are derived from S. cerevisiae BY4741 and YPH499 (Supplementary Table 4).\" Methods, legends, the reporting summary, the peer-review file, PRIDE PXD029548 and CEDAR sample CRS181 (\"wild type genotype\") were all read; none names the strain or the culture.",
       "links": [],
       "note": null,
-      "example": null
+      "example": null,
+      "resolution": {
+        "status": "next_build",
+        "decision": "All six supplementary files are held and none names the wild type, carbon source or temperature of the profiled mitochondria; the PRIDE record and its 245 raw file names do not either. Pfanner or Fakler would have to say.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": null,
+        "bucket": "author_contact"
+      }
     },
     {
       "id": "dec-article-table",
@@ -404,7 +613,15 @@
           "consequence": "a dataset whose only values sit in an article table stays out"
         }
       ],
-      "example": "Fong 2005, Table I: 12 rows (11 evolved strains and the wild type), each with minimum and maximum growth rate, lactate titer and lactate secretion rate. The OCR text holds the whole table, so nothing is transcribed by hand."
+      "example": "Fong 2005, Table I: 12 rows (11 evolved strains and the wild type), each with minimum and maximum growth rate, lactate titer and lactate secretion rate. The OCR text holds the whole table, so nothing is transcribed by hand.",
+      "resolution": {
+        "status": "decided",
+        "decision": "A table printed in the article is admitted when the paper has no supplement: extracted from the mirrored text by a committed script and pinned to the article's sha256.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": "The gate change is pull request #1641; Fong 2005 (12 rows of Table I) reruns when it lands.",
+        "bucket": null
+      }
     }
   ],
   "entries": [
@@ -427,7 +644,15 @@
       "files": [
         "FitnessData.txt, 65,537 rows, from the RNAGym raw-data archive: accept this secondary copy, or not"
       ],
-      "contact": "If not accepted: the Zhang laboratory (University of Michigan)"
+      "contact": "If not accepted: the Zhang laboratory (University of Michigan)",
+      "resolution": {
+        "status": "next_build",
+        "decision": "The only copy found is RNAGym's FitnessData.txt (65,537 rows, matching the paper); a first-party copy means asking the Zhang laboratory.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": null,
+        "bucket": "author_contact"
+      }
     },
     {
       "slug": "melamed2013",
@@ -449,7 +674,15 @@
         "Supplementary_Table_1.xlsx",
         "Supplementary_Table_2.xlsx"
       ],
-      "contact": "If the login is refused again: the Fields laboratory (University of Washington)"
+      "contact": "If the login is refused again: the Fields laboratory (University of Washington)",
+      "resolution": {
+        "status": "done",
+        "decision": "MaveDB urn:mavedb:00000010-a-1 is the Melamed 2013 PAB1 deposit (verified against its metadata and five scores the paper quotes) and is taken as the release: 40,852 variants. The 69,893 other variants are counted as not released there.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": "The gate is queued.",
+        "bucket": null
+      }
     },
     {
       "slug": "cubillos2013",
@@ -470,7 +703,15 @@
       "files": [
         "A key from each F12 segregant number of Table S2 (201 to 396) to its sequencing id (6178_5#N or 6178_8#N)"
       ],
-      "contact": "Liti, Parts or Cubillos"
+      "contact": "Liti, Parts or Cubillos",
+      "resolution": {
+        "status": "next_build",
+        "decision": "Needs the key from each F12 segregant number of Table S2 to its sequencing id, held by Liti, Parts or Cubillos.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": null,
+        "bucket": "author_contact"
+      }
     },
     {
       "slug": "skelly2013",
@@ -494,7 +735,15 @@
         "Per-strain morphology measurements",
         "Per-strain RNA levels"
       ],
-      "contact": "Yeast Resource Center (Riffle, Davis), the MacCoss laboratory, or Akey"
+      "contact": "Yeast Resource Center (Riffle, Davis), the MacCoss laboratory, or Akey",
+      "resolution": {
+        "status": "next_build",
+        "decision": "Needs four per-strain tables (protein, metabolite, morphology, RNA) from a site that is gone; Yeast Resource Center, MacCoss laboratory or Akey.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": null,
+        "bucket": "author_contact"
+      }
     },
     {
       "slug": "taniguchi2010",
@@ -520,7 +769,15 @@
         "Table S5 (xls)",
         "Table S6 (xls)"
       ],
-      "contact": null
+      "contact": null,
+      "resolution": {
+        "status": "done",
+        "decision": "The SOM PDF and the five tables are deposited and hashed. Table S6 holds 1,018 genes.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": "The gate reruns with a recorded finding that the tables are the study's own measurements.",
+        "bucket": null
+      }
     },
     {
       "slug": "opgenorth2019",
@@ -541,7 +798,15 @@
       "files": [
         "Every file under Supporting Information on the ACS page"
       ],
-      "contact": null
+      "contact": null,
+      "resolution": {
+        "status": "done",
+        "decision": "Five supplement files deposited and hashed. The loader stored 952 records with none dropped.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": "Registration is running.",
+        "bucket": null
+      }
     },
     {
       "slug": "jervis2019",
@@ -562,7 +827,15 @@
       "files": [
         "Every file under Supporting Information on the ACS page"
       ],
-      "contact": null
+      "contact": null,
+      "resolution": {
+        "status": "done",
+        "decision": "Four supplement files deposited and hashed (122 archive members verified). The code in the archive is stored and never run.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": "The loader is running.",
+        "bucket": null
+      }
     },
     {
       "slug": "gasch2001",
@@ -1197,8 +1470,8 @@
       "organism": "pputida",
       "row_name": "Wang 2022 P. putida isoprenoids",
       "doi": "10.1186/s13068-022-02235-6",
-      "citation_key": null,
-      "issue": null,
+      "citation_key": "wangEngineeringIsoprenoidsProduction2022",
+      "issue": 1642,
       "kind": "decision",
       "group": "dec-bacteria-blocked",
       "what": "The candidate table gives the reason quoted",
@@ -1245,8 +1518,8 @@
       "organism": "ecoli",
       "row_name": "Oyetunde 2019",
       "doi": "10.1371/journal.pone.0210558",
-      "citation_key": null,
-      "issue": null,
+      "citation_key": "oyetundeMachineLearningFramework2019",
+      "issue": 1644,
       "kind": "decision",
       "group": "dec-bacteria-aggregation",
       "what": "The candidate table gives the reason quoted",
@@ -1581,7 +1854,15 @@
         "The strain-by-screen fitness-defect matrix, heterozygous (HIP) block",
         "The strain-by-screen fitness-defect matrix, homozygous (HOP) block"
       ],
-      "contact": "Nislow laboratory (University of British Columbia)"
+      "contact": "Nislow laboratory (University of British Columbia)",
+      "resolution": {
+        "status": "next_build",
+        "decision": "Needs the HIP and HOP fitness-defect matrices, which are not among the eleven supplement workbooks; Nislow laboratory.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": null,
+        "bucket": "author_contact"
+      }
     },
     {
       "slug": "denervaud2013",
@@ -1605,7 +1886,15 @@
         "Strain list",
         "Abundance archive"
       ],
-      "contact": "Maerkl laboratory (EPFL)"
+      "contact": "Maerkl laboratory (EPFL)",
+      "resolution": {
+        "status": "next_build",
+        "decision": "Needs the HU and sorbitol summaries, the strain list and the abundance archive; Maerkl laboratory.",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": null,
+        "bucket": "author_contact"
+      }
     },
     {
       "slug": "si2017",
@@ -2075,7 +2364,15 @@
       "files": [
         "Every file under Supporting Information on the Wiley page"
       ],
-      "contact": null
+      "contact": null,
+      "resolution": {
+        "status": "done",
+        "decision": "The supplement is deposited and read; it does not describe SR8 (see the author-contact pile).",
+        "basis": "owner",
+        "date": "2026-12-17",
+        "next_step": null,
+        "bucket": null
+      }
     },
     {
       "slug": "fong2005",
@@ -2092,6 +2389,26 @@
       "strain": null,
       "evidence": null,
       "note": null
+    }
+  ],
+  "owner_actions": [
+    {
+      "title": "Wang 2023: download the article PDF",
+      "do": "Save the PDF to the drop folder; it is filed in Zotero from there.",
+      "where": "https://doi.org/10.1016/j.ymben.2022.11.004",
+      "why": "Wang 2023 BATCH biosensor CRISPRi (E. coli). The publisher answers scripts with HTTP 403 and PubMed Central holds no PDF. The other four bacterial papers are filed."
+    },
+    {
+      "title": "Wang 2022: export the study from JBEI's data depot",
+      "do": "Log in, open the study of Wang 2022 (strains JPUB_019914 to JPUB_019988) and export its measurements as CSV to the drop folder.",
+      "where": "https://edd.jbei.org/",
+      "why": "Wang 2022 P. putida isoprenoids. The representation passes (one titer record per product); the triplicate titers sit only behind this login."
+    },
+    {
+      "title": "Free 113 GB on /db",
+      "do": "Remove the superseded copy of 2026-10-06 (135 GB, two generations old) as the build user.",
+      "where": "/db/database/data.superseded.2026-10-06_04-41-16",
+      "why": "The rebuild script requires 1,500 GB free and the volume has 1,387 GB. The copy of 2026-10-17 stays as the rollback."
     }
   ]
 }

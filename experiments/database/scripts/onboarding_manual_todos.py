@@ -158,6 +158,57 @@ class Option(BaseModel):
     )
 
 
+Bucket = Literal[
+    "author_contact", "raw_reads", "assembly", "storage", "ontology", "aggregation"
+]
+BUCKET_TITLE: dict[str, str] = {
+    "author_contact": "Needs a message to the authors",
+    "ontology": "Needs a schema change, made in one reviewed batch",
+    "assembly": "Needs a genome assembled from public reads",
+    "raw_reads": "Values exist only as raw reads or spectra",
+    "storage": "Needs storage outside the scratch volume",
+    "aggregation": "An aggregate, collected one source study at a time",
+}
+
+
+class Resolution(BaseModel):
+    """How an item stopped being a manual action, and on whose word."""
+
+    status: Literal["done", "decided", "next_build"]
+    decision: str = Field(
+        description="What was decided or done, in one or two sentences."
+    )
+    basis: Literal["owner", "judgment", "source"] = Field(
+        description="owner: the owner's comment of the date given. judgment: decided "
+        "by the agent where the owner left the item open. source: a paper or file settles it."
+    )
+    date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    next_step: str | None = Field(
+        default=None,
+        description="What the pipeline does now, or what the item waits for.",
+    )
+    bucket: Bucket | None = Field(
+        default=None, description="On next_build: which pile the item joins."
+    )
+
+    @model_validator(mode="after")
+    def _bucket_matches_status(self) -> Resolution:
+        if (self.status == "next_build") != (self.bucket is not None):
+            raise ValueError(
+                "a bucket belongs to a next_build resolution, and only to one"
+            )
+        return self
+
+
+class OwnerAction(BaseModel):
+    """One thing only the owner can do that is not tied to a single dataset entry."""
+
+    title: str
+    do: str = Field(description="The action, as an instruction.")
+    where: str | None = Field(default=None, description="A URL, a path or a command.")
+    why: str = Field(description="What it unblocks, with the measured number.")
+
+
 class Group(BaseModel):
     """One strain ruling, genome source or decision that several entries share."""
 
@@ -186,6 +237,13 @@ class Group(BaseModel):
     blocks: Literal["onboarding", "landing"] = Field(
         default="onboarding",
         description="landing: holds up a pull request that is otherwise ready.",
+    )
+    resolution: Resolution | None = Field(
+        default=None, description="Set once the item is no longer a manual action."
+    )
+    ask: str | None = Field(
+        default=None,
+        description="On an open item: the one thing the owner does, as an instruction.",
     )
 
     @model_validator(mode="after")
@@ -228,6 +286,11 @@ class Entry(BaseModel):
     contact: str | None = Field(
         default=None, description="Whom to ask, on a request or as the second route."
     )
+    resolution: Resolution | None = Field(
+        default=None,
+        description="On a download entry: set once the files are deposited, replaced "
+        "by another source, or the entry is moved to the next build.",
+    )
     carried: bool = Field(
         default=False,
         description="True on a nothing_to_do entry the pipeline now carries by itself: "
@@ -260,6 +323,7 @@ class Curated(BaseModel):
     bacteria_unserved_file: str
     groups: list[Group]
     entries: list[Entry]
+    owner_actions: list[OwnerAction] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def groups_resolve(self) -> Curated:
@@ -372,7 +436,11 @@ def blocks_onboarding(e: Entry, groups: dict[str, Group]) -> bool:
     """A manual action that holds up the dataset itself, not only its landing."""
     if e.kind not in MANUAL:
         return False
-    if e.group is not None and groups[e.group].blocks == "landing":
+    if e.resolution is not None:
+        return False
+    if e.group is not None and (
+        groups[e.group].blocks == "landing" or groups[e.group].resolution is not None
+    ):
         return False
     return True
 
@@ -701,213 +769,153 @@ def write_tables(
     by_kind: dict[Kind, list[Entry]] = defaultdict(list)
     for e in curated.entries:
         by_kind[e.kind].append(e)
-    bact_by_doi = {b.doi.lower(): b for b in bacteria}
     pr_by_branch = {p.headRefName: p for p in prs}
     campaign_slugs = {c.slug for c in campaign}
 
-    # ---------------- downloads and requests
-    def file_list(e: Entry) -> str:
+    # ---------------- the three tables: open, decided, next build
+    def short(e: Entry) -> str:
+        return tex(e.row_name.split(" (")[0])
+
+    def names(es: list[Entry]) -> str:
+        seen: list[str] = []
+        for e in sorted(es, key=sort_key):
+            label = rf"{short(e)} ({issue_link(e.issue)})" if e.issue else short(e)
+            if label not in seen:
+                seen.append(label)
+        return ", ".join(seen)
+
+    def group_members(g: Group) -> list[Entry]:
+        return [e for e in curated.entries if e.group == g.id]
+
+    def numbered(items: list[str]) -> str:
         return r"\newline ".join(
-            rf"\textbf{{{i}.}} {tex(f)}" for i, f in enumerate(e.files, 1)
+            rf"\textbf{{{i}.}} {x}" for i, x in enumerate(items, 1)
         )
 
-    def background(e: Entry) -> str:
-        return rf"\newline\emph{{Background:}} {tex(e.note)}" if e.note else ""
-
-    rows = []
-    for e in sorted(
-        (x for x in by_kind[Kind.download] if x.action == "download"), key=sort_key
-    ):
+    open_rows: list[str] = []
+    for a in curated.owner_actions:
+        where = ""
+        if a.where:
+            where = rf"\path{{{a.where}}}" if a.where.startswith("/") else tex(a.where)
+        open_rows.append(
+            rf"\textbf{{{tex(a.title)}}}\newline {tex(a.do)} & {where} & {tex(a.why)} \\"
+        )
+    for e in sorted(by_kind[Kind.download], key=sort_key):
+        if e.resolution is not None:
+            continue
         assert e.url is not None
-        second = rf"\newline\emph{{Otherwise:}} {tex(e.contact)}" if e.contact else ""
-        rows.append(
-            rf"{dataset_cell(e)} & {file_list(e)} & \url{{{e.url}}}{second} & "
+        verb = {"download": "Download", "request": "Ask for", "decide": "Decide"}[
+            e.action or "download"
+        ]
+        open_rows.append(
+            rf"\textbf{{{short(e)}: {verb.lower()}}}\newline "
+            rf"{numbered([tex(f) for f in e.files])} & \url{{{e.url}}} & "
             rf"{tex(e.note or '')} \\"
         )
-    (TABLES / "t2-downloads.tex").write_text(
-        longtable(
-            "tab:downloads",
-            r"\textbf{Files to download in a browser.} One row per dataset and one "
-            r"numbered line per file. Save each file under the name the page gives it and "
-            r"drop it in \file{/tmp/screenshots/2026-11-10-blockers/}.",
-            r"@{}L{34mm} L{50mm} L{44mm} L{44mm}@{}",
-            ["Dataset", "Files to get", "Page that offers them", "Background"],
-            rows,
-        )
-    )
-    verb = {"request": "Ask", "decide": "Decide"}
-    rows = []
-    for e in sorted(
-        (x for x in by_kind[Kind.download] if x.action != "download"),
-        key=lambda x: (x.action != "decide", sort_key(x)),
-    ):
-        assert e.url is not None and e.action is not None
-        rows.append(
-            f"{dataset_cell(e)}{also_cell(e, entries_by_slug)} & "
-            rf"\textbf{{{verb[e.action]}.}}\newline {file_list(e)} & "
-            rf"{tex(e.contact or '')}\newline\url{{{e.url}}} & {tex(e.note or '')} \\"
-        )
-    (TABLES / "t2b-requests.tex").write_text(
-        longtable(
-            "tab:requests",
-            r"\textbf{Data that no download reaches.} One row per dataset and one numbered "
-            r"line per item. \emph{Ask} is a message to the people named; \emph{Decide} is "
-            r"a yes or no. Nothing in this table is on a publisher page.",
-            r"@{}L{34mm} L{50mm} L{44mm} L{44mm}@{}",
-            ["Dataset", "What is missing", "Whom to ask, and the dead or secondary source", "Background"],
-            rows,
-        )
-    )
-
-    # ---------------- Zotero
-    rows = []
     for e in sorted(by_kind[Kind.file_paper], key=sort_key):
         assert e.url is not None
-        brow = bact_by_doi.get(e.doi.lower())
-        held = "not held" if brow is None or brow.held == "absent" else tex(brow.held)
-        rows.append(
-            f"{dataset_cell(e)} & \\url{{{e.url}}} & \\texttt{{{ZOTERO_COLLECTION[e.organism]}}} & {held} \\\\"
+        open_rows.append(
+            rf"\textbf{{{short(e)}: file the paper}}\newline Download the article PDF "
+            rf"and add it to \texttt{{{ZOTERO_COLLECTION[e.organism]}}} in the group "
+            rf"library. & \url{{{e.url}}} & {tex(e.what)} \\"
         )
-    (TABLES / "t3-zotero.tex").write_text(
-        longtable(
-            "tab:zotero",
-            r"\textbf{Papers to file in Zotero with a PDF.} Each is the primary paper of a "
-            r"bacterial candidate row; no scripted route returned its PDF. \emph{Already held} "
-            r"is where the bacterial candidate table finds the paper now; a personal-library "
-            r"copy carries a PDF that can be filed.",
-            r"@{}L{52mm} L{46mm} L{44mm} L{28mm}@{}",
-            ["Paper", "DOI", "Group collection", "Already held"],
-            rows,
-        )
-    )
-
-    # ---------------- grouped kinds
-    def group_entries(kind: Kind) -> list[tuple[Group, list[Entry]]]:
-        out: list[tuple[Group, list[Entry]]] = []
-        for g in curated.groups:
-            if g.kind is not kind:
-                continue
-            es = sorted((e for e in curated.entries if e.group == g.id), key=sort_key)
-            out.append((g, es))
-        return out
-
-    def group_left(g: Group) -> str:
-        cell = rf"\textbf{{{tex(g.title)}}}\newline {tex(g.ruling)}"
+    for g in curated.groups:
+        if g.resolution is not None:
+            continue
+        left = rf"\textbf{{{tex(g.title)}}}\newline {tex(g.ask or g.ruling)}"
         for letter, opt in zip("ABCD", g.options, strict=False):
-            cell += (
+            left += (
                 rf"\newline\textbf{{{letter}.}} \emph{{{tex(opt.choice)}}} "
                 rf"-- {tex(opt.consequence)}"
             )
+        where = r"\newline ".join(
+            rf"\href{{{lk.url}}}{{{tex(lk.label)}}}" for lk in g.links
+        )
+        why = names(group_members(g))
         if g.example:
-            cell += rf"\newline\emph{{Example:}} {tex(g.example)}"
-        if g.evidence:
-            cell += rf"\newline\emph{{Evidence:}} {tex(g.evidence)}"
-        for i, lk in enumerate(g.links, 1):
-            cell += rf"\newline\textbf{{{g.link_word} {i}.}} \href{{{lk.url}}}{{{tex(lk.label)}}}"
-        if g.note:
-            cell += rf"\newline\emph{{Note:}} {tex(g.note)}"
-        return cell
-
-    def entry_line(e: Entry, body: str) -> str:
-        text = full_stop(body) if body else ""
-        if e.note:
-            text += " " + tex(e.note)
-        return (
-            rf"\textbf{{{tex(e.row_name)}}} ({ORGANISM_TEX[e.organism]}, {issue_link(e.issue)})"
-            rf"{(': ' + text) if text else ''}"
-        )
-
-    rows = []
-    for g, es in group_entries(Kind.strain_ruling):
-        right = r"\par\smallskip ".join(
-            entry_line(e, rf"\emph{{{tex(e.strain or '')}}}. {tex(e.evidence or '')}")
-            for e in es
-        )
-        rows.append(rf"{group_left(g)} & {right} \\")
-    (TABLES / "t4-strains.tex").write_text(
+            why += rf"\newline {tex(g.example)}"
+        open_rows.append(rf"{left} & {where} & {why} \\")
+    (TABLES / "t2-open.tex").write_text(
         longtable(
-            "tab:strains",
-            r"\textbf{Strain rulings.} One row per strain or strain family. The left column "
-            r"states the ruling needed and the public evidence found; the right column lists "
-            r"the datasets it holds up, each with the strains it names and the paper's words, "
-            r"quoted from the mirrored file and line.",
-            r"@{}L{76mm} L{100mm}@{}",
-            [
-                "Strain, ruling needed and evidence",
-                "Datasets held, with the paper's words",
-            ],
-            rows,
+            "tab:open",
+            r"\textbf{What is left for a person.} One row per action. The middle column "
+            r"is the page, path or command the action uses; the right column names what "
+            r"the action unblocks.",
+            r"@{}L{78mm} L{44mm} L{54mm}@{}",
+            ["Action", "Where", "What it unblocks"],
+            open_rows,
         )
     )
 
-    rows = []
-    for g, es in group_entries(Kind.genome):
-        right = r"\par\smallskip ".join(entry_line(e, tex(e.strain or "")) for e in es)
-        rows.append(rf"{group_left(g)} & {right} \\")
-    (TABLES / "t5-genomes.tex").write_text(
+    basis_word = {"owner": "owner", "judgment": "judgment", "source": "source"}
+    decided_rows: list[str] = []
+    judged: set[int] = set()
+
+    def decided_row(title: str, members: str, r: Resolution) -> None:
+        left = rf"\textbf{{{tex(title)}}}"
+        if members:
+            left += rf"\newline {members}"
+        nxt = tex(r.next_step) if r.next_step else ""
+        decided_rows.append(
+            rf"{left} & {tex(r.decision)} & {basis_word[r.basis]} & {nxt} \\"
+        )
+        if r.basis == "judgment":
+            judged.add(len(decided_rows))
+
+    for g in curated.groups:
+        if g.resolution is not None and g.resolution.status != "next_build":
+            decided_row(g.title, names(group_members(g)), g.resolution)
+    for e in sorted(curated.entries, key=sort_key):
+        if e.resolution is not None and e.resolution.status != "next_build":
+            decided_row(e.row_name.split(" (")[0], issue_link(e.issue), e.resolution)
+    (TABLES / "t3-decided.tex").write_text(
         longtable(
-            "tab:genomes",
-            r"\textbf{Genomes to deposit into the genomes tier.} One row per source. "
-            r"The right column names, per dataset, the strains that source places.",
-            r"@{}L{86mm} L{90mm}@{}",
-            ["Source and action", "Datasets and strains"],
-            rows,
+            "tab:decided",
+            r"\textbf{Settled on " + curated.as_of + r".} One row per item that was a "
+            r"manual action. \emph{Basis} is \emph{owner} for a comment the owner left on "
+            r"the build of 2026-12-16, \emph{source} where a paper or a file settles it, "
+            r"and \emph{judgment} for a call made where the owner left the item open; "
+            r"judgment rows are shaded yellow and are the ones to overrule.",
+            r"@{}L{40mm} L{74mm} L{14mm} L{44mm}@{}",
+            ["Item and datasets", "Decision", "Basis", "What happens now"],
+            decided_rows,
+            frozenset(judged),
         )
     )
 
-    green_dataset_prs = sorted(
-        (
-            (r, pr_by_branch[r.candidate.branch])
-            for r in runs
-            if r.candidate.branch in pr_by_branch
-            and pr_by_branch[r.candidate.branch].green()
-        ),
-        key=lambda t: t[1].number,
-    )
-    rows = []
-    before_landing: set[int] = set()
-    for i, (g, es) in enumerate(group_entries(Kind.decision), start=1):
-        left = rf"\textbf{{D{i}.}} " + group_left(g)
-        if g.blocks == "landing":
-            left += r"\newline\emph{Before landing.}"
-            before_landing.add(i)
-        if g.scope == "all_green_dataset_prs":
-            right = (
-                f"{len(green_dataset_prs)} dataset pull requests with green CI: "
-                + ", ".join(
-                    rf"\href{{{GITHUB}/pull/{p.number}}}{{{tex(r.candidate.slug)}}}"
-                    for r, p in green_dataset_prs
-                )
-                + "."
-            )
-        else:
-            parts = []
-            for e in es:
-                body = tex(e.what)
-                if e.evidence:
-                    body += rf": ``{tex(e.evidence)}''"
-                if e.strain:
-                    body = rf"\emph{{{tex(e.strain)}}}. " + body
-                parts.append(entry_line(e, body))
-            right = r"\par\smallskip ".join(parts)
-        rows.append(rf"{left} & {right} \\")
-    (TABLES / "t6-decisions.tex").write_text(
+    by_bucket: dict[str, list[str]] = defaultdict(list)
+    for g in curated.groups:
+        r = g.resolution
+        if r is not None and r.status == "next_build":
+            assert r.bucket is not None
+            line = rf"\textbf{{{tex(g.title)}}} ({names(group_members(g))}): {tex(r.decision)}"
+            if r.next_step:
+                line += " " + tex(r.next_step)
+            by_bucket[r.bucket].append(line)
+    for e in sorted(curated.entries, key=sort_key):
+        r = e.resolution
+        if r is not None and r.status == "next_build":
+            assert r.bucket is not None
+            line = rf"\textbf{{{short(e)}}} ({issue_link(e.issue)}): {tex(r.decision)}"
+            if r.next_step:
+                line += " " + tex(r.next_step)
+            by_bucket[r.bucket].append(line)
+    next_rows = [
+        rf"\textbf{{{BUCKET_TITLE[b]}}} & "
+        + r"\par\smallskip ".join(by_bucket[b])
+        + r" \\"
+        for b in BUCKET_TITLE
+        if by_bucket[b]
+    ]
+    (TABLES / "t4-next-build.tex").write_text(
         longtable(
-            "tab:decisions",
-            r"\textbf{Decisions.} One row per question. The right column lists the datasets "
-            r"that wait on the answer, not sources to fetch: the paper of every yeast "
-            r"dataset named there is already in the library mirror. \emph{Before landing} marks a question that holds up a pull "
-            r"request that is otherwise ready and is shaded yellow; the others hold up "
-            r"onboarding itself. O1 to O7 "
-            r"are the owner-decision numbers of the late-stage investigation of 2026-12-07; Q3 "
-            r"and M2 are findings of the schema duplication audit of the same date. Where a "
-            r"decision carries lettered options, each names what choosing it does, and "
-            r"\emph{Example} is one real instance the ruling decides, quoted from a "
-            r"released file or a mirrored paper.",
-            r"@{}L{86mm} L{90mm}@{}",
-            ["Decision", "Datasets waiting on this answer"],
-            rows,
-            frozenset(before_landing),
+            "tab:next",
+            r"\textbf{Set aside for the next build.} Nothing here is asked of anyone "
+            r"now. Each pile is worked as one batch once it is large enough or once the "
+            r"work it names is built.",
+            r"@{}L{36mm} L{140mm}@{}",
+            ["Pile", "Items, each with what it waits for"],
+            next_rows,
         )
     )
 
@@ -1058,8 +1066,10 @@ def write_tables(
         "omtNStarted": sum(counts["Started (a pipeline state exists)"].values()),
         "omtNManual": sum(counts["Held up by a manual action (any kind)"].values()),
         "omtNDownload": len({e.slug for e in by_kind[Kind.download]}),
-        "omtNBrowser": len({e.slug for e in by_kind[Kind.download] if e.action == "download"}),
-        "omtNRequest": len({e.slug for e in by_kind[Kind.download] if e.action != "download"}),
+        "omtNOpen": len(open_rows),
+        "omtNDecided": len(decided_rows),
+        "omtNJudged": len(judged),
+        "omtNNextBuild": sum(len(v) for v in by_bucket.values()),
         "omtNZotero": len({e.slug for e in by_kind[Kind.file_paper]}),
         "omtNStrainGroups": sum(
             1 for g in curated.groups if g.kind is Kind.strain_ruling

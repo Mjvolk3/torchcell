@@ -1,0 +1,29 @@
+%% GENERATED FILE -- do not hand-edit.
+%% SOURCE: experiments/database/scripts/onboarding_manual_todos.py
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}L{78mm} L{44mm} L{54mm}@{}}
+\caption[]{\textbf{What is left for a person.} One row per action. The middle column is the page, path or command the action uses; the right column names what the action unblocks.}
+\label{tab:open}\\
+\toprule
+\textbf{Action} & \textbf{Where} & \textbf{What it unblocks} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\footnotesize\emph{Table~\ref{tab:open}, continued}}\\
+\toprule
+\textbf{Action} & \textbf{Where} & \textbf{What it unblocks} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{Wang 2023: download the article PDF}\newline Save the PDF to the drop folder; it is filed in Zotero from there. & \url{https://doi.org/10.1016/j.ymben.2022.11.004} & Wang 2023 BATCH biosensor CRISPRi (E. coli). The publisher answers scripts with HTTP 403 and PubMed Central holds no PDF. The other four bacterial papers are filed. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{Wang 2022: export the study from JBEI's data depot}\newline Log in, open the study of Wang 2022 (strains JPUB\_019914 to JPUB\_019988) and export its measurements as CSV to the drop folder. & \url{https://edd.jbei.org/} & Wang 2022 P. putida isoprenoids. The representation passes (one titer record per product); the triplicate titers sit only behind this login. \\
+\addlinespace[4pt]
+\textbf{Free 113 GB on /db}\newline Remove the superseded copy of 2026-10-06 (135 GB, two generations old) as the build user. & \path{/db/database/data.superseded.2026-10-06_04-41-16} & The rebuild script requires 1,500 GB free and the volume has 1,387 GB. The copy of 2026-10-17 stays as the rollback. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{Table cells the OCR cannot read}\newline Look at pages 35 and 40 of si4.pdf (open in the torchcell editor window) and choose.\newline\textbf{A.} \emph{Transcribe by hand} -- the value is read off the PDF page and stored with a manual-transcription provenance record naming the page\newline\textbf{B.} \emph{Hold out and count} -- the cell is not stored, and the count and reason are carried on the store &  & Czajka 2022 (\href{https://github.com/Mjvolk3/torchcell/issues/1558}{issue~\#1558})\newline Czajka 2022's row CO2\_unlabeled to CO2 wraps over two lines in si/si4.pdf and every OCR text keeps the first line only: Table S5 (page 35) Std Err reads 22019 and UB reads '-', Table S6 (page 40) Std Err reads 1868. A stores those three numbers with a transcription record; B holds the three cells out. \\
+\end{longtable}
+\endgroup

@@ -1,0 +1,80 @@
+%% notes-tex/database/onboarding-manual-todos/sections/3-schema.tex
+%% [[experiments.database.scripts.onboarding_manual_todos]]
+%% https://github.com/Mjvolk3/torchcell/tree/main/notes-tex/database/onboarding-manual-todos/sections/3-schema.tex
+%% SOURCE: hand-authored pseudocode. Class and field names on the "before" side are
+%% read from torchcell/datamodels/schema.py at main aaa84d41f9 (lines 1737-1856,
+%% 3757, 6852, 10829-10894, 11932, 11964); the "after" side is a proposal, not code.
+
+\section{The schema changes the decisions imply\secstatus{todo}}\label{sec:schema}
+
+Six decisions of Table~\ref{tab:decided} change the schema. Each is shown as the
+smallest edit that carries it, in pseudocode: a line starting with \texttt{-} is
+removed, one starting with \texttt{+} is added, and the rest exists today. They are
+made as one reviewed batch after the ten additive pull requests land, and every one of
+them forces a full rebuild, which is the accepted price of a correct change.
+
+\medskip\noindent\textbf{S1. Sga* subclasses fold into their base classes} (Decourty
+2021). A DAmP allele is the same edit whether or not an SGA screen used it; the screen
+belongs to the experiment. Removing six served classes is a removal, the one kind of
+change whose record needs the owner's written sign-off.
+\begin{lstlisting}
+- class SgaDampPerturbation(DampPerturbation):      # and 5 more: SgaKanMxDeletion,
+-     strain_id: str                                #   SgaNatMxDeletion, SgaAllele,
+-     damp_perturbation_type: str = "SGA"           #   SgaTsAllele, SgaSuppressorAllele
+  class DampPerturbation(SequencePerturbation):
+      perturbation_type: Literal["damp"] = "damp"
++     strain_id: str | None = None                  # the collection's strain id, when released
+\end{lstlisting}
+
+\noindent\textbf{S2. A fitness value can be a bound} (Breslow 2008). A cell printed as
+``$<$ 0.5'' is \emph{censored}: the assay could not read below 0.5, so the true value
+is 0.5 or less and 0.5 is a ceiling, not an estimate. The titer class already stores
+such cells this way.
+\begin{lstlisting}
+  class FitnessPhenotype(Phenotype):
+      fitness: float
++     fitness_censoring: Censoring | None = None    # "left": the true value is <= fitness
+  class Censoring(StrEnum):                         # exists since #753
+      uncensored = "uncensored"; right = "right"; left = "left"
+\end{lstlisting}
+
+\noindent\textbf{S3. A segregant can have more than two parents} (Cubillos 2013 and
+2017). A four-founder segregant is fully reconstructable where markers are called:
+each block of its genome is assigned to one founder with a probability, the same record
+the two-parent crosses use.
+\begin{lstlisting}
+  class HaplotypeBlock:
+      chromosome: str; start: int; end: int; posterior: float; n_markers: int
+-     parent: Literal[1, 2]
++     parent: int                                   # index into SegregantGenotype.parents
+  class SegregantGenotype:
+-     parent_1: SegregantParent
+-     parent_2: SegregantParent
++     parents: list[SegregantParent]                # 2 or more, each a pinned assembly
+\end{lstlisting}
+
+\noindent\textbf{S4. One guide array, several targets, a graded inducer} (Tian 2019).
+\begin{lstlisting}
+  class CrisprInterferencePerturbation(ExpressionModulationPerturbation):
+      perturbation_type: Literal["crispr_interference"]
++     array_id: str | None = None                   # guides transcribed from one array share it
++     inducer: Compound | None = None               # e.g. aTc, with its concentration
++     inducer_concentration: Concentration | None = None
+  # a 3-target array = 3 perturbations in one Genotype with the same array_id
+\end{lstlisting}
+
+\noindent\textbf{S5. A deletion whose ends are given by primers} (Yang 2019). The
+ends are computed by aligning the two primers to the pinned genome and are labeled as
+derived, never as a coordinate the paper stated.
+\begin{lstlisting}
+  class DeletionPerturbation(PresenceAbsencePerturbation):
++     boundary: DeletionBoundary | None = None
++ class DeletionBoundary:
++     start: int; end: int                          # on the pinned assembly
++     evidence: Literal["stated_coordinate", "primer_alignment"]
++     primers: list[SourcedValue] = []              # the primer sequences, quoted
+\end{lstlisting}
+
+\noindent\textbf{S6. Several products on one genotype need no change} (Wang 2022).
+\texttt{ProductTiterPhenotype} already carries \texttt{product: Compound}, so a strain
+measured for five isoprenoids is five records that share one genotype.

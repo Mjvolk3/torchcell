@@ -4,7 +4,7 @@
   "date": "2026-12-09",
   "pr": 1611,
   "author_kind": "agent",
-  "base_commit": "2c0ab52330d9695f6308a6802a1577262e6da386",
+  "base_commit": "b54c8ba72a8c6d3cd682f661bea3f5977d15d769",
   "python_version": "3.13.0",
   "symbols": [
     {
@@ -13,8 +13,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "9452d215a7ba3f36f49ef6d1e251755e0d33c87a22c9b66ab6cdb9dce3f5d09a",
-      "fingerprint_after": "9d96f43cd8c0c1faa464f64810e11c2375a7bc19682012561e13c560d78a9cd3",
+      "fingerprint_before": "cd0be9b14d93dd6d42025045867d47a8287b87dec577d5ee6cb9401ffc2e40cf",
+      "fingerprint_after": "df6834e6ec57d512960effef37180f1023f240698e76ce0b779e4a39a124f755",
       "impact": "stale",
       "reasons": [
         "gained members [\"'rnaseq_log_expression': RNASeqLogExpressionExperimentReference\", \"'transcript_boundary': TranscriptBoundaryExperimentReference\"]"
@@ -26,8 +26,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "3bcbf6772b0e5d8ef9516a380c42d12614125d2b837ef3f3153f5fdb4ce34cbc",
-      "fingerprint_after": "fd3913221cc9dc40a53cba28c134d2b0beac43c24768a8fb3ab81dfb233962ec",
+      "fingerprint_before": "c99a66afcfed3788f3c85e1db31abc5dd41b51adc4e9c4cdff3be434cb355669",
+      "fingerprint_after": "be72ec0eb9a1359995077fae7d95d8899f2ea1ed5b41dd47969b5be5ad330358",
       "impact": "stale",
       "reasons": [
         "gained members [\"'rnaseq_log_expression': RNASeqLogExpressionExperiment\", \"'transcript_boundary': TranscriptBoundaryExperiment\"]"
@@ -39,8 +39,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "27d68356dae5f12ec618d010bcccbe39bdedbb83d48c59444b4c4916ce4de346",
-      "fingerprint_after": "9843b558a81562f92db61dc2fdc37e788113269bd0011f26041cb601f8b92211",
+      "fingerprint_before": "b742ab5be978fae49aac6476da37f0d8aa44a26945295095370166e565c22eda",
+      "fingerprint_after": "d7f2f4295b82484183f47d56b59f82f9923f3811dc84499fcd18187f2bff8ab5",
       "impact": "stale",
       "reasons": [
         "gained members ['RNASeqLogExpressionExperimentReference', 'TranscriptBoundaryExperimentReference']"
@@ -52,8 +52,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "8acc8a2ef1a646b3edf2470278136b212a52858a437ec1e3cea966259d150614",
-      "fingerprint_after": "c548a2d7619c35fb2831a96f54661d7c1e4f6fbca850c2aca697128dac8af058",
+      "fingerprint_before": "000fac583cb9818e9e8dc7180b6ac0fc6c937c04ea9146eac13c684b0520143c",
+      "fingerprint_after": "ad47acd6a57006f66f11c72c7b40daf312730294c6c1a48f2117b75cce83cf88",
       "impact": "stale",
       "reasons": [
         "gained members ['RNASeqLogExpressionExperiment', 'TranscriptBoundaryExperiment']"
@@ -65,8 +65,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "0014402e9d7f6353dd1d15220b6c950bca0a6a7fbfeae5f688c35fcd88f3937b",
-      "fingerprint_after": "6908ac1cbff8173206bb0a53a0da3a3468bc6900825a8593ba4e944ceffb2d57",
+      "fingerprint_before": "5e21f0d1c62644ae480b81a1f12b2cfa253a73b57335597536a8d6bcc61b4f09",
+      "fingerprint_after": "3afc499c62a4d77b9b99848e4b8503725be48b2fb42a1c1e677290e4ef5b6a60",
       "impact": "stale",
       "reasons": [
         "gained members ['RNASeqLogExpressionPhenotype', 'TranscriptBoundaryPhenotype']"
@@ -395,6 +395,17 @@
       "loader": "torchcell/datasets/scerevisiae/brauer2008.py",
       "dataset_classes": [
         "MicroarrayBrauer2008Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/causton2001.py",
+      "dataset_classes": [
+        "SingleChannelMicroarrayCauston2001Dataset"
       ],
       "served_classes": [],
       "impact": "stale",

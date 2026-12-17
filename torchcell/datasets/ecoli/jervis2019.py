@@ -69,6 +69,7 @@ from __future__ import annotations
 import logging
 import os
 import os.path as osp
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, ClassVar, Final, Literal
@@ -818,16 +819,28 @@ def verify_build(
     report.add(l1_count(len(records), spec.n_expected))
 
     signatures = [_rbs_signature(experiment) for experiment in experiments]
+    rows = read_table(_mirror_table_path(data_root), spec)
+    mirror_signatures = [_mirror_signature(row) for row in rows]
+    # Distinct released clones can carry the same per-gene RBS sequences (different
+    # clone ids, different measured values), so a signature is not a unique key; the
+    # stored and released clone sets are compared as multisets.
+    n_shared = len(signatures) - len(set(signatures))
     report.add(
         LevelResult(
             level=Level.L1,
             name="one_record_per_sequenced_clone",
-            passed=len(set(signatures)) == len(signatures),
+            passed=Counter(signatures) == Counter(mirror_signatures)
+            and len(signatures) == len(rows),
             message=(
-                f"{len(set(signatures))} unique per-gene RBS-sequence signatures over "
-                f"{len(signatures)} records"
+                f"{len(signatures)} records against {len(rows)} released clone rows; "
+                f"{len(set(signatures))} unique per-gene RBS-sequence signatures, "
+                f"{n_shared} records repeat a signature released under another clone id"
             ),
-            details={"n_unique": len(set(signatures)), "n_records": len(signatures)},
+            details={
+                "n_unique": len(set(signatures)),
+                "n_records": len(signatures),
+                "n_repeated_signature": n_shared,
+            },
         )
     )
     report.add(
@@ -856,32 +869,37 @@ def verify_build(
         )
     )
 
-    rows = read_table(_mirror_table_path(data_root), spec)
-    mirror_by_signature = {_mirror_signature(row): row.fold_change for row in rows}
     report.add(
         l3_convention(
             "every_record_joins_a_mirror_clone_by_its_rbs_sequences",
-            len(mirror_by_signature) == len(rows)
-            and all(sig in mirror_by_signature for sig in signatures),
+            Counter(signatures) == Counter(mirror_signatures),
             detail=(
                 f"{len(signatures)} stored RBS-sequence signatures against "
-                f"{len(rows)} {spec.sheet} clone rows re-read from the mirror"
+                f"{len(rows)} {spec.sheet} clone rows re-read from the mirror, "
+                "equal as multisets"
             ),
         )
     )
+    # Clones that share a signature are paired by sorted value within the signature.
+    stored_by_sig: dict[Any, list[float]] = {}
+    for sig, p in zip(signatures, phenotypes, strict=True):
+        stored_by_sig.setdefault(sig, []).append(
+            float(p["metabolite_level"][PRODUCT_NAME])
+        )
+    mirror_by_sig: dict[Any, list[float]] = {}
+    for sig, row in zip(mirror_signatures, rows, strict=True):
+        mirror_by_sig.setdefault(sig, []).append(row.fold_change)
+    pairs = [
+        ((sig, i), a, b)
+        for sig, vals in stored_by_sig.items()
+        for i, (a, b) in enumerate(
+            zip(sorted(vals), sorted(mirror_by_sig.get(sig, [])), strict=False)
+        )
+    ]
     report.add(
-        l4_cross_source(
-            (
-                (
-                    sig,
-                    float(p["metabolite_level"][PRODUCT_NAME]),
-                    mirror_by_signature[sig],
-                )
-                for sig, p in zip(signatures, phenotypes, strict=True)
-                if sig in mirror_by_signature
-            ),
-            tol=1e-9,
-        ).model_copy(update={"name": "stored_fold_change_is_the_mirror_workbook_cell"})
+        l4_cross_source(pairs, tol=1e-9).model_copy(
+            update={"name": "stored_fold_change_is_the_mirror_workbook_cell"}
+        )
     )
 
     out = osp.join(dataset_root, "preprocess", "verification_report.json")

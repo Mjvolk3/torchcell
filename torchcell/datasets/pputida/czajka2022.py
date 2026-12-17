@@ -95,7 +95,7 @@ import os.path as osp
 import re
 import shutil
 import subprocess
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, ClassVar, Final
@@ -145,11 +145,17 @@ from torchcell.literature.manifest import (
     RetrievalMethod,
     RetrievalRecord,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.report import (
+    Level,
+    LevelResult,
+    Provenance,
+    VerificationReport,
+)
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
     SourcedValue,
+    audit_sourced_value,
 )
 
 log = logging.getLogger(__name__)
@@ -1075,13 +1081,165 @@ class FluxCzajka2022Dataset(ExperimentDataset):
         (out / "not_stored.json").write_text(json.dumps(payload, indent=2))
 
 
+# --------------------------------------------------------------------------- #
+# L0-L4 verification
+# --------------------------------------------------------------------------- #
+Record = Mapping[str, Any]
+
+VERIFIER_PROVENANCE: Final = Provenance(
+    source_uri=f"$DATA_ROOT/{RAW_DIR_REL}/si/{SI4_OCR_FILENAME}",
+    citation_key=CITATION_KEY,
+    sha256=SI4_OCR_SHA256,
+    method="one FluxExperiment per released flux table (S4 WT, S5 Eng, S6 PSP): the "
+    "best fit, LB and UB of every reaction row, verbatim; the standard-error and "
+    "absolute-flux columns and the SSR rows are in the not-stored ledger; no separate "
+    "reference map is released, a typed gap",
+    page="Supplementary Tables S4-S6",
+)
+
+
+def _record_strain(record: Record) -> str:
+    """The strain a stored record measures, read off its reference background."""
+    return str(record["reference"]["genome_reference"]["background"]["name"])
+
+
+def _l1_one_record_per_table(records: Sequence[Record]) -> LevelResult:
+    """L1: the store holds exactly one record for each released flux table."""
+    strains = [_record_strain(r) for r in records]
+    return LevelResult(
+        level=Level.L1,
+        name="one_record_per_released_table",
+        passed=sorted(strains) == sorted(STRAINS),
+        message=f"{len(records)} records carry strains {sorted(strains)}",
+        details={"strains": strains},
+    )
+
+
+def _l2_values_equal_tables(
+    records: Sequence[Record], maps: Mapping[str, StrainMap]
+) -> LevelResult:
+    """L2: every stored number equals the re-read table cell."""
+    mismatched: list[str] = []
+    n_values = 0
+    for record in records:
+        strain = _record_strain(record)
+        phenotype = record["experiment"]["phenotype"]
+        for field in ("net_flux", "net_flux_lower", "net_flux_upper"):
+            released = getattr(maps[strain], field)
+            n_values += len(released)
+            if phenotype[field] != released:
+                mismatched.append(f"{strain}.{field}")
+    return LevelResult(
+        level=Level.L2,
+        name="value_fidelity_to_released_tables",
+        passed=not mismatched,
+        message=f"{n_values} stored values equal Tables S4-S6; mismatched {mismatched}",
+        details={"n_values": n_values, "mismatched": mismatched},
+    )
+
+
+def _l3_interval_and_reference(records: Sequence[Record]) -> LevelResult:
+    """L3: one measurement type, ordered 95% bounds, and a gapped reference map."""
+    types = {r["experiment"]["phenotype"]["measurement_type"] for r in records}
+    disordered: list[str] = []
+    for record in records:
+        phenotype = record["experiment"]["phenotype"]
+        if phenotype["confidence_level"] != CONFIDENCE_LEVEL:
+            disordered.append(f"{_record_strain(record)}: confidence_level")
+        for reaction, best in phenotype["net_flux"].items():
+            low = phenotype["net_flux_lower"][reaction]
+            high = phenotype["net_flux_upper"][reaction]
+            if not low <= best <= high:
+                disordered.append(f"{_record_strain(record)}: {reaction}")
+    reference_gapped = [
+        r["reference"]["phenotype_reference"]["net_flux"] is None
+        and any(
+            gap["field"] == "net_flux"
+            for gap in r["reference"]["phenotype_reference"]["provenance_gaps"]
+        )
+        for r in records
+    ]
+    passed = types == {MEASUREMENT_TYPE} and not disordered and all(reference_gapped)
+    return LevelResult(
+        level=Level.L3,
+        name="flux_interval_and_gapped_reference",
+        passed=passed,
+        message=f"types {sorted(types)}; {len(disordered)} best fits outside their "
+        f"bounds; {sum(reference_gapped)} of {len(records)} references carry the "
+        "unreleased-map gap",
+        details={"disordered": disordered},
+    )
+
+
+def _l4_array_targets_are_kt2440_genes(
+    records: Sequence[Record], universe: set[str]
+) -> LevelResult:
+    """L4 (a finding, never a gate): each CRISPRi target tag is a KT2440 gene row."""
+    loci = {
+        str(p["systematic_gene_name"])
+        for r in records
+        for p in r["experiment"]["genotype"]["perturbations"]
+        if not p.get("is_heterologous")
+    }
+    missing = sorted(loci - universe)
+    return LevelResult(
+        level=Level.L4,
+        name="perturbed_locus_in_kt2440_annotation",
+        passed=True,
+        message=f"{len(loci) - len(missing)} of {len(loci)} keyed loci are KT2440 gene "
+        f"rows; missing {missing} (reported as a finding: the genome never gates)",
+        details={"loci": sorted(loci), "missing": missing},
+    )
+
+
+def verify_build(dataset_root: str, data_root: str | None = None) -> VerificationReport:
+    """L0-L4 over the built store; writes ``preprocess/verification_report.json``."""
+    from pydantic import TypeAdapter
+
+    from torchcell.datamodels.schema import ExperimentType
+    from torchcell.verification.levels import l0_structural, l1_count
+    from torchcell.verification.runners import (
+        BACTERIAL_GENE_ASSEMBLIES,
+        _bacterial_gene_set,
+        load_records,
+    )
+
+    base = data_root or _data_root()
+    records = load_records(dataset_root)
+    validate: Callable[[Any], object] = TypeAdapter(ExperimentType).validate_python
+    report = VerificationReport(
+        dataset_name=osp.basename(osp.normpath(dataset_root)),
+        provenance=VERIFIER_PROVENANCE,
+    )
+    report.add(l0_structural((r["experiment"] for r in records), validate))
+    report.add(l1_count(len(records), EXPECTED_RECORDS))
+    report.add(_l1_one_record_per_table(records))
+    ocr = raw_mirror_dir(base) / "si" / SI4_OCR_FILENAME
+    verify_sha256(str(ocr), SI4_OCR_SHA256)
+    lines = ocr.read_text(encoding="utf-8").split("\n")
+    co2_cells = read_co2_cells(base)
+    maps = {s: parse_strain_map(lines, s, co2_cells) for s in STRAINS}
+    report.add(_l2_values_equal_tables(records, maps))
+    report.add(_l3_interval_and_reference(records))
+    for value in SOURCED_VALUES.values():
+        report.add(audit_sourced_value(value, Path(base) / "torchcell-library"))
+    universe = _bacterial_gene_set(BACTERIAL_GENE_ASSEMBLIES[ASSEMBLY_SET], base)
+    report.add(_l4_array_targets_are_kt2440_genes(records, universe))
+    out = osp.join(dataset_root, "preprocess", "verification_report.json")
+    os.makedirs(osp.dirname(out), exist_ok=True)
+    with open(out, "w") as handle:
+        handle.write(report.model_dump_json(indent=2))
+    return report
+
+
 def main(argv: list[str] | None = None) -> int:
-    """Deposit the raw mirror or build the dev store."""
+    """Deposit the raw mirror, build the dev store, or verify it."""
     parser = argparse.ArgumentParser(description="Czajka 2022 13C-MFA flux loader")
     parser.add_argument(
         "--deposit", action="store_true", help="deposit the consumed raw inputs"
     )
     parser.add_argument("--build", action="store_true", help="build the dev store")
+    parser.add_argument("--verify", action="store_true", help="verify the dev store")
     parser.add_argument("--root", default=DATASET_ROOT_REL)
     args = parser.parse_args(argv)
     if args.deposit:
@@ -1089,6 +1247,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.build:
         dataset = FluxCzajka2022Dataset(root=args.root)
         print(f"{len(dataset)} records")
+    if args.verify:
+        report = verify_build(args.root)
+        print(report.summary())
+        return 0 if report.passed else 1
     return 0
 
 

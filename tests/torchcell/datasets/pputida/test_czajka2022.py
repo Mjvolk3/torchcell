@@ -261,6 +261,81 @@ def test_hermetic_build_writes_three_records(mirror: Path) -> None:
     assert not_stored["ssr_rows"]["values"]["WT"]["best"] == 180
 
 
+def test_hermetic_build_verifies_and_the_cli_reports_it(
+    mirror: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from torchcell.verification import runners
+    from torchcell.verification.report import Level, LevelResult
+
+    monkeypatch.setattr(
+        m,
+        "assembly_reference",
+        lambda strain, background=None: _REFERENCE.model_copy(
+            update={"strain": background.name, "background": background}
+        ),
+    )
+    monkeypatch.setattr(
+        runners, "_bacterial_gene_set", lambda assembly, base: {"PP_1444"}
+    )
+    monkeypatch.setattr(
+        m,
+        "audit_sourced_value",
+        lambda value, root: LevelResult(
+            level=Level.L3, name="provenance_audit", passed=True, message="stub"
+        ),
+    )
+    root = mirror / m.DATASET_ROOT_REL
+    assert m.main(["--build", "--verify", "--root", str(root)]) == 0
+    report = m.verify_build(str(root), str(mirror))
+    assert report.passed, report.summary()
+    by_name = {level.name: level for level in report.results}
+    assert by_name["value_fidelity_to_released_tables"].details["n_values"] == 30
+    locus = by_name["perturbed_locus_in_kt2440_annotation"]
+    assert locus.passed and len(locus.details["missing"]) == 12
+    assert (root / "preprocess" / "verification_report.json").exists()
+
+
+def _stored(strain: str, best: float, low: float, high: float) -> dict[str, object]:
+    """A stored record's dict with one reaction, for the verifier's own rows."""
+    return {
+        "experiment": {
+            "phenotype": {
+                "measurement_type": m.MEASUREMENT_TYPE,
+                "confidence_level": m.CONFIDENCE_LEVEL,
+                "net_flux": {"A -> B": best},
+                "net_flux_lower": {"A -> B": low},
+                "net_flux_upper": {"A -> B": high},
+            },
+            "genotype": {"perturbations": []},
+        },
+        "reference": {
+            "genome_reference": {"background": {"name": strain}},
+            "phenotype_reference": {"net_flux": None, "provenance_gaps": []},
+        },
+    }
+
+
+def test_verifier_rows_fail_on_a_moved_value_a_bad_interval_and_a_missing_gap() -> None:
+    records = [_stored(s, 5, 6, 7) for s in ("WT", "Eng", "Eng")]
+    assert not m._l1_one_record_per_table(records).passed
+    released = m.StrainMap(
+        strain="WT",
+        net_flux={"A -> B": 4},
+        net_flux_lower={"A -> B": 6},
+        net_flux_upper={"A -> B": 7},
+        ssr={},
+        absolute_flux={},
+        std_err={},
+    )
+    fidelity = m._l2_values_equal_tables(records[:1], {"WT": released})
+    assert not fidelity.passed
+    assert fidelity.details["mismatched"] == ["WT.net_flux"]
+    interval = m._l3_interval_and_reference(records[:1])
+    assert not interval.passed
+    assert interval.details["disordered"] == ["WT: A -> B"]
+    assert "0 of 1 references" in interval.message
+
+
 def test_deposit_writes_the_ocr_text_and_derived_cells(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -366,3 +441,12 @@ def test_real_dev_store_has_three_flux_records() -> None:
     assert phenotype.measurement_type == m.MEASUREMENT_TYPE
     assert phenotype.confidence_level == m.CONFIDENCE_LEVEL
     assert phenotype.net_flux is not None and len(phenotype.net_flux) > 0
+
+
+@pytest.mark.data
+def test_dev_store_verifies() -> None:
+    root = osp.join(_data_root(), m.DATASET_ROOT_REL)
+    if not osp.isdir(osp.join(root, "processed")):
+        pytest.skip("flux_czajka2022 dev store not built")
+    report = m.verify_build(root, _data_root())
+    assert report.passed, report.summary()

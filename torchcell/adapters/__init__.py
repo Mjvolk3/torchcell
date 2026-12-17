@@ -162,6 +162,7 @@ from .crook2016_adapter import (
 from .cui2018_adapter import (
     CrispriKnockdownCui2018Adapter as CrispriKnockdownCui2018Adapter,
 )
+from .czajka2022_flux_adapter import FluxCzajka2022Adapter as FluxCzajka2022Adapter
 from .dasilveira2014_adapter import (
     MetaboliteDaSilveira2014Adapter as MetaboliteDaSilveira2014Adapter,
 )
@@ -1231,6 +1232,7 @@ pputida_adapters = [
     "FreeFattyAcidDegradationValencia2022Adapter",
     "FreeFattyAcidTiterValencia2022Adapter",
     "IndigoidineTiterBanerjee2020Adapter",
+    "FluxCzajka2022Adapter",
     "IsoprenolTiterYunus2026Adapter",
     "MuconateTiterLing2022Adapter",
     "RelativeGrowthRateMohamed2020Adapter",

@@ -50,7 +50,7 @@ The owner downloaded twelve supplementary files in a browser on 2026-12-16 (Scie
 
 Slurm job 9853 (`--gres=gpu:1`, `scripts/lit_capture_si.py <key> --ocr-recorded`, MinerU from the `torchcell-mineru` env, 2 min 38 s) wrote `si/si1.md` for Taniguchi 2010, Opgenorth 2019 and Jervis 2019. No existing markdown was touched.
 
-- Taniguchi 2010: the SOM text carries the captions of Tables S1 to S6 (`si/si1.md` lines 781 to 797). Table S4, "Burst frequency (a) and size (b) of library strains compared to the steady-state noise", is at line 787. It is the one table not in the zip.
+- Taniguchi 2010: the SOM text carries the captions of Tables S1 to S6 (`si/si1.md` lines 781 to 797). Table S4 is the one table not in the zip, because it is printed inside the PDF itself: line 787 is its caption, "Table S4. Burst frequency (a) and size (b) of library strains compared to the steady-state noise", followed by a three-row table (CorA, YbdG, YcjF). Nothing of Tables S1 to S6 is missing from the mirror.
 - Jervis 2019: the PDF contents list Tables S1, S3, S5 and S6 (`si/si1.md` lines 16 to 19), as the article says.
 
 ### Melamed 2013 on MaveDB (measured)

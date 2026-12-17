@@ -197,7 +197,7 @@ TANIGUCHI: Final = Placement(
     ),),
     si_expected=(
         "Supporting Online Material PDF and the zipped Tables S1, S2, S3, S5 and S6: DEPOSITED 2026-12-17 from the owner's 2026-12-16 browser download (manual_browser, #1622) as si/si1.pdf and si/si2.zip, members unpacked into si/si2/",
-        "Table S4: not in the zip; whether it is a page of the SOM PDF is read from si/si1.md once OCR'd",
+        "Table S4: not in the zip because it is printed inside the SOM PDF, as a three-row table of burst frequency and size per library strain (si/si1.md line 787, 'Table S4. Burst frequency (a) and size (b) of library strains compared to the steady-state noise'). Tables S1, S2, S3, S5 and S6 are captioned there too (lines 781 to 797) and released as the workbooks in si/si2/",
     ),
 )
 

@@ -1,0 +1,334 @@
+{
+  "record_version": 1,
+  "branch": "feat/ecoli-fong2005",
+  "schema_change_records": [
+    "2026-12-17-fong2005-molar-specific-productivity-unit.json"
+  ],
+  "base_commit": "4a020f0e72d93ee0edafa87bf86e0ea26bb3017d",
+  "main_commit": "fccf811e5770122dbb24793d79a97ddaad0c9ea0",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "406d52fb-ecb9-429f-a1d6-39130be2406d"
+  ],
+  "written_at": "2026-12-17T07:35:57+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "dev_stores",
+  "served_datasets": [],
+  "other_changes": [],
+  "symbols": [
+    {
+      "symbol": "SpecificProductivityUnit.mmol_per_gdcw_per_h",
+      "kind": "enum_member",
+      "definition_sha256": "44587f5e27d36c5e04f10b8343eda3fb157cbd87cfdadb49a290e59fb6f7f6ce",
+      "present": true,
+      "family": [
+        "SpecificProductivityUnit"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "SpecificProductivityUnit",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": true,
+          "score": {
+            "total": 1.0,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 1.0,
+            "doc": 1.0
+          },
+          "rows": [
+            {
+              "id": "SpecificProductivityUnit.mmol_per_gdcw_per_h|SpecificProductivityUnit|member|ug_per_gdcw_per_h",
+              "category": "member",
+              "name": "ug_per_gdcw_per_h",
+              "new": "",
+              "neighbor": "'ug/gDCW/h'",
+              "note": ""
+            },
+            {
+              "id": "SpecificProductivityUnit.mmol_per_gdcw_per_h|SpecificProductivityUnit|only_new|mmol_per_gdcw_per_h",
+              "category": "only_new",
+              "name": "mmol_per_gdcw_per_h",
+              "new": "'mmol/gDCW/h'",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SpecificProductivityUnit.ug_per_gdcw_per_h",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.3879,
+            "fields": 0.2794,
+            "names": 0.5603,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "SpecificProductivityUnit.mmol_per_gdcw_per_h|SpecificProductivityUnit.ug_per_gdcw_per_h|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "SpecificProductivityUnit.mmol_per_gdcw_per_h",
+              "neighbor": "SpecificProductivityUnit.ug_per_gdcw_per_h",
+              "note": ""
+            },
+            {
+              "id": "SpecificProductivityUnit.mmol_per_gdcw_per_h|SpecificProductivityUnit.ug_per_gdcw_per_h|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "mmol_per_gdcw_per_h = 'mmol/gDCW/h'",
+              "neighbor": "ug_per_gdcw_per_h = 'ug/gDCW/h'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProductivityUnit.mg_per_l_per_h",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1271,
+            "fields": 0.15,
+            "names": 0.2985,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "SpecificProductivityUnit.mmol_per_gdcw_per_h|ProductivityUnit.mg_per_l_per_h|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "SpecificProductivityUnit.mmol_per_gdcw_per_h",
+              "neighbor": "ProductivityUnit.mg_per_l_per_h",
+              "note": ""
+            },
+            {
+              "id": "SpecificProductivityUnit.mmol_per_gdcw_per_h|ProductivityUnit.mg_per_l_per_h|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "mmol_per_gdcw_per_h = 'mmol/gDCW/h'",
+              "neighbor": "mg_per_l_per_h = 'mg/L/h'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProductivityUnit.g_per_l_per_h",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1242,
+            "fields": 0.1463,
+            "names": 0.292,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "SpecificProductivityUnit.mmol_per_gdcw_per_h|ProductivityUnit.g_per_l_per_h|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "SpecificProductivityUnit.mmol_per_gdcw_per_h",
+              "neighbor": "ProductivityUnit.g_per_l_per_h",
+              "note": ""
+            },
+            {
+              "id": "SpecificProductivityUnit.mmol_per_gdcw_per_h|ProductivityUnit.g_per_l_per_h|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "mmol_per_gdcw_per_h = 'mmol/gDCW/h'",
+              "neighbor": "g_per_l_per_h = 'g/L/h'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ConcentrationUnit.g_per_l",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.054,
+            "fields": 0.0642,
+            "names": 0.1261,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "SpecificProductivityUnit.mmol_per_gdcw_per_h|ConcentrationUnit.g_per_l|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "SpecificProductivityUnit.mmol_per_gdcw_per_h",
+              "neighbor": "ConcentrationUnit.g_per_l",
+              "note": ""
+            },
+            {
+              "id": "SpecificProductivityUnit.mmol_per_gdcw_per_h|ConcentrationUnit.g_per_l|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "mmol_per_gdcw_per_h = 'mmol/gDCW/h'",
+              "neighbor": "g_per_l = 'g/L'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProductYieldUnit.g_per_g_substrate",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0532,
+            "fields": 0.0632,
+            "names": 0.1244,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "SpecificProductivityUnit.mmol_per_gdcw_per_h|ProductYieldUnit.g_per_g_substrate|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "SpecificProductivityUnit.mmol_per_gdcw_per_h",
+              "neighbor": "ProductYieldUnit.g_per_g_substrate",
+              "note": ""
+            },
+            {
+              "id": "SpecificProductivityUnit.mmol_per_gdcw_per_h|ProductYieldUnit.g_per_g_substrate|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "mmol_per_gdcw_per_h = 'mmol/gDCW/h'",
+              "neighbor": "g_per_g_substrate = 'g/g_substrate'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SynthesisRateUnit.molecules_per_hour",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0531,
+            "fields": 0.0629,
+            "names": 0.1244,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "SpecificProductivityUnit.mmol_per_gdcw_per_h|SynthesisRateUnit.molecules_per_hour|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "SpecificProductivityUnit.mmol_per_gdcw_per_h",
+              "neighbor": "SynthesisRateUnit.molecules_per_hour",
+              "note": ""
+            },
+            {
+              "id": "SpecificProductivityUnit.mmol_per_gdcw_per_h|SynthesisRateUnit.molecules_per_hour|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "mmol_per_gdcw_per_h = 'mmol/gDCW/h'",
+              "neighbor": "molecules_per_hour = 'molecules_per_hour'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ConcentrationUnit.ug_per_ml",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0528,
+            "fields": 0.0626,
+            "names": 0.1235,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "SpecificProductivityUnit.mmol_per_gdcw_per_h|ConcentrationUnit.ug_per_ml|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "SpecificProductivityUnit.mmol_per_gdcw_per_h",
+              "neighbor": "ConcentrationUnit.ug_per_ml",
+              "note": ""
+            },
+            {
+              "id": "SpecificProductivityUnit.mmol_per_gdcw_per_h|ConcentrationUnit.ug_per_ml|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "mmol_per_gdcw_per_h = 'mmol/gDCW/h'",
+              "neighbor": "ug_per_ml = 'ug/mL'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SynthesisRateUnit.molecules_per_generation",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0527,
+            "fields": 0.0622,
+            "names": 0.1235,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "SpecificProductivityUnit.mmol_per_gdcw_per_h|SynthesisRateUnit.molecules_per_generation|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "SpecificProductivityUnit.mmol_per_gdcw_per_h",
+              "neighbor": "SynthesisRateUnit.molecules_per_generation",
+              "note": ""
+            },
+            {
+              "id": "SpecificProductivityUnit.mmol_per_gdcw_per_h|SynthesisRateUnit.molecules_per_generation|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "mmol_per_gdcw_per_h = 'mmol/gDCW/h'",
+              "neighbor": "molecules_per_generation = 'molecules_per_generation'",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SpecificProductivityUnit.mmol_per_gdcw_per_h",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Same physical quantity as the existing member (product formed per dry cell weight per hour) on a molar rather than a mass basis; the two convert only through the product's molar mass, so storing Fong 2005's released mmol/g-DW.h values under `ug/gDCW/h` would change released numbers. No existing member of this or any other unit vocabulary states a molar per-gDCW rate; the volumetric, concentration, yield and per-molecule vocabularies name different denominators.",
+        "difference_rows": [
+          "SpecificProductivityUnit.mmol_per_gdcw_per_h|SpecificProductivityUnit|only_new|mmol_per_gdcw_per_h",
+          "SpecificProductivityUnit.mmol_per_gdcw_per_h|SpecificProductivityUnit.ug_per_gdcw_per_h|different|definition",
+          "SpecificProductivityUnit.mmol_per_gdcw_per_h|ProductivityUnit.mg_per_l_per_h|different|definition",
+          "SpecificProductivityUnit.mmol_per_gdcw_per_h|ProductivityUnit.g_per_l_per_h|different|definition"
+        ],
+        "also_read": [
+          "SpecificProductivityPhenotype",
+          "SpecificProductivityExperiment",
+          "ProductTiterPhenotype",
+          "FluxPhenotype",
+          "ProductivityUnit",
+          "ProductYieldUnit",
+          "ConcentrationUnit",
+          "SynthesisRateUnit"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

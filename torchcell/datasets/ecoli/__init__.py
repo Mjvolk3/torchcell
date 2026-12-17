@@ -357,6 +357,9 @@ from .nichols2011 import EnvChemgenNichols2011Dataset as EnvChemgenNichols2011Da
 from .niu2019 import (
     CrisprPineneToleranceNiu2019Dataset as CrisprPineneToleranceNiu2019Dataset,
 )
+from .opgenorth2019 import (
+    DodecanolTiterOpgenorth2019Dataset as DodecanolTiterOpgenorth2019Dataset,
+)
 from .potel2018 import (
     PhosphositeIntensityPotel2018Dataset as PhosphositeIntensityPotel2018Dataset,
 )

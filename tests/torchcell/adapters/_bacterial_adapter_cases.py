@@ -76,6 +76,7 @@ from torchcell.adapters import (
     CrispriPanelProteomeYunus2026Adapter,
     CrispriScreenRousset2018Adapter,
     CrisprPineneToleranceNiu2019Adapter,
+    DodecanolTiterOpgenorth2019Adapter,
     DoublingTimeCaglar2017Adapter,
     EnvChemgenGirgis2009Adapter,
     EnvChemgenNichols2011Adapter,
@@ -262,6 +263,7 @@ from torchcell.datasets.ecoli.niu2019 import (
     CrisprPineneToleranceNiu2019Dataset,
     PineneFoldChangeNiu2019Dataset,
 )
+from torchcell.datasets.ecoli.opgenorth2019 import DodecanolTiterOpgenorth2019Dataset
 from torchcell.datasets.ecoli.potel2018 import PhosphositeIntensityPotel2018Dataset
 from torchcell.datasets.ecoli.price2018 import (
     GeneEssentialityPrice2018EcoliDataset,
@@ -1388,6 +1390,13 @@ BACTERIAL: list[Bacterial] = [
         "tale_growth_rate_mohamed2020",
         TaleGrowthRateMohamed2020Dataset,
         RESPONSE,
+    ),
+    _case(
+        DodecanolTiterOpgenorth2019Adapter,
+        "opgenorth2019",
+        "dodecanol_titer_opgenorth2019",
+        DodecanolTiterOpgenorth2019Dataset,
+        TITER,
     ),
     # Kochanowski 2017 Tables EV3, EV5 and EV6: every environment carries a
     # perturbation; the two metabolite stores hold only the unedited wild type.

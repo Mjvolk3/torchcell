@@ -174,4 +174,5 @@ datasets:
   - MuconateTiterLing2022Dataset
   - RelativeGrowthRateMohamed2020Dataset
   - TaleGrowthRateMohamed2020Dataset
+  - DodecanolTiterOpgenorth2019Dataset
   - PromoterActivityKochanowski2017Dataset

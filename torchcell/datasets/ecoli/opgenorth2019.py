@@ -122,8 +122,10 @@ from torchcell.datamodels.schema import (
     Temperature,
 )
 from torchcell.datasets.bacteria_common import assembly_reference
+from torchcell.datasets.dataset_registry import register_dataset
 from torchcell.literature.manifest import Manifest
-from torchcell.verification.report import Provenance
+from torchcell.verification.levels import l3_convention, l4_cross_source
+from torchcell.verification.report import Provenance, VerificationReport
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -588,6 +590,7 @@ def titer_reference(product: Compound) -> ProductTiterExperimentReference:
 # --------------------------------------------------------------------------- #
 # Dataset
 # --------------------------------------------------------------------------- #
+@register_dataset
 class DodecanolTiterOpgenorth2019Dataset(ExperimentDataset):
     """Opgenorth 2019 per-culture fatty-alcohol titers: 238 cultures x 4 alcohols."""
 
@@ -701,3 +704,121 @@ class DodecanolTiterOpgenorth2019Dataset(ExperimentDataset):
         pd.DataFrame(accounting).to_csv(
             osp.join(self.preprocess_dir, "titer_records.csv"), index=False
         )
+
+
+# --------------------------------------------------------------------------- #
+# Verification
+# --------------------------------------------------------------------------- #
+_L4_TOL: Final = 1e-12
+
+
+def titer_report(
+    records: list[dict[str, Any]],
+    frame: pd.DataFrame,
+    expected_count: int = EXPECTED_RECORDS,
+) -> VerificationReport:
+    """The L0-L4 report over already-loaded records and the released master frame.
+
+    L0-L3 are the shared product-titer gate. L4 joins every stored titer back to its
+    master cell by (line name, fatty alcohol): the store must hold exactly the released
+    cells, each value verbatim. No rule here reads a genome.
+    """
+    from torchcell.verification.product_titer import verify_product_titer_dataset
+
+    alcohol_of = {
+        resolved_compound(alcohol).name: alcohol for alcohol in FATTY_ALCOHOLS
+    }
+    report = verify_product_titer_dataset(
+        records,
+        dataset_name="dodecanol_titer_opgenorth2019",
+        provenance=Provenance(
+            source_uri=SOURCE_REL,
+            citation_key=CITATION_KEY,
+            sha256=SOURCE_SHA256,
+            method=(
+                "GC-MS fatty-alcohol titer in g/L at the 27 h endpoint, one record per "
+                "(culture, alcohol) cell of the aggregated EDD master, no row held out"
+            ),
+        ),
+        expected_count=expected_count,
+        titer_unit=ConcentrationUnit.g_per_l.value,
+        titer_unit_detail="the master's GC-MS columns are g/L, stored verbatim",
+        se_tol=1e-9,
+        pathway_gene_counts={1},
+        product_names=set(alcohol_of),
+    )
+    released = {
+        (str(row[_LINE_COL]), alcohol): float(row[("GC-MS", alcohol)])
+        for _, row in frame.iterrows()
+        for alcohol in FATTY_ALCOHOLS
+    }
+    stored_keys = [
+        (
+            str(record["experiment"]["phenotype"]["replicate_id"]),
+            alcohol_of.get(str(record["experiment"]["phenotype"]["product"]["name"])),
+        )
+        for record in records
+    ]
+    report.add(
+        l3_convention(
+            "every_record_is_one_master_cell",
+            len(stored_keys) == len(set(stored_keys))
+            and set(stored_keys) == set(released),
+            detail=(
+                f"{len(stored_keys)} stored records ({len(set(stored_keys))} distinct "
+                f"(line name, alcohol) keys) against {len(released)} released cells"
+            ),
+        )
+    )
+    report.add(
+        l3_convention(
+            "the_reference_titer_is_a_declared_absence",
+            all(
+                record["reference"]["phenotype_reference"]["titer"] is None
+                and "titer"
+                in {
+                    gap["field"]
+                    for gap in record["reference"]["phenotype_reference"][
+                        "provenance_gaps"
+                    ]
+                }
+                for record in records
+            ),
+            detail="no pathway-free host titer is released, so the reference titer is "
+            "None with a typed gap",
+        )
+    )
+    report.add(
+        l4_cross_source(
+            (
+                (key, float(record["experiment"]["phenotype"]["titer"]), released[key])
+                for key, record in zip(stored_keys, records, strict=True)
+                if key in released
+            ),
+            tol=_L4_TOL,
+        ).model_copy(update={"name": "stored_titer_is_the_master_cell"})
+    )
+    return report
+
+
+def verify_build(dataset_root: str, data_root: str | None = None) -> VerificationReport:
+    """Run L0 to L4 over a built tree and write ``preprocess/verification_report.json``.
+
+    The master is re-read from the raw mirror after its sha256 is checked against the
+    pin, so the join is against the released bytes and not the store's own ``raw/``.
+    """
+    from torchcell.verification.runners import load_records
+
+    master = raw_mirror_dir(data_root) / SOURCE_REL
+    digest = _sha256(master)
+    if digest != SOURCE_SHA256:
+        raise RuntimeError(
+            f"{master} has sha256 {digest}, not the pinned {SOURCE_SHA256}"
+        )
+    records = [dict(record) for record in load_records(dataset_root)]
+    report = titer_report(records, read_master(master))
+    out = osp.join(dataset_root, "preprocess", "verification_report.json")
+    os.makedirs(osp.dirname(out), exist_ok=True)
+    with open(out, "w") as handle:
+        handle.write(report.model_dump_json(indent=2))
+    return report

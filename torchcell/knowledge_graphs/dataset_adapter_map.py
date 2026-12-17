@@ -74,6 +74,7 @@ from torchcell.adapters import (
     DmsHsp90Flynn2020Adapter,
     DmsUbiquitinMavor2016Adapter,
     DnaDamageSensitivityBennett2001Adapter,
+    DodecanolTiterOpgenorth2019Adapter,
     DoublingTimeCaglar2017Adapter,
     DoublingTimeDeChiara2022Adapter,
     Douglas2012BarflexColonySizeAdapter,
@@ -418,6 +419,7 @@ from torchcell.datasets.ecoli.niu2019 import (
     CrisprPineneToleranceNiu2019Dataset,
     PineneFoldChangeNiu2019Dataset,
 )
+from torchcell.datasets.ecoli.opgenorth2019 import DodecanolTiterOpgenorth2019Dataset
 from torchcell.datasets.ecoli.potel2018 import PhosphositeIntensityPotel2018Dataset
 from torchcell.datasets.ecoli.price2018 import (
     GeneEssentialityPrice2018EcoliDataset,
@@ -1111,6 +1113,7 @@ dataset_adapter_map: dict[type, type] = {
     CrispriGeneFitnessWang2018Dataset: CrispriGeneFitnessWang2018Adapter,
     EnvChemgenWang2024Dataset: EnvChemgenWang2024Adapter,
     MorphologySilvis2021Dataset: MorphologySilvis2021Adapter,
+    DodecanolTiterOpgenorth2019Dataset: DodecanolTiterOpgenorth2019Adapter,
     GrowthRateKochanowski2017Dataset: GrowthRateKochanowski2017Adapter,
     MetaboliteKochanowski2017Dataset: MetaboliteKochanowski2017Adapter,
     MetaboliteRelativeKochanowski2017Dataset: MetaboliteRelativeKochanowski2017Adapter,

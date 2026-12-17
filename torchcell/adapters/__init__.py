@@ -531,6 +531,9 @@ from .oduibhir2014_adapter import SmfODuibhir2014Adapter as SmfODuibhir2014Adapt
 from .ohnuki2018_adapter import ScmdOhnuki2018Adapter as ScmdOhnuki2018Adapter
 from .ohnuki2022_adapter import ScmdOhnuki2022Adapter as ScmdOhnuki2022Adapter
 from .ohya2005_adapter import ScmdOhya2005Adapter as ScmdOhya2005Adapter
+from .opgenorth2019_adapter import (
+    DodecanolTiterOpgenorth2019Adapter as DodecanolTiterOpgenorth2019Adapter,
+)
 from .ozaydin2013_adapter import (
     CarotenoidOzaydin2013Adapter as CarotenoidOzaydin2013Adapter,
 )
@@ -1156,6 +1159,7 @@ ecoli_adapters = [
     "CrispriGuideFitnessWang2018Adapter",
     "ButanolLibraryEnrichmentReyes2011Adapter",
     "CrispriGeneFitnessWang2018Adapter",
+    "DodecanolTiterOpgenorth2019Adapter",
     "EnvChemgenWang2024Adapter",
     "GrowthRateKochanowski2017Adapter",
     "MetaboliteKochanowski2017Adapter",

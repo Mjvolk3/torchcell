@@ -9331,6 +9331,13 @@ def _verify_schmidt_titer(dataset_root: str, data_root: str) -> VerificationRepo
     return schmidt2025.verify_build(dataset_root, data_root)
 
 
+def _verify_opgenorth_titer(dataset_root: str, data_root: str) -> VerificationReport:
+    """Opgenorth 2019 fatty-alcohol titers: the shared titer gate and the master join."""
+    from torchcell.datasets.ecoli import opgenorth2019
+
+    return opgenorth2019.verify_build(dataset_root, data_root)
+
+
 def _verify_valencia_titer(dataset_root: str, data_root: str) -> VerificationReport:
     """Valencia 2022 FFA and FAME titers: the shared titer gate and the workbook join."""
     from torchcell.datasets.pputida import valencia2022
@@ -9450,6 +9457,12 @@ PRODUCT_TITER_DATASETS: dict[str, dict[str, Any]] = {
     "three_hydroxyacid_titer_schmidt2025": {
         "root": "data/torchcell/three_hydroxyacid_titer_schmidt2025",
         "verify": _verify_schmidt_titer,
+    },
+    "dodecanol_titer_opgenorth2019": {
+        "root": "data/torchcell/dodecanol_titer_opgenorth2019",
+        # 952 = 238 cultures of the EDD master x 4 GC-MS fatty alcohols.
+        "expected_count": 952,
+        "verify": _verify_opgenorth_titer,
     },
     "muconate_titer_ling2022": {
         "root": "data/torchcell/muconate_titer_ling2022",

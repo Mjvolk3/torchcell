@@ -3996,6 +3996,9 @@ def test_the_bioproduction_registries_name_every_landed_store() -> None:
         "free_fatty_acid_titer_valencia2022": (
             "data/torchcell/free_fatty_acid_titer_valencia2022"
         ),
+        "dodecanol_titer_opgenorth2019": (
+            "data/torchcell/dodecanol_titer_opgenorth2019"
+        ),
     }
     assert {
         name: spec["root"]

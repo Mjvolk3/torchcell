@@ -17,7 +17,9 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Any
 
+import pandas as pd
 import pytest
 
 import torchcell.datasets.ecoli.opgenorth2019 as op
@@ -26,6 +28,7 @@ from torchcell.datamodels.schema import (
     ConcentrationUnit,
     HeterologousPathwayPerturbation,
     Localization,
+    ProductTiterExperiment,
     ProductTiterExperimentReference,
     ReleasedIdentifierPerturbation,
     ReleasedKind,
@@ -213,6 +216,91 @@ def test_product_compound_identity_gap() -> None:
     assert product.name == "dodecan-1-ol"
     assert product.inchikey is None
     assert "inchikey" in {gap.field for gap in product.provenance_gaps}
+
+
+# --------------------------------------------------------------------------- #
+# Verification report over synthetic records
+# --------------------------------------------------------------------------- #
+_SYNTHETIC_TITERS = {
+    "C1-S11-B1.1-R1": (0.25, 0.0, 0.03, 0.001),
+    "C2-S40-B3.1-R2": (0.5, 0.125, 0.0, 0.0),
+}
+
+
+def _synthetic_frame() -> pd.DataFrame:
+    """A two-culture frame with the master's two-row header."""
+    columns = pd.MultiIndex.from_tuples(
+        [op._LINE_COL, *(("GC-MS", alcohol) for alcohol in op.FATTY_ALCOHOLS)]
+    )
+    return pd.DataFrame(
+        [[line, *titers] for line, titers in _SYNTHETIC_TITERS.items()], columns=columns
+    )
+
+
+def _synthetic_records() -> list[dict[str, Any]]:
+    """The records the loader would store for the synthetic frame, as JSON dicts."""
+    records: list[dict[str, Any]] = []
+    for line, titers in _SYNTHETIC_TITERS.items():
+        genotype = op.strain_genotype(op.strain_token(line), 10.0, None)
+        for alcohol, titer in zip(op.FATTY_ALCOHOLS, titers, strict=True):
+            product = resolved_compound(alcohol)
+            experiment = ProductTiterExperiment(
+                dataset_name="dodecanol_titer_opgenorth2019",
+                genotype=genotype,
+                environment=op.production_environment(0.1),
+                phenotype=op.titer_phenotype(product, titer, line),
+            )
+            records.append(
+                {
+                    "experiment": experiment.model_dump(mode="json"),
+                    "reference": op.titer_reference(product).model_dump(mode="json"),
+                }
+            )
+    return records
+
+
+def test_titer_report_passes_on_the_released_cells() -> None:
+    """Every level passes when the records are exactly the frame's cells."""
+    report = op.titer_report(_synthetic_records(), _synthetic_frame(), expected_count=8)
+    assert report.passed, report.summary()
+    by_name = {result.name: result for result in report.results}
+    assert by_name["every_record_is_one_master_cell"].passed
+    assert by_name["the_reference_titer_is_a_declared_absence"].passed
+    assert by_name["stored_titer_is_the_master_cell"].passed
+    assert (
+        "8 overlapping entities" in by_name["stored_titer_is_the_master_cell"].message
+    )
+
+
+def test_titer_report_fails_the_join_on_a_changed_value() -> None:
+    """A stored titer that is not its master cell fails L4 and nothing else."""
+    records = _synthetic_records()
+    records[0]["experiment"]["phenotype"]["titer"] += 0.5
+    report = op.titer_report(records, _synthetic_frame(), expected_count=8)
+    failed = {result.name for result in report.results if not result.passed}
+    assert failed == {"stored_titer_is_the_master_cell"}
+
+
+def test_titer_report_fails_on_a_missing_or_duplicated_cell() -> None:
+    """A dropped cell fails the count and the cell-set rule; a duplicate fails both too."""
+    records = _synthetic_records()
+    dropped = op.titer_report(records[:-1], _synthetic_frame(), expected_count=8)
+    failed = {result.name for result in dropped.results if not result.passed}
+    assert "every_record_is_one_master_cell" in failed
+    doubled = op.titer_report(
+        [*records[:-1], records[0]], _synthetic_frame(), expected_count=8
+    )
+    failed = {result.name for result in doubled.results if not result.passed}
+    assert "every_record_is_one_master_cell" in failed
+
+
+def test_verify_build_refuses_a_master_off_its_pin(tmp_path: Path) -> None:
+    """The mirror's master is hashed before it is read; a mismatch raises."""
+    master = tmp_path / op.RAW_DIR_REL / op.SOURCE_REL
+    master.parent.mkdir(parents=True)
+    master.write_text("not the master")
+    with pytest.raises(RuntimeError, match="not the pinned"):
+        op.verify_build(str(tmp_path / "store"), str(tmp_path))
 
 
 # --------------------------------------------------------------------------- #

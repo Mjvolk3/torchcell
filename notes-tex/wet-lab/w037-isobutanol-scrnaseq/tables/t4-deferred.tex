@@ -2,27 +2,36 @@
 %% SOURCE: experiments/W037-isobutanol-scrnaseq/scripts/strain_tables.py
 \begin{table}[H]\centering
 \footnotesize
-\caption[Held back]{The six held back from the first run, with the reason in
-each case. Four are held back because they make isopentanol rather than
-isobutanol. The other two make isobutanol but cannot share a run with the
-selected six: one produces only on galactose, and one needs a light schedule.
-The key below the table says how each titer is known.}\label{tab:deferred}
-\begin{tabular}{llllp{0.42\textwidth}}
+\caption[Held back]{The eight held back. Six were never cultured, so they are
+not available to this run at all: four make isopentanol rather than isobutanol
+and \strain{JC0053} needs a light schedule, which leaves \strain{JC0049}
+as the only one worth culturing next. The other two,
+\strain{JC0044} and \strain{JC0045}, exist as fixed SC-ura cells and are
+held back only because neither has an absolute titer in anything held, just
+the ratio between them; they are the cheapest addition available if the Source
+Data file is obtained. Section~\ref{sec:before} says what each one waits on.
+The key below the table says how each titer is
+known.}\label{tab:deferred}
+\begin{tabular}{lllllp{0.36\textwidth}}
 \toprule
-id & strain & product & titer (mg/L) & reason \\
+id & strain & product & titer (mg/L) & fixed in & reason \\
 \midrule
-JC0049 & YZy452 & isobutanol & \textbf{310 $\pm$ 15} & {\scriptsize galactose only: its chromosomal \textit{Ll\_ilvD} sits behind P\psub{GAL10}, so carbon source would confound every comparison in a shared run} \\
+JC0044 & YZy313 & isobutanol & not reported & SC-ura & {\scriptsize no absolute titer is reported for it or for \strain{JC0045}, only the ratio between them, so neither can be placed on a titer ladder from the artifacts held} \\
 \addlinespace
-JC0053 & YZy502 & isobutanol & not reported & {\scriptsize triple \textit{pdc}$\Delta$ with \gene{PDC1} restored only under a blue-light promoter, so growth and production are separate light phases and a light-shift response would sit on top of the production response} \\
+JC0045 & YZy314 & isobutanol & 1.6$\times$ JC0044 & SC-ura & {\scriptsize the 1.6-fold over \strain{JC0044} is the only quantity reported for it, and both strains overexpress \gene{ILV6} on top of an intact chromosomal copy} \\
 \addlinespace
-JC0046 & YZy148 & isopentanol & not reported & {\scriptsize makes isopentanol, not isobutanol} \\
+JC0046 & YZy148 & isopentanol & not reported & -- & {\scriptsize not cultured for this run, and makes isopentanol} \\
 \addlinespace
-JC0047 & YZy148 + LEU4 WT & isopentanol & $\sim$201\,$^{\dagger}$ & {\scriptsize makes isopentanol, not isobutanol} \\
+JC0047 & YZy148 + LEU4 WT & isopentanol & $\sim$201\,$^{\dagger}$ & -- & {\scriptsize not cultured for this run, and makes isopentanol} \\
 \addlinespace
-JC0048 & YZy148 + LEU4dS547 & isopentanol & \textbf{842 $\pm$ 23} & {\scriptsize makes isopentanol, not isobutanol} \\
+JC0048 & YZy148 + LEU4dS547 & isopentanol & \textbf{842 $\pm$ 23} & -- & {\scriptsize not cultured for this run, and makes isopentanol} \\
 \addlinespace
-JC0054 & SHy134 & isopentanol & not reported & {\scriptsize makes isopentanol, not isobutanol} \\
+JC0049 & YZy452 & isobutanol & \textbf{310 $\pm$ 15} & -- & {\scriptsize not cultured for this run. It is the off state on glucose, where Supplementary \mbox{Fig.~13a} plots it and its empty-vector form at zero, and transforming it with empty \texttt{pYZ125} would put that off state on SC-ura inside the background two of the selected three already share} \\
+\addlinespace
+JC0053 & YZy502 & isobutanol & not reported & -- & {\scriptsize not cultured for this run. Triple \textit{pdc}$\Delta$ with \gene{PDC1} restored only under a blue-light promoter, so growth and production are separate light phases and a light-shift response would sit on top of the production response} \\
+\addlinespace
+JC0054 & SHy134 & isopentanol & not reported & -- & {\scriptsize not cultured for this run, and makes isopentanol} \\
 \bottomrule
-\multicolumn{5}{@{}l@{}}{\scriptsize \textbf{bold} stated in the paper as a number;\quad $\dagger$ derived by dividing a stated fold change, so approximate and without uncertainty} \\
+\multicolumn{6}{@{}p{0.98\textwidth}@{}}{\scriptsize \textbf{bold} stated in the paper as a number;\quad $\dagger$ derived by dividing a stated fold change, so approximate and without uncertainty} \\
 \end{tabular}
 \end{table}

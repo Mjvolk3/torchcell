@@ -11,14 +11,55 @@
 
 \input{tables/t4-deferred}
 
-\notesec{JC0049 produces only on galactose}
-YZy452 carries its chromosomal \gene{Ll\_ilvD} behind P\psub{GAL10}, so the
-enzyme is repressed on glucose and the strain makes essentially no isobutanol
-there. Its 310\,$\pm$\,15\,mg/L is the highest stated isobutanol titer on hand,
-and it is a galactose number, so putting it in a glucose run would make carbon
-source a second difference in every comparison involving it. Its genetics are
-already represented: it is the plasmid-free parent of \strain{JC0050} and
-\strain{JC0051}, which supply the same background on glucose.
+\notesec{JC0049 was not cultured, and is the one worth culturing next}
+\strain{JC0049} is YZy452 itself, the
+background two of the four selected strains are built on, and on glucose its
+only chromosomal dehydratase sits behind P\psub{GAL10} and is repressed, so the
+route has no dehydratase unless a plasmid supplies one. Its off state is shown
+rather than argued: Supplementary \mbox{Fig.~13a} plots both YZy452 and YZy452
+carrying empty \texttt{pYZ125} as zero-height bars on 15\% glucose, and
+Supplementary \mbox{Fig.~16} plots its parents YZy447 and YZy449 at zero on
+glucose against roughly 170\,mg/L on galactose, with replicate points on every
+bar. No number is printed for any of them, since the absolutes are in the
+Source Data file.
+
+That makes \strain{JC0049} the off state this run otherwise lacks, and it is
+isogenic to \strain{JC0050} and \strain{JC0051} rather than merely comparable
+to them. The source paper built exactly this strain, YZy453, and used it as the
+empty-vector control of this series. The empty vector also costs nothing in
+biosensor signal there: Supplementary \mbox{Fig.~13b} puts YZy452 at 172 and
+YZy453 at 167 arbitrary units, against 230 for \strain{JC0050}. Its own
+headline number, 310\,$\pm$\,15\,mg/L, is a galactose value and is not what
+makes it useful here.
+
+The strain that would complete the YZy91 background is YZy312, YZy91 carrying
+\gene{ILV6}\gsup{V110E} at 378\,$\pm$\,10\,mg/L, which is not on hand. It and
+\strain{JC0043} are the two strains the paper builds on YZy91, and they carry
+the same two plasmids, \texttt{pYZ127} and \texttt{pYZ228}, that
+\strain{JC0044} and \strain{JC0045} carry. Those two are built on YZy363, which
+descends from YZy81 rather than from YZy91, so the shared plasmids are not a
+shared background.
+
+\notesec{Two have no absolute titer anywhere in the artifacts held}
+\strain{JC0044} and \strain{JC0045} share the mitochondrial-pathway background
+YZy363 and differ by one \gene{ILV6} allele, wild type against V110E. Both
+carry a \gene{URA3} plasmid, were grown in SC-ura, and are fixed, so either
+could join the run tomorrow at the cost of a sequencing slot and nothing
+else, in the same medium as three of the four selected.
+The obstacle is quantitative: the source paper
+reports the variant as 1.6 times the wild type and gives no absolute for either
+strain, and those absolutes exist in a figure bar and in the Source Data file,
+which is not held. A per-cell transcriptome can be paired with a ratio only by
+assuming a scale for it. Both also overexpress \gene{ILV6} on top of an intact
+chromosomal copy, which is a weaker correspondence to a deletion screen than a
+deleted gene is.
+
+They are the cheapest addition in the whole set and the first to add if the
+Source Data file is obtained, since the material exists in the right medium
+and they bring a third compartment, the mitochondrion, into a run that is
+otherwise cytosolic and native. Their pair is also internally attributable
+whatever the absolutes turn out to be, because the two differ by one
+\gene{ILV6} allele and nothing else.
 
 \notesec{JC0053 needs a light schedule}
 YZy502 is \gene{pdc1}$\Delta$ \gene{pdc5}$\Delta$ \gene{pdc6}$\Delta$ with
@@ -33,8 +74,9 @@ different design from this one.
 
 \notesec{Four strains make the wrong product}
 \strain{JC0046}, \strain{JC0047}, \strain{JC0048} and \strain{JC0054} make isopentanol.
-\strain{JC0046} through \strain{JC0048} are otherwise the cleanest series in the
-whole set, being one parent carrying three plasmid states across a roughly
-fourfold titer range, and \strain{JC0048} holds the highest titer on hand at
-842\,$\pm$\,23\,mg/L. They become the obvious first choice if isopentanol ever
-takes priority.
+\strain{JC0047} and \strain{JC0048} carry \gene{URA3} plasmids and would need no
+transformation either, and together with their plasmid-free parent
+\strain{JC0046} they are the cleanest series in the whole set, one parent across
+three plasmid states and a roughly fourfold titer range. \strain{JC0048} holds
+the highest titer on hand at 842\,$\pm$\,23\,mg/L. They become the obvious first
+choice if isopentanol ever takes priority.

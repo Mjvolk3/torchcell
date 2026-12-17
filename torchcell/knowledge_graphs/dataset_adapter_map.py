@@ -157,6 +157,8 @@ from torchcell.adapters import (
     LactamGrowthRateThompson2019Adapter,
     Lian2019Adapter,
     LifeCycleDeChiara2022Adapter,
+    LimoneneFoldChangePglLibJervis2019Adapter,
+    LimoneneFoldChangePmvaLibJervis2019Adapter,
     LocalizationChong2015Adapter,
     LscCellYieldMukherjee2021Adapter,
     LscGenerationTimeMukherjee2021Adapter,
@@ -398,6 +400,10 @@ from torchcell.datasets.ecoli.ishii2007 import (
     FluxIshii2007Dataset,
     MetabolomeIshii2007Dataset,
     ProteomeIshii2007Dataset,
+)
+from torchcell.datasets.ecoli.jervis2019 import (
+    LimoneneFoldChangePglLibJervis2019Dataset,
+    LimoneneFoldChangePmvaLibJervis2019Dataset,
 )
 from torchcell.datasets.ecoli.kochanowski2017 import (
     GrowthRateKochanowski2017Dataset,
@@ -1117,6 +1123,8 @@ dataset_adapter_map: dict[type, type] = {
     MorphologySilvis2021Dataset: MorphologySilvis2021Adapter,
     DodecanolTiterOpgenorth2019Dataset: DodecanolTiterOpgenorth2019Adapter,
     GrowthRateKochanowski2017Dataset: GrowthRateKochanowski2017Adapter,
+    LimoneneFoldChangePglLibJervis2019Dataset: LimoneneFoldChangePglLibJervis2019Adapter,
+    LimoneneFoldChangePmvaLibJervis2019Dataset: LimoneneFoldChangePmvaLibJervis2019Adapter,
     MetaboliteKochanowski2017Dataset: MetaboliteKochanowski2017Adapter,
     MetaboliteRelativeKochanowski2017Dataset: MetaboliteRelativeKochanowski2017Adapter,
     NeurosporeneProductivityFarasat2014Dataset: NeurosporeneProductivityFarasat2014Adapter,

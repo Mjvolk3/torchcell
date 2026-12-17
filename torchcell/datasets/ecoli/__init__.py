@@ -323,6 +323,12 @@ from .hawkins2020 import (
 from .ishii2007 import FluxIshii2007Dataset as FluxIshii2007Dataset
 from .ishii2007 import MetabolomeIshii2007Dataset as MetabolomeIshii2007Dataset
 from .ishii2007 import ProteomeIshii2007Dataset as ProteomeIshii2007Dataset
+from .jervis2019 import (
+    LimoneneFoldChangePglLibJervis2019Dataset as LimoneneFoldChangePglLibJervis2019Dataset,
+)
+from .jervis2019 import (
+    LimoneneFoldChangePmvaLibJervis2019Dataset as LimoneneFoldChangePmvaLibJervis2019Dataset,
+)
 from .kochanowski2017 import (
     GrowthRateKochanowski2017Dataset as GrowthRateKochanowski2017Dataset,
 )

@@ -4042,6 +4042,12 @@ def test_the_bioproduction_registries_name_every_landed_store() -> None:
         "free_fatty_acid_degradation_valencia2022": (
             "data/torchcell/free_fatty_acid_degradation_valencia2022"
         ),
+        "limonene_fold_change_pgllib_jervis2019": (
+            "data/torchcell/limonene_fold_change_pgllib_jervis2019"
+        ),
+        "limonene_fold_change_pmvalib_jervis2019": (
+            "data/torchcell/limonene_fold_change_pmvalib_jervis2019"
+        ),
     }
     # #770: the relative axis, a separate family because an absolute level and a ratio
     # answer different questions and must never pool.

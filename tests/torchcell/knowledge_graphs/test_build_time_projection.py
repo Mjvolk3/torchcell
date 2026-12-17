@@ -583,6 +583,8 @@ BACTERIAL_DATASETS = {
     "MuconateTiterLing2022Dataset",
     "DodecanolTiterOpgenorth2019Dataset",
     "GrowthRateKochanowski2017Dataset",
+    "LimoneneFoldChangePglLibJervis2019Dataset",
+    "LimoneneFoldChangePmvaLibJervis2019Dataset",
     "MetaboliteKochanowski2017Dataset",
     "MetaboliteRelativeKochanowski2017Dataset",
     "NeurosporeneProductivityFarasat2014Dataset",
@@ -793,6 +795,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 2  # gasch2001
         + 1  # handfield2013
         + 2  # kaplan2009
+        + 2  # jervis2019
         + 4  # kochanowski2017
         + 2  # nagalakshmi2008
         + 3  # sadhu2016

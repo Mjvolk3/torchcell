@@ -107,7 +107,19 @@ from torchcell.datamodels.schema import (
 )
 from torchcell.datasets.bacteria_common import assembly_reference
 from torchcell.datasets.dataset_registry import register_dataset
-from torchcell.verification.report import Provenance
+from torchcell.verification.levels import (
+    l0_structural,
+    l1_count,
+    l2_value_fidelity,
+    l3_convention,
+    l4_cross_source,
+)
+from torchcell.verification.report import (
+    Level,
+    LevelResult,
+    Provenance,
+    VerificationReport,
+)
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -741,6 +753,140 @@ class LimoneneFoldChangePmvaLibJervis2019Dataset(_Jervis2019LimoneneDataset):
     ) -> None:
         """Initialize the pMVAlib limonene fold-change dataset."""
         super().__init__(root, io_workers, transform, pre_transform, **kwargs)
+
+
+# --------------------------------------------------------------------------- #
+# Verification: the L0-L3 record gate plus the mirror-workbook cross-check
+# --------------------------------------------------------------------------- #
+def _mirror_table_path(data_root: str | None = None) -> Path:
+    """The pinned supplementary workbook in this key's raw mirror."""
+    root = Path(data_root or os.environ["DATA_ROOT"]) / RAW_DIR_REL
+    return root / SI_XLSX
+
+
+def _rbs_signature(experiment: dict[str, Any]) -> tuple[tuple[str, str], ...]:
+    """A clone's identity: its (gene, realized RBS sequence) pairs, sorted.
+
+    The RBS variants of one table share their gene set and perturbation type, so a
+    genotype keyed on those alone would collapse every clone to one strain. The realized
+    RBS sequence is what tells the clones apart, so it is what the record is keyed on.
+    """
+    return tuple(
+        sorted(
+            (str(p["systematic_gene_name"]), str(p["rbs_sequence"]))
+            for p in experiment["genotype"]["perturbations"]
+        )
+    )
+
+
+def _mirror_signature(row: CloneRow) -> tuple[tuple[str, str], ...]:
+    """The same (gene, RBS sequence) identity read back from a mirror clone row."""
+    return tuple(sorted((token, seq) for token, (seq, _tir) in row.rbs.items()))
+
+
+def verify_build(
+    dataset_root: str, data_root: str, spec: TableSpec
+) -> VerificationReport:
+    """Assemble the L0-L4 report for one Jervis 2019 limonene fold-change table.
+
+    ``spec`` names the released table the built store came from (``TABLE_S2`` for the
+    pGLlib clones or ``TABLE_S4`` for the pMVA2lib clones). L4 host-gene containment is
+    added by the bacterial family runner; this function supplies L0-L3 and the
+    cross-check that every stored fold change is its mirror-workbook cell.
+    """
+    from torchcell.verification.runners import load_records
+
+    records = [dict(record) for record in load_records(dataset_root)]
+    experiments = [record["experiment"] for record in records]
+    phenotypes = [experiment["phenotype"] for experiment in experiments]
+    references = [record["reference"]["phenotype_reference"] for record in records]
+    name = osp.basename(osp.normpath(dataset_root))
+    provenance = Provenance(
+        source_uri=f"{RAW_DIR_REL}/{SI_XLSX}",
+        citation_key=CITATION_KEY,
+        sha256=SI_XLSX_SHA256,
+        method=(
+            f"{spec.sheet} of the pinned supplementary workbook: one limonene "
+            f"fold-change record per sequenced {spec.control}-library clone row "
+            "(n=1 deep-well-plate culture, no released SD)"
+        ),
+    )
+    report = VerificationReport(dataset_name=name, provenance=provenance)
+    report.add(l0_structural(experiments, MetaboliteExperiment.model_validate))
+    report.add(l1_count(len(records), spec.n_expected))
+
+    signatures = [_rbs_signature(experiment) for experiment in experiments]
+    report.add(
+        LevelResult(
+            level=Level.L1,
+            name="one_record_per_sequenced_clone",
+            passed=len(set(signatures)) == len(signatures),
+            message=(
+                f"{len(set(signatures))} unique per-gene RBS-sequence signatures over "
+                f"{len(signatures)} records"
+            ),
+            details={"n_unique": len(set(signatures)), "n_records": len(signatures)},
+        )
+    )
+    report.add(
+        l2_value_fidelity(
+            [float(v) for p in phenotypes for v in p["metabolite_level"].values()],
+            minimum=0.0,
+        )
+    )
+    report.add(
+        l3_convention(
+            "each_record_is_one_n1_culture_against_a_unit_reference",
+            all(
+                set(p["metabolite_level"]) == {PRODUCT_NAME}
+                and p["n_replicates"] == {PRODUCT_NAME: 1}
+                and p["metabolite_level_se"] is None
+                and p["measurement_type"] == spec.measurement_type
+                and set(r["metabolite_level"]) == {PRODUCT_NAME}
+                and abs(float(r["metabolite_level"][PRODUCT_NAME]) - 1.0) <= 1e-12
+                and r["measurement_type"] == spec.measurement_type
+                for p, r in zip(phenotypes, references, strict=True)
+            ),
+            detail=(
+                "a record stores one limonene fold change at n=1 with no dispersion, "
+                "and its reference is the control plasmid at fold change 1.0"
+            ),
+        )
+    )
+
+    rows = read_table(_mirror_table_path(data_root), spec)
+    mirror_by_signature = {_mirror_signature(row): row.fold_change for row in rows}
+    report.add(
+        l3_convention(
+            "every_record_joins_a_mirror_clone_by_its_rbs_sequences",
+            len(mirror_by_signature) == len(rows)
+            and all(sig in mirror_by_signature for sig in signatures),
+            detail=(
+                f"{len(signatures)} stored RBS-sequence signatures against "
+                f"{len(rows)} {spec.sheet} clone rows re-read from the mirror"
+            ),
+        )
+    )
+    report.add(
+        l4_cross_source(
+            (
+                (
+                    sig,
+                    float(p["metabolite_level"][PRODUCT_NAME]),
+                    mirror_by_signature[sig],
+                )
+                for sig, p in zip(signatures, phenotypes, strict=True)
+                if sig in mirror_by_signature
+            ),
+            tol=1e-9,
+        ).model_copy(update={"name": "stored_fold_change_is_the_mirror_workbook_cell"})
+    )
+
+    out = osp.join(dataset_root, "preprocess", "verification_report.json")
+    os.makedirs(osp.dirname(out), exist_ok=True)
+    with open(out, "w") as handle:
+        handle.write(report.model_dump_json(indent=2))
+    return report
 
 
 def _build(data_root: str | None = None) -> None:

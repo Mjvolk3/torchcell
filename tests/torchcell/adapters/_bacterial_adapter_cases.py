@@ -118,6 +118,8 @@ from torchcell.adapters import (
     IsoprenolToleranceLim2025Adapter,
     IsoprenylAcetateTiterKang2026Adapter,
     LactamGrowthRateThompson2019Adapter,
+    LimoneneFoldChangePglLibJervis2019Adapter,
+    LimoneneFoldChangePmvaLibJervis2019Adapter,
     MetaboliteChoe2019Adapter,
     MetaboliteGrowthPhaseMenasalvas2025Adapter,
     MetaboliteIntensityRapp2026Adapter,
@@ -242,6 +244,10 @@ from torchcell.datasets.ecoli.ishii2007 import (
     FluxIshii2007Dataset,
     MetabolomeIshii2007Dataset,
     ProteomeIshii2007Dataset,
+)
+from torchcell.datasets.ecoli.jervis2019 import (
+    LimoneneFoldChangePglLibJervis2019Dataset,
+    LimoneneFoldChangePmvaLibJervis2019Dataset,
 )
 from torchcell.datasets.ecoli.kochanowski2017 import (
     GrowthRateKochanowski2017Dataset,
@@ -1401,6 +1407,20 @@ BACTERIAL: list[Bacterial] = [
         "dodecanol_titer_opgenorth2019",
         DodecanolTiterOpgenorth2019Dataset,
         TITER,
+    ),
+    _case(
+        LimoneneFoldChangePglLibJervis2019Adapter,
+        "jervis2019_pgllib",
+        "limonene_fold_change_pgllib_jervis2019",
+        LimoneneFoldChangePglLibJervis2019Dataset,
+        METABOLITE,
+    ),
+    _case(
+        LimoneneFoldChangePmvaLibJervis2019Adapter,
+        "jervis2019_pmvalib",
+        "limonene_fold_change_pmvalib_jervis2019",
+        LimoneneFoldChangePmvaLibJervis2019Dataset,
+        METABOLITE,
     ),
     # Kochanowski 2017 Tables EV3, EV5 and EV6: every environment carries a
     # perturbation; the two metabolite stores hold only the unedited wild type.

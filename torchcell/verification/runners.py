@@ -9407,6 +9407,20 @@ def _verify_valencia_degradation(
     return valencia2022.verify_build(dataset_root, data_root, family="degradation")
 
 
+def _verify_jervis_pgllib(dataset_root: str, data_root: str) -> VerificationReport:
+    """Jervis 2019 Table S2 pGLlib limonene fold changes: that table's L0-L3 gate."""
+    from torchcell.datasets.ecoli import jervis2019
+
+    return jervis2019.verify_build(dataset_root, data_root, jervis2019.TABLE_S2)
+
+
+def _verify_jervis_pmvalib(dataset_root: str, data_root: str) -> VerificationReport:
+    """Jervis 2019 Table S4 pMVA2lib limonene fold changes: that table's L0-L3 gate."""
+    from torchcell.datasets.ecoli import jervis2019
+
+    return jervis2019.verify_build(dataset_root, data_root, jervis2019.TABLE_S4)
+
+
 def _verify_lim_proteome(dataset_root: str, data_root: str) -> VerificationReport:
     """Lim 2025 proteome: the shared protein gate, its containment and quote audits.
 
@@ -9607,6 +9621,16 @@ BACTERIAL_METABOLITE_DATASETS: dict[str, dict[str, Any]] = {
         "root": "data/torchcell/free_fatty_acid_degradation_valencia2022",
         "verify": _verify_valencia_degradation,
         "expected_count": 108,
+    },
+    "limonene_fold_change_pgllib_jervis2019": {
+        "root": "data/torchcell/limonene_fold_change_pgllib_jervis2019",
+        "verify": _verify_jervis_pgllib,
+        "expected_count": 60,
+    },
+    "limonene_fold_change_pmvalib_jervis2019": {
+        "root": "data/torchcell/limonene_fold_change_pmvalib_jervis2019",
+        "verify": _verify_jervis_pmvalib,
+        "expected_count": 39,
     },
     "metabolite_growth_menasalvas2025": {
         "root": "data/torchcell/metabolite_growth_menasalvas2025",

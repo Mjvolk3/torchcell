@@ -175,5 +175,7 @@ datasets:
   - RelativeGrowthRateMohamed2020Dataset
   - TaleGrowthRateMohamed2020Dataset
   - DodecanolTiterOpgenorth2019Dataset
+  - LimoneneFoldChangePglLibJervis2019Dataset
+  - LimoneneFoldChangePmvaLibJervis2019Dataset
   - PromoterActivityKochanowski2017Dataset
   - ProteinCopyNumberTaniguchi2010Dataset

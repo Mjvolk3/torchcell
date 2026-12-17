@@ -328,6 +328,12 @@ from .jakobson2025_adapter import (
 from .jariani2020_adapter import (
     ScRnaSeqLagPhaseJariani2020Adapter as ScRnaSeqLagPhaseJariani2020Adapter,
 )
+from .jervis2019_pgllib_adapter import (
+    LimoneneFoldChangePglLibJervis2019Adapter as LimoneneFoldChangePglLibJervis2019Adapter,
+)
+from .jervis2019_pmvalib_adapter import (
+    LimoneneFoldChangePmvaLibJervis2019Adapter as LimoneneFoldChangePmvaLibJervis2019Adapter,
+)
 from .kang2026_adapter import (
     IsoprenylAcetateTiterKang2026Adapter as IsoprenylAcetateTiterKang2026Adapter,
 )
@@ -1165,6 +1171,8 @@ ecoli_adapters = [
     "DodecanolTiterOpgenorth2019Adapter",
     "EnvChemgenWang2024Adapter",
     "GrowthRateKochanowski2017Adapter",
+    "LimoneneFoldChangePglLibJervis2019Adapter",
+    "LimoneneFoldChangePmvaLibJervis2019Adapter",
     "MetaboliteKochanowski2017Adapter",
     "MetaboliteRelativeKochanowski2017Adapter",
     "MorphologySilvis2021Adapter",

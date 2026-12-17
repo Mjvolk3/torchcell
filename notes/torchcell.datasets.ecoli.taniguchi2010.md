@@ -50,3 +50,23 @@ created: 1797491117160
 
 - `torchcell.verification.protein_fluorescence.l2_uncertainty_over_cells` requires a positive `n_samples` wherever a spread is stated, while the schema allows `sample_sd` with a gapped `n_samples`. The register stage has to make that rule read the gap, or this store fails L2 on a value the source did not release.
 - Dev store size estimate: a 100-row slice store is 477,658 bytes (`du -sb` of `processed/`), 4,777 bytes per record, so 1,018 records are about 4.9 MB.
+
+## 2026.12.17 - Dev store build and L0-L4 verification
+
+Built under slurm job 9857 (`--retire-existing --verify`): 1,018 records stored, 1,018 released rows, no difference. Family runner `run_protein_fluorescence`, report `preprocess/verification_report.json`: PASS.
+
+| Level | Rule | Result | Class |
+|---|---|---|---|
+| L0 | structural | 1018 records validated | gate |
+| L1 | count | observed 1018, expected 1018 | gate |
+| L1 | reading_uniqueness | 1018 distinct keys, 0 repeats | gate |
+| L1 | provenance_gaps | 1018 documented gaps over 1018 records | gate |
+| L2 | value_fidelity, released_values | all 1018 equal a released triplet; every released triplet stored | gate |
+| L2 | uncertainty_over_cells, uncertainty_sanity | 1018 with typed spread, none zero dispersion | gate |
+| L3 | units_declared, reference_is_the_untagged_control | 1018 of 1018 | gate |
+| L3 | compound_identity, media_compound_identity, media_membership | ok (1 medium) | gate |
+| L3 | provenance_audit | all quotes backed in paper.md and si1.md | gate |
+| L4 | gene_containment_sgd | 0.000 of 1018 genes are W3110 locus genes | finding, not a gate |
+| L4 | current_genome_genes | 1018 b-number names absent from the current genome | finding, not a gate |
+
+The L4 findings reflect b-numbers stored as released; the genome never gates a record.

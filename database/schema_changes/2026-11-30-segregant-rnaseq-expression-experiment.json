@@ -4,7 +4,7 @@
   "date": "2026-11-30",
   "pr": 1300,
   "author_kind": "agent",
-  "base_commit": "c310678769661a03301a4c4e6dd794914bbee31f",
+  "base_commit": "087e75d738b582531f4f8847e28ad5bd2bd5a7f9",
   "python_version": "3.13.0",
   "symbols": [
     {
@@ -13,8 +13,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "9452d215a7ba3f36f49ef6d1e251755e0d33c87a22c9b66ab6cdb9dce3f5d09a",
-      "fingerprint_after": "5ba28355edf1ef54a25792f19fdea0c6e23dbebdef70fd13364b49f20c02e790",
+      "fingerprint_before": "052fc72b71fa11632ee5d10aa988dc2cfbe564a9c37ca786753da0b606b3b90b",
+      "fingerprint_after": "f2118a6f59f42b98345b7597a1d300d3b2c5f65511eed17ceefe05370b831390",
       "impact": "stale",
       "reasons": [
         "gained members [\"'segregant_rnaseq_expression': SegregantRNASeqExpressionExperimentReference\"]"
@@ -26,8 +26,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "3bcbf6772b0e5d8ef9516a380c42d12614125d2b837ef3f3153f5fdb4ce34cbc",
-      "fingerprint_after": "ce93c8c5742ff60933d9d90ff032354d001ef675cd3456764f0b314259c91d1f",
+      "fingerprint_before": "3a42f9f7d2102a26ab5880e467824a09fff1e61c0be59beddf27dce9e258d94b",
+      "fingerprint_after": "77ccbee7184cffefcd20e81686f121cf92bf0261798953353cf3be8ef7421937",
       "impact": "stale",
       "reasons": [
         "gained members [\"'segregant_rnaseq_expression': SegregantRNASeqExpressionExperiment\"]"
@@ -39,8 +39,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "27d68356dae5f12ec618d010bcccbe39bdedbb83d48c59444b4c4916ce4de346",
-      "fingerprint_after": "7b93bd6ac7b69622f1111f393da50b063c9055726fe35edc7ec721e92411151a",
+      "fingerprint_before": "87337a22355abcabe7ed1a98137c9fda4ed63202d546820bbefea7498f4531c9",
+      "fingerprint_after": "1071115e4ec84a350beebd717b9babeb9c3f7f9044e1904106835b8c50a5e27d",
       "impact": "stale",
       "reasons": [
         "gained members ['SegregantRNASeqExpressionExperimentReference']"
@@ -52,8 +52,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "8acc8a2ef1a646b3edf2470278136b212a52858a437ec1e3cea966259d150614",
-      "fingerprint_after": "13eefcca03820151e8a64b8ade1b1a14cc030d57f21a8433aafcd8a0580cbbae",
+      "fingerprint_before": "79313a832efd58e1244a6259e9478066df6ad36955a800b270f4e1a99ad12f2f",
+      "fingerprint_after": "3fd2efda53c33222201c685e802532c11f13149ad2d1650fa9ff00a9a49c3ba5",
       "impact": "stale",
       "reasons": [
         "gained members ['SegregantRNASeqExpressionExperiment']"

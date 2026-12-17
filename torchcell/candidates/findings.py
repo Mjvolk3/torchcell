@@ -163,6 +163,28 @@ OPGENORTH2019_OWN_STRAINS: Final = SourcedValue(
     "ΔfadE, and colonies were picked",
 )
 
+_TANIGUCHI_PROVENANCE: Final = Provenance(
+    source_uri="paper.md",
+    citation_key="taniguchiQuantifyingColiProteome2010",
+    sha256="f2a69dffa58b3dc98e807681e400af389a9daee71ad8626c8b0dabeae1fd10e3",
+)
+
+#: Taniguchi 2010's per-record values are the authors' own measurements on a YFP
+#: library they built; the per-gene tables are the paper's Science supplement
+#: (si/si2.zip, member TableS6.xls, 1,018 genes).
+TANIGUCHI2010_OWN_LIBRARY: Final = SourcedValue(
+    value={"strains_attempted": 1400, "strains_confirmed": 1018},
+    provenance=_TANIGUCHI_PROVENANCE,
+    quote="Out of the 1400 strains attempted, 1018 strains were confirmed by "
+    "sequencing and showed no significant growth defects.",
+)
+
+TANIGUCHI2010_TABLE_S1: Final = SourcedValue(
+    value={"table": "Table S1", "strains": 1018},
+    provenance=_TANIGUCHI_PROVENANCE,
+    quote="The list of strains is given in table S1 (18).",
+)
+
 FINDINGS: Final[tuple[SourceKindFinding, ...]] = (
     # Opgenorth 2019: the candidate row's accession is unconfirmed, which leaves G1
     # unmeasured; the dodecanol titers are the authors' own BioLector measurements of
@@ -177,6 +199,19 @@ FINDINGS: Final[tuple[SourceKindFinding, ...]] = (
         "public JBEI/Ajinomoto repository (data/EDD_Ajinomoto_Data.csv and "
         "Cycle2Batch3-5.csv); the article's EDD site is login-gated",
         evidence=(OPGENORTH2019_EDD, OPGENORTH2019_REPO, OPGENORTH2019_OWN_STRAINS),
+        aggregation=None,
+    ),
+    # Taniguchi 2010: the row's accession is unconfirmed, which leaves G1 unmeasured;
+    # the values are the paper's own Science supplement (Table S6, 1,018 genes).
+    SourceKindFinding(
+        row_name="Taniguchi 2010",
+        citation_key="taniguchiQuantifyingColiProteome2010",
+        source_kind="primary",
+        reason="the per-gene protein copy numbers and noise are the authors' own "
+        "single-molecule measurements on a YFP library they constructed, released as "
+        "the paper's Science supplement (Table S6, 1,018 genes, si/si2.zip in the "
+        "library mirror, sha256 recorded)",
+        evidence=(TANIGUCHI2010_OWN_LIBRARY, TANIGUCHI2010_TABLE_S1),
         aggregation=None,
     ),
     # Werner 2023: no repository accession exists, which leaves G1 unmeasured; the

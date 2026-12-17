@@ -29,6 +29,7 @@ from torchcell.datasets.pputida import borchert2024, lim2022
         ("Price 2018", price2018.CITATION_KEY, "aggregation"),
         ("PRECISE-1K", lamoureux2023.CITATION_KEY, "aggregation"),
         ("Goodall 2018", goodall2018.CITATION_KEY, "primary"),
+        ("Taniguchi 2010", "taniguchiQuantifyingColiProteome2010", "primary"),
     ],
 )
 def test_each_finding_kind_and_key(row: str, key: str, kind: str) -> None:

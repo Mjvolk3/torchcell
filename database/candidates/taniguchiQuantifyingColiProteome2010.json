@@ -5,9 +5,42 @@
   "gates": [
     {
       "gate": "G1",
-      "outcome": "unmeasured",
-      "reason": "accession_confirmed=False: whether the values sit in a deposited artifact is not established",
-      "evidence": [],
+      "outcome": "pass",
+      "reason": "primary: the per-gene protein copy numbers and noise are the authors' own single-molecule measurements on a YFP library they constructed, released as the paper's Science supplement (Table S6, 1,018 genes, si/si2.zip in the library mirror, sha256 recorded)",
+      "evidence": [
+        {
+          "value": {
+            "strains_attempted": 1400,
+            "strains_confirmed": 1018
+          },
+          "provenance": {
+            "source_uri": "paper.md",
+            "citation_key": "taniguchiQuantifyingColiProteome2010",
+            "sha256": "f2a69dffa58b3dc98e807681e400af389a9daee71ad8626c8b0dabeae1fd10e3",
+            "method": null,
+            "page": null,
+            "retrieved": null
+          },
+          "quote": "Out of the 1400 strains attempted, 1018 strains were confirmed by sequencing and showed no significant growth defects.",
+          "note": null
+        },
+        {
+          "value": {
+            "table": "Table S1",
+            "strains": 1018
+          },
+          "provenance": {
+            "source_uri": "paper.md",
+            "citation_key": "taniguchiQuantifyingColiProteome2010",
+            "sha256": "f2a69dffa58b3dc98e807681e400af389a9daee71ad8626c8b0dabeae1fd10e3",
+            "method": null,
+            "page": null,
+            "retrieved": null
+          },
+          "quote": "The list of strains is given in table S1 (18).",
+          "note": null
+        }
+      ],
       "issue": null,
       "blocked_kind": null
     },
@@ -45,7 +78,7 @@
     }
   ],
   "zotero_item": "present",
-  "source_kind": null,
+  "source_kind": "primary",
   "aggregation": null,
   "g2": {
     "branch": "assembly_set",
@@ -74,97 +107,6 @@
       "library"
     ],
     "files": [
-      {
-        "tree": "library",
-        "path": "si/si1.pdf",
-        "role": "si_pdf",
-        "bytes": 1443458,
-        "sha256_manifest": "635071216f0eec4a0365de45a444024d6e66042bd1597451421ba5c3575fb796",
-        "sha256_disk": "635071216f0eec4a0365de45a444024d6e66042bd1597451421ba5c3575fb796",
-        "retrieval_method": "manual_browser",
-        "is_zip": false,
-        "zip_ok": null,
-        "leading_archive_sha256": null,
-        "sheets": []
-      },
-      {
-        "tree": "library",
-        "path": "si/si2.zip",
-        "role": "si_data",
-        "bytes": 598324,
-        "sha256_manifest": "a0c5377c2592c0dd7d32a287009cfcaa5bc15b818a403ad8ddb958bda790327f",
-        "sha256_disk": "a0c5377c2592c0dd7d32a287009cfcaa5bc15b818a403ad8ddb958bda790327f",
-        "retrieval_method": "manual_browser",
-        "is_zip": true,
-        "zip_ok": true,
-        "leading_archive_sha256": null,
-        "sheets": []
-      },
-      {
-        "tree": "library",
-        "path": "si/si2/TableS1.xls",
-        "role": "si_data",
-        "bytes": 639488,
-        "sha256_manifest": "e81a1047ec8ef632f7fb9acd155d0810edc04a65bc143b2471efd0ddb6defc28",
-        "sha256_disk": "e81a1047ec8ef632f7fb9acd155d0810edc04a65bc143b2471efd0ddb6defc28",
-        "retrieval_method": "manual_browser",
-        "is_zip": false,
-        "zip_ok": null,
-        "leading_archive_sha256": null,
-        "sheets": []
-      },
-      {
-        "tree": "library",
-        "path": "si/si2/TableS2.xls",
-        "role": "si_data",
-        "bytes": 23040,
-        "sha256_manifest": "461e49494ba31cb58337279e924ab4ffa3e028ef8d5c4c0d5520e6adc1c4ca29",
-        "sha256_disk": "461e49494ba31cb58337279e924ab4ffa3e028ef8d5c4c0d5520e6adc1c4ca29",
-        "retrieval_method": "manual_browser",
-        "is_zip": false,
-        "zip_ok": null,
-        "leading_archive_sha256": null,
-        "sheets": []
-      },
-      {
-        "tree": "library",
-        "path": "si/si2/TableS3.xls",
-        "role": "si_data",
-        "bytes": 634368,
-        "sha256_manifest": "c3a3bce45132bb79f4494fef61b93329ddaae44bede355414b0e4378d7076358",
-        "sha256_disk": "c3a3bce45132bb79f4494fef61b93329ddaae44bede355414b0e4378d7076358",
-        "retrieval_method": "manual_browser",
-        "is_zip": false,
-        "zip_ok": null,
-        "leading_archive_sha256": null,
-        "sheets": []
-      },
-      {
-        "tree": "library",
-        "path": "si/si2/TableS5.xls",
-        "role": "si_data",
-        "bytes": 128000,
-        "sha256_manifest": "195b91ff529350e95c537d742c6f91d5c3b1e296795920edd97d30088091c721",
-        "sha256_disk": "195b91ff529350e95c537d742c6f91d5c3b1e296795920edd97d30088091c721",
-        "retrieval_method": "manual_browser",
-        "is_zip": false,
-        "zip_ok": null,
-        "leading_archive_sha256": null,
-        "sheets": []
-      },
-      {
-        "tree": "library",
-        "path": "si/si2/TableS6.xls",
-        "role": "si_data",
-        "bytes": 505856,
-        "sha256_manifest": "c170d9b14e9d6e446eb05602b7d8b7f9dbb3686b29718b037a92878ba495b197",
-        "sha256_disk": "c170d9b14e9d6e446eb05602b7d8b7f9dbb3686b29718b037a92878ba495b197",
-        "retrieval_method": "manual_browser",
-        "is_zip": false,
-        "zip_ok": null,
-        "leading_archive_sha256": null,
-        "sheets": []
-      },
       {
         "tree": "library",
         "path": "si/images/si1/page_10_equation_3.jpg",
@@ -1415,6 +1357,19 @@
       },
       {
         "tree": "library",
+        "path": "si/si1.pdf",
+        "role": "si_pdf",
+        "bytes": 1443458,
+        "sha256_manifest": "635071216f0eec4a0365de45a444024d6e66042bd1597451421ba5c3575fb796",
+        "sha256_disk": "635071216f0eec4a0365de45a444024d6e66042bd1597451421ba5c3575fb796",
+        "retrieval_method": "manual_browser",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
         "path": "si/si1_content_list.json",
         "role": "ocr_layout",
         "bytes": 157853,
@@ -1451,6 +1406,84 @@
         "zip_ok": null,
         "leading_archive_sha256": null,
         "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2.zip",
+        "role": "si_data",
+        "bytes": 598324,
+        "sha256_manifest": "a0c5377c2592c0dd7d32a287009cfcaa5bc15b818a403ad8ddb958bda790327f",
+        "sha256_disk": "a0c5377c2592c0dd7d32a287009cfcaa5bc15b818a403ad8ddb958bda790327f",
+        "retrieval_method": "manual_browser",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2/TableS1.xls",
+        "role": "si_data",
+        "bytes": 639488,
+        "sha256_manifest": "e81a1047ec8ef632f7fb9acd155d0810edc04a65bc143b2471efd0ddb6defc28",
+        "sha256_disk": "e81a1047ec8ef632f7fb9acd155d0810edc04a65bc143b2471efd0ddb6defc28",
+        "retrieval_method": "manual_browser",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2/TableS2.xls",
+        "role": "si_data",
+        "bytes": 23040,
+        "sha256_manifest": "461e49494ba31cb58337279e924ab4ffa3e028ef8d5c4c0d5520e6adc1c4ca29",
+        "sha256_disk": "461e49494ba31cb58337279e924ab4ffa3e028ef8d5c4c0d5520e6adc1c4ca29",
+        "retrieval_method": "manual_browser",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2/TableS3.xls",
+        "role": "si_data",
+        "bytes": 634368,
+        "sha256_manifest": "c3a3bce45132bb79f4494fef61b93329ddaae44bede355414b0e4378d7076358",
+        "sha256_disk": "c3a3bce45132bb79f4494fef61b93329ddaae44bede355414b0e4378d7076358",
+        "retrieval_method": "manual_browser",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2/TableS5.xls",
+        "role": "si_data",
+        "bytes": 128000,
+        "sha256_manifest": "195b91ff529350e95c537d742c6f91d5c3b1e296795920edd97d30088091c721",
+        "sha256_disk": "195b91ff529350e95c537d742c6f91d5c3b1e296795920edd97d30088091c721",
+        "retrieval_method": "manual_browser",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2/TableS6.xls",
+        "role": "si_data",
+        "bytes": 505856,
+        "sha256_manifest": "c170d9b14e9d6e446eb05602b7d8b7f9dbb3686b29718b037a92878ba495b197",
+        "sha256_disk": "c170d9b14e9d6e446eb05602b7d8b7f9dbb3686b29718b037a92878ba495b197",
+        "retrieval_method": "manual_browser",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
       }
     ],
     "walls": []
@@ -1471,5 +1504,5 @@
   },
   "derived_from_compendium": null,
   "decided_at": "2026-12-17",
-  "torchcell_commit": "2befb394f65046608ee8a81dc0d03d422f3bc950"
+  "torchcell_commit": "139e63d7a8de1ecc2216d3a759d4351dc96b07da"
 }

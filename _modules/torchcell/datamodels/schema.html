@@ -15267,6 +15267,18 @@
 <span class="sd">    constricted cells only, its nucleoid features over DAPI-scored cells), and the</span>
 <span class="sd">    subset sizes are not released per strain; each such feature says so in its own</span>
 <span class="sd">    ``note`` rather than this field pretending to cover them.</span>
+
+<span class="sd">    An assay released per segmented OBJECT rather than per strain (Handfield 2013: one</span>
+<span class="sd">    row per identified object of a GFP-collection well) is the same shape one level</span>
+<span class="sd">    down: each record is one object, ``replicate_id`` is the source's own object label,</span>
+<span class="sd">    ``n_samples`` is 1 with ``sample_unit`` ``cell``, every feature's statistic is</span>
+<span class="sd">    ``per_object_value``, and ``object_class`` carries the class the source's image</span>
+<span class="sd">    analysis gave the object, from the closed set the assay declares.</span>
+
+<span class="sd">    A profile the source never MEASURED is a typed gap, not a substitute: ``morphology``</span>
+<span class="sd">    is ``None`` beside a ``ProvenanceGap`` naming it. That is the reference of a</span>
+<span class="sd">    reporter collection, where every imaged strain carries the fusion and no untagged</span>
+<span class="sd">    strain was imaged, so no measurement exists to compare a tagged object with.</span>
 <span class="sd">    """</span>
 
     <span class="n">graph_level</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"global"</span>
@@ -15276,9 +15288,13 @@
         <span class="n">description</span><span class="o">=</span><span class="s2">"the registered morphology assay whose vocabulary names the keys "</span>
         <span class="s2">"(a key of torchcell.datamodels.morphology_features.MORPHOLOGY_ASSAYS)"</span>
     <span class="p">)</span>
-    <span class="n">morphology</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+    <span class="n">morphology</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="n">description</span><span class="o">=</span><span class="s2">"per-strain feature values keyed by the assay's own symbol, for "</span>
-        <span class="s2">"every feature of the assay whose statistic is not a coefficient of variation"</span>
+        <span class="s2">"every feature of the assay whose statistic is not a coefficient of variation. "</span>
+        <span class="s2">"REQUIRED to be stated: there is no default. ``None`` is admitted ONLY with a "</span>
+        <span class="s2">"``ProvenanceGap`` naming 'morphology', for a reference the source never "</span>
+        <span class="s2">"measured (Handfield 2013 images only GFP-fusion strains, so no untagged "</span>
+        <span class="s2">"object exists to stand as the reference of a tagged one)"</span>
     <span class="p">)</span>
     <span class="n">morphology_coefficient_of_variation</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -15304,6 +15320,15 @@
         <span class="s2">"releases carry."</span><span class="p">,</span>
     <span class="p">)</span>
 
+    <span class="n">object_class</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"for a record that measures ONE segmented object of an assay "</span>
+        <span class="s2">"released per object: the class the source's image analysis assigned to that "</span>
+        <span class="s2">"object, as the release's own symbol (a key of the assay's ``object_classes``; "</span>
+        <span class="s2">"Handfield 2013: 'm' mother, 'b' bud, 'd' daughter, 'l' lone, 'a' artifact). "</span>
+        <span class="s2">"None on a per-strain profile, whose assay declares no object classes."</span><span class="p">,</span>
+    <span class="p">)</span>
+
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">assay_vocabulary</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MorphologyAssay</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""The assay this record names, which is the authority on its keys."""</span>
@@ -15317,6 +15342,22 @@
 <span class="sd">        written against a vocabulary this version of the schema does not hold.</span>
 <span class="sd">        """</span>
         <span class="n">assay</span> <span class="o">=</span> <span class="n">morphology_assay</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">assay</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">morphology</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="s2">"morphology"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">gapped_fields</span><span class="p">():</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"morphology is None and carries no ProvenanceGap (assay "</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">assay</span><span class="si">!r}</span><span class="s2">); an unmeasured profile is a typed gap, never a "</span>
+                    <span class="s2">"silent None"</span>
+                <span class="p">)</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">morphology_coefficient_of_variation</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">object_class</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="s2">"a morphology profile declared unmeasured states no coefficient "</span>
+                    <span class="s2">"of variation and no object class"</span>
+                <span class="p">)</span>
+            <span class="k">return</span> <span class="bp">self</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">morphology</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"morphology measurements cannot be empty (assay </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">assay</span><span class="si">!r}</span><span class="s2">)"</span>
@@ -15328,6 +15369,18 @@
             <span class="n">assay</span><span class="o">.</span><span class="n">coefficient_of_variation_symbols</span><span class="p">,</span>
             <span class="n">assay</span><span class="p">,</span>
         <span class="p">)</span>
+        <span class="k">if</span> <span class="n">assay</span><span class="o">.</span><span class="n">object_classes</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">object_class</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">assay</span><span class="o">.</span><span class="n">object_classes</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"assay </span><span class="si">{</span><span class="n">assay</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> is released per object, so a record states "</span>
+                    <span class="sa">f</span><span class="s2">"one of its object classes </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">assay</span><span class="o">.</span><span class="n">object_classes</span><span class="p">)</span><span class="si">}</span><span class="s2">; got "</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">object_class</span><span class="si">!r}</span><span class="s2">"</span>
+                <span class="p">)</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">object_class</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"assay </span><span class="si">{</span><span class="n">assay</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> declares no object classes, so object_class "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">object_class</span><span class="si">!r}</span><span class="s2"> names nothing"</span>
+            <span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span>
 
     <span class="nd">@staticmethod</span>

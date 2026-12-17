@@ -4169,7 +4169,8 @@
 
 <span class="sd">        The two dict-valued fields serialize to JSON strings, the CalMorph convention,</span>
 <span class="sd">        and ``assay`` rides beside them because the keys inside those strings are only</span>
-<span class="sd">        interpretable against the assay vocabulary that named them.</span>
+<span class="sd">        interpretable against the assay vocabulary that named them. A profile declared</span>
+<span class="sd">        unmeasured (``morphology`` None beside its typed gap) is JSON null.</span>
 <span class="sd">        """</span>
         <span class="n">coefficients</span> <span class="o">=</span> <span class="n">phenotype</span><span class="o">.</span><span class="n">morphology_coefficient_of_variation</span>
         <span class="n">sample_unit</span> <span class="o">=</span> <span class="n">phenotype</span><span class="o">.</span><span class="n">sample_unit</span>
@@ -4185,6 +4186,7 @@
             <span class="s2">"n_samples"</span><span class="p">:</span> <span class="n">phenotype</span><span class="o">.</span><span class="n">n_samples</span><span class="p">,</span>
             <span class="s2">"sample_unit"</span><span class="p">:</span> <span class="n">sample_unit</span><span class="o">.</span><span class="n">value</span> <span class="k">if</span> <span class="n">sample_unit</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
             <span class="s2">"replicate_id"</span><span class="p">:</span> <span class="n">phenotype</span><span class="o">.</span><span class="n">replicate_id</span><span class="p">,</span>
+            <span class="s2">"object_class"</span><span class="p">:</span> <span class="n">phenotype</span><span class="o">.</span><span class="n">object_class</span><span class="p">,</span>
         <span class="p">}</span>
 
     <span class="nd">@data_chunker</span>

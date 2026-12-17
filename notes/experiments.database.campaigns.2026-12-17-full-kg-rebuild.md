@@ -65,4 +65,22 @@ Each task runs `build_dataset_lmdb --retire-existing --verify`. A store whose ve
 
 ## 2026.12.17 - Job ids and pick-up
 
-Filled in after submission.
+Submitted 2026-12-17 03:26 CST from the detached worktree at `1bc7a3d261`.
+
+| job | what | shape |
+|---|---|---|
+| 9881 | store sweep, 305 tasks, class list `/scratch/projects/torchcell/database/slurm/stale_classes_2026-12-17.txt` | 64 G, six at a time |
+| 9882 | `NadalRibellesPerturbSeq2025Dataset`, list `stale_classes_2026-12-17_large.txt` | 128 G |
+| 9883 | moves retired copies to `/bulk/torchcell-superseded/2026-12-17/` | 4 G, ends after 9881 and 9882 leave the queue |
+
+Slurm granted 16 CPUs per task (two per requested core), so six tasks hold 96 CPUs and 384 G beside the training jobs' 16 CPUs and 72 G.
+
+Pick-up, in order:
+
+1. `sacct -j 9881,9882 -X -n -o JobID,State | awk '{print $2}' | sort | uniq -c`; read each failed task's log with `grep`, never `tail` (the logs are progress bars).
+2. `build_dataset_lmdb --list-stale --include-private --organisms scerevisiae,ecoli,pputida` from the build worktree must print nothing.
+3. `python scripts/served_count_drift.py`.
+4. `DB(kg)` entry in `notes/versioning.md` through the merge queue, wait for the semantic-release tag, check out a worktree at the tag's commit.
+5. `KG_ORGANISMS=scerevisiae,ecoli,pputida INCLUDE_PRIVATE=1 sbatch --export=ALL,TORCHCELL_SRC=<worktree>,BUILD_COMMIT=<sha> database/slurm/scripts/gilahyper_live_rebuild-slurm_docker.slurm`, then follow the `torchcell-db-build` skill.
+
+The onboarding batch that still held the HamediRad 2018 and Melamed 2013 rows was stopped before submission so nothing else writes dev stores during the sweep; both rows wait at their gate for the next build.

@@ -1,0 +1,86 @@
+{
+  "record_version": 1,
+  "slug": "fong2005-molar-specific-productivity-unit",
+  "date": "2026-12-17",
+  "pr": null,
+  "author_kind": "agent",
+  "base_commit": "4a020f0e72d93ee0edafa87bf86e0ea26bb3017d",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "SpecificProductivityUnit",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "3d3ef344c58af696eb7e70a13ffb2f23eb3230724b4e35fcb9f7cc9adec14598",
+      "fingerprint_after": "f86a9af1af276640cd183348bf31ecf8fcef69bcfb8e142bd983ab8f1947242f",
+      "impact": "stale",
+      "reasons": [
+        "added member/const 'mmol_per_gdcw_per_h'"
+      ]
+    }
+  ],
+  "correctness_argument": "Fong 2005 Table I releases a lactate secretion rate in mmol/g-DW.h, a biomass-specific product formation rate, which is the physical quantity SpecificProductivityPhenotype already holds (product formation normalized by dry cell weight per hour). The existing SpecificProductivityUnit enum carried only the mass-basis unit ug/gDCW/h; a molar-basis rate cannot be stored under it without a molar-mass conversion that would alter a released value (rule 1, the data is the data). The addition is a single new enum member 'mmol/gDCW/h' on an existing enum; it is purely additive, places the measurement by its physical kind (same quantity, molar vs mass unit), and no supported query holds SpecificProductivityPhenotype (the supported-query closure lists FitnessPhenotype, MetabolitePhenotype, the expression/morphology/proteome classes, GeneEssentiality, GeneInteraction and SyntheticLethality only). Existing SpecificProductivityPhenotype records keep their ug/gDCW/h value unchanged.",
+  "measurement_type_decision": false,
+  "source_quotes": [
+    {
+      "value": "lactate secretion rate in mmol/g-DW.h",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "fongSilicoDesignAdaptive2005c",
+        "sha256": "384ec92b3ba6b1637c93efbc005401ded1e0f6a1c343efec670ce1e9cf2eb88c",
+        "method": "Table I header",
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "Min lactate secretion rate | Max lactate secretion rate",
+      "note": "Table I's two secretion columns; the unit row reads 'rate (mmol/g-DW.h)'"
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Reuse SpecificProductivityUnit.ug_per_gdcw_per_h by converting mmol to ug via the lactate molar mass",
+      "why_rejected": "this applies arithmetic to a released value, which rule 1 (the data is the data) forbids"
+    },
+    {
+      "alternative": "Store the secretion rate in FluxPhenotype, whose measurement_type strings already use mmol_per_gdcw_per_h",
+      "why_rejected": "FluxPhenotype is a per-reaction net-flux MAP from a 13C-MFA network fit with confidence bounds, not a single measured HPLC secretion-rate scalar"
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/farasat2014.py",
+      "dataset_classes": [
+        "NeurosporeneProductivityFarasat2014Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "SpecificProductivityUnit"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/fong2005.py",
+      "dataset_classes": [
+        "_Fong2005Dataset",
+        "LactateTiterFong2005Dataset",
+        "LactateSecretionRateFong2005Dataset",
+        "GrowthRateFong2005Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "SpecificProductivityUnit"
+      ]
+    }
+  ],
+  "served_datasets": [],
+  "rebuild_scope": "dev_stores",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

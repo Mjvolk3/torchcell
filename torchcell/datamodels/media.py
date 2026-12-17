@@ -3156,6 +3156,53 @@ M9_GLUCOSE = Media(
 """Choe 2019's M9 glucose: the complete classic recipe, salts plus Mg, Ca and glucose."""
 
 
+# --------------------------------------------------------------------------- #
+# Fong 2005 (row of the E. coli candidate table, growth-coupled lactate): the M9 + 2 g/L
+# glucose minimal medium of Table I's phenotype assays and of the 60-day adaptive
+# evolution. Fong 2005 states only "M9 minimal medium supplemented with 2 g/L glucose";
+# it prints NO salt amounts, so the glucose is the one stated component and the M9 salts
+# are carried as ONE composition-deferred mixture rather than copying another paper's
+# salt figures in (the Banerjee 2025 treatment). The cultures are anaerobic (nitrogen
+# sparged and sealed), which the loader carries on ``Environment.aerobicity``, not here.
+# --------------------------------------------------------------------------- #
+_FONG2005 = Provenance(
+    citation_key="fongSilicoDesignAdaptive2005c",
+    sha256="384ec92b3ba6b1637c93efbc005401ded1e0f6a1c343efec670ce1e9cf2eb88c",
+    source_uri="paper.md",
+)
+_Q_FONG_M9 = (
+    "Each strain was tested in a batch culture in M9 minimal medium supplemented with "
+    "2 g/L glucose at $37^{\\circ}\\mathrm{C}$"
+)
+M9_GLUCOSE_FONG2005 = Media(
+    name="M9 minimal medium + 2 g/L glucose (Fong 2005; salt amounts not stated)",
+    state="liquid",
+    is_synthetic=True,
+    base_medium="M9",
+    components=[
+        _stated(
+            "D-glucose", _CSRC, 2.0, _GL, _cite(_FONG2005, "2 g/L glucose", _Q_FONG_M9)
+        ),
+        _mixture(
+            "M9 salts (standard; amounts not stated by Fong 2005)",
+            MediaComponentRole.bulk_salt,
+            _DEFERRED,
+            provenance=[_cite(_FONG2005, "M9 minimal medium", _Q_FONG_M9)],
+            note="the paper names only 'M9 minimal medium' and prints no gram figure "
+            "for any salt, so no salt amount is copied in from another paper's M9; the "
+            "salts are carried as one composition-deferred mixture (the Banerjee 2025 "
+            "treatment) rather than restated",
+        ),
+    ],
+    provenance=[
+        _cite(
+            _FONG2005, "M9 minimal medium supplemented with 2 g/L glucose", _Q_FONG_M9
+        )
+    ],
+)
+"""Fong 2005's M9 + 2 g/L glucose: glucose stated, M9 salts composition-deferred."""
+
+
 def _rbtnseq_m9(
     source: Provenance, block: str, heptahydrate_g_per_l: float, *, nitrogen: bool
 ) -> list[MediaComponent]:

@@ -14280,6 +14280,13 @@ class SpecificProductivityUnit(StrEnum):
     """
 
     ug_per_gdcw_per_h = "ug/gDCW/h"
+    # MOLAR biomass-specific rate (Fong 2005 lactate secretion rate): the same physical
+    # quantity ``ug_per_gdcw_per_h`` holds (product formed per dry cell weight per hour),
+    # expressed on a molar rather than a mass basis. A source that reports mmol of
+    # product (Fong 2005 reports mmol/g-DW.h) cannot be stored under the mass unit
+    # without a molar-mass conversion, which would alter a released value, so the unit is
+    # added rather than the number converted.
+    mmol_per_gdcw_per_h = "mmol/gDCW/h"
 
 
 class SpecificProductivityPhenotype(Phenotype, ModelStrict):

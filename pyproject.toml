@@ -195,6 +195,9 @@ module = [
     "torch_geometric", "torch_geometric.*",
     "torch_scatter", "torch_scatter.*",
     "torch_sparse", "torch_sparse.*",
+    # Not a torchcell dependency: imported lazily by torchcell.knowledge_index and
+    # run from the thesis env (scripts/knowledge_index.sh).
+    "txtai", "txtai.*",
     "umap", "umap.*",
     "xlrd", "xlrd.*",
     "yaml", "yaml.*",
@@ -312,6 +315,7 @@ torchcell = [
     "knowledge_graphs/supported_queries/registry.json", # supported-query registry (T5)
     "tasks/data/*.csv.gz", # pinned benchmark splits (torchcell.tasks)
     "onboarding/prompts/*.md", # stage prompts of the dataset onboarding pipeline
+    "knowledge_index/agent_brief.md", # usage brief pasted into onboarding stage prompts
 ]
 
 [tool.setuptools.packages.find]

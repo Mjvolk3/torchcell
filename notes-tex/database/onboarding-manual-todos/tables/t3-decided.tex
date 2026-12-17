@@ -1,0 +1,61 @@
+%% GENERATED FILE -- do not hand-edit.
+%% SOURCE: experiments/database/scripts/onboarding_manual_todos.py
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}L{40mm} L{74mm} L{14mm} L{44mm}@{}}
+\caption[]{\textbf{Settled on 2026-12-17.} One row per item that was a manual action. \emph{Basis} is \emph{owner} for a comment the owner left on the build of 2026-12-16, \emph{source} where a paper or a file settles it, and \emph{judgment} for a call made where the owner left the item open; judgment rows are shaded yellow and are the ones to overrule.}
+\label{tab:decided}\\
+\toprule
+\textbf{Item and datasets} & \textbf{Decision} & \textbf{Basis} & \textbf{What happens now} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\footnotesize\emph{Table~\ref{tab:decided}, continued}}\\
+\toprule
+\textbf{Item and datasets} & \textbf{Decision} & \textbf{Basis} & \textbf{What happens now} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{Sign off ten finished datasets whose schema additions rebuild the graph}\newline Albert 2018 (\href{https://github.com/Mjvolk3/torchcell/issues/1310}{issue~\#1310}), Brettner 2024 (\href{https://github.com/Mjvolk3/torchcell/issues/1341}{issue~\#1341}), Causton 2001 (\href{https://github.com/Mjvolk3/torchcell/issues/1504}{issue~\#1504}), Cuperus 2017 (\href{https://github.com/Mjvolk3/torchcell/issues/1397}{issue~\#1397}), Gasch 2001 (\href{https://github.com/Mjvolk3/torchcell/issues/1505}{issue~\#1505}), Handfield 2013 (\href{https://github.com/Mjvolk3/torchcell/issues/1506}{issue~\#1506}), Kaplan 2009 (\href{https://github.com/Mjvolk3/torchcell/issues/1507}{issue~\#1507}), Nadal-Ribelles 2019 (\href{https://github.com/Mjvolk3/torchcell/issues/1335}{issue~\#1335}), Nagalakshmi 2008 (\href{https://github.com/Mjvolk3/torchcell/issues/1512}{issue~\#1512}), Sadhu 2016 (\href{https://github.com/Mjvolk3/torchcell/issues/1485}{issue~\#1485}) & No signature is needed. All ten records only add classes or enum members, and the policy asks for the owner's sign-off only on a removal, a rename, a loosened field or a changed meaning. The unsigned field had been read as a hold out of caution. & source & The ten pull requests are being rebased on main and landed one at a time (\#1570 first); \#1300 and \#1458 have failing checks that are fixed on the way. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{Isolate panels: FASTA-only assemblies}\newline Sardi 2018 (\href{https://github.com/Mjvolk3/torchcell/issues/1430}{issue~\#1430}), Skelly 2013 (\href{https://github.com/Mjvolk3/torchcell/issues/1321}{issue~\#1321}), Yvert 2013 (\href{https://github.com/Mjvolk3/torchcell/issues/1445}{issue~\#1445}) & Nothing by hand. A FASTA-only assembly gets a derived (Liftoff) annotation, labeled as derived, deposited by the pipeline. & owner & The pipeline deposits the remaining derived sets (CLIB382, YJM145, DBVPG1788 among them) and reruns the panel rows. \\
+\addlinespace[4pt]
+\rowcolor{omthl}\textbf{Held-out rows (O1)}\newline de Boer 2020 (\href{https://github.com/Mjvolk3/torchcell/issues/1362}{issue~\#1362}) & A dataset lands when every row it could not store is counted, quoted and given a named reason; those rows become a follow-up issue instead of holding the other rows back. & judgment & de Boer 2020 lands its other rows; the 48,933 rows whose released sequence contains an N are counted and filed as a follow-up. Same rule as the per-dataset rulings of 2026-12-07. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{Isolate names with a clone suffix}\newline Eder 2020 (\href{https://github.com/Mjvolk3/torchcell/issues/1365}{issue~\#1365}), Sardi 2018 (\href{https://github.com/Mjvolk3/torchcell/issues/1430}{issue~\#1430}), Yvert 2013 (\href{https://github.com/Mjvolk3/torchcell/issues/1445}{issue~\#1445}) & A name is not matched by stripping a suffix automatically. Every suffixed Peter 2018 entry is a Schacherer 2009 (Kruglyak laboratory) derivative, most of them HO-deleted haploids. Yvert 2013 says it used that panel, so its 30 names map to those entries, labeled as the same lineage by inference. Sardi 2018 does not say which stock it used, so its 24 are held out and counted. Eder 2020 made its own spores (MTF2621, MTF2622), which are hosts in their own right. & source & The Schacherer 2009 supplement is fetched by script to confirm the Yvert mapping; the Eder parents join the assembly pile (reads in PRJNA433287). \\
+\addlinespace[4pt]
+\textbf{Partial natural-isolate panels}\newline Sardi 2018 (\href{https://github.com/Mjvolk3/torchcell/issues/1430}{issue~\#1430}), Strope 2015 (\href{https://github.com/Mjvolk3/torchcell/issues/1494}{issue~\#1494}) & Load a panel now for the isolates that resolve; the rest are counted and marked queued for assembly. & owner & Strope 2015 loads 85 of 100 hosts and Sardi 2018 loads 102 of 165. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{Non-cerevisiae strains in a release}\newline Warringer 2011 (\href{https://github.com/Mjvolk3/torchcell/issues/1400}{issue~\#1400}) & Store the non-cerevisiae strains; their genomes are fetched where a public assembly exists, and a strain without one is held out and counted. & owner & The pipeline looks up assemblies for the 35 S. paradoxus and 14 other columns of Warringer 2011 Dataset S1. \\
+\addlinespace[4pt]
+\textbf{Galardini 2019 and YeastPhenome (O7)}\newline Galardini 2019 (\href{https://github.com/Mjvolk3/torchcell/issues/1366}{issue~\#1366}) & Both are served. Galardini 2019 loads in full from its primary release, and the YeastPhenome screen stays; the pair shows what a primary source carries that a secondary source drops. & owner & No record is lost. The primary S288C arm adds 219,566 records (one per plate position), plus 20,389 wild-type rows, 673,066 rows in three other backgrounds, 396,240 rows in 71 extra conditions and 519,643 per-batch scores. The 179,477 quoted before is the size of the YeastPhenome copy, which would have been retired and now stays. \\
+\addlinespace[4pt]
+\rowcolor{omthlalt}\textbf{Leutert 2023 phosphoproteome (O7)}\newline Leutert 2023 (\href{https://github.com/Mjvolk3/torchcell/issues/1348}{issue~\#1348}) & A sibling leaf for DIA log2 intensity, since Leutert releases none of the five MaxQuant site fields the Potel 2018 leaf requires; one record per released row, the 33,624 exact duplicate rows stored once with their count; si8 (imputed, batch-corrected) is not stored because it is an analysis of si7. & judgment & The loader stage reruns with this ruling. Additive, so Potel 2018 is not rebuilt. \\
+\addlinespace[4pt]
+\textbf{Michaelis 2023 interactome (O7)}\newline Michaelis 2023 (\href{https://github.com/Mjvolk3/torchcell/issues/1489}{issue~\#1489}) & An experiment dataset: each edge is a measurement, stored with its evidence type. The cor\_val column lost its decimal separator in all 26,744 cells, so it is stored through its reliable flags and the value is a typed gap. & owner & The loader stage reruns. Comparing this graph with the served interaction graphs, and with model attention, is analysis for later. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{Levy 2008 derived score (O7)}\newline Levy 2008 (\href{https://github.com/Mjvolk3/torchcell/issues/1503}{issue~\#1503}) & The phenotypic potential is computed from Ohya 2005 alone: the mean of the top 35 of 70 residuals of standard deviation, over the CalMorph means and variances of 4,718 deletion strains. It is stored as a derived score that points at the served Ohya 2005 records. The three other columns of Table S1 (interaction degrees, haploid fitness) come from other sources and are not stored as Levy measurements. & owner & The loader stage reruns with this ruling. \\
+\addlinespace[4pt]
+\textbf{Liu 2021 provenance (O7)}\newline Liu 2021 (\href{https://github.com/Mjvolk3/torchcell/issues/1392}{issue~\#1392}) & Nothing to fetch. Table S1 (161 genes with log ratio and p-value) is inside the one supplementary PDF the mirror already holds; the earlier note that it was missing was wrong. The 161 rows load from it, and the full screen is read through the YeastPhenome copy. & source & Issue \#1392 is corrected and the row reruns. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{Lenstra 2011 attribution}\newline Lenstra 2011 (\href{https://github.com/Mjvolk3/torchcell/issues/1316}{issue~\#1316}) & The same hybridizations, measured and published first by Lenstra 2011 and reused by Kemmeren 2014 (``Some of the profiles in the data set were generated in the course of previous studies''). The 319 arrays stay one record each and gain Lenstra 2011 as their originating publication; no second copy is loaded. & source & An attribution change on served records, made with the next schema batch. \\
+\addlinespace[4pt]
+\rowcolor{omthl}\textbf{Table cells the OCR cannot read}\newline Czajka 2022 (\href{https://github.com/Mjvolk3/torchcell/issues/1558}{issue~\#1558}) & Nothing is unextractable. The page prints the three values, each wrapped over two lines, and the OCR drops the second line; the PDF's own text layer holds both. The three cells are read from the text layer of the pinned PDF by a committed script, with their own provenance record: Table S5 Std Err 220190 and UB -124, Table S6 Std Err 186820. This is an exception to the rule that PDF text comes from the OCR, for these three cells only. & judgment & The Czajka 2022 loader is reopened with this ruling. \\
+\addlinespace[4pt]
+\rowcolor{omthlalt}\textbf{E. coli ATCC 21277, no public assembly}\newline Hanke 2023 L-threonine (\href{https://github.com/Mjvolk3/torchcell/issues/1592}{issue~\#1592}) & Hanke 2023 loads its MG1655 arm; the ATCC 21277 arm is held out and counted, because no assembly and no reads of that strain exist anywhere public. & judgment & The loader stage reruns with this ruling. \\
+\addlinespace[4pt]
+\textbf{Data printed only in an article table}\newline Fong 2005 growth-coupled lactate (\href{https://github.com/Mjvolk3/torchcell/issues/1640}{issue~\#1640}) & A table printed in the article is admitted when the paper has no supplement: extracted from the mirrored text by a committed script and pinned to the article's sha256. & owner & The gate change is pull request \#1641; Fong 2005 (12 rows of Table I) reruns when it lands. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{HamediRad 2018}\newline \href{https://github.com/Mjvolk3/torchcell/issues/1417}{issue~\#1417} & The supplement is deposited and read; it does not describe SR8 (see the author-contact pile). & owner &  \\
+\addlinespace[4pt]
+\textbf{Melamed 2013}\newline \href{https://github.com/Mjvolk3/torchcell/issues/1444}{issue~\#1444} & MaveDB urn:mavedb:00000010-a-1 is the Melamed 2013 PAB1 deposit (verified against its metadata and five scores the paper quotes) and is taken as the release: 40,852 variants. The 69,893 other variants are counted as not released there. & owner & The gate is queued. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{Jervis 2019}\newline \href{https://github.com/Mjvolk3/torchcell/issues/1623}{issue~\#1623} & Four supplement files deposited and hashed (122 archive members verified). The code in the archive is stored and never run. & owner & The loader is running. \\
+\addlinespace[4pt]
+\textbf{Opgenorth 2019}\newline \href{https://github.com/Mjvolk3/torchcell/issues/1620}{issue~\#1620} & Five supplement files deposited and hashed. The loader stored 952 records with none dropped. & owner & Registration is running. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{Taniguchi 2010}\newline \href{https://github.com/Mjvolk3/torchcell/issues/1622}{issue~\#1622} & The SOM PDF and the five tables are deposited and hashed. Table S6 holds 1,018 genes. & owner & The gate reruns with a recorded finding that the tables are the study's own measurements. \\
+\end{longtable}
+\endgroup

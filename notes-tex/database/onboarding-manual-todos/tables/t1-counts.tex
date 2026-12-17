@@ -1,0 +1,28 @@
+%% GENERATED FILE -- do not hand-edit.
+%% SOURCE: experiments/database/scripts/onboarding_manual_todos.py
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Datasets by state and by kind of manual action.} A dataset with actions of two kinds counts once in each kind and once in \emph{any kind}. \emph{Decision before landing only} counts datasets whose only open item is a decision that holds up their pull request (Sec.~\ref{sec:decision}). The landing question D1 is not counted per dataset. State, pull requests and tables as of 2026-12-17.}
+\label{tab:counts}
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+\textbf{Datasets} & \org{S.~cerevisiae} & \org{E.~coli} & \org{P.~putida} & \textbf{Total} \\
+\midrule
+Started (a pipeline state exists) & 134 & 14 & 10 & 158 \\
+Bacterial table rows not yet started & 0 & 5 & 1 & 6 \\
+With an open pull request & 20 & 5 & 0 & 25 \\
+\quad with green CI & 8 & 0 & 0 & 8 \\
+Held up by a manual action (any kind) & 0 & 0 & 0 & 0 \\
+\quad download in a browser & 7 & 3 & 0 & 10 \\
+\quad file a paper in Zotero & 0 & 0 & 0 & 0 \\
+\quad strain ruling & 3 & 0 & 0 & 3 \\
+\quad genome to deposit & 5 & 1 & 0 & 6 \\
+\quad decision & 0 & 0 & 0 & 0 \\
+Decision before landing only & 32 & 4 & 3 & 39 \\
+Nothing a person can do & 17 & 0 & 2 & 19 \\
+In progress, no action needed & 11 & 7 & 0 & 18 \\
+\bottomrule
+\end{tabular}
+\end{table}

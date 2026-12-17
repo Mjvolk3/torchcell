@@ -99,3 +99,6 @@
 !derived_annotation_hosts.json
 !derived_annotation_hosts.csv
 !derived_annotation_ncbi_search_D452-2.json
+# The curated manual to-do list of dataset onboarding (2026-12-07): hand-edited input,
+# not generated, read by experiments/database/scripts/onboarding_manual_todos.py.
+!onboarding_manual_todos.json

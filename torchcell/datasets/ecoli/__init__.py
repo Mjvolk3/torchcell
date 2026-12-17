@@ -304,6 +304,11 @@ from .farasat2014 import (
 from .fitness_browser_ecoli import (
     FitnessBrowserEcoliDataset as FitnessBrowserEcoliDataset,
 )
+from .fong2005 import GrowthRateFong2005Dataset as GrowthRateFong2005Dataset
+from .fong2005 import (
+    LactateSecretionRateFong2005Dataset as LactateSecretionRateFong2005Dataset,
+)
+from .fong2005 import LactateTiterFong2005Dataset as LactateTiterFong2005Dataset
 from .foo2014 import IsopentenolTiterFoo2014Dataset as IsopentenolTiterFoo2014Dataset
 from .fuhrer2017 import MetabolomeFuhrer2017Dataset as MetabolomeFuhrer2017Dataset
 from .gerdes2003 import (

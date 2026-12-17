@@ -130,6 +130,7 @@ from torchcell.adapters import (
     GrowthCurveSplitSeqBrettner2024Adapter,
     GrowthRateCampos2018Adapter,
     GrowthRateChoe2019Adapter,
+    GrowthRateFong2005Adapter,
     GrowthRateKochanowski2017Adapter,
     GrowthRateLamoureux2023Adapter,
     GrowthRateS23Schmidt2016Adapter,
@@ -155,6 +156,8 @@ from torchcell.adapters import (
     IsoprenolToleranceLim2025Adapter,
     IsoprenylAcetateTiterKang2026Adapter,
     LactamGrowthRateThompson2019Adapter,
+    LactateSecretionRateFong2005Adapter,
+    LactateTiterFong2005Adapter,
     Lian2019Adapter,
     LifeCycleDeChiara2022Adapter,
     LimoneneFoldChangePglLibJervis2019Adapter,
@@ -383,6 +386,11 @@ from torchcell.datasets.ecoli.farasat2014 import (
     NeurosporeneProductivityFarasat2014Dataset,
 )
 from torchcell.datasets.ecoli.fitness_browser_ecoli import FitnessBrowserEcoliDataset
+from torchcell.datasets.ecoli.fong2005 import (
+    GrowthRateFong2005Dataset,
+    LactateSecretionRateFong2005Dataset,
+    LactateTiterFong2005Dataset,
+)
 from torchcell.datasets.ecoli.foo2014 import IsopentenolTiterFoo2014Dataset
 from torchcell.datasets.ecoli.fuhrer2017 import MetabolomeFuhrer2017Dataset
 from torchcell.datasets.ecoli.gerdes2003 import GeneEssentialityGerdes2003Dataset
@@ -1125,6 +1133,9 @@ dataset_adapter_map: dict[type, type] = {
     GrowthRateKochanowski2017Dataset: GrowthRateKochanowski2017Adapter,
     LimoneneFoldChangePglLibJervis2019Dataset: LimoneneFoldChangePglLibJervis2019Adapter,
     LimoneneFoldChangePmvaLibJervis2019Dataset: LimoneneFoldChangePmvaLibJervis2019Adapter,
+    GrowthRateFong2005Dataset: GrowthRateFong2005Adapter,
+    LactateSecretionRateFong2005Dataset: LactateSecretionRateFong2005Adapter,
+    LactateTiterFong2005Dataset: LactateTiterFong2005Adapter,
     MetaboliteKochanowski2017Dataset: MetaboliteKochanowski2017Adapter,
     MetaboliteRelativeKochanowski2017Dataset: MetaboliteRelativeKochanowski2017Adapter,
     NeurosporeneProductivityFarasat2014Dataset: NeurosporeneProductivityFarasat2014Adapter,

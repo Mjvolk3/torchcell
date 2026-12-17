@@ -2957,6 +2957,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         # Aulakh 2025 Table S15: every released row, once per stored column
         "env_metal_depletion_fitness_aulakh2025": 80833,
         "fitness_deutschbauer2005": 41665,
+        "growth_rate_fong2005": 23,
         "heat_shock_survival_gibney2013": 7217,
         "optical_density_kuroda2019": 8902,
         "overexpression_toxicity_sopko2006": 1537,
@@ -3185,7 +3186,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 18  # METABOLITE_DATASETS
         + 26  # PROTEIN_DATASETS
         + 13  # RNASEQ_DATASETS
-        + 56  # ENVIRONMENT_RESPONSE_DATASETS
+        + 57  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 6  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS
@@ -3967,6 +3968,7 @@ def test_the_bioproduction_registries_name_every_landed_store() -> None:
     assert {
         name: spec["root"] for name, spec in runners.PRODUCT_TITER_DATASETS.items()
     } == {
+        "lactate_titer_fong2005": "data/torchcell/lactate_titer_fong2005",
         "biofuel_titer_brunk2016": "data/torchcell/biofuel_titer_brunk2016",
         "isopentenol_titer_foo2014": "data/torchcell/isopentenol_titer_foo2014",
         "ffa_titer_fang2025": "data/torchcell/ffa_titer_fang2025",

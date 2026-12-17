@@ -240,6 +240,15 @@ from .fitness_browser_putida_adapter import (
     RbTnseqFitnessBrowserPutidaAdapter as RbTnseqFitnessBrowserPutidaAdapter,
 )
 from .flynn2020_adapter import DmsHsp90Flynn2020Adapter as DmsHsp90Flynn2020Adapter
+from .fong2005_growth_rate_adapter import (
+    GrowthRateFong2005Adapter as GrowthRateFong2005Adapter,
+)
+from .fong2005_secretion_rate_adapter import (
+    LactateSecretionRateFong2005Adapter as LactateSecretionRateFong2005Adapter,
+)
+from .fong2005_titer_adapter import (
+    LactateTiterFong2005Adapter as LactateTiterFong2005Adapter,
+)
 from .foo2014_adapter import (
     IsopentenolTiterFoo2014Adapter as IsopentenolTiterFoo2014Adapter,
 )
@@ -1170,7 +1179,10 @@ ecoli_adapters = [
     "CrispriGeneFitnessWang2018Adapter",
     "DodecanolTiterOpgenorth2019Adapter",
     "EnvChemgenWang2024Adapter",
+    "GrowthRateFong2005Adapter",
     "GrowthRateKochanowski2017Adapter",
+    "LactateSecretionRateFong2005Adapter",
+    "LactateTiterFong2005Adapter",
     "LimoneneFoldChangePglLibJervis2019Adapter",
     "LimoneneFoldChangePmvaLibJervis2019Adapter",
     "MetaboliteKochanowski2017Adapter",

@@ -96,6 +96,7 @@ def test_every_registered_bacterial_dataset_is_mapped_to_its_adapter() -> None:
         + 1  # ling2022
         + 1  # reyes2011
         + 2  # jervis2019
+        + 3  # fong2005
         + 4  # kochanowski2017
         + 1  # opgenorth2019
         + 1  # taniguchi2010
@@ -154,6 +155,7 @@ def test_each_adapter_has_its_own_module() -> None:
         + 1  # ling2022
         + 1  # reyes2011
         + 2  # jervis2019
+        + 3  # fong2005
         + 4  # kochanowski2017
         + 1  # opgenorth2019
         + 1  # taniguchi2010
@@ -215,6 +217,7 @@ def test_kg_bacteria_names_exactly_the_registered_bacterial_datasets() -> None:
         + 1  # ling2022
         + 1  # reyes2011
         + 2  # jervis2019
+        + 3  # fong2005
         + 4  # kochanowski2017
         + 1  # opgenorth2019
         + 1  # taniguchi2010

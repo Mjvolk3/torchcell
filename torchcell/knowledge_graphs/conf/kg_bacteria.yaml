@@ -177,5 +177,8 @@ datasets:
   - DodecanolTiterOpgenorth2019Dataset
   - LimoneneFoldChangePglLibJervis2019Dataset
   - LimoneneFoldChangePmvaLibJervis2019Dataset
+  - GrowthRateFong2005Dataset
+  - LactateSecretionRateFong2005Dataset
+  - LactateTiterFong2005Dataset
   - PromoterActivityKochanowski2017Dataset
   - ProteinCopyNumberTaniguchi2010Dataset

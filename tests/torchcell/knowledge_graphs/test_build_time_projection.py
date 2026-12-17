@@ -585,6 +585,10 @@ BACTERIAL_DATASETS = {
     "GrowthRateKochanowski2017Dataset",
     "LimoneneFoldChangePglLibJervis2019Dataset",
     "LimoneneFoldChangePmvaLibJervis2019Dataset",
+    "GrowthRateFong2005Dataset",
+    "GrowthRateKochanowski2017Dataset",
+    "LactateSecretionRateFong2005Dataset",
+    "LactateTiterFong2005Dataset",
     "MetaboliteKochanowski2017Dataset",
     "MetaboliteRelativeKochanowski2017Dataset",
     "NeurosporeneProductivityFarasat2014Dataset",
@@ -791,6 +795,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # albert2018 segregant RNA-seq panel
         + 1  # brettner2024
         + 1  # causton2001
+        + 3  # fong2005
         + 1  # gasch2000
         + 2  # gasch2001
         + 1  # handfield2013

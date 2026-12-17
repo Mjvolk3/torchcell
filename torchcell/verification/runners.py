@@ -5399,6 +5399,36 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "growth_rate_fong2005": {
+        "root": "data/torchcell/growth_rate_fong2005",
+        # Fong 2005 Table I: the Min and Max growth rate of each of the 11 evolved
+        # deletion lineages (22) plus the unevolved wild type's one value. An absolute
+        # rate (1/h), so the reference states the wild type's own 0.48; the one shared
+        # anaerobic M9 glucose condition carries no environmental edit.
+        "expected_count": 23,
+        "reference_centered": False,
+        "allowed_measurement_types": frozenset({"growth_rate"}),
+        "expected_unperturbed": 23,
+        # Table I states a Min and a Max for each evolved lineage, so each of the 11
+        # lineages has two records of one (study, strain, condition) triple (measured
+        # on a trial build, 2026-12-17: 23 records, 12 unique triples).
+        "expected_duplicated_pairs": 11,
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/fongSilicoDesignAdaptive2005c/paper.md "
+                "(Table I, MinerU OCR of the article PDF)"
+            ),
+            citation_key="fongSilicoDesignAdaptive2005c",
+            method=(
+                "One EnvironmentResponseExperiment per stated Table I Min and Max "
+                "growth rate (1/h) of MG1655 and its evolved deletion lineages in "
+                "anaerobic M9 with 2 g/L glucose; reference = the unevolved wild "
+                "type's 0.48 1/h"
+            ),
+            page="doi:10.1002/bit.20542; Table I",
+        ),
+    },
 }
 
 
@@ -9469,6 +9499,42 @@ def _verify_ishii_proteome(dataset_root: str, data_root: str) -> VerificationRep
     return ishii2007.run_verification("proteome_ishii2007", data_root)
 
 
+def _fong_provenance(method: str) -> Provenance:
+    """Fong 2005 Table I, read from the pinned MinerU text of the article."""
+    from torchcell.datasets.ecoli import fong2005
+
+    return Provenance(
+        source_uri=f"$DATA_ROOT/{fong2005.RAW_DIR_REL}/{fong2005.PAPER_MD}",
+        citation_key=fong2005.CITATION_KEY,
+        sha256=fong2005.PAPER_MD_SHA256,
+        method=method,
+        page="doi:10.1002/bit.20542; Table I",
+    )
+
+
+def _verify_fong_titer(dataset_root: str, data_root: str) -> VerificationReport:
+    """Fong 2005 lactate titers: the family L0-L3 gate over the Table I Min and Max."""
+    from torchcell.datamodels.schema import ConcentrationUnit
+    from torchcell.datasets.ecoli import fong2005
+    from torchcell.verification.product_titer import verify_product_titer_dataset
+
+    return verify_product_titer_dataset(
+        load_records(dataset_root),
+        dataset_name=fong2005.LactateTiterFong2005Dataset.__name__,
+        provenance=_fong_provenance(
+            "lactate titer (g/L) by HPLC of the culture supernatant; one "
+            "ProductTiterExperiment per stated Table I Min and Max of the 11 evolved "
+            "deletion lineages (22) plus the unevolved wild type's one value"
+        ),
+        expected_count=23,
+        titer_unit=ConcentrationUnit.g_per_l.value,
+        titer_unit_detail="Table I prints the lactate titer in g/L, stored verbatim",
+        se_tol=1e-9,
+        pathway_gene_counts=(0,),
+        product_names=(fong2005.product().name,),
+    )
+
+
 #: Every landed ``ProductTiterExperiment`` dataset, with the entry point that verifies it.
 PRODUCT_TITER_DATASETS: dict[str, dict[str, Any]] = {
     "biofuel_titer_brunk2016": {
@@ -9534,6 +9600,10 @@ PRODUCT_TITER_DATASETS: dict[str, dict[str, Any]] = {
         # are held out because this paper states no genotype for JBEI-9017 (ref 17).
         "expected_count": 884,
         "verify": _verify_opgenorth_titer,
+    },
+    "lactate_titer_fong2005": {
+        "root": "data/torchcell/lactate_titer_fong2005",
+        "verify": _verify_fong_titer,
     },
     "muconate_titer_ling2022": {
         "root": "data/torchcell/muconate_titer_ling2022",
@@ -9735,16 +9805,50 @@ def _verify_farasat_specific_productivity(
     )
 
 
+def _verify_fong_secretion_rate(
+    dataset_root: str, data_root: str
+) -> VerificationReport:
+    """Fong 2005 lactate secretion rates: the family L0-L3 gate, on the molar unit."""
+    from torchcell.datamodels.schema import SpecificProductivityUnit
+    from torchcell.datasets.ecoli import fong2005
+    from torchcell.verification.specific_productivity import (
+        verify_specific_productivity_dataset,
+    )
+
+    return verify_specific_productivity_dataset(
+        load_records(dataset_root),
+        dataset_name=fong2005.LactateSecretionRateFong2005Dataset.__name__,
+        provenance=_fong_provenance(
+            "lactate secretion rate (mmol/g-DW.h); one "
+            "SpecificProductivityExperiment per stated Table I Min and Max of the 11 "
+            "evolved deletion lineages (22) plus the unevolved wild type's one value"
+        ),
+        expected_count=23,
+        productivity_unit=SpecificProductivityUnit.mmol_per_gdcw_per_h.value,
+        productivity_unit_detail=(
+            "Table I prints the secretion rate in mmol/g-DW.h, a molar "
+            "biomass-specific rate stored verbatim"
+        ),
+        se_tol=1e-9,
+        pathway_gene_counts=(0,),
+        product_names=(fong2005.product().name,),
+    )
+
+
 #: Every landed ``SpecificProductivityExperiment`` dataset. A biomass-specific product
 #: formation rate is a different physical quantity from a titer, so its own family and
 #: its own L0-L3 gate (``torchcell.verification.specific_productivity``); the family L4
 #: is the bioproduction families' perturbed-gene containment, which an all-heterologous
 #: pathway satisfies with an empty host-locus set.
 SPECIFIC_PRODUCTIVITY_DATASETS: dict[str, dict[str, Any]] = {
+    "lactate_secretion_rate_fong2005": {
+        "root": "data/torchcell/lactate_secretion_rate_fong2005",
+        "verify": _verify_fong_secretion_rate,
+    },
     "neurosporene_productivity_farasat2014": {
         "root": "data/torchcell/neurosporene_productivity_farasat2014",
         "verify": _verify_farasat_specific_productivity,
-    }
+    },
 }
 # --- end Farasat 2014 -------------------------------------------------------- #
 

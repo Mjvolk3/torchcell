@@ -204,7 +204,12 @@ def test_the_titer_phenotype_states_the_value_and_gaps_the_uncertainty() -> None
     assert phenotype.titer_uncertainty is None
     assert phenotype.product.inchikey is not None
     gaps = {g.field for g in phenotype.provenance_gaps}
-    assert gaps == {"titer_uncertainty", "titer_uncertainty_type"}
+    assert gaps == {
+        "titer_uncertainty",
+        "titer_uncertainty_type",
+        "n_samples",
+        "sample_unit",
+    }
     assert all(
         g.reason == ProvenanceGapReason.not_reported_by_primary
         for g in phenotype.provenance_gaps

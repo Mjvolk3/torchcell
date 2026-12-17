@@ -102,6 +102,7 @@ from torchcell.adapters import (
     GrowthAucRapp2026Adapter,
     GrowthRateCampos2018Adapter,
     GrowthRateChoe2019Adapter,
+    GrowthRateFong2005Adapter,
     GrowthRateKochanowski2017Adapter,
     GrowthRateLamoureux2023Adapter,
     GrowthRateS23Schmidt2016Adapter,
@@ -120,6 +121,10 @@ from torchcell.adapters import (
     LactamGrowthRateThompson2019Adapter,
     LimoneneFoldChangePglLibJervis2019Adapter,
     LimoneneFoldChangePmvaLibJervis2019Adapter,
+    ),
+    _case(
+    LactateSecretionRateFong2005Adapter,
+    LactateTiterFong2005Adapter,
     MetaboliteChoe2019Adapter,
     MetaboliteGrowthPhaseMenasalvas2025Adapter,
     MetaboliteIntensityRapp2026Adapter,
@@ -227,6 +232,11 @@ from torchcell.datasets.ecoli.farasat2014 import (
     NeurosporeneProductivityFarasat2014Dataset,
 )
 from torchcell.datasets.ecoli.fitness_browser_ecoli import FitnessBrowserEcoliDataset
+from torchcell.datasets.ecoli.fong2005 import (
+    GrowthRateFong2005Dataset,
+    LactateSecretionRateFong2005Dataset,
+    LactateTiterFong2005Dataset,
+)
 from torchcell.datasets.ecoli.foo2014 import IsopentenolTiterFoo2014Dataset
 from torchcell.datasets.ecoli.fuhrer2017 import MetabolomeFuhrer2017Dataset
 from torchcell.datasets.ecoli.gerdes2003 import GeneEssentialityGerdes2003Dataset
@@ -1421,6 +1431,30 @@ BACTERIAL: list[Bacterial] = [
         "limonene_fold_change_pmvalib_jervis2019",
         LimoneneFoldChangePmvaLibJervis2019Dataset,
         METABOLITE,
+    ),
+    _case(
+        GrowthRateFong2005Adapter,
+        "fong2005_growth_rate",
+        "growth_rate_fong2005",
+        GrowthRateFong2005Dataset,
+        RESPONSE,
+        env_perturbation=False,
+    ),
+    _case(
+        LactateSecretionRateFong2005Adapter,
+        "fong2005_secretion_rate",
+        "lactate_secretion_rate_fong2005",
+        LactateSecretionRateFong2005Dataset,
+        SPECIFIC_PRODUCTIVITY,
+        env_perturbation=False,
+    ),
+    _case(
+        LactateTiterFong2005Adapter,
+        "fong2005_titer",
+        "lactate_titer_fong2005",
+        LactateTiterFong2005Dataset,
+        TITER,
+        env_perturbation=False,
     ),
     # Kochanowski 2017 Tables EV3, EV5 and EV6: every environment carries a
     # perturbation; the two metabolite stores hold only the unedited wild type.

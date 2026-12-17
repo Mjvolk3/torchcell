@@ -195,7 +195,9 @@ _UNCERTAINTY_NOTE = (
     "through replicate testing' (verbatim), a relative bound across all parameters, "
     "not a per-value SD, SE or CI; UncertaintyType has no member for a relative bound, "
     "so the uncertainty is a typed gap rather than a guessed statistic. The Min and Max "
-    "are timecourse extremes, not an average over replicates, so n_samples is None."
+    "are timecourse extremes, not an average over replicates, and the paper states no "
+    "replicate count or what one replicate is, so n_samples and sample_unit are typed "
+    "gaps too."
 )
 
 
@@ -344,7 +346,12 @@ def titer_phenotype(titer_g_per_l: float) -> ProductTiterPhenotype:
         product=product(),
         titer=titer_g_per_l,
         titer_unit=ConcentrationUnit.g_per_l,
-        provenance_gaps=[_gap("titer_uncertainty"), _gap("titer_uncertainty_type")],
+        provenance_gaps=[
+            _gap("titer_uncertainty"),
+            _gap("titer_uncertainty_type"),
+            _gap("n_samples"),
+            _gap("sample_unit"),
+        ],
     )
 
 
@@ -357,6 +364,8 @@ def secretion_phenotype(rate_mmol: float) -> SpecificProductivityPhenotype:
         provenance_gaps=[
             _gap("specific_productivity_uncertainty"),
             _gap("specific_productivity_uncertainty_type"),
+            _gap("n_samples"),
+            _gap("sample_unit"),
         ],
     )
 
@@ -558,6 +567,27 @@ class LactateTiterFong2005Dataset(_Fong2005Dataset):
     EXPERIMENT_CLASS = ProductTiterExperiment
     REFERENCE_CLASS = ProductTiterExperimentReference
 
+    def __init__(
+        self,
+        root: str = "data/torchcell/lactate_titer_fong2005",
+        io_workers: int = 0,
+        transform: Callable[..., Any] | None = None,
+        pre_transform: Callable[..., Any] | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Initialize at the dev-tree root of this store."""
+        super().__init__(root, io_workers, transform, pre_transform, **kwargs)
+
+    @property
+    def experiment_class(self) -> type[Experiment]:
+        """Experiment schema class produced by this dataset."""
+        return ProductTiterExperiment
+
+    @property
+    def reference_class(self) -> type[ExperimentReference]:
+        """Experiment-reference schema class produced by this dataset."""
+        return ProductTiterExperimentReference
+
 
 @register_dataset
 class LactateSecretionRateFong2005Dataset(_Fong2005Dataset):
@@ -567,6 +597,27 @@ class LactateSecretionRateFong2005Dataset(_Fong2005Dataset):
     EXPERIMENT_CLASS = SpecificProductivityExperiment
     REFERENCE_CLASS = SpecificProductivityExperimentReference
 
+    def __init__(
+        self,
+        root: str = "data/torchcell/lactate_secretion_rate_fong2005",
+        io_workers: int = 0,
+        transform: Callable[..., Any] | None = None,
+        pre_transform: Callable[..., Any] | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Initialize at the dev-tree root of this store."""
+        super().__init__(root, io_workers, transform, pre_transform, **kwargs)
+
+    @property
+    def experiment_class(self) -> type[Experiment]:
+        """Experiment schema class produced by this dataset."""
+        return SpecificProductivityExperiment
+
+    @property
+    def reference_class(self) -> type[ExperimentReference]:
+        """Experiment-reference schema class produced by this dataset."""
+        return SpecificProductivityExperimentReference
+
 
 @register_dataset
 class GrowthRateFong2005Dataset(_Fong2005Dataset):
@@ -575,3 +626,24 @@ class GrowthRateFong2005Dataset(_Fong2005Dataset):
     QUANTITY = "growth_rate"
     EXPERIMENT_CLASS = EnvironmentResponseExperiment
     REFERENCE_CLASS = EnvironmentResponseExperimentReference
+
+    def __init__(
+        self,
+        root: str = "data/torchcell/growth_rate_fong2005",
+        io_workers: int = 0,
+        transform: Callable[..., Any] | None = None,
+        pre_transform: Callable[..., Any] | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Initialize at the dev-tree root of this store."""
+        super().__init__(root, io_workers, transform, pre_transform, **kwargs)
+
+    @property
+    def experiment_class(self) -> type[Experiment]:
+        """Experiment schema class produced by this dataset."""
+        return EnvironmentResponseExperiment
+
+    @property
+    def reference_class(self) -> type[ExperimentReference]:
+        """Experiment-reference schema class produced by this dataset."""
+        return EnvironmentResponseExperimentReference

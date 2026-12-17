@@ -108,7 +108,9 @@
         "annotated": true,
         "written_as": "MG1655",
         "edits_on_reference": false,
-        "panel_member": null
+        "panel_member": null,
+        "derived_annotation": null,
+        "placement": null
       }
     ]
   },
@@ -549,5 +551,5 @@
   },
   "derived_from_compendium": null,
   "decided_at": "2026-12-17",
-  "torchcell_commit": "0e661ac7e8e944d2ad50867e8e445259693f4d95"
+  "torchcell_commit": "1c9161be85f29411ee9d4ce9aad95320f53b0257"
 }

@@ -228,9 +228,10 @@ Q_LIBRARY: Final = _quote(
 Q_FUSION: Final = _quote(
     "C",
     "paper",
-    "to yfp translational fusions using λ-RED recombination (21)",
-    note="the sentence opens 'We converted the C-terminal tags of an existing "
-    "chromosomally affinity-tagged' library",
+    "We converted the C-terminal tags of an existing chromosomally affinity-tagged "
+    "$E$ coli library (19, 20) to yfp translational fusions using λ-RED "
+    "recombination (21)",
+    note="the OCR text writes the genus abbreviation as '$E$ coli'",
 )
 Q_PARENT_LIBRARY: Final = _quote(
     "affinity-tagged library of refs. 19 and 20",

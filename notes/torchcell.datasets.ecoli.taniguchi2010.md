@@ -70,3 +70,11 @@ Built under slurm job 9857 (`--retire-existing --verify`): 1,018 records stored,
 | L4 | current_genome_genes | 1018 b-number names absent from the current genome | finding, not a gate |
 
 The L4 findings reflect b-numbers stored as released; the genome never gates a record.
+
+## 2026.12.17 - Independent review
+
+- Recount from `si/si2/TableS6.xls` (sha256 `c170d9b1...b197`, one sheet, 35 columns): 1,018 data rows, 0 empty rows, 1,018 distinct b-numbers, 84 rows whose `Gene Name` repeats the b-number; `Mean_Protein`, `Mean err_Protein` and `SD_Protein` are numeric in all 1,018 rows, none zero.
+- Dev store read back: 1,018 LMDB entries, 1,018 distinct b-numbers, one record each; yaaA (b0006), tufA (b3339) and glcF (b4467) carry the released mean, error and SD exactly. Released 1,018, stored 1,018, difference 0.
+- All 17 `SOURCED_VALUES` quotes are verbatim, single-occurrence substrings of `paper.md` and `si/si1.md` at their pinned sha256.
+- Fixed: the C-terminal fusion value (`Q_FUSION`) was backed by a quote that did not state the terminus; it now quotes the whole sentence, "We converted the C-terminal tags ... using λ-RED recombination (21)". The quote is not carried by any stored record, so the store is unchanged and was not rebuilt.
+- One more report-class L1 row the table above omits: `canonical_gene_names`, "1018 systematic names are not the genome's current name; 686 common names resolve to another gene", a finding from b-numbers checked against the W3110 RefSeq locus tags, not a gate. Verifier overall: passed.

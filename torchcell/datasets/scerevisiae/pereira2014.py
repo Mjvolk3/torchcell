@@ -19,16 +19,16 @@ mutants, grouped under functional-category header rows: Table S1 (``si1.xlsx``, 
 241 scored rows: 199 ``-`` and 42 ``--``) and Table S2 (``si2.xlsx``, SH, 216 scored
 rows: 183 ``-`` and 33 ``--``); and the paper's own Table 1, 29 mutants with a WSH and
 an SH call each (58 cells: 41 ``-``, 5 ``--`` and 12 ``(n.i)``), quoted verbatim from
-the pinned ``paper.md`` (``_TABLE_1_HTML``). 515 records: one per scored row and one per
-Table 1 cell. Table 1 is the only place a named mutant is called ``n.i``; the other
+the pinned ``paper.md`` (``_TABLE_1_HTML``). 513 records: one per scored row, less the
+2 rows the source printed twice (below), and one per Table 1 cell. Table 1 is the only place a named mutant is called ``n.i``; the other
 strains that showed no inhibition are not released (the paper gives only
 "approximately 5,100 mutants"), so no further ``n.i`` record is invented. The abstract
 and Results say 242 WSH determinants; the sheet carries 241 scored rows (240 distinct
 tokens), and the file is what is stored.
 
 TABLE 1 AGAINST THE SUPPLEMENT -- 45 of its 58 cells repeat a Table S1 or S2 row
-(same medium, token and grade) and are stored as a second record, as the tables' own
-repeats are. Four cells disagree with the supplementary table of the same medium and
+(same medium, token and grade) and are stored as a second record under Table 1's own
+identifier kind. Four cells disagree with the supplementary table of the same medium and
 are stored as printed, beside the supplementary rows: ``(n.i)`` for PPT2 and SSQ1 on
 WSH and for BUD21 on SH, which Tables S1 and S2 list as ``-``, and ``-`` for RPL13B on
 SH, which Table S2 does not list. The ledger names all four. A Table 1 record carries
@@ -66,14 +66,19 @@ verbatim after stripping surrounding whitespace (17 cells of Table S2 carry a le
 or trailing space). A token in the S288C systematic form goes on
 ``KanMxDeletionPerturbation``; any other token (a gene symbol, or the sheets'
 lower-case-strand spellings such as ``YDL009c``) goes on
-``ReleasedIdentifierPerturbation`` as released. No genome is consulted and nothing is
-renamed, merged or dropped.
+``ReleasedIdentifierPerturbation`` as released. No genome is consulted and no row is
+renamed, merged or dropped for its name.
 
-SOURCE REPETITIONS stored as released: ``PPT2`` is listed twice in each supplementary
-table, once under "Mitochondrial function" and once under "Intracellular traficking and
-protein sorting", with the same description and the same grade (``-``). The two rows are one
-measurement printed under two categories, so they are two stored records with one
-content. The ledger beside ``processed/`` lists them.
+ROWS PRINTED TWICE are stored ONCE (owner ruling 2026-12-17, relayed by the
+coordinator: "yes we shouldn't be too literal and store duplicates"). The rule is
+``split_printed_twice``: within one sheet, a scored row equal to an EARLIER row in the
+gene token and the grade, the cells that describe the measurement, builds no record; the
+first printed row's record is the measurement. The functional heading above a row is
+layout (the authors' grouping of the gene, below) and does not enter the comparison. A
+token listed again under a DIFFERENT grade is a second released value and stays a
+second record. In the pinned sheets the rule drops exactly 2 rows, both ``PPT2``, each
+listed in ``printed_twice`` of the ledger beside ``processed/`` with its sheet, row,
+grade, heading, and the row and heading it repeats.
 
 THE PPT2 REPETITIONS ARE ONE MEASUREMENT PRINTED TWICE, and nothing in the release says
 otherwise (checked cell by cell against the pinned sheets, 2026-12-17). PPT2 is the only
@@ -95,14 +100,13 @@ put together, in which the 242 genes were grouped according to their biological
 functions". The paper's own category totals count PPT2 in both groups: "intracellular
 trafficking (34 genes)" equals the 34 scored rows under Table S1's trafficking heading,
 PPT2 among them. Table 1 lists PPT2 once.
-The consequence is stated rather than papered over: the store holds all 515 records,
-because a released row is stored as released and the authors withdrew nothing, and the
-graph holds 513 ``Experiment`` nodes, because each PPT2 pair is one measurement (LMDB
-keys 89 and 107 on WSH, 323 and 341 on SH; the 45 Table 1 cells that repeat a sheet row
-carry a different ``identifier_kind`` and never collide). That is a declared source
-duplication of 2 records (``EXPECTED_CONTENT_ID_COLLISIONS`` in
-``torchcell.database.build_dataset_lmdb``), not a lost measurement; the heading is not
-stored as a discriminator, because it describes the gene and not the measurement.
+The consequence: Table S1 row 141 and Table S2 row 134 build no record, the store holds
+513 records with no two byte-identical, and the graph holds 513 ``Experiment`` nodes
+(before this change the store held both printings, 515 records whose PPT2 pairs shared
+one content id: LMDB keys 89 and 107 on WSH, 323 and 341 on SH). The 45 Table 1 cells
+that repeat a sheet row carry a different ``identifier_kind`` and never collide. The
+heading is not stored as a discriminator, because it describes the gene and not the
+measurement.
 
 NOT STORED, because it is not a measurement: the "Cellular function" and
 "Description" columns and the functional-category header rows (20 in Table S1, 19 in
@@ -425,8 +429,19 @@ RETENTION_RULE = (
     "Table 1 (including its '(n.i)' calls), under the released token verbatim "
     "(surrounding whitespace stripped): a systematic name on KanMxDeletionPerturbation, "
     "any other token on ReleasedIdentifierPerturbation; no genome is consulted, nothing "
-    "is renamed, merged or dropped, a token a table lists twice is two records, and a "
-    "Table 1 call that repeats or contradicts a Table S1 or S2 row is stored as well"
+    "is renamed; a row of Table S1 or S2 that repeats an EARLIER row of the same sheet "
+    "in token and grade (the source printing one measurement twice, under a second "
+    "functional heading) builds no record and is listed in the ledger, while a token "
+    "listed again under a different grade is a second record; a Table 1 call that "
+    "repeats or contradicts a Table S1 or S2 row is stored as well"
+)
+
+PRINTED_TWICE_REASON = (
+    "the source printed one measurement twice: this row repeats an earlier row of the "
+    "same sheet in the gene token and the susceptibility grade, the cells that describe "
+    "the measurement; only the functional-category heading above it differs, which is "
+    "the authors' grouping of the gene and not a second strain, plate or grade. The "
+    "first printed row's record is stored"
 )
 
 #: ``identifier_kind`` per source: each table's own header for the identifier column.
@@ -466,13 +481,16 @@ class TableCount(BaseModel):
     medium: str
     filename: str
     n_scored_rows: int
+    n_records: int = Field(
+        description="records built: the scored rows less the rows printed twice"
+    )
     n_category_header_rows: int = Field(
         description="rows with a first-column label and no grade: the functional "
         "category headings, which are annotation and not records"
     )
     n_by_grade: dict[str, int] = Field(
-        description="records per stored grade symbol ('-', '--', and 'n.i' for the "
-        "paper's Table 1)"
+        description="released scored rows per grade symbol ('-', '--', and 'n.i' for "
+        "the paper's Table 1), the rows printed twice included"
     )
 
 
@@ -488,8 +506,41 @@ class Table1Disagreement(BaseModel):
     )
 
 
+class ScoredRow(BaseModel):
+    """One scored row of a supplementary sheet, where it sits and what it releases."""
+
+    token: str = Field(description="the 'Gene/ORF name' cell, stripped")
+    grade: str = Field(description="the 'Susceptibility level' cell, stripped")
+    sheet_row: int = Field(description="1-based row number in the sheet")
+    heading: str = Field(
+        description="the functional-category heading row above it, verbatim"
+    )
+
+
+class PrintedTwice(BaseModel):
+    """A scored row that repeats an earlier row of its sheet in token and grade.
+
+    It builds no record: the earlier row's record is the measurement.
+    """
+
+    medium: str
+    filename: str
+    sheet_row: int
+    token: str
+    grade: str
+    heading: str
+    duplicates_sheet_row: int = Field(
+        description="the sheet row of the first printing, whose record is stored"
+    )
+    duplicates_heading: str
+    reason: str
+
+
 class Ledger(BaseModel):
-    """The build's accounting, written beside ``processed/``: nothing is dropped."""
+    """The build's accounting, written beside ``processed/``.
+
+    The only rows that build no record are the ``printed_twice`` rows.
+    """
 
     dataset: str
     rule: str
@@ -499,6 +550,10 @@ class Ledger(BaseModel):
     n_under_systematic_name: int
     n_under_released_symbol: int
     tables: list[TableCount]
+    printed_twice: list[PrintedTwice] = Field(
+        default_factory=list,
+        description="the dropped rows: one measurement the source printed twice",
+    )
     repeated: list[RepeatedToken] = Field(default_factory=list)
     table_1_disagreements: list[Table1Disagreement] = Field(
         default_factory=list,
@@ -508,7 +563,7 @@ class Ledger(BaseModel):
     )
     n_table_1_repeats: int = Field(
         description="Table 1 calls whose (medium, token, grade) a Table S1 or S2 row "
-        "also prints; stored as a second record, like the table's own repeats"
+        "also prints; stored as a second record under Table 1's own identifier kind"
     )
 
 
@@ -533,7 +588,18 @@ def _released_deletion(
 def parse_table(path: str) -> tuple[list[tuple[str, str]], int]:
     """Parse one sheet into ``([(released token, grade symbol)], category rows)``.
 
-    One entry per scored row in sheet order. A row with a first-column label and no
+    One entry per scored row in sheet order (:func:`parse_table_rows` without the
+    sheet row and heading).
+    """
+    rows, n_category = parse_table_rows(path)
+    return [(row.token, row.grade) for row in rows], n_category
+
+
+def parse_table_rows(path: str) -> tuple[list[ScoredRow], int]:
+    """Parse one sheet into ``([ScoredRow], category rows)``.
+
+    One entry per scored row in sheet order, with its 1-based sheet row and the
+    functional-category heading it sits under. A row with a first-column label and no
     grade is a functional-category heading and is counted, not stored. A grade with no
     token, a grade outside ``-`` / ``--`` and a sheet without the two header cells each
     refuse the build, so a row can never vanish uncounted.
@@ -559,15 +625,17 @@ def parse_table(path: str) -> tuple[list[tuple[str, str]], int]:
             f"{name}: no row carries the {_GENE_HEADER!r} header in column A and "
             f"{_SCORE_HEADER!r} in column K of the first sheet"
         )
-    scored: list[tuple[str, str]] = []
+    scored: list[ScoredRow] = []
     n_category = 0
-    for row in rows[header_idx + 1 :]:
+    heading = ""
+    for sheet_row, row in enumerate(rows[header_idx + 1 :], start=header_idx + 2):
         token = "" if row[0] is None else str(row[0]).replace("\xa0", " ").strip()
         score = "" if row[_SCORE_COL] is None else str(row[_SCORE_COL]).strip()
         if not token and not score:
             continue
         if not score:
             n_category += 1
+            heading = token
             continue
         if not token:
             raise RuntimeError(f"{name}: a grade {score!r} sits on a row with no token")
@@ -576,8 +644,47 @@ def parse_table(path: str) -> tuple[list[tuple[str, str]], int]:
                 f"{name}: grade {score!r} for {token!r} is not one of the symbols "
                 f"{sorted(_SCORING.value)}"
             )
-        scored.append((token, score))
+        scored.append(
+            ScoredRow(token=token, grade=score, sheet_row=sheet_row, heading=heading)
+        )
     return scored, n_category
+
+
+def split_printed_twice(
+    rows: list[ScoredRow], medium: str, filename: str
+) -> tuple[list[ScoredRow], list[PrintedTwice]]:
+    """Keep the first printed row of each (token, grade); ledger every later one.
+
+    The token and the grade are the cells of a row that describe the measurement; the
+    heading is the authors' grouping of the gene and the description its SGD
+    annotation. A later row equal to an earlier row of the SAME sheet in token and grade
+    is the source printing one measurement twice, so it builds no record. A token
+    listed again under a DIFFERENT grade is a second released value and is kept.
+    """
+    first: dict[tuple[str, str], ScoredRow] = {}
+    kept: list[ScoredRow] = []
+    dropped: list[PrintedTwice] = []
+    for row in rows:
+        key = (row.token, row.grade)
+        if key not in first:
+            first[key] = row
+            kept.append(row)
+            continue
+        original = first[key]
+        dropped.append(
+            PrintedTwice(
+                medium=medium,
+                filename=filename,
+                sheet_row=row.sheet_row,
+                token=row.token,
+                grade=row.grade,
+                heading=row.heading,
+                duplicates_sheet_row=original.sheet_row,
+                duplicates_heading=original.heading,
+                reason=PRINTED_TWICE_REASON,
+            )
+        )
+    return kept, dropped
 
 
 def parse_paper_table_1(html: str) -> tuple[list[tuple[str, str, str]], int]:
@@ -773,18 +880,34 @@ class EnvChemgenPereira2014Dataset(ExperimentDataset):
         # Parse every sheet BEFORE the store exists: a refusal must not leave an empty
         # ``processed/lmdb`` that a retry would serve as a built dataset.
         si_grades = ("-", "--")
-        #: (medium, file, [(token, grade)], heading rows, identifier_kind, grades)
+        #: (medium, file, released [(token, grade)], stored [(token, grade)], heading
+        #: rows, identifier_kind, grades)
         sources: list[
-            tuple[str, str, list[tuple[str, str]], int, str, tuple[str, ...]]
+            tuple[
+                str,
+                str,
+                list[tuple[str, str]],
+                list[tuple[str, str]],
+                int,
+                str,
+                tuple[str, ...],
+            ]
         ] = []
         si_by_medium: dict[str, dict[str, list[str]]] = {}
+        printed_twice: list[PrintedTwice] = []
         for spec in _TABLE_SPECS:
-            scored, n_category = parse_table(osp.join(self.raw_dir, spec["filename"]))
+            rows, n_category = parse_table_rows(
+                osp.join(self.raw_dir, spec["filename"])
+            )
+            kept, dropped = split_printed_twice(rows, spec["medium"], spec["filename"])
+            printed_twice.extend(dropped)
+            scored = [(row.token, row.grade) for row in rows]
             sources.append(
                 (
                     spec["medium"],
                     spec["filename"],
                     scored,
+                    [(row.token, row.grade) for row in kept],
                     n_category,
                     _SI_IDENTIFIER_KIND,
                     si_grades,
@@ -796,11 +919,13 @@ class EnvChemgenPereira2014Dataset(ExperimentDataset):
             si_by_medium[spec["medium"]] = by_token
         table_1, n_table_1_category = parse_paper_table_1(_TABLE_1_HTML)
         for column, medium in enumerate(("WSH", "SH"), start=1):
+            column_calls = [(row[0], row[column]) for row in table_1]
             sources.append(
                 (
                     medium,
                     _PAPER_MD,
-                    [(row[0], row[column]) for row in table_1],
+                    column_calls,
+                    column_calls,
                     n_table_1_category,
                     _TABLE_1_IDENTIFIER_KIND,
                     (*si_grades, _REFERENCE_SYMBOL),
@@ -835,7 +960,7 @@ class EnvChemgenPereira2014Dataset(ExperimentDataset):
         tables: list[TableCount] = []
         repeated: list[RepeatedToken] = []
         with env.begin(write=True) as txn:
-            for medium, filename, scored, n_category, kind, symbols in sources:
+            for medium, filename, scored, stored, n_category, kind, symbols in sources:
                 environment = self._environment(medium)
                 ref_dump = self._reference(environment).model_dump()
                 by_token = {}
@@ -851,6 +976,7 @@ class EnvChemgenPereira2014Dataset(ExperimentDataset):
                         medium=medium,
                         filename=filename,
                         n_scored_rows=len(scored),
+                        n_records=len(stored),
                         n_category_header_rows=n_category,
                         n_by_grade={
                             symbol: sum(score == symbol for _, score in scored)
@@ -858,7 +984,7 @@ class EnvChemgenPereira2014Dataset(ExperimentDataset):
                         },
                     )
                 )
-                for token, score in tqdm(scored, desc=f"{filename} {medium}"):
+                for token, score in tqdm(stored, desc=f"{filename} {medium}"):
                     n_systematic += bool(_SYSTEMATIC_RE.match(token))
                     experiment = self._experiment(
                         token=token,
@@ -882,12 +1008,13 @@ class EnvChemgenPereira2014Dataset(ExperimentDataset):
         ledger = Ledger(
             dataset=self.name,
             rule=RETENTION_RULE,
-            n_raw_rows=idx,
+            n_raw_rows=idx + len(printed_twice),
             n_kept_records=idx,
-            n_dropped_records=0,
+            n_dropped_records=len(printed_twice),
             n_under_systematic_name=n_systematic,
             n_under_released_symbol=idx - n_systematic,
             tables=tables,
+            printed_twice=printed_twice,
             repeated=repeated,
             table_1_disagreements=disagreements,
             n_table_1_repeats=n_table_1_repeats,
@@ -895,10 +1022,12 @@ class EnvChemgenPereira2014Dataset(ExperimentDataset):
         with open(osp.join(self.root, _LEDGER_FILENAME), "w") as handle:
             handle.write(ledger.model_dump_json(indent=2))
         log.info(
-            "Wrote %d Pereira2014 environment-response experiments to LMDB (%d under a "
-            "systematic name, %d under a released symbol, %d repeated tokens, %d "
-            "Table 1 calls repeating a supplementary row, %d disagreeing with one)",
+            "Wrote %d Pereira2014 environment-response experiments to LMDB (%d rows "
+            "printed twice and ledgered, %d under a systematic name, %d under a "
+            "released symbol, %d repeated tokens, %d Table 1 calls repeating a "
+            "supplementary row, %d disagreeing with one)",
             idx,
+            len(printed_twice),
             n_systematic,
             idx - n_systematic,
             len(repeated),

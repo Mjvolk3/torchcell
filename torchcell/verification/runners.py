@@ -4949,14 +4949,14 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
     "env_chemgen_pereira2014": {
         "root": "data/torchcell/env_chemgen_pereira2014",
         # every scored row of the two supplementary tables, 241 (Table S1, WSH) + 216
-        # (Table S2, SH), and every WSH and SH cell of the paper's Table 1, 29 + 29
-        "expected_count": 515,
+        # (Table S2, SH), less the 2 PPT2 rows each sheet prints twice (stored once,
+        # ledgered), and every WSH and SH cell of the paper's Table 1, 29 + 29
+        "expected_count": 513,
         # 455 (strain, plate) keys in Tables S1 and S2 plus 10 that only Table 1 prints
-        # (8 SH and 1 WSH n.i calls, RPL13B on SH): 515 - 465 = 50 repeated keys. PPT2
-        # is listed twice in each supplementary table (2), 45 Table 1 calls repeat a
-        # supplementary row, and 3 Table 1 n.i calls contradict one (PPT2 and SSQ1 on
-        # WSH, BUD21 on SH). All are stored as released
-        "expected_duplicated_pairs": 50,
+        # (8 SH and 1 WSH n.i calls, RPL13B on SH): 513 - 465 = 48 repeated keys. 45
+        # Table 1 calls repeat a supplementary row and 3 Table 1 n.i calls contradict
+        # one (PPT2 and SSQ1 on WSH, BUD21 on SH). All are stored as released
+        "expected_duplicated_pairs": 48,
         "background_genes": frozenset(),
         "provenance": Provenance(
             source_uri=(
@@ -4986,9 +4986,11 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
                 "Every scored row and every Table 1 cell is one record under its "
                 "released token: a token in the S288C systematic form on "
                 "KanMxDeletionPerturbation (13 records), any other on "
-                "ReleasedIdentifierPerturbation (502 records); no genome is consulted "
-                "and nothing is renamed, merged or dropped. 457 released scored rows "
-                "plus 58 Table 1 cells, 515 records"
+                "ReleasedIdentifierPerturbation (500 records); no genome is consulted "
+                "and nothing is renamed. 457 released scored rows, less the 2 PPT2 "
+                "rows the source printed twice (same token and grade as an earlier "
+                "row of the sheet, under a second functional heading; ledgered), plus "
+                "58 Table 1 cells, 513 records"
             ),
             page=(
                 "J Ind Microbiol Biotechnol 2014 41:1753 (doi:10.1007/s10295-014-1519-z); "

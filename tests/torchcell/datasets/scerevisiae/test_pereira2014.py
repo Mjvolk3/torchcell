@@ -13,24 +13,23 @@ in column K, category headings with no grade, and trailing blank rows.
     WSH      YDL009c  -               record 1, released (lower-case strand) token
     WSH      "Unknown"                category heading
     WSH      YAL001C  --              record 2, systematic, rank 2 severely_reduced
-    WSH      PPT2 - (twice)           records 3 and 4, ledgered as repeated, one
-                                      Experiment content id
-    WSH      THI3  --                 record 5; Table 1 prints the same call (a repeat)
-    SH       " FAR11"  --             record 6, whitespace stripped
-    SH       "YDR048C "  --           record 7, systematic after strip
+    WSH      PPT2  -  (sheet row 14)  record 3
+    WSH      PPT2  -  (sheet row 15)  printed twice: no record, ledgered against row 14
+    WSH      THI3  --                 record 4; Table 1 prints the same call (a repeat)
+    SH       " FAR11"  --             record 5, whitespace stripped
+    SH       "YDR048C "  --           record 6, systematic after strip
     SH       " " (no grade)           whitespace only, neither heading nor record
-    SH       PEX6  --                 record 8; Table 1 prints the same call (a repeat)
-    SH       SOD2  -                  record 9; Table 1 prints (n.i) (a disagreement)
+    SH       PEX6  --                 record 7; Table 1 prints the same call (a repeat)
+    SH       SOD2  -                  record 8; Table 1 prints (n.i) (a disagreement)
 
 The paper's Table 1 is inline in the loader, so every build also stores its 58 cells
-after the sheets: records 10-38 are its WSH column, 39-67 its SH column, in table
+after the sheets: records 9-37 are its WSH column, 38-66 its SH column, in table
 order. ``_TABLE_1_ROWS`` below is typed from the printed page (J Ind Microbiol
 Biotechnol 41:1758), not from the parser.
 
 The real-mirror test (``--data``) pins the released counts: 241 WSH + 216 SH = 457
-scored rows, plus 58 Table 1 cells = 515 records, and the two released PPT2 pairs
-equal in every cell A:W, the 2 records the build preflight declares as one measurement
-printed twice.
+scored rows, the two released PPT2 pairs equal in every cell A:W (one measurement
+printed twice, so 2 rows build no record), plus 58 Table 1 cells = 513 records.
 """
 
 from __future__ import annotations
@@ -253,7 +252,6 @@ _EXPECTED: list[tuple[str, Any, tuple[float, ResponseCategory, str]]] = [
     ("WSH", _released("YDL009c"), _REDUCED),
     ("WSH", _placed("YAL001C"), _SEVERE),
     ("WSH", _released("PPT2"), _REDUCED),
-    ("WSH", _released("PPT2"), _REDUCED),
     ("WSH", _released("THI3"), _SEVERE),
     ("SH", _released("FAR11"), _SEVERE),
     ("SH", _placed("YDR048C"), _SEVERE),
@@ -300,12 +298,12 @@ def _expected_record(
 def test_every_scored_row_is_one_record_equal_to_the_hand_built_one(
     built: m.EnvChemgenPereira2014Dataset,
 ) -> None:
-    """Ten scored rows give ten records, in sheet order, WSH before SH, then the 58
-    Table 1 cells (its WSH column, then its SH column); each equals the experiment,
+    """Ten scored rows give nine records (the second PPT2 row repeats the first), in
+    sheet order, WSH before SH, then the 58 Table 1 cells (its WSH column, then its SH column); each equals the experiment,
     reference and publication built by hand from the sourced values (rank, call,
     symbol, n = 2, the plate and its perturbations).
     """
-    assert len(built) == 68
+    assert len(built) == 67
     for index, (medium, perturbation, grade) in enumerate(_EXPECTED):
         stored = built[index]
         expected = _expected_record(medium, perturbation, grade)
@@ -357,15 +355,16 @@ def test_the_ledger_counts_rows_headings_and_the_repeated_token(
         "dataset": "EnvChemgenPereira2014Dataset",
         "rule": m.RETENTION_RULE,
         "n_raw_rows": 68,
-        "n_kept_records": 68,
-        "n_dropped_records": 0,
+        "n_kept_records": 67,
+        "n_dropped_records": 1,
         "n_under_systematic_name": 2,
-        "n_under_released_symbol": 66,
+        "n_under_released_symbol": 65,
         "tables": [
             {
                 "medium": "WSH",
                 "filename": "si1.xlsx",
                 "n_scored_rows": 6,
+                "n_records": 5,
                 "n_category_header_rows": 2,
                 "n_by_grade": {"-": 4, "--": 2},
             },
@@ -373,6 +372,7 @@ def test_the_ledger_counts_rows_headings_and_the_repeated_token(
                 "medium": "SH",
                 "filename": "si2.xlsx",
                 "n_scored_rows": 4,
+                "n_records": 4,
                 "n_category_header_rows": 1,
                 "n_by_grade": {"-": 1, "--": 3},
             },
@@ -380,6 +380,7 @@ def test_the_ledger_counts_rows_headings_and_the_repeated_token(
                 "medium": "WSH",
                 "filename": "paper.md",
                 "n_scored_rows": 29,
+                "n_records": 29,
                 "n_category_header_rows": 5,
                 "n_by_grade": {"-": 23, "--": 3, "n.i": 3},
             },
@@ -387,9 +388,23 @@ def test_the_ledger_counts_rows_headings_and_the_repeated_token(
                 "medium": "SH",
                 "filename": "paper.md",
                 "n_scored_rows": 29,
+                "n_records": 29,
                 "n_category_header_rows": 5,
                 "n_by_grade": {"-": 18, "--": 2, "n.i": 9},
             },
+        ],
+        "printed_twice": [
+            {
+                "medium": "WSH",
+                "filename": "si1.xlsx",
+                "sheet_row": 15,
+                "token": "PPT2",
+                "grade": "-",
+                "heading": "Unknown",
+                "duplicates_sheet_row": 14,
+                "duplicates_heading": "Unknown",
+                "reason": m.PRINTED_TWICE_REASON,
+            }
         ],
         "repeated": [{"medium": "WSH", "token": "PPT2", "scores": ["-", "-"]}],
         "table_1_disagreements": disagreements,
@@ -397,22 +412,51 @@ def test_the_ledger_counts_rows_headings_and_the_repeated_token(
     }
 
 
-def test_the_repeated_ppt2_rows_are_two_records_with_one_content_id(
+def test_the_store_holds_no_two_records_with_one_content_id(
     built: m.EnvChemgenPereira2014Dataset,
 ) -> None:
-    """The store keeps both PPT2 rows (records 3 and 4) and adds no discriminator, so
-    they share one ``Experiment`` content id: exactly one group, one record absent from
-    the graph. Table 1's THI3 and PEX6 repeats carry their own ``identifier_kind`` and
-    do not collide with the sheet rows they repeat.
+    """The PPT2 row printed twice is stored once, so no two records share an
+    ``Experiment`` content id. Table 1's THI3 and PEX6 repeats carry their own
+    ``identifier_kind`` and do not collide with the sheet rows they repeat.
     """
     walk = walk_store(built.root)
     assert walk.content_id_collisions == ContentIdCollisions(
-        n_records=68,
-        n_distinct=67,
-        n_groups=1,
-        n_records_lost=1,
-        example_groups=[["3", "4"]],
+        n_records=67, n_distinct=67, n_groups=0, n_records_lost=0
     )
+
+
+def test_split_printed_twice_drops_a_later_equal_row_and_keeps_a_new_grade() -> None:
+    """Token and grade decide; the heading does not. The first printing is kept, an
+    equal later row is ledgered against it, and the same token under another grade is
+    a second record.
+    """
+
+    def row(token: str, grade: str, sheet_row: int, heading: str) -> m.ScoredRow:
+        return m.ScoredRow(
+            token=token, grade=grade, sheet_row=sheet_row, heading=heading
+        )
+
+    rows = [
+        row("PPT2", "-", 117, "Mitochondrial function"),
+        row("RNR4", "-", 120, "Mitochondrial function"),
+        row("PPT2", "-", 141, "Intracellular traficking and protein sorting"),
+        row("RNR4", "--", 150, "Unknown"),
+    ]
+    kept, dropped = m.split_printed_twice(rows, "WSH", "si1.xlsx")
+    assert kept == [rows[0], rows[1], rows[3]]
+    assert dropped == [
+        m.PrintedTwice(
+            medium="WSH",
+            filename="si1.xlsx",
+            sheet_row=141,
+            token="PPT2",
+            grade="-",
+            heading="Intracellular traficking and protein sorting",
+            duplicates_sheet_row=117,
+            duplicates_heading="Mitochondrial function",
+            reason=m.PRINTED_TWICE_REASON,
+        )
+    ]
 
 
 def test_dataset_declares_its_organism_classes_and_raw_files(
@@ -530,6 +574,21 @@ def test_parse_counts_headings_and_strips_tokens(tmp_path: Path) -> None:
         [("FAR11", "--"), ("YDR048C", "--"), ("PEX6", "--"), ("SOD2", "-")],
         1,
     )
+
+
+def test_parse_table_rows_carries_the_sheet_row_and_heading(tmp_path: Path) -> None:
+    path = tmp_path / "si1.xlsx"
+    _write_sheet(path, _ROWS["WSH"])
+    rows, n_category = m.parse_table_rows(str(path))
+    assert n_category == 2
+    assert [(r.token, r.grade, r.sheet_row, r.heading) for r in rows] == [
+        ("GSH2", "-", 10, "Stress response"),
+        ("YDL009c", "-", 11, "Stress response"),
+        ("YAL001C", "--", 13, "Unknown"),
+        ("PPT2", "-", 14, "Unknown"),
+        ("PPT2", "-", 15, "Unknown"),
+        ("THI3", "--", 16, "Unknown"),
+    ]
 
 
 # ---- The paper's Table 1 ----------------------------------------------------------- #
@@ -876,3 +935,36 @@ def test_the_released_ppt2_pairs_are_equal_in_every_cell_but_the_heading() -> No
         assert quote in text
     assert trafficking_rows["WSH"] == 34
     assert [row[0] for row in _TABLE_1_ROWS].count("PPT2") == 1
+
+
+@pytest.mark.data
+def test_the_rule_drops_exactly_the_two_released_ppt2_reprints() -> None:
+    """``split_printed_twice`` over the pinned sheets drops Table S1 row 141 and Table
+    S2 row 134 (PPT2 ``-`` under "Intracellular traficking and protein sorting"),
+    each against its "Mitochondrial function" printing: 457 scored rows, 455 records.
+    """
+    from dotenv import load_dotenv
+
+    load_dotenv()
+    data_root = os.environ["DATA_ROOT"]
+    dropped: list[m.PrintedTwice] = []
+    n_kept = 0
+    for spec in m._TABLE_SPECS:
+        path = Path(m.raw_mirror_dir(data_root)) / "si" / spec["filename"]
+        rows, _ = m.parse_table_rows(str(path))
+        kept, gone = m.split_printed_twice(rows, spec["medium"], spec["filename"])
+        n_kept += len(kept)
+        dropped.extend(gone)
+    assert n_kept == 455
+    assert [
+        (d.filename, d.sheet_row, d.token, d.grade, d.heading, d.duplicates_sheet_row)
+        for d in dropped
+    ] == [
+        ("si1.xlsx", 141, "PPT2", "-", _TRAFFICKING, 117),
+        ("si2.xlsx", 134, "PPT2", "-", _TRAFFICKING, 110),
+    ]
+    assert {d.duplicates_heading for d in dropped} == {"Mitochondrial function"}
+    assert n_kept + 58 == 513
+
+
+_TRAFFICKING = "Intracellular traficking and protein sorting"

@@ -112,3 +112,23 @@ Build: slurm job 8785 (`--retire-existing --verify`, commit `ec5eef70b`), 515 re
 | L3 | compound_identity, media_compound_identity, media_membership | gate | 270 typed gaps (1 compound, sodium hydroxide on the WSH pH edit); 0 media gaps; 2 shared library media |
 | L4 | gene_containment_sgd | finding | 0.038 of 289 genes are S288C reference genes; reported, never gated |
 | L4 | current_genome_genes | finding | 278 names absent from the current genome over 504 records; reported, never gated |
+
+## 2026.12.17 - PPT2 printed twice: stored once
+
+Owner ruling 2026-12-17, relayed by the coordinator: "yes we shouldn't be too literal and store duplicates". The two PPT2 pairs were the store's only `Experiment` content-id collisions (LMDB keys 89/107 on WSH, 323/341 on SH), so job 10299's preflight refused the build.
+
+Evidence, checked cell by cell against the pinned sheets: Table S1 rows 117 and 141 and Table S2 rows 110 and 134 are equal in all 23 cells A:W (token `PPT2`, the same description, grade `-`). Only the heading above each differs: "Mitochondrial function" against "Intracellular traficking and protein sorting". The paper assigns those headings to genes after the screen ("Groups of genes that are overrepresented in our dataset, compared to yeast genome, were assigned to determined functional groups using the GOToolBox tool"), and its "intracellular trafficking (34 genes)" counts PPT2 among Table S1's 34 rows under that heading.
+
+Rule (`split_printed_twice`): within one sheet, a scored row equal to an earlier row in token and grade builds no record; the first printing is stored. A token listed again under a different grade stays a second record. The heading does not enter the comparison. Each skipped row goes to `printed_twice` in `dropped_records.json` (beside `processed/`) with its sheet, row, grade, heading, and the row and heading it repeats.
+
+| Source | Released | Stored |
+|---|---|---|
+| Table S1 (WSH), `si1.xlsx` | 241 | 240 |
+| Table S2 (SH), `si2.xlsx` | 216 | 215 |
+| Table 1 WSH column, `paper.md` | 29 | 29 |
+| Table 1 SH column, `paper.md` | 29 | 29 |
+| Total | 515 | 513 |
+
+Dropped 2 (Table S1 row 141, Table S2 row 134). 13 records on `KanMxDeletionPerturbation`, 500 on `ReleasedIdentifierPerturbation`.
+
+Throwaway build at `/scratch/tmp/dedupe-pereira2014/data/torchcell/env_chemgen_pereira2014` (raw from the real mirror): 513 records; `walk_store` reports 513 distinct content ids, 0 groups. `verify_environment_response_entry` passes every gate: count observed 513, expected 513; pair_uniqueness 48 duplicated (study, strain, condition) triples, 48 declared (45 Table 1 repeats, 3 Table 1 n.i contradictions), 465 unique. The served store and the dev store still hold 515 until they are rebuilt.

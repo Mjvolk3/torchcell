@@ -265,6 +265,25 @@ def test_every_gene_row_is_one_record_in_sheet_order(
     ]
 
 
+def test_a_token_listed_twice_with_one_grade_is_two_identical_records(
+    tmp_path: Path, fake_xlrd: None
+) -> None:
+    """Both rows are stored, unmerged, and serialize identically (one content id)."""
+    rows: list[Row] = [
+        ("Chromatin remodelling", "", "", True),
+        ("CBF1", "Helix-loop-helix protein; targets Isw1p to DNA", "++", False),
+        ("Transcription factors", "", "", True),
+        ("CBF1", "Helix-loop-helix protein;", "++", False),
+    ]
+    _register(tmp_path / "raw" / m.TABLE_S1_FILENAME, _PREAMBLE + rows)
+    dataset = m.EnvChemgenMira2010Dataset(root=str(tmp_path))
+    assert len(dataset) == 2
+    assert _stored(dataset, 0) == _stored(dataset, 1)
+    ledger = json.loads((tmp_path / m.LEDGER_FILENAME).read_text())
+    assert (ledger["n_records"], ledger["n_dropped_records"]) == (2, 0)
+    assert ledger["repeated"] == [{"token": "CBF1", "grades": ["++", "++"]}]
+
+
 def test_a_graded_record_equals_the_hand_built_experiment(
     built: m.EnvChemgenMira2010Dataset,
 ) -> None:
@@ -666,6 +685,60 @@ def test_the_pinned_release_counts_and_named_rows() -> None:
         "YGL262w",
         "YNL208w",
     }
+    # A record is a function of (token, grade): seven pairs repeat both, so 636 rows
+    # make 629 distinct records and the seven are the declared source duplication.
+    by_record: dict[tuple[str, str], list[int]] = {}
+    for g in table.genes:
+        by_record.setdefault((g.token, g.grade), []).append(g.sheet_row)
+    repeated_records = {k: v for k, v in by_record.items() if len(v) > 1}
+    assert repeated_records == {
+        ("ATP11", "++"): [40, 41],
+        ("CBF1", "++"): [88, 190],
+        ("VPS5", "++"): [409, 410],
+        ("MRPL49", "+"): [451, 452],
+        ("MRPL8", "+"): [455, 456],
+        ("RPS1B", "+"): [478, 479],
+        ("YBR197C", "+"): [624, 625],
+    }
+    assert len(by_record) == 629
+    assert sum(len(v) - 1 for v in repeated_records.values()) == 7
+    assert not any(
+        by_row[r][1] == "" for rows in repeated_records.values() for r in rows
+    )
+    assert not any(
+        g.bold for g in table.genes if (g.token, g.grade) in repeated_records
+    )
+    # Cell by cell: the fourth (formatted, unnamed) column is empty on every row, and
+    # the pairs differ only in the SGD ``Function`` text (CBF1, VPS5, YBR197C) and the
+    # heading (CBF1). ``formatting_info`` keeps the formatted empty column in ``ncols``.
+    sheet = xlrd.open_workbook(str(path), formatting_info=True).sheet_by_index(0)
+    assert sheet.ncols == 4
+    assert all(sheet.cell_value(r, 3) == "" for r in range(sheet.nrows))
+
+    def heading_of(row: int) -> str:
+        r = row - 1
+        while str(sheet.cell_value(r, 1)).strip() or not sheet.cell_value(r, 0):
+            r -= 1
+        return str(sheet.cell_value(r, 0))
+
+    differing: dict[str, list[int]] = {}
+    for (token, _), (a, b) in repeated_records.items():
+        cells = [[sheet.cell_value(r - 1, c) for c in range(4)] for r in (a, b)]
+        differing[token] = [c for c in range(4) if cells[0][c] != cells[1][c]]
+        assert (heading_of(a) == heading_of(b)) is (token != "CBF1")
+    assert differing == {
+        "ATP11": [],
+        "CBF1": [1],
+        "VPS5": [1],
+        "MRPL49": [],
+        "MRPL8": [],
+        "RPS1B": [],
+        "YBR197C": [1],
+    }
+    assert heading_of(88) == (
+        "Chromatin remodelling, nucleic acid metabolism and transcription"
+    )
+    assert heading_of(190) == "Transcription factors"
     # Every quote is a verbatim substring of the artifact its provenance pins.
     library = Path(os.environ["DATA_ROOT"]) / "torchcell-library" / m.CITATION_KEY
     paper = library / m.PAPER_MD

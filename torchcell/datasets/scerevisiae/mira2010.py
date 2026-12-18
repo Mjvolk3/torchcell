@@ -50,6 +50,52 @@ YBR197C): 629 graded rows over 618 distinct tokens. SEC22, VPS52, MRPL36 and MRP
 carry BOTH grades. Each row is its own record; the ledger beside ``processed/`` lists
 every repeated token with its grades in sheet order.
 
+SEVEN OF THOSE REPETITIONS ARE ONE CALL PRINTED TWICE, and nothing in the release says
+otherwise (2026-12-17, against the pinned ``si1.xls``). A record is a function of the
+token and the grade alone, so a token listed twice with one grade gives two
+byte-identical records, one ``Experiment`` content id and one graph node. Seven pairs do
+that (sheet rows, one-based; ``Gene`` / grade / functional heading):
+
+    rows  40,  41   ATP11    ++   Mitochondrial function (both)
+    rows  88, 190   CBF1     ++   "Chromatin remodelling, nucleic acid metabolism and
+                                  transcription" / "Transcription factors"
+    rows 409, 410   VPS5     ++   Intracellular traficking and protein sorting (both)
+    rows 451, 452   MRPL49   +    Protein synthesis (both)
+    rows 455, 456   MRPL8    +    Protein synthesis (both)
+    rows 478, 479   RPS1B    +    Protein synthesis (both)
+    rows 624, 625   YBR197C  +    Unknown (both)
+
+Compared cell by cell across all four released columns, the cell formatting and the
+heading each row sits under: ``Gene`` and ``Susceptibility to acetic acid`` are equal in
+every pair; the unnamed fourth column is empty on every row of the sheet; the bold flag
+(the only released second observation) is off on all 14 rows, the fonts are the same
+within each pair, no row is hidden and the sheet has no cell notes; the one row-height
+difference (CBF1, 1040 against 780 twips) follows its wrapped ``Function`` text. ATP11, MRPL49, MRPL8 and RPS1B are adjacent rows
+equal in every cell. The other three differ only in annotation, which the sheet's own
+footnote 1 ("Biological function is based on the information available in SGD
+(www.yeastgenome.org)") marks as SGD text, not a measurement: CBF1 row 190's
+``Function`` is row 88's cut short (it ends "required for nucleosome positioning at this
+motif;" without "targets Isw1p to DNA"), VPS5 row 410 prefixes "Nexin-1 homolog" to
+row 409's text, and YBR197C row 624 ends in "; " where row 625 ends in "function". CBF1
+is the one gene listed under two functional headings, which the paper's clustering
+explains: "Clustering of the genes required for maximal tolerance to acetic acid, based
+on their biological function, was performed according to the MIPS functional catalogue"
+and a catalogue class is an annotation of the gene, not a second strain. The paper
+calls the table a gene list ("A full list of the genes whose deletion increased yeast
+susceptibility to acetic acid is available in Additional file 1, Table S1"), and its
+prose repeats a token the same way ("(HXK2, PFK1, GCR2, TYE7, GCR1, TYE7)").
+
+Not verifiable from the release, and stated rather than assumed: SEC22, VPS52, MRPL36
+and MRPL49's third row (453, ``++``) show the table does list some tokens twice with
+DIFFERENT grades, which cannot be one call printed twice; the release does not say what
+they are. Whether any of the seven identical pairs is likewise a second plate position
+that happened to agree cannot be decided from the bytes, and no released column would
+tell the two apart, so no synthetic discriminator is invented. The store keeps all 636
+released rows (a released row is stored as released and the authors withdrew nothing)
+and the graph holds 629 ``Experiment`` nodes; the seven are a declared source
+duplication (``EXPECTED_CONTENT_ID_COLLISIONS`` in
+``torchcell.database.build_dataset_lmdb``), not lost measurements.
+
 RELEASED BUT NOT STORED ON A RECORD (stated, not silent):
 - The BOLD flag. The footnote says genes "whose elimination was found to slightly
   affect growth in the absence of acetic acid ... are highlighted in bold". That is a

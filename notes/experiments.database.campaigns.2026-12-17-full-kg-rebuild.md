@@ -133,3 +133,35 @@ Submitted 2026-12-17 20:06 CST, same command as above with `BW=.../build/kg-v1.8
 | 10298 | Handfield 2013 verification alone, 36 h limit |
 
 Output directory `/db/database/biocypher-out/2026-12-17_20-09-54`. Progress: `ls /db/database/biocypher-out/2026-12-17_20-09-54/adapters/*/DONE | wc -l` against 308.
+
+## 2026.12.17 - Generation cancelled for the deduplication; the build running on v1.8.12
+
+Owner, 2026-12-17: "yes we shouldn't be too literal and store duplicates. but we also shoulnd't be storing data that is just republished / repurposed from previous studies. I would rather make the c orrection now..." Jobs 10315, 10316 and 10318 were cancelled at 21:33 CST with 25 of 308 adapters generated; the leftover container `tc-neo4j-gen-27` was removed. That output directory (`/db/database/biocypher-out/2026-12-17_20-09-54`) is not reused.
+
+Five loaders now store a row the source prints twice once, with the other printed row in the store's dropped-records ledger (PRs #1663 to #1667, through `fad70d24db`). `EXPECTED_CONTENT_ID_COLLISIONS` is empty. Store counts after job 10345, all built from the tag commit:
+
+| store | before | after | ledger rows |
+|---|---|---|---|
+| `env_chemgen_mira2010` | 636 | 629 | 7 |
+| `env_chemgen_sousa2013b` | 2,589 | 2,587 | 2 |
+| `env_chemgen_pereira2014` | 515 | 467 | 48 |
+| `dmi_sharifpoor2012` | 7,427 | 7,391 | 36 |
+| `env_chemgen_mota2024` | 1,289 | 1,287 | 2 |
+
+Pereira 2014's 48 are 2 sheet rows and 46 Table 1 cells that reprint a Table S1 or S2 row of the same paper; one of them (`RPL13B` against `RPL13b`) is matched ignoring letter case by the owner's ruling of the same day ("i think we do need to match and leave comment on dataset with this assumption."), and it is the only case-only match in the tables. Job 10345 printed `VERIFY OUTCOME: no_per_dataset_verifier` for all five (their family runner covers them); each family verification was run and passed on a scratch build of the same code before landing, and was not rerun on the dev stores.
+
+Open, not acted on: Sharifpoor 2012's Table S7 carries Costanzo 2010 measurements. 1,715 records are identifiable from the sheet layout (kinase-as-array blocks with a non-kinase query); the 45 reused kinase queries cannot be separated from the 30 new ones from the release. torchcell serves no Costanzo 2010 dataset. They stay stored until the owner rules.
+
+Release pair: `DB(kg)` commit `461f1f432b` (PR #1668), tag `v1.8.12` at `3003c63e10147f56ed7a788c0d73e2c933a34ac1`. Build worktree `torchcell.worktrees/build/kg-v1.8.12`. Image `tc-neo4j-gen:3003c63e1014` (job 10346, 6 min 31 s). Gates by hand at the tag: 0 stale, 0 lane gaps, 0 collisions.
+
+Submitted 2026-12-17 22:50 CST, same command with the new worktree and `BUILD_COMMIT=3003c63e10147f56ed7a788c0d73e2c933a34ac1`:
+
+| job | what |
+|---|---|
+| 10351 | preflight ("308 mapped datasets (scerevisiae,ecoli,pputida)"), fence, conductor; 3 min 12 s |
+| 10352 | generation, standard tier, 289 adapters; `ArrayTaskThrottle` raised from 1 to 6 by `scontrol` on the owner's word ("i would rather run multiple at a time if it is possible given current mem constraints with 3 gpus training") |
+| 10353 | generation, large tier, 19 adapters |
+| 10355 | follow-up after both arrays: merge, endpoint gate, import, validate, swap, record |
+| 10298 | Handfield 2013 verification alone, still running at submission (3 h 42 min) |
+
+Output directory `/db/database/biocypher-out/2026-12-17_22-53-37`. At 22:55 slurm ran one large and two standard adapters beside the three training jobs and the Handfield job (104 CPUs, 460 G allocated).

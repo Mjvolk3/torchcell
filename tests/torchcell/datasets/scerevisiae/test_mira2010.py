@@ -20,7 +20,8 @@ cell. The synthetic sheet (rows below the header, in order):
     gene      SEC22      ++      no     a second record for the same token
     gene      YPR197C    +       yes    systematic name
 
-Seven gene rows give seven records, 0 dropped; the ledger counts 11 rows below the
+Seven gene rows give seven records, 0 dropped (the SEC22 repeat changes the grade, so it
+is a second call; a repeat of token AND grade is exercised by its own sheet below); the ledger counts 11 rows below the
 header, 2 blank, 2 headings, 4 ``+``, 2 ``++`` and 1 ungraded, and no genome is read.
 The ``data`` test at the end reads the pinned release and asserts its exact counts and
 named rows.
@@ -188,6 +189,9 @@ def test_read_table_s1_sorts_rows_into_blank_heading_and_gene(
         (15, "SEC22", "++", False),
         (16, "YPR197C", "+", True),
     ]
+    assert [g.heading for g in table.genes] == ["Lipid metabolism"] * 3 + [
+        "Unknown"
+    ] * 4
 
 
 def test_an_unexpected_sheet_name_refuses(tmp_path: Path, fake_xlrd: None) -> None:
@@ -219,6 +223,10 @@ def test_an_unexpected_header_refuses(tmp_path: Path, fake_xlrd: None) -> None:
         (
             ("CHO2", "", "+", False),
             "Table S1 sheet row 6: 'CHO2' has grade '+' and no function text",
+        ),
+        (
+            ("CHO2", "a function", "+", False),
+            "Table S1 sheet row 6: 'CHO2' sits under no heading row",
         ),
     ],
 )
@@ -265,23 +273,71 @@ def test_every_gene_row_is_one_record_in_sheet_order(
     ]
 
 
-def test_a_token_listed_twice_with_one_grade_is_two_identical_records(
+def test_a_call_printed_twice_is_stored_once_and_the_repeat_is_ledgered(
     tmp_path: Path, fake_xlrd: None
 ) -> None:
-    """Both rows are stored, unmerged, and serialize identically (one content id)."""
+    """Same token and grade again: the first row's record, the later row ledgered.
+
+    A repeat with a different grade (SEC22 here) stays a record of its own, and the
+    rule is read from the cells, so a third repeat names the FIRST row it repeats.
+    """
     rows: list[Row] = [
         ("Chromatin remodelling", "", "", True),
         ("CBF1", "Helix-loop-helix protein; targets Isw1p to DNA", "++", False),
+        ("SEC22", "R-SNARE protein", "+", False),
         ("Transcription factors", "", "", True),
         ("CBF1", "Helix-loop-helix protein;", "++", False),
+        ("SEC22", "R-SNARE protein", "++", False),
+        ("CBF1", "Helix-loop-helix protein", "++", False),
     ]
     _register(tmp_path / "raw" / m.TABLE_S1_FILENAME, _PREAMBLE + rows)
     dataset = m.EnvChemgenMira2010Dataset(root=str(tmp_path))
-    assert len(dataset) == 2
-    assert _stored(dataset, 0) == _stored(dataset, 1)
+    assert len(dataset) == 3
+    assert [
+        (
+            _stored(dataset, i)["genotype"]["perturbations"][0]["systematic_gene_name"],
+            _stored(dataset, i)["phenotype"]["category_label"],
+        )
+        for i in range(3)
+    ] == [("CBF1", "++"), ("SEC22", "+"), ("SEC22", "++")]
+    dropped = json.loads(
+        (tmp_path / "preprocess" / m.DROPPED_RECORDS_FILENAME).read_text()
+    )
+    assert dropped == {
+        "dataset": "EnvChemgenMira2010Dataset",
+        "rule": m.RETENTION_RULE,
+        "source_records": 5,
+        "kept_records": 3,
+        "dropped_records": 2,
+        "printed_twice": [
+            {
+                "sheet_row": 10,
+                "token": "CBF1",
+                "grade": "++",
+                "heading": "Transcription factors",
+                "duplicates_sheet_row": 7,
+                "reason": m.PRINTED_TWICE_REASON,
+            },
+            {
+                "sheet_row": 12,
+                "token": "CBF1",
+                "grade": "++",
+                "heading": "Transcription factors",
+                "duplicates_sheet_row": 7,
+                "reason": m.PRINTED_TWICE_REASON,
+            },
+        ],
+    }
     ledger = json.loads((tmp_path / m.LEDGER_FILENAME).read_text())
-    assert (ledger["n_records"], ledger["n_dropped_records"]) == (2, 0)
-    assert ledger["repeated"] == [{"token": "CBF1", "grades": ["++", "++"]}]
+    assert (
+        ledger["n_gene_rows"],
+        ledger["n_records"],
+        ledger["n_dropped_records"],
+    ) == (5, 3, 2)
+    assert ledger["repeated"] == [
+        {"token": "CBF1", "grades": ["++", "++", "++"]},
+        {"token": "SEC22", "grades": ["+", "++"]},
+    ]
 
 
 def test_a_graded_record_equals_the_hand_built_experiment(
@@ -633,7 +689,7 @@ def test_a_raw_file_off_the_pin_is_refused_at_build_time(
 # ---- the pinned release ----------------------------------------------------------- #
 @pytest.mark.data
 def test_the_pinned_release_counts_and_named_rows() -> None:
-    """Table S1 as mirrored: 692 rows below the header, 636 gene rows, 0 dropped."""
+    """Table S1 as mirrored: 692 rows below the header, 636 gene rows, 629 records."""
     path = Path(m.raw_mirror_dir()) / m.TABLE_S1_RELPATH
     if not path.exists():
         pytest.skip(f"raw mirror not present: {path}")
@@ -648,8 +704,8 @@ def test_the_pinned_release_counts_and_named_rows() -> None:
     )
     assert ledger.n_graded == {"+": 311, "++": 318}
     assert ledger.n_ungraded == 7
-    assert (ledger.n_records, ledger.n_dropped_records) == (636, 0)
-    assert (ledger.n_under_systematic_name, ledger.n_under_released_symbol) == (82, 554)
+    assert (ledger.n_records, ledger.n_dropped_records) == (629, 7)
+    assert (ledger.n_under_systematic_name, ledger.n_under_released_symbol) == (81, 548)
     assert ledger.ungraded_tokens == [
         "ATP4",
         "PDC1",
@@ -686,7 +742,7 @@ def test_the_pinned_release_counts_and_named_rows() -> None:
         "YNL208w",
     }
     # A record is a function of (token, grade): seven pairs repeat both, so 636 rows
-    # make 629 distinct records and the seven are the declared source duplication.
+    # are 629 calls, and the later row of each pair is the one the loader skips.
     by_record: dict[tuple[str, str], list[int]] = {}
     for g in table.genes:
         by_record.setdefault((g.token, g.grade), []).append(g.sheet_row)
@@ -739,6 +795,22 @@ def test_the_pinned_release_counts_and_named_rows() -> None:
         "Chromatin remodelling, nucleic acid metabolism and transcription"
     )
     assert heading_of(190) == "Transcription factors"
+    kept, skipped = m.split_printed_twice(table.genes)
+    assert len(kept) == 629
+    assert len({(g.token, g.grade) for g in kept}) == 629
+    assert [
+        (s.sheet_row, s.token, s.grade, s.heading, s.duplicates_sheet_row)
+        for s in skipped
+    ] == [
+        (41, "ATP11", "++", "Mitochondrial function", 40),
+        (190, "CBF1", "++", "Transcription factors", 88),
+        (410, "VPS5", "++", "Intracellular traficking and protein sorting", 409),
+        (452, "MRPL49", "+", "Protein synthesis", 451),
+        (456, "MRPL8", "+", "Protein synthesis", 455),
+        (479, "RPS1B", "+", "Protein synthesis", 478),
+        (625, "YBR197C", "+", "Unknown", 624),
+    ]
+    assert all(s.heading == heading_of(s.sheet_row) for s in skipped)
     # Every quote is a verbatim substring of the artifact its provenance pins.
     library = Path(os.environ["DATA_ROOT"]) / "torchcell-library" / m.CITATION_KEY
     paper = library / m.PAPER_MD

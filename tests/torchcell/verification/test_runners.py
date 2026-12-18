@@ -2950,7 +2950,8 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "dms_ubiquitin_mavor2016": 7007,
         "dna_damage_sensitivity_bennett2001": 828,
         "dun1_sdl_confirmation_douglas2012": 84,
-        "env_chemgen_mira2010": 636,
+        # Table S1's 636 gene rows less 7 that print an earlier call again
+        "env_chemgen_mira2010": 629,
         "env_chemgen_pereira2014": 515,
         "env_chemgen_sousa2013b": 2589,
         "env_metal_depletion_effect_aulakh2025": 80833,

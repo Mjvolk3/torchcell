@@ -4442,12 +4442,14 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
     },
     "env_chemgen_mira2010": {
         "root": "data/torchcell/env_chemgen_mira2010",
-        # every gene row of Table S1, counted from the pinned bytes: 629 graded
-        # (311 '+', 318 '++') + 7 listed with an empty grade cell
-        "expected_count": 636,
-        # ten tokens are listed more than once (nine twice, MRPL49 three times) and
-        # every row is stored as released: 636 records over 625 distinct strains
-        "expected_duplicated_pairs": 11,
+        # one record per released call of Table S1, counted from the pinned bytes:
+        # 636 gene rows (629 graded, 311 '+' and 318 '++', + 7 with an empty grade
+        # cell) less 7 rows that repeat an earlier row's token AND grade (the source
+        # printing one call twice; listed in preprocess/dropped_records.json)
+        "expected_count": 629,
+        # four tokens are listed again with a DIFFERENT grade (SEC22, VPS52, MRPL36,
+        # MRPL49 row 453), each its own record: 629 records over 625 distinct strains
+        "expected_duplicated_pairs": 4,
         "background_genes": frozenset(),
         "provenance": Provenance(
             source_uri=(
@@ -4461,7 +4463,7 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
                 "Table S1 lists the BY4741 EUROSCARF haploid single-deletion mutants "
                 "found more susceptible to acetic acid than the parental strain on MM4 "
                 "agar at pH 4.5, 30 C, by 96-pin spotting at 70, 90 and 110 mM. ORDINAL "
-                "grade, measurement_type=ordinal, one record per gene row on the 70 mM "
+                "grade, measurement_type=ordinal, one record per released call on the 70 mM "
                 "plate (the one dose where the two grades differ): '+' = growth reduced "
                 "against the parental strain (rank 1.0, category reduced), '++' = no "
                 "growth at any dose (rank 2.0, severely_reduced), category_label = the "
@@ -4473,11 +4475,14 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
                 "factor=ph, magnitude=4.5 pH, agent=hydrochloric acid) on BOTH "
                 "environments. n_samples and sample_unit carry "
                 "ProvenanceGap(not_reported_by_primary); duration_hours is None ('2 or "
-                "3 days', no per-strain value). Every row is stored under its released "
-                "'Gene' token with no genome lookup: 82 upper-case systematic names on "
-                "KanMxDeletionPerturbation, 554 other tokens on "
-                "ReleasedIdentifierPerturbation. Nothing is dropped or deduplicated; "
-                "the bold control-plate flag (25 rows) is ledgered, not a record field"
+                "3 days', no per-strain value). Every stored row sits under its released "
+                "'Gene' token with no genome lookup: 81 upper-case systematic names on "
+                "KanMxDeletionPerturbation, 548 other tokens on "
+                "ReleasedIdentifierPerturbation. A row repeating an earlier row's "
+                "token AND grade is one call printed twice and is stored once (7 "
+                "rows, listed in preprocess/dropped_records.json); a token repeated "
+                "with a different grade is its own record. The bold control-plate "
+                "flag (25 rows) is ledgered, not a record field"
             ),
             page=(
                 "Microb Cell Fact 2010 9:79 (doi:10.1186/1475-2859-9-79; PMC2972246); "

@@ -30,7 +30,7 @@ tested and ``+`` as growth reduced against the parental strain at 70 mM with no 
 at 90 mM. Both grades therefore read "no growth" at 90 and 110 mM, and 70 mM is the one
 dose at which the released symbol distinguishes anything: ``+`` is a partial deficit
 (``ResponseCategory.reduced``, rank 1.0) and ``++`` is abolished growth
-(``severely_reduced``, rank 2.0). Each released row is ONE record on the 70 mM plate;
+(``severely_reduced``, rank 2.0). Each stored row is ONE record on the 70 mM plate;
 the 90 and 110 mM outcomes the symbol also implies are stated in
 ``MEASUREMENT_UNITS`` and are not expanded into records the release does not list.
 The reference is the parental BY4741 on the same plate, rank 0.0 /
@@ -44,15 +44,16 @@ so a listed gene with an empty grade cell is an UNGRADED hit, which is exactly
 ``ProvenanceGap(field="environment_response", not_reported_by_primary)``: no severity
 is invented for them and no row is dropped.
 
-SOURCE REPETITIONS stored as released. Ten tokens are listed more than once among the
-graded rows (ATP11, CBF1, SEC22, VPS5, VPS52, MRPL36, MRPL49 three times, MRPL8, RPS1B,
-YBR197C): 629 graded rows over 618 distinct tokens. SEC22, VPS52, MRPL36 and MRPL49
-carry BOTH grades. Each row is its own record; the ledger beside ``processed/`` lists
-every repeated token with its grades in sheet order.
+SOURCE REPETITIONS. Ten tokens are listed more than once among the graded rows (ATP11,
+CBF1, SEC22, VPS5, VPS52, MRPL36, MRPL49 three times, MRPL8, RPS1B, YBR197C): 629
+graded rows over 618 distinct tokens. SEC22, VPS52, MRPL36 and MRPL49 carry BOTH
+grades, and those rows are separate records. A row that repeats an EARLIER row's token
+AND grade is the same call printed again and is not stored a second time (below). The
+ledger beside ``processed/`` lists every repeated token with its grades in sheet order.
 
 SEVEN OF THOSE REPETITIONS ARE ONE CALL PRINTED TWICE, and nothing in the release says
 otherwise (2026-12-17, against the pinned ``si1.xls``). A record is a function of the
-token and the grade alone, so a token listed twice with one grade gives two
+token and the grade alone, so a token listed twice with one grade would give two
 byte-identical records, one ``Experiment`` content id and one graph node. Seven pairs do
 that (sheet rows, one-based; ``Gene`` / grade / functional heading):
 
@@ -70,8 +71,9 @@ heading each row sits under: ``Gene`` and ``Susceptibility to acetic acid`` are 
 every pair; the unnamed fourth column is empty on every row of the sheet; the bold flag
 (the only released second observation) is off on all 14 rows, the fonts are the same
 within each pair, no row is hidden and the sheet has no cell notes; the one row-height
-difference (CBF1, 1040 against 780 twips) follows its wrapped ``Function`` text. ATP11, MRPL49, MRPL8 and RPS1B are adjacent rows
-equal in every cell. The other three differ only in annotation, which the sheet's own
+difference (CBF1, 1040 against 780 twips) follows its wrapped ``Function`` text. ATP11,
+MRPL49, MRPL8 and RPS1B are adjacent rows equal in every cell. The other three differ
+only in annotation, which the sheet's own
 footnote 1 ("Biological function is based on the information available in SGD
 (www.yeastgenome.org)") marks as SGD text, not a measurement: CBF1 row 190's
 ``Function`` is row 88's cut short (it ends "required for nucleosome positioning at this
@@ -90,11 +92,16 @@ and MRPL49's third row (453, ``++``) show the table does list some tokens twice 
 DIFFERENT grades, which cannot be one call printed twice; the release does not say what
 they are. Whether any of the seven identical pairs is likewise a second plate position
 that happened to agree cannot be decided from the bytes, and no released column would
-tell the two apart, so no synthetic discriminator is invented. The store keeps all 636
-released rows (a released row is stored as released and the authors withdrew nothing)
-and the graph holds 629 ``Experiment`` nodes; the seven are a declared source
-duplication (``EXPECTED_CONTENT_ID_COLLISIONS`` in
-``torchcell.database.build_dataset_lmdb``), not lost measurements.
+tell the two apart, so no synthetic discriminator is invented.
+
+THE CONSEQUENCE (owner ruling, 2026-12-17: "yes we shouldn't be too literal and store
+duplicates"): the call is stored ONCE, from the first row that prints it, and the later
+row builds no record. The rule is read from the data (an earlier gene row with the same
+token and the same grade), not from a list of the seven, so a repeat with a different
+grade stays its own record. Every skipped row is written to
+``preprocess/dropped_records.json`` with its sheet row, token, grade, the heading it
+sat under and the sheet row it repeats. 636 gene rows -> 629 records, 7 skipped, and
+the store's 629 records are 629 distinct ``Experiment`` content ids.
 
 RELEASED BUT NOT STORED ON A RECORD (stated, not silent):
 - The BOLD flag. The footnote says genes "whose elimination was found to slightly
@@ -123,12 +130,12 @@ uptake assay). ``duration_hours`` is None: the Methods give "2 or 3 days" chosen
 "Depending on the severity of growth inhibition" (``_DURATION``) and release no
 per-strain value, so neither end is asserted for a record.
 
-GENE IDENTITY -- every gene row is one record under the token its ``Gene`` cell
+GENE IDENTITY -- every stored gene row is one record under the token its ``Gene`` cell
 releases, verbatim after stripping whitespace. An upper-case S288C systematic name
 goes on ``KanMxDeletionPerturbation``; any other token (a gene symbol, or the three
 lower-case-strand tokens ``YJR096w``, ``YGL262w``, ``YNL208w``) goes on
 ``ReleasedIdentifierPerturbation`` exactly as printed. No genome is consulted: nothing
-is renamed, merged or dropped.
+is renamed, merged or dropped for its name (the one skip is the repeated call above).
 
 DATA SOURCE -- ``si/si1.xls`` in ``$DATA_ROOT/torchcell-raw/<CITATION_KEY>/``,
 retrieved from the PMC open-data bucket (``TABLE_S1_URL``) and sha256-pinned. A build
@@ -221,6 +228,7 @@ TABLE_S1_HEADER = ("Gene", "Function1", "Susceptibility to acetic acid2")
 
 RAW_MIRROR_REL = f"torchcell-raw/{CITATION_KEY}"
 LEDGER_FILENAME = "release_ledger.json"
+DROPPED_RECORDS_FILENAME = "dropped_records.json"
 
 
 def _sv(value: Any, quote: str, note: str | None = None) -> SourcedValue:
@@ -377,11 +385,22 @@ MEASUREMENT_UNITS = (
 )
 
 RETENTION_RULE = (
-    "one record per gene row of Table S1 under the 'Gene' token verbatim (whitespace "
+    "one record per released call of Table S1 under the 'Gene' token verbatim (whitespace "
     "stripped): an upper-case systematic name on KanMxDeletionPerturbation, any other "
-    "token on ReleasedIdentifierPerturbation; no genome is consulted, nothing is "
-    "renamed, merged or dropped, a token listed twice is two records, and a gene row "
-    "with an empty grade cell is stored as an ungraded 'sensitive' call"
+    "token on ReleasedIdentifierPerturbation; no genome is consulted and nothing is "
+    "renamed or merged; a token listed again with a DIFFERENT grade is another "
+    "record, a token listed again with the SAME grade is the source printing one call "
+    "twice and is stored once (the first printed row; the later row is listed in "
+    "preprocess/dropped_records.json), and a gene row with an empty grade cell is "
+    "stored as an ungraded 'sensitive' call"
+)
+
+#: Why a repeated (token, grade) row builds no record, written on each ledger entry.
+PRINTED_TWICE_REASON = (
+    "the source printed one call twice: this row repeats an earlier gene row's 'Gene' "
+    "token and grade, the only cells that describe the measurement (the Function text "
+    "is SGD annotation and the heading a MIPS class), so the call is stored once, "
+    "from the earlier row"
 )
 
 #: An S288C systematic name, the form that goes on the placed deletion leaf.
@@ -474,6 +493,7 @@ class GeneRow(BaseModel):
     token: str = Field(description="the 'Gene' cell, whitespace stripped")
     grade: str = Field(description="'+', '++' or '' (an empty grade cell)")
     bold: bool = Field(description="the Gene cell is set in a bold font")
+    heading: str = Field(description="the functional-class heading the row sits under")
 
 
 class ParsedTable(BaseModel):
@@ -497,6 +517,7 @@ def read_table_s1(path: str) -> ParsedTable:
     n_blank = 0
     headings: list[str] = []
     genes: list[GeneRow] = []
+    heading: str | None = None
     for r in range(TABLE_S1_HEADER_ROW + 1, sheet.nrows):
         where = f"Table S1 sheet row {r + 1}"
         token, function, grade = (str(sheet.cell_value(r, c)).strip() for c in range(3))
@@ -511,15 +532,24 @@ def read_table_s1(path: str) -> ParsedTable:
                     f"{where}: {token!r} has grade {grade!r} and no function text"
                 )
             headings.append(token)
+            heading = token
             continue
         if grade != UNGRADED and grade not in _RANK:
             raise TableFormatError(
                 f"{where}: grade {grade!r} for {token!r} is not one of "
                 f"{sorted(_RANK)} or empty"
             )
+        if heading is None:
+            raise TableFormatError(f"{where}: {token!r} sits under no heading row")
         font = book.font_list[book.xf_list[sheet.cell_xf_index(r, 0)].font_index]
         genes.append(
-            GeneRow(sheet_row=r + 1, token=token, grade=grade, bold=bool(font.bold))
+            GeneRow(
+                sheet_row=r + 1,
+                token=token,
+                grade=grade,
+                bold=bool(font.bold),
+                heading=heading,
+            )
         )
     return ParsedTable(
         n_rows_below_header=sheet.nrows - TABLE_S1_HEADER_ROW - 1,
@@ -536,8 +566,63 @@ class RepeatedToken(BaseModel):
     grades: list[str] = Field(description="the grade cells in sheet order")
 
 
+class PrintedTwiceRow(BaseModel):
+    """One gene row that repeats an earlier row's call and builds no record."""
+
+    sheet_row: int = Field(description="one-based sheet row of the skipped row")
+    token: str
+    grade: str
+    heading: str = Field(description="the heading the skipped row sits under")
+    duplicates_sheet_row: int = Field(
+        description="one-based sheet row of the earlier row whose record is stored"
+    )
+    reason: str
+
+
+class DroppedRecords(BaseModel):
+    """``preprocess/dropped_records.json``: every gene row that builds no record."""
+
+    dataset: str
+    rule: str
+    source_records: int = Field(description="gene rows of Table S1")
+    kept_records: int
+    dropped_records: int
+    printed_twice: list[PrintedTwiceRow]
+
+
+def split_printed_twice(
+    genes: list[GeneRow],
+) -> tuple[list[GeneRow], list[PrintedTwiceRow]]:
+    """Keep the first row of each (token, grade); a later one is the same call again."""
+    first: dict[tuple[str, str], GeneRow] = {}
+    kept: list[GeneRow] = []
+    skipped: list[PrintedTwiceRow] = []
+    for row in genes:
+        key = (row.token, row.grade)
+        if key in first:
+            skipped.append(
+                PrintedTwiceRow(
+                    sheet_row=row.sheet_row,
+                    token=row.token,
+                    grade=row.grade,
+                    heading=row.heading,
+                    duplicates_sheet_row=first[key].sheet_row,
+                    reason=PRINTED_TWICE_REASON,
+                )
+            )
+            continue
+        first[key] = row
+        kept.append(row)
+    return kept, skipped
+
+
 class ReleaseLedger(BaseModel):
-    """The build's accounting, written beside ``processed/``: nothing is dropped."""
+    """The build's accounting, written beside ``processed/``.
+
+    Row counts (``n_gene_rows``, ``n_graded``, ``n_ungraded``, ``repeated``) describe the
+    release; ``n_records`` and the two placement counts describe the stored records,
+    which are the gene rows less ``n_dropped_records`` calls printed twice.
+    """
 
     dataset: str
     rule: str
@@ -578,11 +663,12 @@ def _released_deletion(
 
 
 def build_ledger(dataset: str, table: ParsedTable) -> ReleaseLedger:
-    """Account for every row below the header; the record count is the gene rows."""
+    """Account for every row below the header; a repeated call is not a second record."""
+    kept, skipped = split_printed_twice(table.genes)
     by_token: dict[str, list[str]] = {}
     for row in table.genes:
         by_token.setdefault(row.token, []).append(row.grade)
-    n_systematic = sum(bool(_SYSTEMATIC_RE.match(row.token)) for row in table.genes)
+    n_systematic = sum(bool(_SYSTEMATIC_RE.match(row.token)) for row in kept)
     return ReleaseLedger(
         dataset=dataset,
         rule=RETENTION_RULE,
@@ -594,10 +680,10 @@ def build_ledger(dataset: str, table: ParsedTable) -> ReleaseLedger:
             grade: sum(row.grade == grade for row in table.genes) for grade in _RANK
         },
         n_ungraded=sum(row.grade == UNGRADED for row in table.genes),
-        n_records=len(table.genes),
-        n_dropped_records=0,
+        n_records=len(kept),
+        n_dropped_records=len(skipped),
         n_under_systematic_name=n_systematic,
-        n_under_released_symbol=len(table.genes) - n_systematic,
+        n_under_released_symbol=len(kept) - n_systematic,
         ungraded_tokens=[row.token for row in table.genes if row.grade == UNGRADED],
         repeated=[
             RepeatedToken(token=token, grades=grades)
@@ -743,12 +829,21 @@ class EnvChemgenMira2010Dataset(ExperimentDataset):
 
     @post_process
     def process(self) -> None:
-        """Parse Table S1 into one record per gene row; write the LMDB and the ledger."""
+        """Parse Table S1 into one record per call; write the LMDB and both ledgers."""
         verify_raw_files(self.raw_dir, {TABLE_S1_FILENAME: TABLE_S1_SHA256})
         # Parse BEFORE the store exists: a refusal must not leave an empty
         # ``processed/lmdb`` that a retry would serve as a built dataset.
         table = read_table_s1(osp.join(self.raw_dir, TABLE_S1_FILENAME))
         ledger = build_ledger(self.name, table)
+        kept, skipped = split_printed_twice(table.genes)
+        dropped = DroppedRecords(
+            dataset=self.name,
+            rule=RETENTION_RULE,
+            source_records=len(table.genes),
+            kept_records=len(kept),
+            dropped_records=len(skipped),
+            printed_twice=skipped,
+        )
 
         pub_dump = Publication(doi=DOI, doi_url=f"https://doi.org/{DOI}").model_dump()
         environment = self._environment()
@@ -758,7 +853,7 @@ class EnvChemgenMira2010Dataset(ExperimentDataset):
         os.makedirs(self.processed_dir, exist_ok=True)
         env = lmdb.open(osp.join(self.processed_dir, "lmdb"), map_size=int(1e11))
         with env.begin(write=True) as txn:
-            for idx, row in enumerate(tqdm(table.genes, desc="Table S1")):
+            for idx, row in enumerate(tqdm(kept, desc="Table S1")):
                 experiment = self._experiment(row=row, environment=environment)
                 txn.put(
                     f"{idx}".encode(),
@@ -774,13 +869,19 @@ class EnvChemgenMira2010Dataset(ExperimentDataset):
 
         with open(osp.join(self.root, LEDGER_FILENAME), "w") as handle:
             handle.write(ledger.model_dump_json(indent=2))
+        with open(
+            osp.join(self.preprocess_dir, DROPPED_RECORDS_FILENAME), "w"
+        ) as handle:
+            handle.write(dropped.model_dump_json(indent=2))
         log.info(
             "Wrote %d Mira2010 environment-response experiments to LMDB (%s graded, "
-            "%d ungraded, %d tokens listed more than once)",
+            "%d ungraded, %d tokens listed more than once, %d rows printing a call "
+            "twice skipped)",
             ledger.n_records,
             ledger.n_graded,
             ledger.n_ungraded,
             len(ledger.repeated),
+            ledger.n_dropped_records,
         )
 
     def preprocess_raw(self, df: Any, preprocess: dict[str, Any] | None = None) -> Any:

@@ -90,8 +90,9 @@ and the graph merged each pair into one node.
 
 * The other 11 pairs are two records with two content ids and never collided. Each has
   one row in the main section of the sheet (rows 3 to 6510, three-decimal scores) and
-  one in a tail section of six kinases (rows 6511 to 7429, four-decimal scores and
-  five-significant-figure p-values). Ten agree once the tail value is rounded to the
+  one in a tail section (rows 6511 to 7429, four-decimal scores and
+  five-significant-figure p-values) that lists eight kinases as the query and six of
+  them as the array strain. Ten agree once the tail value is rounded to the
   main section's precision; the eleventh (MKK2 x MKK1, -0.223 against -0.2225) sits at
   a rounding half-way. Whether these are also one measurement at two precisions is an
   untested hypothesis; the release prints two different values, so both are stored.

@@ -379,3 +379,13 @@ git fetch --tags && git describe --tags --exact-match origin/main
 ```
 
 Then follow [[database.kg-4-pre-build-checklist]] from step 2.
+
+## 2026.12.17 - 1.8.10: the pair for the 2026-12-17 full rebuild, cut at the swept tree
+
+`DB` patch bump. The dev stores were rebuilt and verified from `1bc7a3d261` (slurm jobs 9881, 9882 and 10274; 306 of 308 mapped stores were stale because the schema closure of every store moved with the bacterial and segregant waves). `main` has since taken notes and one verifier fix (`3626837b1a`: Muenzner 2024's verifier located a Caudal 2024 isolate by row number, which the one-record-per-culture Caudal store no longer supports), so the bump commit carries the same schema, loaders and adapters the stores were serialized under; the Muenzner store is rebuilt and verified from the tag's commit before the build. The build runs from a worktree at the `v1.8.10` tag's commit with `KG_ORGANISMS=scerevisiae,ecoli,pputida` and `INCLUDE_PRIVATE=1`.
+
+New in the served set since KG 4.0's last release: Handfield 2013, Nadal-Ribelles 2019, Albert 2018, Brettner 2024, Causton 2001, Nagalakshmi 2008, Gasch 2001, Kaplan 2009, Sadhu 2016, Opgenorth 2019, Taniguchi 2010, Jervis 2019 and Fong 2005, among the datasets landed since 2026-10-17. 307 public and 1 private mapped datasets.
+
+`python scripts/served_count_drift.py` against the rebuilt stores: 118 of 170 served datasets unchanged, the rest increased, and two read lower. Both are landed restructurings of 2026-11-25, not dropped records: `ProteomeMori2021Dataset` 7 to 3 (`e0036f6f65`, one record per calibration culture instead of one per LC-MS injection column) and `IsoprenolToleranceLim2025Dataset` 3 to 1 (`2b81cd8f1a`, the 16 lineage records moved to the new `TaleGrowthRateLim2025Dataset`).
+
+Campaign note: [[experiments.database.campaigns.2026-12-17-full-kg-rebuild]].

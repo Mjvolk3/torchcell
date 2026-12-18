@@ -200,3 +200,20 @@ Next time: run the ordinary datasets wide and the isolate datasets (Caudal, De C
 Release steps after the record stage: snapshot commit `ea74171750` (PR #1673, five supported queries acknowledged as `composite_changed` and still to be re-validated: `amino_acid_betaxanthin`, `essentiality_smf`, `expression_proteome_morphology`, `expression_proteome_morphology_043`, `solid_growth_025`); `scripts/kg_release.sh backup` started 14:56 CST into `/bulk/kg-releases/2026.12.18-b3a3745c`. Archive, ship, and the Radiant restore follow and are recorded below when they have run.
 
 Open for the owner: the 1,715 Costanzo 2010 records inside Sharifpoor 2012; Czajka 2022's three text-layer cells. Follow-ups: `test_mohamed2020_tale_growth_rate_adapter.py::test_dev_store_emits_a_closed_declared_graph` (label expectation); the retired store copies under `/bulk/torchcell-superseded/2026-12-17/`; the old generation output `/db/database/biocypher-out/2026-12-17_20-09-54` (25 adapters, unused).
+
+## 2026.12.18 - Released and serving on Radiant
+
+Owner, 2026-12-18: "ok can you take everything all the way to serving on radiant when done?"
+
+| step | when (CST) | measured |
+|---|---|---|
+| `kg_release.sh backup` | 14:56 to 16:03 | 1 h 7 min; `torchcell-2026-12-18T21-26-04.backup`, 27,960,386,566 bytes |
+| `kg_release.sh archive` | 16:05 | `kg_manifest.json`, `release.json`, `SHA256SUMS` beside the backup |
+| `kg_release.sh ship 2026.12.18-b3a3745c` | 16:11 | three files verified on Taiga |
+| `kg_release.sh keep` | 16:11 | tagged so purge never removes it |
+| `deploy --from-archive-mount --dry-run` | 16:12 | passed, 24,094 G free on the mount |
+| `deploy --from-archive-mount` | 16:13 to 16:37 | restore 1,267 s; check passed: 308 datasets with `release.json`'s experiment counts, 178,461,340 nodes |
+
+Radiant now serves `torchcelldb-2026-12-18-b3a3745c` as the default database, read-only, with the aliases `latest` and `torchcell`. `pinned` was left where it was, on `kg-2026-10-06-4b293d34` (KG 3.0); KG 4.0 (`kg-2026-10-17-4295f7ca`) stays online with no alias. No container was restarted on Radiant. `ops.sh sync` reads "in sync (2026.12.18-b3a3745c)". The ops view counts 178,461,340 nodes on both hosts, one more than the 178,461,339 the swap validated: the `KgRelease` node the record stage writes.
+
+Rollback on Radiant is alias level: `bash scripts/kg_release.sh serve-point --latest 2026.10.17-4295f7ca`.

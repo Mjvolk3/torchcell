@@ -29,8 +29,9 @@ Biotechnol 41:1758), not from the parser.
 
 The real-mirror test (``--data``) pins the released counts: 241 WSH + 216 SH = 457
 scored rows, the two released PPT2 pairs equal in every cell A:W (one measurement
-printed twice, so 2 rows build no record), plus the 13 of 58 Table 1 cells that
-reprint no kept sheet row (45 reprints build no record) = 468 records.
+printed twice, so 2 rows build no record), plus the 12 of 58 Table 1 cells that
+reprint no kept sheet row (46 reprints build no record, RPL13B matched to Table S2's
+RPL13b ignoring case) = 467 records.
 """
 
 from __future__ import annotations
@@ -490,25 +491,28 @@ def test_split_printed_twice_drops_a_later_equal_row_and_keeps_a_new_grade() -> 
     ]
 
 
-def test_split_table_1_reprints_matches_token_string_and_grade_only() -> None:
-    """A Table 1 call is a reprint only when a kept sheet row of its medium prints the
-    same released token string with the same grade. A different spelling (RPL13B
-    against the sheet's RPL13b), a different grade and an ``n.i`` call stay records.
+def test_split_table_1_reprints_matches_token_ignoring_case_and_grade() -> None:
+    """A Table 1 call is a reprint when a kept sheet row of its medium prints the same
+    token, ignoring letter case, with the same grade. A case-only match (RPL13B against
+    the sheet's RPL13b) is ledgered with a reason naming both spellings and the owner
+    ruling; a different grade, another spelling and an ``n.i`` call stay records.
     """
     sheet = [
         m.ScoredRow(token="THI3", grade="--", sheet_row=20, heading="Vitamins"),
         m.ScoredRow(token="RPL13b", grade="-", sheet_row=21, heading="Ribosome"),
         m.ScoredRow(token="SOD2", grade="-", sheet_row=22, heading="ROS"),
         m.ScoredRow(token="PPT2", grade="-", sheet_row=23, heading="Mitochondrial"),
+        m.ScoredRow(token="FZO1", grade="-", sheet_row=24, heading="Mitochondrial"),
     ]
     table_1 = [
         m.Table1Row(token="THI3", wsh="--", sh="--", table_row=1, heading="Vit"),
         m.Table1Row(token="RPL13B", wsh="-", sh="-", table_row=2, heading="Rib"),
         m.Table1Row(token="SOD2", wsh="--", sh="--", table_row=3, heading="ROS"),
         m.Table1Row(token="PPT2", wsh="n.i", sh="n.i", table_row=4, heading="Mit"),
+        m.Table1Row(token="FZO-1", wsh="-", sh="-", table_row=5, heading="Mit"),
     ]
     kept, dropped = m.split_table_1_reprints(table_1, "SH", sheet, "Table S2")
-    assert kept == [("RPL13B", "-"), ("SOD2", "--"), ("PPT2", "n.i")]
+    assert kept == [("SOD2", "--"), ("PPT2", "n.i"), ("FZO-1", "-")]
     assert dropped == [
         m.PrintedTwice(
             table="Table 1",
@@ -522,8 +526,33 @@ def test_split_table_1_reprints_matches_token_string_and_grade_only() -> None:
             duplicates_sheet_row=20,
             duplicates_heading="Vitamins",
             reason=m.TABLE_1_REPRINT_REASON,
-        )
+        ),
+        m.PrintedTwice(
+            table="Table 1",
+            medium="SH",
+            filename="paper.md",
+            row=2,
+            token="RPL13B",
+            grade="-",
+            heading="Rib",
+            duplicates_table="Table S2",
+            duplicates_sheet_row=21,
+            duplicates_heading="Ribosome",
+            reason=m.TABLE_1_REPRINT_REASON
+            + "; matched ignoring letter case: Table 1 prints RPL13B, Table S2 row 21 "
+            "prints RPL13b; assumed one mutant, owner ruling 2026-12-17",
+        ),
     ]
+
+
+def test_split_table_1_reprints_refuses_two_sheet_rows_differing_only_in_case() -> None:
+    sheet = [
+        m.ScoredRow(token="RPL13b", grade="-", sheet_row=21, heading="Ribosome"),
+        m.ScoredRow(token="RPL13B", grade="-", sheet_row=22, heading="Ribosome"),
+    ]
+    table_1 = [m.Table1Row(token="RPL13B", wsh="-", sh="-", table_row=1, heading="R")]
+    with pytest.raises(RuntimeError, match=r"rows \[21, 22\] print 'rpl13b' '-'"):
+        m.split_table_1_reprints(table_1, "SH", sheet, "Table S2")
 
 
 def test_dataset_declares_its_organism_classes_and_raw_files(
@@ -1021,8 +1050,9 @@ def test_the_rule_drops_exactly_the_two_released_ppt2_reprints() -> None:
     S2 row 134 (PPT2 ``-`` under "Intracellular traficking and protein sorting"),
     each against its "Mitochondrial function" printing: 457 scored rows, 455 records.
     ``split_table_1_reprints`` then drops 45 of Table 1's 58 cells (26 WSH, 19 SH) and
-    keeps 13: twelve ``n.i`` calls and RPL13B ``-`` on SH, which Table S2 spells
-    RPL13b. 468 records.
+    keeps the twelve ``n.i`` calls. Ignoring letter case adds exactly one match that exact
+    comparison misses (RPL13B ``-`` on SH against Table S2 row 156, ``RPL13b``). 467
+    records.
     """
     from dotenv import load_dotenv
 
@@ -1052,15 +1082,22 @@ def test_the_rule_drops_exactly_the_two_released_ppt2_reprints() -> None:
     table_1, _ = m.parse_paper_table_1_rows(m._TABLE_1_HTML)
     table_1_kept: list[tuple[str, str, str]] = []
     n_reprints = {}
+    table_1_reprints: list[m.PrintedTwice] = []
     for medium in ("WSH", "SH"):
         sheet_table, kept = kept_by_medium[medium]
         column, reprints = m.split_table_1_reprints(table_1, medium, kept, sheet_table)
         table_1_kept.extend((medium, token, grade) for token, grade in column)
         n_reprints[medium] = len(reprints)
-    assert n_reprints == {"WSH": 26, "SH": 19}
-    assert [c for c in table_1_kept if c[2] != "n.i"] == [("SH", "RPL13B", "-")]
-    assert len(table_1_kept) == 13
-    assert n_kept + len(table_1_kept) == 468
+        table_1_reprints.extend(reprints)
+    assert n_reprints == {"WSH": 26, "SH": 20}
+    assert [c for c in table_1_kept if c[2] != "n.i"] == []
+    assert len(table_1_kept) == 12
+    assert [
+        (r.medium, r.token, r.duplicates_sheet_row)
+        for r in table_1_reprints
+        if "letter case" in r.reason
+    ] == [("SH", "RPL13B", 156)]
+    assert n_kept + len(table_1_kept) == 467
 
 
 _TRAFFICKING = "Intracellular traficking and protein sorting"

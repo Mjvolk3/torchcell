@@ -150,3 +150,19 @@ On the pinned release 45 of 58 cells are reprints (26 WSH, 19 SH) and 13 stay re
 Dropped 47 (2 sheet rows printed twice, 45 Table 1 reprints). 13 records on `KanMxDeletionPerturbation`, 455 on `ReleasedIdentifierPerturbation`.
 
 Throwaway build at `/scratch/tmp/dedupe-pereira2014/data/torchcell/env_chemgen_pereira2014`: 468 records, 468 distinct content ids, 0 groups. `verify_environment_response_entry` passes every gate: count observed 468, expected 468; pair_uniqueness 3 duplicated (study, strain, condition) triples, 3 declared, 465 unique. The 3 are the Table 1 `n.i` calls that contradict a sheet row (PPT2 and SSQ1 on WSH, BUD21 on SH), stored beside it as printed.
+
+## 2026.12.17 - RPL13B matched to RPL13b ignoring case
+
+Owner ruling 2026-12-17, relayed by the coordinator: "i think we do need to match and leave comment on dataset with this assumption." `split_table_1_reprints` now compares a Table 1 token with a kept sheet token ignoring letter case; the grade must still be equal, and no genome or alias table is consulted. The assumption, stated in the loader docstring, the retention rule and the ledger row: two tokens that differ only in case name one mutant.
+
+Measured on the pinned release, ignoring case adds exactly one match: Table 1's `-` for RPL13B on SH against Table S2 row 156, `RPL13b` `-`. No other Table 1 token matches a sheet token only once case is ignored, on either medium and under any grade, and no two kept rows of one sheet differ only in case (the loader refuses if they ever do). The cell's ledger reason ends "matched ignoring letter case: Table 1 prints RPL13B, Table S2 row 156 prints RPL13b; assumed one mutant, owner ruling 2026-12-17". The stored record is the Table S2 row under its released `RPL13b`. The cell is no longer a Table 1 disagreement, so the ledger lists three (the `n.i` calls for PPT2 and SSQ1 on WSH, BUD21 on SH).
+
+| Source | Released | Stored |
+|---|---|---|
+| Table S1 (WSH), `si1.xlsx` | 241 | 240 |
+| Table S2 (SH), `si2.xlsx` | 216 | 215 |
+| Table 1 WSH column, `paper.md` | 29 | 3 |
+| Table 1 SH column, `paper.md` | 29 | 9 |
+| Total | 515 | 467 |
+
+Dropped 48 (2 sheet rows printed twice, 46 Table 1 reprints). Throwaway build at `/scratch/tmp/dedupe-pereira2014/data/torchcell/env_chemgen_pereira2014`: 467 records, 467 distinct content ids, 0 groups. `verify_environment_response_entry` passes every gate: count observed 467, expected 467; pair_uniqueness 3 duplicated triples, 3 declared, 464 unique.

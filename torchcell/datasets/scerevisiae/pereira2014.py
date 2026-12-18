@@ -19,9 +19,9 @@ mutants, grouped under functional-category header rows: Table S1 (``si1.xlsx``, 
 241 scored rows: 199 ``-`` and 42 ``--``) and Table S2 (``si2.xlsx``, SH, 216 scored
 rows: 183 ``-`` and 33 ``--``); and the paper's own Table 1, 29 mutants with a WSH and
 an SH call each (58 cells: 41 ``-``, 5 ``--`` and 12 ``(n.i)``), quoted verbatim from
-the pinned ``paper.md`` (``_TABLE_1_HTML``). 468 records: one per scored row, less the
+the pinned ``paper.md`` (``_TABLE_1_HTML``). 467 records: one per scored row, less the
 2 rows the source printed twice (455), and one per Table 1 cell that reprints no sheet
-row (13 of 58; below). Table 1 is the only place a named mutant is called ``n.i``; the other
+row (12 of 58; below). Table 1 is the only place a named mutant is called ``n.i``; the other
 strains that showed no inhibition are not released (the paper gives only
 "approximately 5,100 mutants"), so no further ``n.i`` record is invented. The abstract
 and Results say 242 WSH determinants; the sheet carries 241 scored rows (240 distinct
@@ -31,17 +31,27 @@ TABLE 1 AGAINST THE SUPPLEMENT -- Table 1 reprints, for 29 mutants, calls the sa
 paper already releases in Tables S1 and S2. Owner ruling 2026-12-17 (relayed by the
 coordinator): a within-paper reprint is the same measurement printed again and gets no
 second record. The rule is ``split_table_1_reprints``: a Table 1 cell builds no record
-when a KEPT sheet row of the same medium carries the same released token string and the
-same grade; it is ledgered in ``printed_twice`` against that sheet row with the reason
-``TABLE_1_REPRINT_REASON``. Tokens are compared as released, with no genome or alias
-table. On the pinned release 45 of the 58 cells are reprints (26 WSH, 19 SH) and 13 stay
-records: the twelve ``(n.i)`` calls, which no sheet prints, and ``-`` for RPL13B on SH.
-Table S2 prints that mutant as ``RPL13b`` (row 156) with the same ``-``; the spellings
-differ, so by the rule it is not a match and stays a record. Four cells disagree with
+when a KEPT sheet row of the same medium carries the same released token, compared
+IGNORING LETTER CASE, and the same grade; it is ledgered in ``printed_twice`` against
+that sheet row with the reason ``TABLE_1_REPRINT_REASON``. No genome or alias table is
+consulted, so any difference in spelling other than case is no match.
+
+ASSUMPTION, ruled by the owner on 2026-12-17 ("i think we do need to match and leave
+comment on dataset with this assumption"): a Table 1 token and a sheet token that
+differ only in letter case name ONE mutant. Measured on the pinned release, ignoring case
+creates exactly ONE match that exact comparison does not: Table 1's ``-`` for RPL13B on
+SH against Table S2 row 156, which prints ``RPL13b`` with the same ``-``. No other Table
+1 token matches a sheet token only once case is ignored, on either medium and under any
+grade, and no two kept rows of one sheet differ only in case. That cell builds no
+record, the stored record is the Table S2 row under its released ``RPL13b``, and its
+ledger reason names both spellings and the ruling. Before the ruling it was a separate
+record and a disagreement.
+
+On the pinned release 46 of the 58 cells are reprints (26 WSH, 20 SH) and 12 stay
+records: the twelve ``(n.i)`` calls, which no sheet prints. Three of them disagree with
 the supplementary table of the same medium and are stored as printed, beside the
-supplementary rows: ``(n.i)`` for PPT2 and SSQ1 on WSH and for BUD21 on SH, which
-Tables S1 and S2 list as ``-``, and ``-`` for RPL13B on SH, which Table S2 lists only
-under the spelling ``RPL13b``. The ledger names all four. A Table 1 record carries
+supplementary rows: ``(n.i)`` for PPT2 and SSQ1 on WSH and for BUD21 on SH, which Tables
+S1 and S2 list as ``-``. The ledger names all three. A Table 1 record carries
 ``identifier_kind`` from its own column header ("Gene name"), a supplementary record
 from the sheets' ("Gene/ORF name").
 
@@ -112,8 +122,8 @@ trafficking (34 genes)" equals the 34 scored rows under Table S1's trafficking h
 PPT2 among them. Table 1 lists PPT2 once.
 The consequence: Table S1 row 141 and Table S2 row 134 build no record (before this
 change the store held both printings, whose PPT2 pairs shared one content id: LMDB keys
-89 and 107 on WSH, 323 and 341 on SH). With the 45 Table 1 reprints also ledgered, the
-store holds 468 records with no two byte-identical. The heading is not stored as a
+89 and 107 on WSH, 323 and 341 on SH). With the 46 Table 1 reprints also ledgered, the
+store holds 467 records with no two byte-identical. The heading is not stored as a
 discriminator, because it describes the gene and not the measurement.
 
 NOT STORED, because it is not a measurement: the "Cellular function" and
@@ -444,8 +454,10 @@ RETENTION_RULE = (
     "functional heading) builds no record and is listed in the ledger, while a token "
     "listed again under a different grade is a second record; a Table 1 call that "
     "reprints a kept Table S1 or S2 row of the same medium (the same released token "
-    "string and the same grade) builds no record and is listed in the ledger, while a "
-    "Table 1 call that no sheet row prints, or that contradicts one, is stored"
+    "ignoring letter case, an assumption the owner ruled on 2026-12-17 that RPL13B and "
+    "RPL13b name one mutant, and the same grade) builds no record and is listed in the "
+    "ledger, while a Table 1 call that no sheet row prints, or that contradicts one, "
+    "is stored"
 )
 
 PRINTED_TWICE_REASON = (
@@ -729,21 +741,44 @@ def split_table_1_reprints(
 ) -> tuple[list[tuple[str, str]], list[PrintedTwice]]:
     """Keep the Table 1 calls of one medium that no kept sheet row already prints.
 
-    A cell is a reprint when a kept row of the same medium's sheet carries the SAME
-    released token string and the SAME grade; it builds no record and is ledgered
-    against that row. Tokens are compared as released, with no genome or alias table,
-    so a spelling the sheet does not print is no match. A cell with no such row, an
-    ``n.i`` call or a grade the sheet does not give the token, stays a record.
+    A cell is a reprint when a kept row of the same medium's sheet carries the same
+    released token, compared IGNORING LETTER CASE, and the SAME grade; it builds no
+    record and is ledgered against that row. A match that holds only once case is
+    ignored is an assumption (owner ruling 2026-12-17: the two spellings name one
+    mutant) and its ledger reason says so, naming both spellings. No genome or alias
+    table is consulted, so any other difference in spelling is no match. Two kept rows
+    of one sheet that differ only in case would make the match ambiguous and refuse.
+    A cell with no such row, an ``n.i`` call or a grade the sheet does not give the
+    token, stays a record.
     """
-    by_call = {(row.token, row.grade): row for row in kept_rows}
+    by_call: dict[tuple[str, str], list[ScoredRow]] = {}
+    for sheet_row in kept_rows:
+        by_call.setdefault((sheet_row.token.casefold(), sheet_row.grade), []).append(
+            sheet_row
+        )
+    for (token, grade), rows in by_call.items():
+        if len(rows) > 1:
+            raise RuntimeError(
+                f"{sheet_table}: rows {[r.sheet_row for r in rows]} print {token!r} "
+                f"{grade!r} in spellings that differ only in case; a Table 1 match "
+                "would be ambiguous"
+            )
     kept: list[tuple[str, str]] = []
     dropped: list[PrintedTwice] = []
     for row in table_1:
         grade = row.wsh if medium == "WSH" else row.sh
-        sheet_row = by_call.get((row.token, grade))
-        if sheet_row is None:
+        matches = by_call.get((row.token.casefold(), grade))
+        if matches is None:
             kept.append((row.token, grade))
             continue
+        (sheet_row,) = matches
+        reason = TABLE_1_REPRINT_REASON
+        if sheet_row.token != row.token:
+            reason = (
+                f"{TABLE_1_REPRINT_REASON}; matched ignoring letter case: Table 1 "
+                f"prints {row.token}, {sheet_table} row {sheet_row.sheet_row} prints "
+                f"{sheet_row.token}; assumed one mutant, owner ruling 2026-12-17"
+            )
         dropped.append(
             PrintedTwice(
                 table="Table 1",
@@ -756,7 +791,7 @@ def split_table_1_reprints(
                 duplicates_table=sheet_table,
                 duplicates_sheet_row=sheet_row.sheet_row,
                 duplicates_heading=sheet_row.heading,
-                reason=TABLE_1_REPRINT_REASON,
+                reason=reason,
             )
         )
     return kept, dropped
@@ -821,7 +856,7 @@ _TABLE_1 = _sv(
     note="the paper's Table 1 (29 deletion mutants, a WSH and an SH call each), whose "
     "footnote reads: '" + _TABLE_1_CAPTION + "'. It is the only place the release "
     "prints an n.i call for a named mutant, and it disagrees with Tables S1 and S2 in "
-    "four cells (the ledger lists them); a cell that reprints a kept sheet row of the "
+    "three cells (the ledger lists them); a cell that reprints a kept sheet row of the "
     "same medium in token and grade builds no record, every other cell is stored as "
     "printed",
 )
@@ -1013,9 +1048,10 @@ class EnvChemgenPereira2014Dataset(ExperimentDataset):
                     si_grades,
                 )
             )
+            # keyed ignoring case, as split_table_1_reprints matches Table 1
             by_token: dict[str, list[str]] = {}
             for token, score in scored:
-                by_token.setdefault(token, []).append(score)
+                by_token.setdefault(token.casefold(), []).append(score)
             si_by_medium[spec["medium"]] = by_token
         table_1_rows, n_table_1_category = parse_paper_table_1_rows(_TABLE_1_HTML)
         table_1 = [(row.token, row.wsh, row.sh) for row in table_1_rows]
@@ -1041,7 +1077,7 @@ class EnvChemgenPereira2014Dataset(ExperimentDataset):
         n_table_1_repeats = 0
         for token, *cells in table_1:
             for medium, grade in zip(("WSH", "SH"), cells, strict=True):
-                listed = si_by_medium[medium].get(token, [])
+                listed = si_by_medium[medium].get(token.casefold(), [])
                 if grade == _REFERENCE_SYMBOL and not listed:
                     continue
                 if grade in listed:

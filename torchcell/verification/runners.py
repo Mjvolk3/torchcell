@@ -4950,12 +4950,13 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
         "root": "data/torchcell/env_chemgen_pereira2014",
         # every scored row of the two supplementary tables, 241 (Table S1, WSH) + 216
         # (Table S2, SH), less the 2 PPT2 rows each sheet prints twice (455), plus the
-        # 13 of Table 1's 58 cells that reprint no sheet row (45 reprints ledgered)
-        "expected_count": 468,
-        # 455 (strain, plate) keys in Tables S1 and S2 plus 10 that only Table 1 prints
-        # (8 SH and 1 WSH n.i calls, RPL13B on SH, which Table S2 spells RPL13b):
-        # 468 - 465 = 3 repeated keys, the Table 1 n.i calls that contradict a sheet
-        # row (PPT2 and SSQ1 on WSH, BUD21 on SH), stored beside it as printed
+        # 12 of Table 1's 58 cells that reprint no sheet row (46 reprints ledgered, RPL13B
+        # on SH matched to Table S2's RPL13b ignoring case, owner ruling 2026-12-17)
+        "expected_count": 467,
+        # 455 (strain, plate) keys in Tables S1 and S2 plus 9 that only Table 1 prints
+        # (8 SH and 1 WSH n.i calls): 467 - 464 = 3 repeated keys, the Table 1 n.i
+        # calls that contradict a sheet row (PPT2 and SSQ1 on WSH, BUD21 on SH), stored
+        # beside it as printed
         "expected_duplicated_pairs": 3,
         "background_genes": frozenset(),
         "provenance": Provenance(
@@ -4986,13 +4987,14 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
                 "Every stored row or cell is one record under its "
                 "released token: a token in the S288C systematic form on "
                 "KanMxDeletionPerturbation (13 records), any other on "
-                "ReleasedIdentifierPerturbation (455 records); no genome is consulted "
+                "ReleasedIdentifierPerturbation (454 records); no genome is consulted "
                 "and nothing is renamed. 457 released scored rows, less the 2 PPT2 "
                 "rows the source printed twice (same token and grade as an earlier "
                 "row of the sheet, under a second functional heading; ledgered), plus "
-                "the 13 of 58 Table 1 cells that do not reprint a kept sheet row of "
-                "the same medium in released token and grade (45 reprints ledgered), "
-                "468 records"
+                "the 12 of 58 Table 1 cells that do not reprint a kept sheet row of "
+                "the same medium in released token (compared ignoring letter case, "
+                "an owner-ruled assumption that matches only RPL13B to RPL13b) and "
+                "grade (46 reprints ledgered), 467 records"
             ),
             page=(
                 "J Ind Microbiol Biotechnol 2014 41:1753 (doi:10.1007/s10295-014-1519-z); "

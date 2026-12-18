@@ -27,11 +27,13 @@ THREE STORES, ONE PER RELEASED VALUE TABLE (rows counted on the pinned workbook)
   the release states no measurement for them here (the value lives in another paper),
   so they are held out and counted in the ledger. Two kinase/ORF pairs appear on two
   rows each with different values; all four rows are records.
-* ``DmiSharifpoor2012Dataset``: Table S7, 7,427 rows. Double-mutant SGA scores at the
-  intermediate cutoff, the union of 30 kinase queries screened here and the kinase
-  data of Costanzo 2010 (the table does not mark which row came from which). Every
-  row is a record; 47 query/array pairs appear on two rows and both rows are stored.
-  36 of the 47 print one measurement twice (below). Query cells follow the Costanzo
+* ``DmiSharifpoor2012Dataset``: Table S7, 7,427 rows, 7,391 records. Double-mutant SGA
+  scores at the intermediate cutoff, the union of 30 kinase queries screened here and
+  the kinase data of Costanzo 2010 (the table does not mark which row came from which).
+  47 query/array pairs appear on two rows. 36 of them print one measurement twice
+  (below): the first printed row is the record and the later row is listed in
+  ``preprocess/dropped_records.json``. The other 11 print two different values and
+  both rows are records. Query cells follow the Costanzo
   strain convention: a bare ORF is a NatR deletion query, ``<ORF>_damp`` a DAmP allele
   and ``<ORF>_tsq<N>`` a temperature-sensitive allele; the cell is the ``strain_id``.
 
@@ -70,15 +72,21 @@ Column G does not distinguish a measurement. It is constant within every kinase 
 of the sheet, so it labels the kinase a row is LISTED UNDER, not the cross. In the 13
 pairs it differs only because the two kinases' blocks carry different labels: DUN1's
 query block (rows 1917 to 2023) reads ``Q`` and BCK1's array block (rows 3690 to 3834)
-reads ``QA``. The flag stays verbatim in ``preprocess/data.csv`` beside every row.
+reads ``QA``. The flag stays verbatim in ``preprocess/data.csv`` beside every stored
+row, and the ledger keeps it for every row that is not stored.
 
-The consequence is stated rather than papered over: the store holds all 7,427 released
-rows, because a released row is stored as released and the authors withdrew nothing,
-and the graph holds 7,391 ``Experiment`` nodes, because each of the 36 pairs is one
-measurement. That is a declared source duplication (``SGA_ROWS_PRINTED_TWICE``, to be
-matched by ``EXPECTED_CONTENT_ID_COLLISIONS`` in
-``torchcell.database.build_dataset_lmdb``), not a lost measurement, and no synthetic
-discriminator is invented to make two nodes out of one measurement.
+ONE MEASUREMENT IS ONE RECORD (owner ruling, 2026-12-17: "yes we shouldn't be too
+literal and store duplicates"). The rule is read off the data, not off a list: a Table
+S7 row equal to an EARLIER row in columns A to F (query cell, query gene, array ORF,
+array gene, SGA score, p-value; ``sga_measurement_repeats``) prints that row's
+measurement again. The first printed row is the record; the later row builds no record
+and is written to ``preprocess/dropped_records.json`` with its sheet row, its cells, its
+column G value and the sheet row it repeats. The pinned release yields 36 such rows
+(``SGA_ROWS_PRINTED_TWICE``, held by the tests and by the verifier's record count), so
+the store holds 7,427 - 36 = 7,391 records and every record has its own ``Experiment`` content id. No
+measurement is lost (each dropped row's values are the stored row's values) and no
+synthetic discriminator is invented. Before this ruling (#1659) both rows were stored
+and the graph merged each pair into one node.
 
 * The other 11 pairs are two records with two content ids and never collided. Each has
   one row in the main section of the sheet (rows 3 to 6510, three-decimal scores) and
@@ -89,6 +97,9 @@ discriminator is invented to make two nodes out of one measurement.
   untested hypothesis; the release prints two different values, so both are stored.
 
 NOT STORED, AND WHY (each is in ``preprocess/release_accounting.json``):
+
+* Table S7, 36 rows that print an earlier row's measurement a second time (above;
+  itemized in ``preprocess/dropped_records.json``).
 
 * Table S4, 65 rows with no released value (above).
 * Table S6, 89 rows (78 ``hog1Δ`` on 0.2 M NaCl, 11 ``cmk1Δ`` on CaCl2): lists of
@@ -266,10 +277,26 @@ DUPLICATE_RULE = (
     "a pair printed on more than one row is stored once per row, in sheet order; "
     "nothing is collapsed"
 )
-#: Table S7 rows beyond the first of a group equal in every measurement cell: one
-#: query x array cross listed under both of its kinases (module docstring). These are
-#: the store's byte-identical records, one ``Experiment`` content id per group.
+SGA_DUPLICATE_RULE = (
+    "a Table S7 pair printed on more than one row with different values is stored once "
+    "per row, in sheet order; a row equal to an earlier row in columns A to F is that "
+    "row's measurement printed again and is not stored (held out below)"
+)
+SGA_PRINTED_TWICE_RULE = (
+    "the source printed one measurement twice: this Table S7 row equals an earlier row "
+    "in every cell that describes the measurement (columns A to F: query cell, query "
+    "gene, array ORF, array gene, SGA score, p-value). Table S7 lists each kinase's "
+    "interactions in a block of its own, and this cross is listed under both of its "
+    "kinases; column G labels the block, not the cross. The first printed row is the "
+    "record"
+)
+#: Table S7 rows that print an earlier row's measurement again (equal in columns A to
+#: F; one query x array cross listed under both of its kinases, module docstring). They
+#: build no record and are itemized in ``preprocess/dropped_records.json``.
 SGA_ROWS_PRINTED_TWICE = 36
+#: Table S7 records: every released row but the rows printed a second time.
+SGA_RELEASED_ROWS = 7427
+SGA_RECORDS = SGA_RELEASED_ROWS - SGA_ROWS_PRINTED_TWICE
 
 
 def _sv(
@@ -681,6 +708,39 @@ class ReleaseAccounting(BaseModel):
     related_rows: list[dict[str, Any]]
 
 
+class PrintedTwiceRow(BaseModel):
+    """A Table S7 row that prints an earlier row's measurement again; no record."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    row_index: int
+    query_cell: str
+    query_gene: str
+    array_orf: str
+    array_gene: str
+    score: float
+    p_value: float
+    kinase_side: str
+    repeats_row_index: int
+    repeats_kinase_side: str
+    reason: str
+
+
+class DroppedRecords(BaseModel):
+    """``preprocess/dropped_records.json``: released rows that build no record."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    dataset_name: str
+    sheet: str
+    workbook_sha256: str
+    source_records: int
+    kept_records: int
+    dropped_records: int
+    rule: str
+    rows: list[PrintedTwiceRow]
+
+
 def _sheet(path: str | Path, sheet: str) -> list[tuple[Any, ...]]:
     """Every row of one sheet of the workbook, as cell values."""
     workbook = openpyxl.load_workbook(path, read_only=True, data_only=True)
@@ -839,6 +899,38 @@ def sga_measurement_repeats(rows: Sequence[SgaRow]) -> list[list[SgaRow]]:
         )
         groups.setdefault(key, []).append(row)
     return [group for group in groups.values() if len(group) > 1]
+
+
+def split_printed_twice(
+    rows: Sequence[SgaRow],
+) -> tuple[list[SgaRow], list[PrintedTwiceRow]]:
+    """Table S7 rows that build a record, and the rows that print one again.
+
+    Within each group of ``sga_measurement_repeats`` the first printed row is kept and
+    every later row is returned as a ``PrintedTwiceRow`` naming the row it repeats.
+    Kept rows stay in sheet order.
+    """
+    dropped: list[PrintedTwiceRow] = []
+    for first, *later in sga_measurement_repeats(rows):
+        dropped.extend(
+            PrintedTwiceRow(
+                row_index=row.row_index,
+                query_cell=row.query_cell,
+                query_gene=row.query_gene,
+                array_orf=row.array_orf,
+                array_gene=row.array_gene,
+                score=row.score,
+                p_value=row.p_value,
+                kinase_side=row.kinase_side,
+                repeats_row_index=first.row_index,
+                repeats_kinase_side=first.kinase_side,
+                reason=SGA_PRINTED_TWICE_RULE,
+            )
+            for row in later
+        )
+    dropped.sort(key=lambda row: row.row_index)
+    gone = {row.row_index for row in dropped}
+    return [row for row in rows if row.row_index not in gone], dropped
 
 
 # --------------------------------------------------------------------------- #
@@ -1211,7 +1303,7 @@ class SdlSpotAssaySharifpoor2012Dataset(_Sharifpoor2012Base):
 
 @register_dataset
 class DmiSharifpoor2012Dataset(_Sharifpoor2012Base):
-    """Table S7: kinome double-mutant SGA scores, |ε| >= 0.08 and P < 0.05 (7,427 rows)."""
+    """Table S7: kinome double-mutant SGA scores, |ε| >= 0.08 and P < 0.05 (7,391 records)."""
 
     organism = Organism.scerevisiae
 
@@ -1231,9 +1323,14 @@ class DmiSharifpoor2012Dataset(_Sharifpoor2012Base):
 
     @post_process
     def process(self) -> None:
-        """Verify the workbook pin, then store every Table S7 row as a record."""
+        """Verify the workbook pin, then store one record per Table S7 measurement.
+
+        A row that prints an earlier row's measurement again builds no record; it is
+        written to ``preprocess/dropped_records.json`` (``split_printed_twice``).
+        """
         verify_raw_files(self.raw_dir, {XLSX_NAME: XLSX_SHA256})
-        rows = read_sga(osp.join(self.raw_dir, XLSX_NAME))
+        released = read_sga(osp.join(self.raw_dir, XLSX_NAME))
+        rows, printed_twice = split_printed_twice(released)
         records = [
             self._record(
                 Genotype(
@@ -1263,14 +1360,14 @@ class DmiSharifpoor2012Dataset(_Sharifpoor2012Base):
                 dataset_name=self.name,
                 sheet=SHEET_SGA,
                 workbook_sha256=XLSX_SHA256,
-                n_released_rows=len(rows),
+                n_released_rows=len(released),
                 n_stored=len(records),
-                n_held_out=0,
-                held_out_rule=None,
-                held_out_rows=[],
+                n_held_out=len(printed_twice),
+                held_out_rule=SGA_PRINTED_TWICE_RULE,
+                held_out_rows=[row.model_dump() for row in printed_twice],
                 n_pairs_on_more_than_one_row=n_pairs,
                 n_rows_beyond_first_of_pair=n_extra,
-                duplicate_rule=DUPLICATE_RULE,
+                duplicate_rule=SGA_DUPLICATE_RULE,
                 n_related_rows_not_stored=0,
                 related_rows_rule=None,
                 related_rows=[],
@@ -1290,6 +1387,18 @@ class DmiSharifpoor2012Dataset(_Sharifpoor2012Base):
                 for r in rows
             ],
         )
+        dropped = DroppedRecords(
+            dataset_name=self.name,
+            sheet=SHEET_SGA,
+            workbook_sha256=XLSX_SHA256,
+            source_records=len(released),
+            kept_records=len(records),
+            dropped_records=len(printed_twice),
+            rule=SGA_PRINTED_TWICE_RULE,
+            rows=printed_twice,
+        )
+        with open(osp.join(self.preprocess_dir, "dropped_records.json"), "w") as f:
+            f.write(dropped.model_dump_json(indent=2))
 
 
 def main() -> None:

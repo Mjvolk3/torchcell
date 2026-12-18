@@ -1,5 +1,6 @@
 # Sharifpoor 2012 kinome double-mutant SGA scores (Table S7): one
-# GeneInteractionExperiment per released (query, array) row, 7,427 records. The release
+# GeneInteractionExperiment per released (query, array) measurement, 7,391 records (36
+# rows that print an earlier row's measurement again are not stored). The release
 # states no temperature (a typed gap on the environment), so the temperature methods
 # emit nothing for this store; they stay enabled to keep the gene-interaction shape.
 cell_adapter:

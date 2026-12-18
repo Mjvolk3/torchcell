@@ -3031,7 +3031,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "tmi_kuzmin2018": 91111,
         "degron_cgi_gameiro2025": 16860,
         "dmi_kuzmin2020": 632797,
-        "dmi_sharifpoor2012": 7427,
+        "dmi_sharifpoor2012": 7391,
         "sdl_sharifpoor2012": 934,
         "sdl_spot_assay_sharifpoor2012": 626,
         "tmi_kuzmin2020": 301798,

@@ -41,3 +41,15 @@ Build: slurm job 8739, `--retire-existing --verify`, `VERIFY OUTCOME: passed`.
 | synth_rescue_sharifpoor2012 | pass (40 of 40) | pass (count 40) | pass (released cells) | pass (reference negative; 4 quotes audited) | no genome-reference rule in this verifier |
 
 No value overlap with the served Costanzo 2016 store: of the 7,427 Table S7 rows, 6,533 name a (query ORF, array ORF) pair Costanzo 2016 also holds, and 0 carry the same score and p-value (Table S7 carries the Costanzo 2010 scoring), so the store is not a second copy of served records.
+
+## 2026.12.17 - Table S7: one record per measurement (7,391 records)
+
+Owner ruling, 2026-12-17: "yes we shouldn't be too literal and store duplicates."
+
+Table S7 prints 36 measurements twice (evidence in the loader docstring, from #1659): each is one query x array cross listed under both of its kinases, equal in columns A to F; column G (`Kinase query or array?`) is constant within each kinase block and labels the block, not the cross. The loader now stores the first printed row and writes the later one to `preprocess/dropped_records.json` (sheet row, cells, column G, the row it repeats, reason). The rule is read off the data (`sga_measurement_repeats`, `split_printed_twice`), not a list.
+
+| Store | Sheet | Released | Stored | Difference and reason |
+| --- | --- | --- | --- | --- |
+| dmi_sharifpoor2012 | Table S7 | 7,427 rows | 7,391 | 36 rows repeat an earlier row's measurement (ledgered); 11 pairs printed with two different values (3-decimal main body vs 4-decimal tail) stay two records each |
+
+Throwaway build (`/scratch/tmp/dedupe-sharifpoor2012/`): 7,391 records, 0 byte-identical, manifest `content_id_collisions.n_records_lost` 0, ledger 36 rows. `verify_gene_interaction_entry` on it: PASS (L1 count 7391, pair_uniqueness 11 against 11, L2 released_values against the sheet read with `skip_repeated_rows`).

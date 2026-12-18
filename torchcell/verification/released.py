@@ -26,6 +26,7 @@ import os
 import os.path as osp
 from collections import Counter
 from collections.abc import Iterable, Sequence
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -220,6 +221,7 @@ def interaction_values_from_sheet(
     score_column: str,
     p_value_column: str | None,
     no_value_cells: Sequence[str] = (),
+    skip_repeated_rows: bool = False,
 ) -> InteractionValues:
     """Read the score and p-value cells of one named sheet of a pinned workbook.
 
@@ -229,6 +231,9 @@ def interaction_values_from_sheet(
     ``no_value_cells`` (text the release prints where a value would be) states no
     measurement and is left out; any other non-numeric score cell raises. With
     ``p_value_column`` None the release has no p-value column and every p-value is NaN.
+    With ``skip_repeated_rows`` a row whose cells under ``header`` equal an EARLIER
+    row's is left out: the release printed that row's measurement again, and the loader
+    stores it once (Sharifpoor 2012 Table S7).
     """
     import openpyxl
 
@@ -245,9 +250,15 @@ def interaction_values_from_sheet(
     p_at = None if p_value_column is None else head.index(p_value_column)
     scores: list[float] = []
     p_values: list[float] = []
+    seen: set[tuple[Any, ...]] = set()
     for row in rows[at[0] + 1 :]:
         if row[0] in (None, ""):
             continue
+        if skip_repeated_rows:
+            cells = tuple(row[: len(head)])
+            if cells in seen:
+                continue
+            seen.add(cells)
         cell = row[score_at]
         if isinstance(cell, str) and cell in no_value_cells:
             continue

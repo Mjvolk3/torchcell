@@ -8382,7 +8382,7 @@ _SHARIFPOOR2012_SGA_QUOTES: list[SourcedValue] = [
             "performed genome-wide SGA screens for an additional 30 kinase queries "
             "(Table S7, Fig S5)."
         ),
-        note="why the count is every Table S7 row",
+        note="why the count is every Table S7 measurement, each stored once",
     )
 ]
 
@@ -8559,8 +8559,9 @@ GENE_INTERACTION_DATASETS: dict[str, dict[str, Any]] = {
     ),
     "dmi_sharifpoor2012": {
         "root": "data/torchcell/dmi_sharifpoor2012",
-        # every row of Table S7: 7,427 (query, array) rows over 7,380 distinct pairs
-        "expected_count": 7427,
+        # one record per Table S7 measurement: 7,427 rows less the 36 that print an
+        # earlier row's measurement again (equal in columns A to F; dropped_records.json)
+        "expected_count": 7391,
         "order": 2,
         "released_files": SHARIFPOOR2012_WORKBOOK,
         "sheet": {
@@ -8575,11 +8576,12 @@ GENE_INTERACTION_DATASETS: dict[str, dict[str, Any]] = {
             ),
             "score_column": "SGA score",
             "p_value_column": "p-value",
+            "skip_repeated_rows": True,
         },
-        "selection": "every row of Table S7",
+        "selection": "every Table S7 row but the 36 that repeat an earlier row",
         "companion": None,
-        # 47 pairs are printed on two rows each; both rows are stored
-        "released_repeated_rows": 47,
+        # 11 pairs are printed on two rows with different values; both rows are stored
+        "released_repeated_rows": 11,
         "quotes": _SHARIFPOOR2012_SGA_QUOTES,
         "provenance": Provenance(
             source_uri="$DATA_ROOT/data/torchcell/dmi_sharifpoor2012/raw/si3.xlsx",

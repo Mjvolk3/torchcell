@@ -111,6 +111,21 @@ def test_sheet_reader_leaves_out_no_value_rows_and_reads_no_p_value_column(
     assert math.isnan(values.p_values[0]) and values.n_rows == 1
 
 
+def test_sheet_reader_skips_a_row_repeating_an_earlier_one(tmp_path: Path) -> None:
+    rows: list[tuple[Any, ...]] = [
+        HEADER,
+        ("YDL101C", "YJL095W", 0.098, 0.00414, "Q"),
+        ("YDL101C", "YBR274W", -0.462, 1.18e-24, "Q"),
+        ("YDL101C", "YJL095W", 0.098, 0.00414, "QA"),
+        ("YDL101C", "YBR274W", -0.4624, 1.1816e-24, "A"),
+    ]
+    # a cell after the header (the block flag) does not make a row distinct
+    values = _sheet_values(tmp_path, rows, skip_repeated_rows=True)
+    assert values.scores.tolist() == [0.098, -0.462, -0.4624]
+    assert values.p_values.tolist() == [0.00414, 1.18e-24, 1.1816e-24]
+    assert _sheet_values(tmp_path, rows).n_rows == 4
+
+
 def test_sheet_reader_refuses_other_text_scores_and_a_missing_header(
     tmp_path: Path,
 ) -> None:
@@ -220,7 +235,7 @@ def test_registry_entries_are_the_loaders_own_sheets_headers_and_pins() -> None:
     } == {
         "sdl_sharifpoor2012": (0, True),
         "sdl_spot_assay_sharifpoor2012": (2, True),
-        "dmi_sharifpoor2012": (47, False),
+        "dmi_sharifpoor2012": (11, False),
     }
     quoted = {
         quote.quote

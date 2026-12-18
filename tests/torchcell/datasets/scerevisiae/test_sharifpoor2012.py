@@ -365,33 +365,69 @@ def test_sga_stores_every_row_with_query_kinds(tmp_path: Path) -> None:
     assert lines[2] == "4,YAL025C_damp,MAK16,YJL095W,BCK1,-0.2,0.01,A"
 
 
-def test_sga_cross_listed_under_both_kinases_is_stored_twice(tmp_path: Path) -> None:
+def test_sga_cross_printed_twice_is_stored_once(tmp_path: Path) -> None:
     # Sheet rows 1966 (DUN1's query block, flag Q) and 3710 (BCK1's array block, flag
-    # QA): one cross printed twice. Both rows are stored, and the two records are equal
-    # in everything the graph hashes, because the flag is not a record field.
+    # QA) print one cross twice: equal in columns A to F, the flag aside. The first
+    # printed row is the record; the later row is in the dropped-records ledger.
     printed_twice = [
         ("YDL101C", "DUN1", "YJL095W", "BCK1", 0.098, 0.00414, "Q"),
         ("YDL101C", "DUN1", "YJL095W", "BCK1", 0.098, 0.00414, "QA"),
     ]
     root = _root(tmp_path, "dmi_sharifpoor2012", sga_rows=_SGA_ROWS + printed_twice)
     dataset = m.DmiSharifpoor2012Dataset(root=str(root))
-    assert len(dataset) == 7
-    assert dataset[5]["experiment"] == dataset[6]["experiment"]
-    assert dataset[5]["reference"] == dataset[6]["reference"]
-    # The two DUN1 x CHK1 rows print different values: two records, never one id.
-    assert dataset[3]["experiment"] != dataset[4]["experiment"]
+    assert len(dataset) == 6
+    assert dataset[5]["experiment"]["phenotype"]["gene_interaction"] == 0.098
+    experiments = [dataset[i]["experiment"] for i in range(6)]
+    assert all(
+        experiments[i] != experiments[j] for i in range(6) for j in range(i + 1, 6)
+    )
+    # The two DUN1 x CHK1 rows print different values: both stay records.
+    assert dataset[3]["experiment"]["phenotype"]["gene_interaction"] == -0.462
+    assert dataset[4]["experiment"]["phenotype"]["gene_interaction"] == -0.4624
 
     rows = m.read_sga(root / "raw" / m.XLSX_NAME)
     repeats = m.sga_measurement_repeats(rows)
     assert [[r.row_index for r in group] for group in repeats] == [[8, 9]]
-    assert [r.kinase_side for r in repeats[0]] == ["Q", "QA"]
-    accounting = _accounting(root)
-    assert accounting["n_pairs_on_more_than_one_row"] == 2
-    lines = (root / "preprocess" / "data.csv").read_text().splitlines()
-    assert lines[-2:] == [
-        "8,YDL101C,DUN1,YJL095W,BCK1,0.098,0.00414,Q",
-        "9,YDL101C,DUN1,YJL095W,BCK1,0.098,0.00414,QA",
+    kept, dropped = m.split_printed_twice(rows)
+    assert [r.row_index for r in kept] == [3, 4, 5, 6, 7, 8]
+    assert [r.model_dump() for r in dropped] == [
+        {
+            "row_index": 9,
+            "query_cell": "YDL101C",
+            "query_gene": "DUN1",
+            "array_orf": "YJL095W",
+            "array_gene": "BCK1",
+            "score": 0.098,
+            "p_value": 0.00414,
+            "kinase_side": "QA",
+            "repeats_row_index": 8,
+            "repeats_kinase_side": "Q",
+            "reason": m.SGA_PRINTED_TWICE_RULE,
+        }
     ]
+
+    ledger = json.loads((root / "preprocess" / "dropped_records.json").read_text())
+    assert (
+        ledger["source_records"],
+        ledger["kept_records"],
+        ledger["dropped_records"],
+    ) == (7, 6, 1)
+    assert ledger["rule"] == m.SGA_PRINTED_TWICE_RULE
+    assert ledger["rule"].startswith("the source printed one measurement twice")
+    assert [row["row_index"] for row in ledger["rows"]] == [9]
+    accounting = _accounting(root)
+    assert (
+        accounting["n_released_rows"],
+        accounting["n_stored"],
+        accounting["n_held_out"],
+    ) == (7, 6, 1)
+    assert accounting["held_out_rows"] == ledger["rows"]
+    assert accounting["duplicate_rule"] == m.SGA_DUPLICATE_RULE
+    # Only the DUN1 x CHK1 pair with two different values remains repeated.
+    assert accounting["n_pairs_on_more_than_one_row"] == 1
+    lines = (root / "preprocess" / "data.csv").read_text().splitlines()
+    assert lines[-1] == "8,YDL101C,DUN1,YJL095W,BCK1,0.098,0.00414,Q"
+    assert len(lines) == 7
 
 
 def test_sga_query_kinds_and_refusal() -> None:
@@ -667,6 +703,21 @@ def test_table_s7_prints_36_measurements_twice() -> None:
 
     repeats = m.sga_measurement_repeats(rows)
     assert sum(len(g) - 1 for g in repeats) == m.SGA_ROWS_PRINTED_TWICE == 36
+    kept, dropped = m.split_printed_twice(rows)
+    assert (len(rows), len(kept), len(dropped)) == (
+        m.SGA_RELEASED_ROWS,
+        m.SGA_RECORDS,
+        m.SGA_ROWS_PRINTED_TWICE,
+    )
+    assert m.SGA_RECORDS == 7391
+    # Of the 47 repeated pairs only the 11 printed with two different values remain.
+    kept_pairs: dict[tuple[str, str], int] = {}
+    for row in kept:
+        kept_pairs[(row.query_cell, row.array_orf)] = (
+            kept_pairs.get((row.query_cell, row.array_orf), 0) + 1
+        )
+    assert sorted(n for n in kept_pairs.values() if n > 1) == [2] * 11
+    assert all(d.repeats_row_index < d.row_index for d in dropped)
     assert sorted(g[0].row_index for g in repeats) == sorted(
         g[0].row_index for g in every_cell + flag_only
     )

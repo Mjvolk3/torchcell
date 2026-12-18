@@ -842,6 +842,8 @@ def _json_leaves(value: Any, prefix: str, out: dict[str, str]) -> None:
 
 
 _PATH_KEY_RE = re.compile(r"\.([^.\[]+)")
+#: ``json.dumps(None)``, the leaf value an absent key is compared as.
+_JSON_NULL = "null"
 
 
 def _passes_non_identity_key(path: str) -> bool:
@@ -859,7 +861,8 @@ def row_differences(
     in ``NON_IDENTITY_COLUMNS`` is a non-identity difference; a JSON column's leaf
     difference is non-identity when its path passes through a ``NON_IDENTITY_JSON_KEYS``
     member; everything else, including a column that is JSON in one row and not in
-    the other, is an identity difference.
+    the other, is an identity difference. A leaf absent from one row and null in the
+    other is no difference at all.
     """
     non_identity: list[str] = []
     identity: list[str] = []
@@ -886,7 +889,10 @@ def row_differences(
         _json_leaves(parsed_a, "", leaves_a)
         _json_leaves(parsed_b, "", leaves_b)
         for path in sorted(set(leaves_a) | set(leaves_b)):
-            if leaves_a.get(path) == leaves_b.get(path):
+            # A leaf one row leaves out and the other states as null is one fact, "not
+            # stated": a dataset that declares ``CultureEnvironment`` dumps its three
+            # optional slots as null where a plain ``Environment`` has no such keys.
+            if leaves_a.get(path, _JSON_NULL) == leaves_b.get(path, _JSON_NULL):
                 continue
             (non_identity if _passes_non_identity_key(path) else identity).append(
                 f"{name}{path}"

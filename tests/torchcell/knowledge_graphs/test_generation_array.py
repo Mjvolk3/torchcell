@@ -814,6 +814,28 @@ def test_row_differences_sorts_columns_and_json_paths() -> None:
     assert row_differences(["a"], ["1"], ["2"]) == ([], ["a"])
 
 
+def test_row_differences_reads_an_absent_leaf_and_a_null_leaf_as_one_fact() -> None:
+    """A ``CultureEnvironment`` with nothing stated dumps its optional slots as null; a
+    plain ``Environment`` of the same medium has no such keys. One environment, one row.
+    A stated value against an absent key is still an identity difference.
+    """
+    columns = ["serialized_data"]
+    plain = ['{"media": {"name": "YPD"}, "temperature": 30.0}']
+    culture = [
+        '{"media": {"name": "YPD"}, "temperature": 30.0, "culture_format": null, '
+        '"pre_culture": null, "auxotroph_supplements": null}'
+    ]
+    assert row_differences(columns, plain, culture) == ([], [])
+    assert row_differences(columns, culture, plain) == ([], [])
+    stated = [
+        '{"media": {"name": "YPD"}, "temperature": 30.0, "pre_culture": {"x": 1}}'
+    ]
+    assert row_differences(columns, plain, stated) == (
+        [],
+        ["serialized_data.pre_culture.x"],
+    )
+
+
 def test_a_duplicate_edge_key_with_a_different_row_refuses(tmp_path: Path) -> None:
     order = [
         AdapterSlot(index=0, dataset_class="DA", adapter_class="AAdapter"),

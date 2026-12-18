@@ -2952,8 +2952,9 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "dun1_sdl_confirmation_douglas2012": 84,
         # Table S1's 636 gene rows less 7 that print an earlier call again
         "env_chemgen_mira2010": 629,
-        # 457 scored rows less the 2 PPT2 rows printed twice, plus 58 Table 1 cells
-        "env_chemgen_pereira2014": 513,
+        # 457 scored rows less the 2 PPT2 rows printed twice, plus the 13 Table 1
+        # cells that reprint no sheet row
+        "env_chemgen_pereira2014": 468,
         "env_chemgen_sousa2013b": 2587,
         "env_metal_depletion_effect_aulakh2025": 80833,
         # Aulakh 2025 Table S15: every released row, once per stored column

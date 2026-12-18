@@ -132,3 +132,21 @@ Rule (`split_printed_twice`): within one sheet, a scored row equal to an earlier
 Dropped 2 (Table S1 row 141, Table S2 row 134). 13 records on `KanMxDeletionPerturbation`, 500 on `ReleasedIdentifierPerturbation`.
 
 Throwaway build at `/scratch/tmp/dedupe-pereira2014/data/torchcell/env_chemgen_pereira2014` (raw from the real mirror): 513 records; `walk_store` reports 513 distinct content ids, 0 groups. `verify_environment_response_entry` passes every gate: count observed 513, expected 513; pair_uniqueness 48 duplicated (study, strain, condition) triples, 48 declared (45 Table 1 repeats, 3 Table 1 n.i contradictions), 465 unique. The served store and the dev store still hold 515 until they are rebuilt.
+
+## 2026.12.17 - Table 1 reprints: no second record
+
+The same owner ruling covers the paper's Table 1, which reprints calls Tables S1 and S2 already release. Rule (`split_table_1_reprints`): a Table 1 cell builds no record when a kept sheet row of the same medium carries the same released token string and the same grade. It is ledgered in `printed_twice` (table `Table 1`, its 1-based gene row and heading, the sheet row it repeats) with the reason "Table 1 reprints a Table S1/S2 row of the same paper". Tokens are compared as released, with no genome or alias table.
+
+On the pinned release 45 of 58 cells are reprints (26 WSH, 19 SH) and 13 stay records: the twelve `(n.i)` calls, which no sheet prints, and `-` for RPL13B on SH. Table S2 prints that mutant as `RPL13b` (row 156) with the same `-`; the spelling differs, so the rule keeps it. It is the one kept cell that may still be a reprint, left for the owner to rule on.
+
+| Source | Released | Stored |
+|---|---|---|
+| Table S1 (WSH), `si1.xlsx` | 241 | 240 |
+| Table S2 (SH), `si2.xlsx` | 216 | 215 |
+| Table 1 WSH column, `paper.md` | 29 | 3 |
+| Table 1 SH column, `paper.md` | 29 | 10 |
+| Total | 515 | 468 |
+
+Dropped 47 (2 sheet rows printed twice, 45 Table 1 reprints). 13 records on `KanMxDeletionPerturbation`, 455 on `ReleasedIdentifierPerturbation`.
+
+Throwaway build at `/scratch/tmp/dedupe-pereira2014/data/torchcell/env_chemgen_pereira2014`: 468 records, 468 distinct content ids, 0 groups. `verify_environment_response_entry` passes every gate: count observed 468, expected 468; pair_uniqueness 3 duplicated (study, strain, condition) triples, 3 declared, 465 unique. The 3 are the Table 1 `n.i` calls that contradict a sheet row (PPT2 and SSQ1 on WSH, BUD21 on SH), stored beside it as printed.

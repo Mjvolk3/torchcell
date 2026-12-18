@@ -4949,14 +4949,14 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
     "env_chemgen_pereira2014": {
         "root": "data/torchcell/env_chemgen_pereira2014",
         # every scored row of the two supplementary tables, 241 (Table S1, WSH) + 216
-        # (Table S2, SH), less the 2 PPT2 rows each sheet prints twice (stored once,
-        # ledgered), and every WSH and SH cell of the paper's Table 1, 29 + 29
-        "expected_count": 513,
+        # (Table S2, SH), less the 2 PPT2 rows each sheet prints twice (455), plus the
+        # 13 of Table 1's 58 cells that reprint no sheet row (45 reprints ledgered)
+        "expected_count": 468,
         # 455 (strain, plate) keys in Tables S1 and S2 plus 10 that only Table 1 prints
-        # (8 SH and 1 WSH n.i calls, RPL13B on SH): 513 - 465 = 48 repeated keys. 45
-        # Table 1 calls repeat a supplementary row and 3 Table 1 n.i calls contradict
-        # one (PPT2 and SSQ1 on WSH, BUD21 on SH). All are stored as released
-        "expected_duplicated_pairs": 48,
+        # (8 SH and 1 WSH n.i calls, RPL13B on SH, which Table S2 spells RPL13b):
+        # 468 - 465 = 3 repeated keys, the Table 1 n.i calls that contradict a sheet
+        # row (PPT2 and SSQ1 on WSH, BUD21 on SH), stored beside it as printed
+        "expected_duplicated_pairs": 3,
         "background_genes": frozenset(),
         "provenance": Provenance(
             source_uri=(
@@ -4983,14 +4983,16 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
                 "Both perturbation sets ride on the reference environment too. 30 C, "
                 "duration_hours=72.0, assay_type=spot_dilution; n_samples=2, the "
                 "conservative lower end of 'At least two independent replicates'. "
-                "Every scored row and every Table 1 cell is one record under its "
+                "Every stored row or cell is one record under its "
                 "released token: a token in the S288C systematic form on "
                 "KanMxDeletionPerturbation (13 records), any other on "
-                "ReleasedIdentifierPerturbation (500 records); no genome is consulted "
+                "ReleasedIdentifierPerturbation (455 records); no genome is consulted "
                 "and nothing is renamed. 457 released scored rows, less the 2 PPT2 "
                 "rows the source printed twice (same token and grade as an earlier "
                 "row of the sheet, under a second functional heading; ledgered), plus "
-                "58 Table 1 cells, 513 records"
+                "the 13 of 58 Table 1 cells that do not reprint a kept sheet row of "
+                "the same medium in released token and grade (45 reprints ledgered), "
+                "468 records"
             ),
             page=(
                 "J Ind Microbiol Biotechnol 2014 41:1753 (doi:10.1007/s10295-014-1519-z); "

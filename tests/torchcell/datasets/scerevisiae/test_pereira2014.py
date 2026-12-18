@@ -15,21 +15,22 @@ in column K, category headings with no grade, and trailing blank rows.
     WSH      YAL001C  --              record 2, systematic, rank 2 severely_reduced
     WSH      PPT2  -  (sheet row 14)  record 3
     WSH      PPT2  -  (sheet row 15)  printed twice: no record, ledgered against row 14
-    WSH      THI3  --                 record 4; Table 1 prints the same call (a repeat)
+    WSH      THI3  --  (sheet row 16) record 4; Table 1 reprints it (no record)
     SH       " FAR11"  --             record 5, whitespace stripped
     SH       "YDR048C "  --           record 6, systematic after strip
     SH       " " (no grade)           whitespace only, neither heading nor record
-    SH       PEX6  --                 record 7; Table 1 prints the same call (a repeat)
+    SH       PEX6  --  (sheet row 13) record 7; Table 1 reprints it (no record)
     SH       SOD2  -                  record 8; Table 1 prints (n.i) (a disagreement)
 
-The paper's Table 1 is inline in the loader, so every build also stores its 58 cells
-after the sheets: records 9-37 are its WSH column, 38-66 its SH column, in table
-order. ``_TABLE_1_ROWS`` below is typed from the printed page (J Ind Microbiol
+The paper's Table 1 is inline in the loader, so every build also stores its cells
+after the sheets, less the two that reprint a sheet row (THI3 on WSH, PEX6 on SH):
+records 9-36 are its WSH column, 37-64 its SH column, in table order. ``_TABLE_1_ROWS`` below is typed from the printed page (J Ind Microbiol
 Biotechnol 41:1758), not from the parser.
 
 The real-mirror test (``--data``) pins the released counts: 241 WSH + 216 SH = 457
 scored rows, the two released PPT2 pairs equal in every cell A:W (one measurement
-printed twice, so 2 rows build no record), plus 58 Table 1 cells = 513 records.
+printed twice, so 2 rows build no record), plus the 13 of 58 Table 1 cells that
+reprint no kept sheet row (45 reprints build no record) = 468 records.
 """
 
 from __future__ import annotations
@@ -262,6 +263,7 @@ _EXPECTED: list[tuple[str, Any, tuple[float, ResponseCategory, str]]] = [
     for column, medium in ((1, "WSH"), (2, "SH"))
     for row in _TABLE_1_ROWS
     for token in (row[0],)
+    if (medium, token) not in {("WSH", "THI3"), ("SH", "PEX6")}
 ]
 
 
@@ -299,11 +301,11 @@ def test_every_scored_row_is_one_record_equal_to_the_hand_built_one(
     built: m.EnvChemgenPereira2014Dataset,
 ) -> None:
     """Ten scored rows give nine records (the second PPT2 row repeats the first), in
-    sheet order, WSH before SH, then the 58 Table 1 cells (its WSH column, then its SH column); each equals the experiment,
+    sheet order, WSH before SH, then the 56 Table 1 cells that reprint no sheet row (its WSH column, then its SH column); each equals the experiment,
     reference and publication built by hand from the sourced values (rank, call,
     symbol, n = 2, the plate and its perturbations).
     """
-    assert len(built) == 67
+    assert len(built) == 65
     for index, (medium, perturbation, grade) in enumerate(_EXPECTED):
         stored = built[index]
         expected = _expected_record(medium, perturbation, grade)
@@ -355,10 +357,10 @@ def test_the_ledger_counts_rows_headings_and_the_repeated_token(
         "dataset": "EnvChemgenPereira2014Dataset",
         "rule": m.RETENTION_RULE,
         "n_raw_rows": 68,
-        "n_kept_records": 67,
-        "n_dropped_records": 1,
+        "n_kept_records": 65,
+        "n_dropped_records": 3,
         "n_under_systematic_name": 2,
-        "n_under_released_symbol": 65,
+        "n_under_released_symbol": 63,
         "tables": [
             {
                 "medium": "WSH",
@@ -380,7 +382,7 @@ def test_the_ledger_counts_rows_headings_and_the_repeated_token(
                 "medium": "WSH",
                 "filename": "paper.md",
                 "n_scored_rows": 29,
-                "n_records": 29,
+                "n_records": 28,
                 "n_category_header_rows": 5,
                 "n_by_grade": {"-": 23, "--": 3, "n.i": 3},
             },
@@ -388,23 +390,51 @@ def test_the_ledger_counts_rows_headings_and_the_repeated_token(
                 "medium": "SH",
                 "filename": "paper.md",
                 "n_scored_rows": 29,
-                "n_records": 29,
+                "n_records": 28,
                 "n_category_header_rows": 5,
                 "n_by_grade": {"-": 18, "--": 2, "n.i": 9},
             },
         ],
         "printed_twice": [
             {
+                "table": "Table S1",
                 "medium": "WSH",
                 "filename": "si1.xlsx",
-                "sheet_row": 15,
+                "row": 15,
                 "token": "PPT2",
                 "grade": "-",
                 "heading": "Unknown",
+                "duplicates_table": "Table S1",
                 "duplicates_sheet_row": 14,
                 "duplicates_heading": "Unknown",
                 "reason": m.PRINTED_TWICE_REASON,
-            }
+            },
+            {
+                "table": "Table 1",
+                "medium": "WSH",
+                "filename": "paper.md",
+                "row": 3,
+                "token": "THI3",
+                "grade": "--",
+                "heading": "Vitamin metabolism",
+                "duplicates_table": "Table S1",
+                "duplicates_sheet_row": 16,
+                "duplicates_heading": "Unknown",
+                "reason": m.TABLE_1_REPRINT_REASON,
+            },
+            {
+                "table": "Table 1",
+                "medium": "SH",
+                "filename": "paper.md",
+                "row": 11,
+                "token": "PEX6",
+                "grade": "--",
+                "heading": "Peroxisomal function",
+                "duplicates_table": "Table S2",
+                "duplicates_sheet_row": 13,
+                "duplicates_heading": "Stress response",
+                "reason": m.TABLE_1_REPRINT_REASON,
+            },
         ],
         "repeated": [{"medium": "WSH", "token": "PPT2", "scores": ["-", "-"]}],
         "table_1_disagreements": disagreements,
@@ -415,13 +445,12 @@ def test_the_ledger_counts_rows_headings_and_the_repeated_token(
 def test_the_store_holds_no_two_records_with_one_content_id(
     built: m.EnvChemgenPereira2014Dataset,
 ) -> None:
-    """The PPT2 row printed twice is stored once, so no two records share an
-    ``Experiment`` content id. Table 1's THI3 and PEX6 repeats carry their own
-    ``identifier_kind`` and do not collide with the sheet rows they repeat.
+    """The PPT2 row printed twice is stored once and Table 1's THI3 and PEX6 reprints
+    build no record, so no two records share an ``Experiment`` content id.
     """
     walk = walk_store(built.root)
     assert walk.content_id_collisions == ContentIdCollisions(
-        n_records=67, n_distinct=67, n_groups=0, n_records_lost=0
+        n_records=65, n_distinct=65, n_groups=0, n_records_lost=0
     )
 
 
@@ -442,19 +471,57 @@ def test_split_printed_twice_drops_a_later_equal_row_and_keeps_a_new_grade() -> 
         row("PPT2", "-", 141, "Intracellular traficking and protein sorting"),
         row("RNR4", "--", 150, "Unknown"),
     ]
-    kept, dropped = m.split_printed_twice(rows, "WSH", "si1.xlsx")
+    kept, dropped = m.split_printed_twice(rows, "Table S1", "WSH", "si1.xlsx")
     assert kept == [rows[0], rows[1], rows[3]]
     assert dropped == [
         m.PrintedTwice(
+            table="Table S1",
             medium="WSH",
             filename="si1.xlsx",
-            sheet_row=141,
+            row=141,
             token="PPT2",
             grade="-",
             heading="Intracellular traficking and protein sorting",
+            duplicates_table="Table S1",
             duplicates_sheet_row=117,
             duplicates_heading="Mitochondrial function",
             reason=m.PRINTED_TWICE_REASON,
+        )
+    ]
+
+
+def test_split_table_1_reprints_matches_token_string_and_grade_only() -> None:
+    """A Table 1 call is a reprint only when a kept sheet row of its medium prints the
+    same released token string with the same grade. A different spelling (RPL13B
+    against the sheet's RPL13b), a different grade and an ``n.i`` call stay records.
+    """
+    sheet = [
+        m.ScoredRow(token="THI3", grade="--", sheet_row=20, heading="Vitamins"),
+        m.ScoredRow(token="RPL13b", grade="-", sheet_row=21, heading="Ribosome"),
+        m.ScoredRow(token="SOD2", grade="-", sheet_row=22, heading="ROS"),
+        m.ScoredRow(token="PPT2", grade="-", sheet_row=23, heading="Mitochondrial"),
+    ]
+    table_1 = [
+        m.Table1Row(token="THI3", wsh="--", sh="--", table_row=1, heading="Vit"),
+        m.Table1Row(token="RPL13B", wsh="-", sh="-", table_row=2, heading="Rib"),
+        m.Table1Row(token="SOD2", wsh="--", sh="--", table_row=3, heading="ROS"),
+        m.Table1Row(token="PPT2", wsh="n.i", sh="n.i", table_row=4, heading="Mit"),
+    ]
+    kept, dropped = m.split_table_1_reprints(table_1, "SH", sheet, "Table S2")
+    assert kept == [("RPL13B", "-"), ("SOD2", "--"), ("PPT2", "n.i")]
+    assert dropped == [
+        m.PrintedTwice(
+            table="Table 1",
+            medium="SH",
+            filename="paper.md",
+            row=1,
+            token="THI3",
+            grade="--",
+            heading="Vit",
+            duplicates_table="Table S2",
+            duplicates_sheet_row=20,
+            duplicates_heading="Vitamins",
+            reason=m.TABLE_1_REPRINT_REASON,
         )
     ]
 
@@ -628,6 +695,17 @@ def test_table_1_refuses_a_row_of_the_wrong_width() -> None:
     with pytest.raises(RuntimeError) as info:
         m.parse_paper_table_1(html)
     assert str(info.value) == "Table 1: a row with 2 cells: ['PAN6', '-']"
+
+
+def test_table_1_rows_carry_their_position_and_heading() -> None:
+    rows, _ = m.parse_paper_table_1_rows(m._TABLE_1_HTML)
+    assert [(r.table_row, r.token, r.heading) for r in rows[:4]] == [
+        (1, "PAN6", "Vitamin metabolism"),
+        (2, "THI2", "Vitamin metabolism"),
+        (3, "THI3", "Vitamin metabolism"),
+        (4, "FZO1", "Mitochondrial function"),
+    ]
+    assert (rows[-1].table_row, rows[-1].token) == (29, "RML2")
 
 
 def test_table_1_maps_n_i_and_skips_headings() -> None:
@@ -942,6 +1020,9 @@ def test_the_rule_drops_exactly_the_two_released_ppt2_reprints() -> None:
     """``split_printed_twice`` over the pinned sheets drops Table S1 row 141 and Table
     S2 row 134 (PPT2 ``-`` under "Intracellular traficking and protein sorting"),
     each against its "Mitochondrial function" printing: 457 scored rows, 455 records.
+    ``split_table_1_reprints`` then drops 45 of Table 1's 58 cells (26 WSH, 19 SH) and
+    keeps 13: twelve ``n.i`` calls and RPL13B ``-`` on SH, which Table S2 spells
+    RPL13b. 468 records.
     """
     from dotenv import load_dotenv
 
@@ -949,22 +1030,37 @@ def test_the_rule_drops_exactly_the_two_released_ppt2_reprints() -> None:
     data_root = os.environ["DATA_ROOT"]
     dropped: list[m.PrintedTwice] = []
     n_kept = 0
+    kept_by_medium = {}
     for spec in m._TABLE_SPECS:
         path = Path(m.raw_mirror_dir(data_root)) / "si" / spec["filename"]
         rows, _ = m.parse_table_rows(str(path))
-        kept, gone = m.split_printed_twice(rows, spec["medium"], spec["filename"])
+        kept, gone = m.split_printed_twice(
+            rows, spec["table"], spec["medium"], spec["filename"]
+        )
         n_kept += len(kept)
         dropped.extend(gone)
+        kept_by_medium[spec["medium"]] = (spec["table"], kept)
     assert n_kept == 455
     assert [
-        (d.filename, d.sheet_row, d.token, d.grade, d.heading, d.duplicates_sheet_row)
+        (d.filename, d.row, d.token, d.grade, d.heading, d.duplicates_sheet_row)
         for d in dropped
     ] == [
         ("si1.xlsx", 141, "PPT2", "-", _TRAFFICKING, 117),
         ("si2.xlsx", 134, "PPT2", "-", _TRAFFICKING, 110),
     ]
     assert {d.duplicates_heading for d in dropped} == {"Mitochondrial function"}
-    assert n_kept + 58 == 513
+    table_1, _ = m.parse_paper_table_1_rows(m._TABLE_1_HTML)
+    table_1_kept: list[tuple[str, str, str]] = []
+    n_reprints = {}
+    for medium in ("WSH", "SH"):
+        sheet_table, kept = kept_by_medium[medium]
+        column, reprints = m.split_table_1_reprints(table_1, medium, kept, sheet_table)
+        table_1_kept.extend((medium, token, grade) for token, grade in column)
+        n_reprints[medium] = len(reprints)
+    assert n_reprints == {"WSH": 26, "SH": 19}
+    assert [c for c in table_1_kept if c[2] != "n.i"] == [("SH", "RPL13B", "-")]
+    assert len(table_1_kept) == 13
+    assert n_kept + len(table_1_kept) == 468
 
 
 _TRAFFICKING = "Intracellular traficking and protein sorting"

@@ -19,19 +19,29 @@ mutants, grouped under functional-category header rows: Table S1 (``si1.xlsx``, 
 241 scored rows: 199 ``-`` and 42 ``--``) and Table S2 (``si2.xlsx``, SH, 216 scored
 rows: 183 ``-`` and 33 ``--``); and the paper's own Table 1, 29 mutants with a WSH and
 an SH call each (58 cells: 41 ``-``, 5 ``--`` and 12 ``(n.i)``), quoted verbatim from
-the pinned ``paper.md`` (``_TABLE_1_HTML``). 513 records: one per scored row, less the
-2 rows the source printed twice (below), and one per Table 1 cell. Table 1 is the only place a named mutant is called ``n.i``; the other
+the pinned ``paper.md`` (``_TABLE_1_HTML``). 468 records: one per scored row, less the
+2 rows the source printed twice (455), and one per Table 1 cell that reprints no sheet
+row (13 of 58; below). Table 1 is the only place a named mutant is called ``n.i``; the other
 strains that showed no inhibition are not released (the paper gives only
 "approximately 5,100 mutants"), so no further ``n.i`` record is invented. The abstract
 and Results say 242 WSH determinants; the sheet carries 241 scored rows (240 distinct
 tokens), and the file is what is stored.
 
-TABLE 1 AGAINST THE SUPPLEMENT -- 45 of its 58 cells repeat a Table S1 or S2 row
-(same medium, token and grade) and are stored as a second record under Table 1's own
-identifier kind. Four cells disagree with the supplementary table of the same medium and
-are stored as printed, beside the supplementary rows: ``(n.i)`` for PPT2 and SSQ1 on
-WSH and for BUD21 on SH, which Tables S1 and S2 list as ``-``, and ``-`` for RPL13B on
-SH, which Table S2 does not list. The ledger names all four. A Table 1 record carries
+TABLE 1 AGAINST THE SUPPLEMENT -- Table 1 reprints, for 29 mutants, calls the same
+paper already releases in Tables S1 and S2. Owner ruling 2026-12-17 (relayed by the
+coordinator): a within-paper reprint is the same measurement printed again and gets no
+second record. The rule is ``split_table_1_reprints``: a Table 1 cell builds no record
+when a KEPT sheet row of the same medium carries the same released token string and the
+same grade; it is ledgered in ``printed_twice`` against that sheet row with the reason
+``TABLE_1_REPRINT_REASON``. Tokens are compared as released, with no genome or alias
+table. On the pinned release 45 of the 58 cells are reprints (26 WSH, 19 SH) and 13 stay
+records: the twelve ``(n.i)`` calls, which no sheet prints, and ``-`` for RPL13B on SH.
+Table S2 prints that mutant as ``RPL13b`` (row 156) with the same ``-``; the spellings
+differ, so by the rule it is not a match and stays a record. Four cells disagree with
+the supplementary table of the same medium and are stored as printed, beside the
+supplementary rows: ``(n.i)`` for PPT2 and SSQ1 on WSH and for BUD21 on SH, which
+Tables S1 and S2 list as ``-``, and ``-`` for RPL13B on SH, which Table S2 lists only
+under the spelling ``RPL13b``. The ledger names all four. A Table 1 record carries
 ``identifier_kind`` from its own column header ("Gene name"), a supplementary record
 from the sheets' ("Gene/ORF name").
 
@@ -100,13 +110,11 @@ put together, in which the 242 genes were grouped according to their biological
 functions". The paper's own category totals count PPT2 in both groups: "intracellular
 trafficking (34 genes)" equals the 34 scored rows under Table S1's trafficking heading,
 PPT2 among them. Table 1 lists PPT2 once.
-The consequence: Table S1 row 141 and Table S2 row 134 build no record, the store holds
-513 records with no two byte-identical, and the graph holds 513 ``Experiment`` nodes
-(before this change the store held both printings, 515 records whose PPT2 pairs shared
-one content id: LMDB keys 89 and 107 on WSH, 323 and 341 on SH). The 45 Table 1 cells
-that repeat a sheet row carry a different ``identifier_kind`` and never collide. The
-heading is not stored as a discriminator, because it describes the gene and not the
-measurement.
+The consequence: Table S1 row 141 and Table S2 row 134 build no record (before this
+change the store held both printings, whose PPT2 pairs shared one content id: LMDB keys
+89 and 107 on WSH, 323 and 341 on SH). With the 45 Table 1 reprints also ledgered, the
+store holds 468 records with no two byte-identical. The heading is not stored as a
+discriminator, because it describes the gene and not the measurement.
 
 NOT STORED, because it is not a measurement: the "Cellular function" and
 "Description" columns and the functional-category header rows (20 in Table S1, 19 in
@@ -202,12 +210,14 @@ _SCORE_COL = 10
 _TABLE_SPECS: list[dict[str, Any]] = [
     {
         "medium": "WSH",
+        "table": "Table S1",
         "n": 1,
         "filename": "si1.xlsx",
         "sha256": "c2f9673aa36a97735599b7dd193c3605b3fc7a503bc78dcc5439a219743f6eee",
     },
     {
         "medium": "SH",
+        "table": "Table S2",
         "n": 2,
         "filename": "si2.xlsx",
         "sha256": "bbebf38759db762e100a1363c2df1760f1cc09f0a42fefee3ebaeed954fcf8c0",
@@ -433,7 +443,9 @@ RETENTION_RULE = (
     "in token and grade (the source printing one measurement twice, under a second "
     "functional heading) builds no record and is listed in the ledger, while a token "
     "listed again under a different grade is a second record; a Table 1 call that "
-    "repeats or contradicts a Table S1 or S2 row is stored as well"
+    "reprints a kept Table S1 or S2 row of the same medium (the same released token "
+    "string and the same grade) builds no record and is listed in the ledger, while a "
+    "Table 1 call that no sheet row prints, or that contradicts one, is stored"
 )
 
 PRINTED_TWICE_REASON = (
@@ -442,6 +454,12 @@ PRINTED_TWICE_REASON = (
     "the measurement; only the functional-category heading above it differs, which is "
     "the authors' grouping of the gene and not a second strain, plate or grade. The "
     "first printed row's record is stored"
+)
+
+TABLE_1_REPRINT_REASON = (
+    "Table 1 reprints a Table S1/S2 row of the same paper: the same medium, the same "
+    "released gene token and the same grade as a stored sheet row, so it is the same "
+    "measurement printed again and builds no second record"
 )
 
 #: ``identifier_kind`` per source: each table's own header for the identifier column.
@@ -517,20 +535,37 @@ class ScoredRow(BaseModel):
     )
 
 
-class PrintedTwice(BaseModel):
-    """A scored row that repeats an earlier row of its sheet in token and grade.
+class Table1Row(BaseModel):
+    """One gene row of the paper's Table 1, where it sits and its two calls."""
 
-    It builds no record: the earlier row's record is the measurement.
+    token: str = Field(description="the 'Gene name' cell, stripped")
+    wsh: str = Field(description="the WSH call ('-', '--' or 'n.i')")
+    sh: str = Field(description="the SH call ('-', '--' or 'n.i')")
+    table_row: int = Field(description="1-based position among Table 1's gene rows")
+    heading: str = Field(description="the functional-category heading row above it")
+
+
+class PrintedTwice(BaseModel):
+    """A released row or cell that prints again a measurement already stored.
+
+    A Table S1 or S2 row equal to an earlier row of its sheet in token and grade, or a
+    Table 1 cell equal to a kept sheet row of the same medium in token and grade. It
+    builds no record: the first printing's record is the measurement.
     """
 
+    table: str = Field(description="'Table S1', 'Table S2' or 'Table 1'")
     medium: str
     filename: str
-    sheet_row: int
+    row: int = Field(
+        description="the sheet row (Tables S1 and S2) or the 1-based gene row of "
+        "Table 1"
+    )
     token: str
     grade: str
     heading: str
+    duplicates_table: str = Field(description="the table of the stored printing")
     duplicates_sheet_row: int = Field(
-        description="the sheet row of the first printing, whose record is stored"
+        description="the sheet row of the stored printing"
     )
     duplicates_heading: str
     reason: str
@@ -563,7 +598,7 @@ class Ledger(BaseModel):
     )
     n_table_1_repeats: int = Field(
         description="Table 1 calls whose (medium, token, grade) a Table S1 or S2 row "
-        "also prints; stored as a second record under Table 1's own identifier kind"
+        "also prints; each is a reprint in ``printed_twice`` and builds no record"
     )
 
 
@@ -651,7 +686,7 @@ def parse_table_rows(path: str) -> tuple[list[ScoredRow], int]:
 
 
 def split_printed_twice(
-    rows: list[ScoredRow], medium: str, filename: str
+    rows: list[ScoredRow], table: str, medium: str, filename: str
 ) -> tuple[list[ScoredRow], list[PrintedTwice]]:
     """Keep the first printed row of each (token, grade); ledger every later one.
 
@@ -673,12 +708,14 @@ def split_printed_twice(
         original = first[key]
         dropped.append(
             PrintedTwice(
+                table=table,
                 medium=medium,
                 filename=filename,
-                sheet_row=row.sheet_row,
+                row=row.sheet_row,
                 token=row.token,
                 grade=row.grade,
                 heading=row.heading,
+                duplicates_table=table,
                 duplicates_sheet_row=original.sheet_row,
                 duplicates_heading=original.heading,
                 reason=PRINTED_TWICE_REASON,
@@ -687,11 +724,58 @@ def split_printed_twice(
     return kept, dropped
 
 
+def split_table_1_reprints(
+    table_1: list[Table1Row], medium: str, kept_rows: list[ScoredRow], sheet_table: str
+) -> tuple[list[tuple[str, str]], list[PrintedTwice]]:
+    """Keep the Table 1 calls of one medium that no kept sheet row already prints.
+
+    A cell is a reprint when a kept row of the same medium's sheet carries the SAME
+    released token string and the SAME grade; it builds no record and is ledgered
+    against that row. Tokens are compared as released, with no genome or alias table,
+    so a spelling the sheet does not print is no match. A cell with no such row, an
+    ``n.i`` call or a grade the sheet does not give the token, stays a record.
+    """
+    by_call = {(row.token, row.grade): row for row in kept_rows}
+    kept: list[tuple[str, str]] = []
+    dropped: list[PrintedTwice] = []
+    for row in table_1:
+        grade = row.wsh if medium == "WSH" else row.sh
+        sheet_row = by_call.get((row.token, grade))
+        if sheet_row is None:
+            kept.append((row.token, grade))
+            continue
+        dropped.append(
+            PrintedTwice(
+                table="Table 1",
+                medium=medium,
+                filename=_PAPER_MD,
+                row=row.table_row,
+                token=row.token,
+                grade=grade,
+                heading=row.heading,
+                duplicates_table=sheet_table,
+                duplicates_sheet_row=sheet_row.sheet_row,
+                duplicates_heading=sheet_row.heading,
+                reason=TABLE_1_REPRINT_REASON,
+            )
+        )
+    return kept, dropped
+
+
 def parse_paper_table_1(html: str) -> tuple[list[tuple[str, str, str]], int]:
     """Parse the paper's Table 1 into ``([(token, WSH symbol, SH symbol)], headings)``.
 
+    :func:`parse_paper_table_1_rows` without the row position and heading.
+    """
+    rows, n_category = parse_paper_table_1_rows(html)
+    return [(row.token, row.wsh, row.sh) for row in rows], n_category
+
+
+def parse_paper_table_1_rows(html: str) -> tuple[list[Table1Row], int]:
+    """Parse the paper's Table 1 into ``([Table1Row], headings)``.
+
     One entry per gene row, in table order; a one-cell row is a functional-category
-    heading. ``(n.i)`` is stored as ``n.i``, the symbol the reference carries. A table
+    heading, carried on the rows below it. ``(n.i)`` is stored as ``n.i``, the symbol the reference carries. A table
     whose header is not ``Gene name | Description | WSH | SH``, or a cell outside
     ``-`` / ``--`` / ``(n.i)``, refuses.
     """
@@ -702,11 +786,13 @@ def parse_paper_table_1(html: str) -> tuple[list[tuple[str, str, str]], int]:
     if not rows or rows[0] != ["Gene name", "Description", "WSH", "SH"]:
         raise RuntimeError(f"Table 1: unexpected header row {rows[:1]!r}")
     symbols = {**{s: s for s in _SCORING.value}, _TABLE_1_NO_INHIBITION: "n.i"}
-    parsed: list[tuple[str, str, str]] = []
+    parsed: list[Table1Row] = []
     n_category = 0
+    heading = ""
     for cells in rows[1:]:
         if len(cells) == 1:
             n_category += 1
+            heading = cells[0].strip()
             continue
         if len(cells) != 4:
             raise RuntimeError(f"Table 1: a row with {len(cells)} cells: {cells!r}")
@@ -717,7 +803,15 @@ def parse_paper_table_1(html: str) -> tuple[list[tuple[str, str, str]], int]:
                     f"Table 1: cell {cell!r} for {token!r} is not one of "
                     f"{sorted(symbols)}"
                 )
-        parsed.append((token, symbols[wsh], symbols[sh]))
+        parsed.append(
+            Table1Row(
+                token=token,
+                wsh=symbols[wsh],
+                sh=symbols[sh],
+                table_row=len(parsed) + 1,
+                heading=heading,
+            )
+        )
     return parsed, n_category
 
 
@@ -727,7 +821,9 @@ _TABLE_1 = _sv(
     note="the paper's Table 1 (29 deletion mutants, a WSH and an SH call each), whose "
     "footnote reads: '" + _TABLE_1_CAPTION + "'. It is the only place the release "
     "prints an n.i call for a named mutant, and it disagrees with Tables S1 and S2 in "
-    "four cells (the ledger lists them); every cell is stored as printed",
+    "four cells (the ledger lists them); a cell that reprints a kept sheet row of the "
+    "same medium in token and grade builds no record, every other cell is stored as "
+    "printed",
 )
 
 
@@ -895,12 +991,16 @@ class EnvChemgenPereira2014Dataset(ExperimentDataset):
         ] = []
         si_by_medium: dict[str, dict[str, list[str]]] = {}
         printed_twice: list[PrintedTwice] = []
+        kept_by_medium: dict[str, tuple[str, list[ScoredRow]]] = {}
         for spec in _TABLE_SPECS:
             rows, n_category = parse_table_rows(
                 osp.join(self.raw_dir, spec["filename"])
             )
-            kept, dropped = split_printed_twice(rows, spec["medium"], spec["filename"])
+            kept, dropped = split_printed_twice(
+                rows, spec["table"], spec["medium"], spec["filename"]
+            )
             printed_twice.extend(dropped)
+            kept_by_medium[spec["medium"]] = (spec["table"], kept)
             scored = [(row.token, row.grade) for row in rows]
             sources.append(
                 (
@@ -917,15 +1017,20 @@ class EnvChemgenPereira2014Dataset(ExperimentDataset):
             for token, score in scored:
                 by_token.setdefault(token, []).append(score)
             si_by_medium[spec["medium"]] = by_token
-        table_1, n_table_1_category = parse_paper_table_1(_TABLE_1_HTML)
+        table_1_rows, n_table_1_category = parse_paper_table_1_rows(_TABLE_1_HTML)
+        table_1 = [(row.token, row.wsh, row.sh) for row in table_1_rows]
         for column, medium in enumerate(("WSH", "SH"), start=1):
-            column_calls = [(row[0], row[column]) for row in table_1]
+            sheet_table, kept_rows = kept_by_medium[medium]
+            column_kept, reprints = split_table_1_reprints(
+                table_1_rows, medium, kept_rows, sheet_table
+            )
+            printed_twice.extend(reprints)
             sources.append(
                 (
                     medium,
                     _PAPER_MD,
-                    column_calls,
-                    column_calls,
+                    [(row[0], row[column]) for row in table_1],
+                    column_kept,
                     n_table_1_category,
                     _TABLE_1_IDENTIFIER_KIND,
                     (*si_grades, _REFERENCE_SYMBOL),

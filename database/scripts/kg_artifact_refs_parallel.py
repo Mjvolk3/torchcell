@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import multiprocessing
+import pickle
 import re
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -39,12 +40,17 @@ from pydantic import BaseModel
 from torchcell.artifacts.walk import distinct_refs
 from torchcell.knowledge_graphs import kg_manifest as km
 
-#: Records per chunk for an ordinary dataset.
-CHUNK = 200_000
+#: Records per chunk for an ordinary dataset. 200,000 ran job 10708 out of 256 G with 36
+#: workers on 2026-12-18 (400 of 1,860 chunks done), so a chunk is now a quarter of that.
+CHUNK = 50_000
 #: Records per chunk for a dataset whose genotypes are whole-isolate variant sets.
 HEAVY_CHUNK = 100
 #: The pan-genome isolate families (Peter 2018 genotypes, about 5 MB each).
 HEAVY = re.compile(r"Caudal|DeChiara|Muenzner|Peter2018|Teyssonniere")
+#: Records per chunk for a segregant panel (thousands of variant calls per genotype).
+SEGREGANT_CHUNK = 5_000
+#: The segregant-genotype families.
+SEGREGANT = re.compile(r"Segregant|Hale2024|Goldstein2025|Bloom2019|Boocock|NguyenBa|Sadhu")
 
 
 class Chunk(BaseModel):
@@ -61,7 +67,12 @@ def plan(manifest: km.KgBuildManifest, chunk: int = CHUNK) -> list[Chunk]:
     for name, entry in manifest.datasets.items():
         if km.ARTIFACT_REF_SYMBOL not in entry.closure:
             continue
-        size = min(HEAVY_CHUNK, chunk) if HEAVY.search(name) else chunk
+        if HEAVY.search(name):
+            size = min(HEAVY_CHUNK, chunk)
+        elif SEGREGANT.search(name):
+            size = min(SEGREGANT_CHUNK, chunk)
+        else:
+            size = chunk
         for start in range(0, entry.n_experiments, size):
             chunks.append(
                 Chunk(
@@ -89,11 +100,35 @@ def walk_chunk(chunk: Chunk, data_root: str) -> tuple[Chunk, dict[Any, Any], int
     return chunk, found, n_records
 
 
+def checkpoint_path(checkpoint_dir: Path, chunk: Chunk) -> Path:
+    """Where one chunk's refs are kept between runs."""
+    return checkpoint_dir / f"{chunk.dataset}_{chunk.start}_{chunk.stop}.pkl"
+
+
 def walk_parallel(
-    chunks: list[Chunk], data_root: str, workers: int
+    chunks: list[Chunk],
+    data_root: str,
+    workers: int,
+    checkpoint_dir: Path | None = None,
 ) -> dict[str, list[km.ArtifactPointer]]:
-    """Walk ``chunks`` and join each dataset's chunks in index order."""
+    """Walk ``chunks`` and join each dataset's chunks in index order.
+
+    With ``checkpoint_dir`` every finished chunk's refs are written there, and a chunk
+    whose file exists is read back and not walked, so a run that dies keeps its work.
+    The files are this script's own pickles of ``ArtifactRef`` models.
+    """
     per_dataset: dict[str, dict[int, dict[Any, Any]]] = {}
+    todo: list[Chunk] = []
+    for chunk in chunks:
+        saved = checkpoint_dir and checkpoint_path(checkpoint_dir, chunk)
+        if saved and saved.is_file():
+            per_dataset.setdefault(chunk.dataset, {})[chunk.start] = pickle.loads(
+                saved.read_bytes()
+            )
+        else:
+            todo.append(chunk)
+    print(f"{len(chunks) - len(todo)} chunk(s) read from the checkpoint", flush=True)
+    chunks = todo
     started = time.time()
     with ProcessPoolExecutor(
         max_workers=workers,
@@ -109,6 +144,10 @@ def walk_parallel(
                     f"dev store's {n_records} records"
                 )
             per_dataset.setdefault(chunk.dataset, {})[chunk.start] = found
+            if checkpoint_dir:
+                partial = checkpoint_path(checkpoint_dir, chunk).with_suffix(".tmp")
+                partial.write_bytes(pickle.dumps(found))
+                partial.rename(checkpoint_path(checkpoint_dir, chunk))
             if done % 50 == 0 or done == len(futures):
                 print(
                     f"{done}/{len(futures)} chunks in {time.time() - started:.0f} s",
@@ -132,6 +171,9 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=32)
     parser.add_argument("--chunk", type=int, default=CHUNK, help="records per chunk")
     parser.add_argument("--check", default=None, help="compare one dataset, write nothing")
+    parser.add_argument(
+        "--checkpoint-dir", default=None, help="keep each finished chunk's refs here"
+    )
     args = parser.parse_args()
     manifest_path = Path(args.manifest)
     manifest = km.load_manifest(manifest_path)
@@ -147,7 +189,10 @@ def main() -> int:
         return 0 if parallel == serial else 1
     print(f"{len(chunks)} chunks over "
           f"{len({chunk.dataset for chunk in chunks})} datasets, {args.workers} workers")
-    refs = walk_parallel(chunks, args.data_root, args.workers)
+    checkpoint_dir = Path(args.checkpoint_dir) if args.checkpoint_dir else None
+    if checkpoint_dir:
+        checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    refs = walk_parallel(chunks, args.data_root, args.workers, checkpoint_dir)
     for name, entry in sorted(manifest.datasets.items()):
         entry.artifact_refs = refs.get(name, [])
         if km.ARTIFACT_REF_SYMBOL in entry.closure:

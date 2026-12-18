@@ -2,7 +2,7 @@
 #SBATCH --job-name=live_rebuild_kg_record
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=40
-#SBATCH --mem=256G
+#SBATCH --mem=360G
 #SBATCH --time=24:00:00
 #SBATCH --output=/scratch/projects/torchcell/database/slurm/output/%j_%x.out
 #SBATCH --error=/scratch/projects/torchcell/database/slurm/output/%j_%x.out
@@ -50,7 +50,11 @@ fi
 echo "previous version '${PREV_VERSION}'; built at $BUILT_AT; $SERVED nodes"
 
 echo "---------------- artifact refs, in parallel $(date)"
-python "$WALKER" --manifest "$KG_MANIFEST" --data-root "$DEV_DATA_ROOT" --workers "$((SLURM_CPUS_PER_TASK - 4))"
+# Each finished chunk is kept under CHECKPOINT_DIR, so a resubmission of this job after
+# an out-of-memory kill walks only what is missing (job 10708 lost 400 chunks without it).
+CHECKPOINT_DIR="${CHECKPOINT_DIR:-$BUILD_ROOT/database/artifact_refs_checkpoint/$OUT_TS}"
+python "$WALKER" --manifest "$KG_MANIFEST" --data-root "$DEV_DATA_ROOT" \
+    --workers "${WALK_WORKERS:-$((SLURM_CPUS_PER_TASK - 4))}" --checkpoint-dir "$CHECKPOINT_DIR"
 
 echo "---------------- stamp, release node, snapshot $(date)"
 python -m torchcell.knowledge_graphs.releases stamp --manifest "$KG_MANIFEST" --kind full \

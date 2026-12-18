@@ -110,3 +110,26 @@ KG_ORGANISMS=scerevisiae,ecoli,pputida INCLUDE_PRIVATE=1 GENERATION_MODE=array \
 Pick-up: the first job preflights, fences, starts the tier arrays and chains a follow-up that merges, imports, validates and swaps. A task without a `DONE` marker is re-run with `RESUME_JOB=<first job> RESUME_FROM=array`. Watch with `squeue --name=gen_adapter_standard,gen_adapter_large,gen_adapter_hoepfner` and `ls /db/database/biocypher-out/<ts>/adapters/*/DONE | wc -l`. After the swap: `scripts/kg_release.sh` backup, archive, ship, then the `DB(kg)` snapshot commit, per the `torchcell-db-build` skill.
 
 Submitted 2026-12-17 19:18 CST as job 10299. Its `config` line reads `organisms scerevisiae,ecoli,pputida`, `include private 1`, commit `5d22fb38344c0d6d7dce55eb0adfea5660613706`.
+
+## 2026.12.17 - Job 10299 refused, fixes, and the build that is running
+
+Job 10299 was refused by the preflight after 2 min 38 s: five stores held byte-identical records that share one `Experiment` content id, 114 records in all. Measured by hashing every pickled record: Sharifpoor 2012 36, Mira 2010 7, Pereira 2014 2, Sousa 2013b 2, Valencia 2022 free fatty acid titer 67.
+
+- Mira 2010, Pereira 2014, Sousa 2013b and Sharifpoor 2012 print one measurement twice (a gene under two functional headings, or one cross under each of its two kinases). Evidence is in each loader module, PRs #1656 to #1659, and the counts are declared in `EXPECTED_CONTENT_ID_COLLISIONS` (`df1ddeb629`). No stored record changed.
+- Valencia 2022 was a loader defect: the 67 records are distinct cultures from separate figure panels that coincide at 0.0 g/L. `replicate_id` now carries the released sheet name and replicate letter (PR #1660). 2,373 records before and after; job 10312 rebuilt the store from the tag commit, `VERIFY OUTCOME: passed`, 0 collisions.
+
+Release pair moved: `DB(kg)` commit `44427c3563` (PR #1661), tag `v1.8.11` at `1a3a6445949d8cd75a80827bd343a157bde6ed69`. Build worktree `torchcell.worktrees/build/kg-v1.8.11`. Image `tc-neo4j-gen:1a3a6445949d` (job 10313). All three preflight gates run by hand at the tag: 0 stale, 0 lane gaps, 0 undeclared collisions.
+
+Adapter tests against the real stores (job 10301, at `v1.8.10`): 1,817 passed, 1 failed, `test_mohamed2020_tale_growth_rate_adapter.py::test_dev_store_emits_a_closed_declared_graph`. The failing line is the test's expectation of which labels the first sampled records carry (`("perturbation" in labels) is shape.perturbation`); the closed-graph, declared-property and dangling-edge assertions before it pass. Not fixed yet.
+
+Submitted 2026-12-17 20:06 CST, same command as above with `BW=.../build/kg-v1.8.11` and `BUILD_COMMIT=1a3a6445949d8cd75a80827bd343a157bde6ed69`:
+
+| job | what |
+|---|---|
+| 10314 | preflight, fence (308 build manifests), conductor; completed in 3 min 12 s |
+| 10315 | generation, standard tier, 289 adapters |
+| 10316 | generation, large tier, 19 adapters |
+| 10318 | follow-up after both arrays: merge, endpoint gate, import, validate, swap, record |
+| 10298 | Handfield 2013 verification alone, 36 h limit |
+
+Output directory `/db/database/biocypher-out/2026-12-17_20-09-54`. Progress: `ls /db/database/biocypher-out/2026-12-17_20-09-54/adapters/*/DONE | wc -l` against 308.

@@ -829,13 +829,50 @@ def _parse_row(line: bytes, n_columns: int) -> list[str] | None:
     return parsed if len(parsed) == n_columns else None
 
 
+def _identity_view(value: Any) -> Any:
+    """``value`` without its non-identity keys and null members, lists put in one order.
+
+    The sort key of :func:`_json_leaves`: two lists that hold the same members in a
+    different order (one medium's components listed NH4Cl then NaCl in one loader and
+    NaCl then NH4Cl in another) flatten to the same paths.
+    """
+    if isinstance(value, dict):
+        return {
+            key: _identity_view(inner)
+            for key, inner in sorted(value.items())
+            if key not in NON_IDENTITY_JSON_KEYS and inner is not None
+        }
+    if isinstance(value, list):
+        return sorted(
+            (_identity_view(inner) for inner in value),
+            key=lambda inner: json.dumps(inner, sort_keys=True),
+        )
+    return value
+
+
 def _json_leaves(value: Any, prefix: str, out: dict[str, str]) -> None:
-    """Flatten a parsed JSON value to ``path -> serialized leaf``."""
+    """Flatten a parsed JSON value to ``path -> serialized leaf``.
+
+    A list is walked in the order of its members' identity content, not in the order
+    the row printed it: the rows compared here already share one content id, and the
+    identity functions that id comes from do not read list order. A list under a
+    non-identity key is walked as printed.
+    """
     if isinstance(value, dict):
         for key, inner in value.items():
             _json_leaves(inner, f"{prefix}.{key}", out)
     elif isinstance(value, list):
-        for i, inner in enumerate(value):
+        # a list under a non-identity key (provenance, provenance_gaps) keeps the
+        # order the row printed: its members have no identity content to sort by
+        ordered = (
+            value
+            if _passes_non_identity_key(prefix)
+            else sorted(
+                value,
+                key=lambda inner: json.dumps(_identity_view(inner), sort_keys=True),
+            )
+        )
+        for i, inner in enumerate(ordered):
             _json_leaves(inner, f"{prefix}[{i}]", out)
     else:
         out[prefix] = json.dumps(value, sort_keys=True)

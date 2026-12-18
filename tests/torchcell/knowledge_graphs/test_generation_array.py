@@ -814,6 +814,26 @@ def test_row_differences_sorts_columns_and_json_paths() -> None:
     assert row_differences(["a"], ["1"], ["2"]) == ([], ["a"])
 
 
+def test_row_differences_does_not_read_the_order_of_a_list() -> None:
+    """One medium whose components two loaders list in a different order is one row;
+    a component with a different concentration is still an identity difference.
+    """
+    columns = ["serialized_data"]
+    salt = '{"compound": {"smiles": "[Na+].[Cl-]"}, "concentration": {"value": 0.5}}'
+    ammonium = (
+        '{"compound": {"smiles": "[NH4+].[Cl-]"}, "concentration": {"value": 1.0}}'
+    )
+    kept = ['{"components": [' + ammonium + ", " + salt + "]}"]
+    other = ['{"components": [' + salt + ", " + ammonium + "]}"]
+    assert row_differences(columns, kept, other) == ([], [])
+    stronger = salt.replace("0.5", "0.6")
+    changed = ['{"components": [' + stronger + ", " + ammonium + "]}"]
+    assert row_differences(columns, kept, changed) == (
+        [],
+        ["serialized_data.components[1].concentration.value"],
+    )
+
+
 def test_row_differences_reads_an_absent_leaf_and_a_null_leaf_as_one_fact() -> None:
     """A ``CultureEnvironment`` with nothing stated dumps its optional slots as null; a
     plain ``Environment`` of the same medium has no such keys. One environment, one row.

@@ -61,35 +61,40 @@ modeling-time act. Before #1045 the loader resolved every token through
 two ORFs into YGR271C-A), renamed four systematic tokens and dropped six retired ones
 (13 records).
 
-SOURCE REPETITIONS stored as released: RNR4 is listed TWICE in every table (the
-paper's headline totals count both rows); acetic and butyric list it ``+`` twice,
-octanoic ``+`` and ``++``. Each row is its own record, and the verifier is told to
-expect exactly those 3 repeated (strain, condition) pairs (``expected_duplicated_pairs``
-in the runner spec). The ledger beside ``processed/`` lists every repeated token with
-its grades. A score cell outside ``0``, ``+``, ``++`` refuses the build rather than
-vanishing uncounted, and so does a sheet with no ``Gene/ORF name`` header row. Neither
-occurs in the pinned sheets (scored rows: acetic 331 ``+`` / 46 ``++``, butyric 371 /
-51, octanoic 437 / 53; 0 other symbols).
+SOURCE REPETITIONS: RNR4 is listed TWICE in every table (the paper's headline totals
+count both rows); acetic and butyric list it ``+`` twice, octanoic ``+`` and ``++``. A
+score cell outside ``0``, ``+``, ``++`` refuses the build rather than vanishing uncounted,
+and so does a sheet with no ``Gene/ORF name`` header row. Neither occurs in the pinned
+sheets (scored rows: acetic 331 ``+`` / 46 ``++``, butyric 371 / 51, octanoic 437 / 53;
+0 other symbols).
 
 THE ACETIC AND BUTYRIC REPETITIONS ARE ONE MEASUREMENT PRINTED TWICE, and nothing in
 the release says otherwise (lane V, 2026-10-15). Measured cell by cell: Table S1's
-sheet rows 186 and 187 are EQUAL in columns 1 to 5 (``Encoded Protein Function``
-byte-identical, ``Growth inhibition`` both ``+``, the three trailing columns empty) and
-differ only in column 0, ``RNR4`` against ``RNR4\xa0``; Table S2's rows 216 and 217 are
-the same pair. The trailing non-breaking space is formatting noise across the whole
-release -- 19 of Table S1's parsed rows, 21 of Table S2's and 23 of Table S3's carry
-one, ``ADA2\xa0`` among them -- so it names no second strain and is not a
-distinguishing cell. Table S3's two rows DO differ, in the grade (row 271 ``+``, row 475
-``++``, which sits in the sheet's ``++`` block), so they are two released values and
-were never one content id. The consequence is stated rather than papered over: the
-store holds all 1,289 released rows, because a released row is stored as released and
-the authors withdrew nothing, and the graph holds 1,287 ``Experiment`` nodes, because
-the acetic and butyric pairs are one measurement each. That is a declared source
-duplication (``EXPECTED_CONTENT_ID_COLLISIONS`` in
-``torchcell.database.build_dataset_lmdb``), not a lost measurement, and no synthetic
-discriminator is invented to make two nodes out of one measurement.
+spreadsheet rows 187 and 188 (1-based, as the sheet numbers them) are EQUAL in columns 1
+to 5 (``Encoded Protein Function`` byte-identical, ``Growth inhibition`` both ``+``, the
+three trailing columns empty) and differ only in column 0, ``RNR4`` against
+``RNR4\xa0``; Table S2's rows 217 and 218 are the same pair. The trailing non-breaking
+space is formatting noise across the whole release -- 19 of Table S1's parsed rows, 21
+of Table S2's and 23 of Table S3's carry one, ``ADA2\xa0`` among them -- so it names no
+second strain and is not a distinguishing cell. Table S3's two rows DO differ, in the
+grade (row 272 ``+``, row 476 ``++``, which sits in the sheet's ``++`` block), so they
+are two released values and two records.
 
-Final: acetic 377, butyric 422, octanoic 490 = 1289 records, one per scored row.
+PRINTED-TWICE RULE (owner ruling 2026-12-17: "we shouldn't be too literal and store
+duplicates"). A scored row EQUAL to an earlier scored row of the same table in every
+released cell, once whitespace in the gene-name cell is normalized, is the source
+printing one measurement twice: the FIRST printed row is stored and the later one is not
+built. The rule is applied by comparison over every table, not by a list of names, and
+each skipped row goes to the ledger beside ``processed/`` (``DropLog.printed_twice``:
+table, spreadsheet row, gene cell as released, grade, the row it duplicates, reason). On
+the pinned sheets it fires exactly twice, on the acetic and butyric RNR4 pairs, so the
+store holds 1,287 records and the ledger accounts for the other 2 released rows. Every
+graph ``Experiment`` node is now one stored record; no content id is shared and no
+synthetic discriminator is invented. The octanoic RNR4 rows stay two records, and the
+verifier expects exactly that 1 repeated (strain, condition) pair
+(``expected_duplicated_pairs`` in the runner spec).
+
+Final: acetic 376, butyric 421, octanoic 490 = 1287 records, from 1289 scored rows.
 
 DATA SOURCE -- the BMC open-access supplementary spreadsheets (Additional file 1 = acetic
 Table S1, file 2 = butyric Table S2, file 3 = octanoic Table S3) are deposited into
@@ -322,12 +327,22 @@ MEASUREMENT_UNITS = (
     "rank is an ORDER, not a quantity: the spacing between grades has no meaning"
 )
 
-#: Retention rule (#1045): every scored row is a record under its released token.
+#: Retention rule (#1045, printed-twice rule 2026-12-17): every scored row is a record
+#: under its released token, except a row the source printed twice.
 RETENTION_RULE = (
     "one record per scored row under the 'Gene/ORF name' token verbatim (whitespace "
     "stripped): a systematic name on KanMxDeletionPerturbation, any other token on "
-    "ReleasedIdentifierPerturbation; no genome is consulted, nothing is renamed, merged "
-    "or dropped, and a token a table lists twice is two records"
+    "ReleasedIdentifierPerturbation; no genome is consulted and nothing is renamed or "
+    "merged. A scored row equal to an earlier scored row of the same table in every "
+    "released cell (whitespace in the gene-name cell aside) is one measurement printed "
+    "twice: the first printed row is stored and the later one is ledgered, not built. A "
+    "token a table lists twice with any differing cell is two records"
+)
+
+PRINTED_TWICE_REASON = (
+    "the source printed one measurement twice: this row is equal to an earlier scored "
+    "row of the same table in every released cell, the gene-name cell differing at most "
+    "in whitespace, so it is the same measurement and the earlier row's record holds it"
 )
 
 #: An S288C systematic name, the form that goes on the placed deletion leaf.
@@ -466,15 +481,47 @@ def deposit_raw_mirror(
 
 
 class RepeatedToken(BaseModel):
-    """One token a table lists more than once, with every grade it carries."""
+    """One token that is more than one STORED record of a table, with every grade."""
 
     acid: str
     token: str = Field(description="the 'Gene/ORF name' cell, stripped")
     scores: list[str] = Field(description="the grade symbols in sheet order")
 
 
+class ScoredRow(BaseModel):
+    """One scored row of a table, with where the sheet prints it."""
+
+    sheet_row: int = Field(description="1-based spreadsheet row number")
+    gene_cell: str = Field(description="the 'Gene/ORF name' cell as released")
+    token: str = Field(description="the gene-name cell with whitespace stripped")
+    score: str = Field(description="the grade symbol")
+    cells: tuple[Any, ...] = Field(description="every released cell after column 0")
+
+
+class PrintedTwice(BaseModel):
+    """A released row not built because the source printed its measurement twice."""
+
+    table: str = Field(description="the supplementary table, e.g. 'Table S1'")
+    acid: str
+    filename: str
+    sheet_row: int = Field(description="1-based spreadsheet row of the skipped row")
+    gene_cell: str = Field(description="the 'Gene/ORF name' cell as released")
+    grade: str
+    duplicates_sheet_row: int = Field(
+        description="1-based spreadsheet row of the earlier row whose record holds it"
+    )
+    duplicates_gene_cell: str = Field(
+        description="the earlier row's 'Gene/ORF name' cell as released"
+    )
+    reason: str = PRINTED_TWICE_REASON
+
+
 class DropLog(BaseModel):
-    """The build's accounting, written beside ``processed/``: nothing is dropped."""
+    """The build's accounting, written beside ``processed/``.
+
+    ``n_raw_rows`` counts every scored row; the only rows not built are the ones the
+    source printed twice, each listed in ``printed_twice``.
+    """
 
     dataset: str
     rule: str
@@ -484,6 +531,7 @@ class DropLog(BaseModel):
     n_under_systematic_name: int
     n_under_released_symbol: int
     repeated: list[RepeatedToken] = Field(default_factory=list)
+    printed_twice: list[PrintedTwice] = Field(default_factory=list)
 
 
 def _released_deletion(
@@ -518,7 +566,7 @@ class EnvChemgenMota2024Dataset(ExperimentDataset):
         pre_transform: Callable[..., Any] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Initialize the dataset; every scored row is stored under its released token."""
+        """Initialize the dataset; each scored row is stored under its released token."""
         super().__init__(root, io_workers, transform, pre_transform, **kwargs)
 
     @property
@@ -562,26 +610,30 @@ class EnvChemgenMota2024Dataset(ExperimentDataset):
                         data = resp.read()
                     write_verified(data, dest, spec["sha256"], url)
 
-    def _parse_acid(self, spec: dict[str, Any]) -> list[tuple[str, str]]:
-        """Parse one acid spreadsheet into ``[(released token, score symbol)]``.
+    def _parse_acid(self, spec: dict[str, Any]) -> list[ScoredRow]:
+        """Parse one acid spreadsheet into its scored rows, in sheet order.
 
-        One entry per scored row in sheet order (``RETENTION_RULE``); a reference-grade
-        (``0``) row, a blank token and a blank score are not scored rows.
+        A reference-grade (``0``) row, a blank token and a blank score are not scored
+        rows. Every scored row is returned, printed-twice rows included; the split into
+        stored and ledgered rows is ``_split_printed_twice``.
         """
         path = osp.join(self.raw_dir, spec["filename"])
         workbook = openpyxl.load_workbook(path, read_only=True)
         sheet = workbook[workbook.sheetnames[0]]
-        rows = list(sheet.iter_rows(values_only=True))
+        rows = list(
+            enumerate(sheet.iter_rows(values_only=True), start=sheet.min_row or 1)
+        )
         header_idx = next(
-            (i for i, row in enumerate(rows) if row and row[0] == "Gene/ORF name"), None
+            (i for i, (_, row) in enumerate(rows) if row and row[0] == "Gene/ORF name"),
+            None,
         )
         if header_idx is None:
             raise RuntimeError(
                 f"{spec['filename']}: no row starts with the 'Gene/ORF name' header "
                 "in the first sheet"
             )
-        scored: list[tuple[str, str]] = []
-        for row in rows[header_idx + 1 :]:
+        scored: list[ScoredRow] = []
+        for sheet_row, row in rows[header_idx + 1 :]:
             if not row or row[0] is None or row[2] is None:
                 continue
             token = str(row[0]).replace("\xa0", " ").strip()
@@ -595,14 +647,57 @@ class EnvChemgenMota2024Dataset(ExperimentDataset):
                 )
             if score == _REFERENCE_SYMBOL:
                 continue
-            scored.append((token, score))
+            scored.append(
+                ScoredRow(
+                    sheet_row=sheet_row,
+                    gene_cell=str(row[0]),
+                    token=token,
+                    score=score,
+                    cells=tuple(row[1:]),
+                )
+            )
+        return scored
+
+    @staticmethod
+    def _split_printed_twice(
+        spec: dict[str, Any], scored: list[ScoredRow]
+    ) -> tuple[list[ScoredRow], list[PrintedTwice]]:
+        """Keep the first printing of each measurement; ledger every later printing.
+
+        Two scored rows of one table are one measurement printed twice when they are
+        equal in every released cell, the gene-name cell compared with its whitespace
+        stripped. The first printed row is kept.
+        """
+        first: dict[tuple[Any, ...], ScoredRow] = {}
+        kept: list[ScoredRow] = []
+        skipped: list[PrintedTwice] = []
+        for row in scored:
+            key = (row.token, *row.cells)
+            earlier = first.get(key)
+            if earlier is None:
+                first[key] = row
+                kept.append(row)
+                continue
+            skipped.append(
+                PrintedTwice(
+                    table=f"Table S{spec['n']}",
+                    acid=spec["acid"],
+                    filename=spec["filename"],
+                    sheet_row=row.sheet_row,
+                    gene_cell=row.gene_cell,
+                    grade=row.score,
+                    duplicates_sheet_row=earlier.sheet_row,
+                    duplicates_gene_cell=earlier.gene_cell,
+                )
+            )
         log.info(
-            "Mota2024 %s acid: %d scored rows -> %d records",
+            "Mota2024 %s acid: %d scored rows -> %d records (%d printed twice)",
             spec["acid"],
             len(scored),
-            len(scored),
+            len(kept),
+            len(skipped),
         )
-        return scored
+        return kept, skipped
 
     def _perturbations(self, spec: dict[str, Any]) -> list[Any]:
         """The acid at its sourced molarity plus the typed pH edit that sets the plate."""
@@ -699,24 +794,29 @@ class EnvChemgenMota2024Dataset(ExperimentDataset):
         os.makedirs(self.processed_dir, exist_ok=True)
         env = lmdb.open(osp.join(self.processed_dir, "lmdb"), map_size=int(1e11))
         idx = 0
+        n_raw = 0
         n_systematic = 0
         repeated: list[RepeatedToken] = []
+        printed_twice: list[PrintedTwice] = []
         with env.begin(write=True) as txn:
             for spec, scored in parsed:
+                n_raw += len(scored)
+                kept, skipped = self._split_printed_twice(spec, scored)
+                printed_twice.extend(skipped)
                 environment = self._environment(spec)
                 ref_dump = self._reference(environment).model_dump()
                 by_token: dict[str, list[str]] = {}
-                for token, score in scored:
-                    by_token.setdefault(token, []).append(score)
+                for row in kept:
+                    by_token.setdefault(row.token, []).append(row.score)
                 repeated.extend(
                     RepeatedToken(acid=spec["acid"], token=token, scores=scores)
                     for token, scores in by_token.items()
                     if len(scores) > 1
                 )
-                for token, score in tqdm(scored, desc=f"{spec['acid']} acid"):
-                    n_systematic += bool(_SYSTEMATIC_RE.match(token))
+                for row in tqdm(kept, desc=f"{spec['acid']} acid"):
+                    n_systematic += bool(_SYSTEMATIC_RE.match(row.token))
                     experiment = self._experiment(
-                        token=token, score=score, environment=environment
+                        token=row.token, score=row.score, environment=environment
                     )
                     txn.put(
                         f"{idx}".encode(),
@@ -734,20 +834,23 @@ class EnvChemgenMota2024Dataset(ExperimentDataset):
         drop_log = DropLog(
             dataset=self.name,
             rule=RETENTION_RULE,
-            n_raw_rows=idx,
+            n_raw_rows=n_raw,
             n_kept_records=idx,
-            n_dropped_records=0,
+            n_dropped_records=len(printed_twice),
             n_under_systematic_name=n_systematic,
             n_under_released_symbol=idx - n_systematic,
             repeated=repeated,
+            printed_twice=printed_twice,
         )
         with open(osp.join(self.root, _DROPPED_FILENAME), "w") as handle:
             handle.write(drop_log.model_dump_json(indent=2))
         log.info(
-            "Wrote %d Mota2024 environment-response experiments to LMDB "
-            "(%d under a systematic name, %d under a released symbol, %d tokens "
-            "listed twice in a table)",
+            "Wrote %d Mota2024 environment-response experiments to LMDB from %d scored "
+            "rows (%d printed twice and ledgered; %d under a systematic name, %d under "
+            "a released symbol; %d tokens that are two records of one table)",
             idx,
+            n_raw,
+            len(printed_twice),
             n_systematic,
             idx - n_systematic,
             len(repeated),

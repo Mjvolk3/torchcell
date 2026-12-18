@@ -226,3 +226,20 @@ build's two RNR4 records are byte-equal, share one digest, leave the store with
 `len(built) - 1` distinct ids, and the declaration is 2) and the `@pytest.mark.data`
 `test_the_released_rnr4_rows_differ_only_in_a_non_breaking_space`, which reads the
 mirrored sheets and pins the differing-column sets per acid ([0], [0], [0, 2]).
+
+## 2026.12.17 - A measurement printed twice is stored once
+
+Owner ruling, 2026-12-17: "yes we shouldn't be too literal and store duplicates. but we also shoulnd't be storing data that is just republished / repurposed from previous studies. I would rather make the c orrection now..."
+
+The evidence of 2026.10.15 stands; the consequence changes. A scored row EQUAL to an earlier scored row of the same table in every released cell, the gene-name cell compared with its whitespace stripped, is one measurement printed twice. The loader keeps the first printed row's record and does not build the later one (`_split_printed_twice` in [[torchcell.datasets.scerevisiae.mota2024]]). The rule compares rows; it names no gene.
+
+Row numbers here are 1-based spreadsheet rows, as the sheet numbers them; the 2026.10.15 section counted from 0, so its 186/187, 216/217 and 271/475 are the same rows.
+
+| table | acid | skipped row | gene cell | grade | duplicates row |
+|---|---|---|---|---|---|
+| Table S1 | acetic | 188 | `RNR4` + nbsp | `+` | 187 (`RNR4`) |
+| Table S2 | butyric | 218 | `RNR4` + nbsp | `+` | 217 (`RNR4`) |
+
+Both rows go to `DropLog.printed_twice` in `dropped_records.json` beside `processed/`, with the reason "the source printed one measurement twice". Table S3's RNR4 rows (272 `+`, 476 `++`) differ in the grade and stay two records, the one repeated (strain, condition) pair the verifier now expects.
+
+Counts: 1,289 scored rows, 1,287 records (acetic 376, butyric 421, octanoic 490), 2 ledgered. Measured on a throwaway build (`/scratch/tmp/dedupe-mota2024/data/torchcell/env_chemgen_mota2024`, 2026-12-17): 1,287 LMDB values, 0 byte-identical; `walk_store` reports `n_records_lost=0`; the L0-L4 verifier passes with L1 count 1,287/1,287 and pair uniqueness 1 declared. The dataset no longer needs an entry in `EXPECTED_CONTENT_ID_COLLISIONS`; the declaration table is emptied in a separate change, and `test_no_two_stored_records_share_a_content_id` asserts the dataset is absent from it.

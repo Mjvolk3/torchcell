@@ -3141,10 +3141,11 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
     },
     "env_chemgen_mota2024": {
         "root": "data/torchcell/env_chemgen_mota2024",
-        # every scored row of the three tables (#1045): 377 + 422 + 490
-        "expected_count": 1289,
-        # RNR4 is listed twice in each table and both rows are stored as released
-        "expected_duplicated_pairs": 3,
+        # every scored row of the three tables (#1045), less the 2 rows the source
+        # printed twice (acetic and butyric RNR4, ledgered): 376 + 421 + 490
+        "expected_count": 1287,
+        # octanoic lists RNR4 twice with different grades (+ and ++): two records
+        "expected_duplicated_pairs": 1,
         "background_genes": frozenset(),
         "provenance": Provenance(
             source_uri=(
@@ -3170,15 +3171,12 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
                 "photograph window and the 24 h control reading are recorded as notes). "
                 "assay_type=spot_dilution; n_samples and sample_unit carry "
                 "ProvenanceGap(not_reported_by_primary) -- the screen states no replicate "
-                "count. Every token, including systematic-looking ones, goes through the "
-                "SHARED resolve_gene_name: 4 RENAMED names that the old resolver stored "
-                "unchecked are corrected (YGR272C->YGR271C-A, YJL021C->YJL020C, "
-                "YML010W-A->YML009W-B, YML013C-A->YML012C-A) and 6 RETIRED tokens (13 "
-                "records) are dropped. Dedup keeps the MORE SEVERE grade per (ORF, acid), "
-                "ties broken lexicographically: the RNR4 source duplicate (3 records) and "
-                "the EFG1/YGR272C pair (3 records), which the SI itself says are one gene "
-                "('merged with an adjacent ORF into a single reading frame, designated "
-                "YGR271C-A'). 1289 raw - 3 - 3 - 13 = 1270"
+                "count. Every scored row is one record under its released 'Gene/ORF "
+                "name' token (#1045); no genome is consulted, nothing is renamed or "
+                "merged. A row equal to an earlier row of the same table in every "
+                "released cell (gene-name whitespace aside) is one measurement printed "
+                "twice and is ledgered, not built (2026-12-17): the acetic and butyric "
+                "RNR4 pairs. 1289 scored rows - 2 printed twice = 1287"
             ),
             page=(
                 "Microb Cell Fact 2024 s12934-024-02309-0 (PMC10903034); "

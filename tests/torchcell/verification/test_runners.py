@@ -2896,7 +2896,8 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "yeastphenome": 524682,
         "env_chemgen_vanacloig2022": 492615,
         "env_chemgen_piotrowski2017": 3430343,
-        "env_chemgen_mota2024": 1289,
+        # 1,289 scored rows less the 2 the source printed twice (acetic, butyric RNR4)
+        "env_chemgen_mota2024": 1287,
         "env_chemgen_hoepfner2014": 4110955,
         "env_chemgen_wildenhain2015": 448655,
         "env_chemgen_auesukaree2009": 525,

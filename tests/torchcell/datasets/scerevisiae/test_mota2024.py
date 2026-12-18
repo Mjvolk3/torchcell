@@ -36,6 +36,12 @@ sheet) refuses with a message naming the file, the symbol and the token, and a s
 without the header row refuses with a message naming the file instead of a bare
 ``StopIteration``. All three sheets are parsed before ``processed/lmdb`` is opened, so
 either refusal leaves no store and a retry refuses again.
+
+2026.12.17 (owner ruling, the printed-twice rule): a scored row equal to an earlier row
+of the same table in every released cell, gene-name whitespace aside, is one measurement
+printed twice. The first printed row is the record, the later row goes to
+``DropLog.printed_twice``. The small build's butyric RNR4 pair is such a row; its
+octanoic RNR4 pair differs in the grade and stays two records.
 """
 
 from __future__ import annotations
@@ -92,7 +98,7 @@ from torchcell.verification.sourced import ProvenanceGap, ProvenanceGapReason
 _ROWS: dict[str, list[tuple[str, str]]] = {
     "acetic": [("YAL001C", "+"), ("EFG1", "++"), ("YGR272C", "++"), ("RLM2", "+")],
     "butyric": [("YAL001C", "++"), ("RNR4", "+"), ("RNR4\xa0", "+")],
-    "octanoic": [("EFG1", "+"), ("YGR272C", "++")],
+    "octanoic": [("EFG1", "+"), ("YGR272C", "++"), ("RNR4\xa0", "+"), ("RNR4", "++")],
 }
 
 
@@ -197,27 +203,92 @@ def test_two_source_names_for_one_gene_are_two_records(
     assert log.rule == m.RETENTION_RULE and "no genome" in log.rule
 
 
-def test_a_token_listed_twice_is_two_records_and_is_ledgered(
+def test_a_row_printed_twice_is_one_record_and_is_ledgered(
     built: m.EnvChemgenMota2024Dataset,
 ) -> None:
-    """RNR4 (one with a trailing nbsp) is two butyric rows, two records and one
-    ``RepeatedToken`` entry; the retired RLM2 is a record like any other.
+    """Butyric RNR4 (sheet rows 3 and 4, the second with a trailing nbsp) is equal in
+    every released cell, so row 3 is the record and row 4 is ledgered with the row it
+    duplicates. Octanoic RNR4 (``+`` then ``++``) differs in the grade: two records and
+    one ``RepeatedToken``. The retired RLM2 is a record like any other.
     """
     log = m.DropLog.model_validate_json(
         Path(built.root, m._DROPPED_FILENAME).read_text()
     )
-    assert (log.n_raw_rows, log.n_kept_records, log.n_dropped_records) == (9, 9, 0)
-    assert (log.n_under_systematic_name, log.n_under_released_symbol) == (4, 5)
+    assert (log.n_raw_rows, log.n_kept_records, log.n_dropped_records) == (11, 10, 1)
+    assert (log.n_under_systematic_name, log.n_under_released_symbol) == (4, 6)
     assert log.repeated == [
-        m.RepeatedToken(acid="butyric", token="RNR4", scores=["+", "+"])
+        m.RepeatedToken(acid="octanoic", token="RNR4", scores=["+", "++"])
     ]
-    assert len(built) == 9
+    assert log.printed_twice == [
+        m.PrintedTwice(
+            table="Table S2",
+            acid="butyric",
+            filename="12934_2024_2309_MOESM2_ESM.xlsx",
+            sheet_row=4,
+            gene_cell="RNR4\xa0",
+            grade="+",
+            duplicates_sheet_row=3,
+            duplicates_gene_cell="RNR4",
+        )
+    ]
+    assert log.printed_twice[0].reason == m.PRINTED_TWICE_REASON
+    assert "printed one measurement twice" in log.printed_twice[0].reason
+    assert len(built) == 10
     stored = [
-        p["systematic_gene_name"]
+        (
+            p["systematic_gene_name"],
+            built[i]["experiment"]["environment"]["perturbations"][0]["concentration"][
+                "value"
+            ],
+            built[i]["experiment"]["phenotype"]["category_label"],
+        )
         for i in range(len(built))
         for p in built[i]["experiment"]["genotype"]["perturbations"]
     ]
-    assert stored.count("RNR4") == 2 and stored.count("RLM2") == 1
+    assert [row for row in stored if row[0] == "RNR4"] == [
+        ("RNR4", 14.0, "+"),
+        ("RNR4", 0.30, "+"),
+        ("RNR4", 0.30, "++"),
+    ]
+    assert [row[0] for row in stored].count("RLM2") == 1
+
+
+def test_a_row_differing_in_any_released_cell_is_its_own_record(tmp_path: Path) -> None:
+    """Same token and grade, but a different ``Encoded Protein Function`` cell: the
+    release gives the two rows something that tells them apart, so both are records and
+    nothing is ledgered. A third row equal to the first IS ledgered against row 2.
+    """
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    cells = {
+        "acetic": [("RNR4", "one", "+"), ("RNR4", "two", "+"), (" RNR4", "one", "+")],
+        "butyric": [("YAL001C", "f", "+")],
+        "octanoic": [("YAL001C", "f", "+")],
+    }
+    for spec in m._ACID_SPECS:
+        workbook = openpyxl.Workbook()
+        sheet = workbook.active
+        assert sheet is not None
+        sheet.append(["Gene/ORF name", "Encoded Protein Function", "Growth inhibition"])
+        for row in cells[spec["acid"]]:
+            sheet.append(list(row))
+        workbook.save(raw / spec["filename"])
+    dataset = m.EnvChemgenMota2024Dataset(root=str(tmp_path))
+    log = m.DropLog.model_validate_json(
+        Path(dataset.root, m._DROPPED_FILENAME).read_text()
+    )
+    assert (log.n_raw_rows, log.n_kept_records, log.n_dropped_records) == (5, 4, 1)
+    (skipped,) = log.printed_twice
+    assert (skipped.table, skipped.sheet_row, skipped.gene_cell) == (
+        "Table S1",
+        4,
+        " RNR4",
+    )
+    assert (skipped.duplicates_sheet_row, skipped.duplicates_gene_cell) == (2, "RNR4")
+    assert log.repeated == [
+        m.RepeatedToken(acid="acetic", token="RNR4", scores=["+", "+"])
+    ]
+    assert len(dataset) == 4
 
 
 def test_a_systematic_token_is_placed_and_a_symbol_is_released(
@@ -852,45 +923,26 @@ def test_deposit_copies_the_three_files_and_writes_the_manifest(
 
 
 # --------------------------------------------------------------------------- #
-# 2026.10.15 (lane V): the acetic and butyric RNR4 pairs are one measurement each
+# 2026.12.17: a measurement printed twice is stored once, so nothing collides
 # --------------------------------------------------------------------------- #
-def test_the_two_released_rnr4_rows_are_one_measurement_printed_twice(
+def test_no_two_stored_records_share_a_content_id(
     built: m.EnvChemgenMota2024Dataset,
 ) -> None:
-    """Both RNR4 rows of one table dump to ONE ``Experiment`` content id, and that is
-    correct rather than a defect to repair.
-
-    Nothing in the release tells the two rows apart: measured on the pinned sheets, the
-    pair in Table S1 (sheet rows 186 and 187) and the pair in Table S2 (216 and 217) are
-    EQUAL in every released column but the gene-name cell, which differs by a trailing
-    non-breaking space that 19, 21 and 23 rows of the three sheets carry as formatting
-    noise. So the store holds both released rows -- a released row is stored as released
-    and the authors withdrew nothing -- and the graph holds one node for the pair,
-    because there is one measurement. The count is DECLARED, which is what keeps it
-    distinguishable from the silent record loss of the other three colliding datasets:
-    ``EXPECTED_CONTENT_ID_COLLISIONS`` admits exactly 2 for this dataset and the rebuild
-    preflight refuses any other number. No positional index or sheet row is invented to
-    make two nodes out of one measurement.
+    """The printed-twice row is not built, so every stored ``Experiment`` dump is
+    distinct and the graph gets one node per record, measured with the same walk the
+    rebuild preflight reads (``walk_store``). The dataset therefore declares no
+    content-id collision: it is absent from ``EXPECTED_CONTENT_ID_COLLISIONS``.
     """
     from torchcell.database.build_dataset_lmdb import EXPECTED_CONTENT_ID_COLLISIONS
+    from torchcell.provenance.build_manifest import walk_store
 
     dumps = [built[i]["experiment"] for i in range(len(built))]
-    rnr4 = [
-        dump
-        for dump in dumps
-        if [p["systematic_gene_name"] for p in dump["genotype"]["perturbations"]]
-        == ["RNR4"]
-    ]
-    assert len(rnr4) == 2
-    digests = [
-        hashlib.sha256(json.dumps(dump).encode("utf-8")).hexdigest() for dump in rnr4
-    ]
-    assert digests[0] == digests[1]
-    assert rnr4[0] == rnr4[1]
-    assert len({hashlib.sha256(json.dumps(d).encode()).hexdigest() for d in dumps}) == (
-        len(built) - 1
-    )
-    assert EXPECTED_CONTENT_ID_COLLISIONS["EnvChemgenMota2024Dataset"] == 2
+    digests = {hashlib.sha256(json.dumps(d).encode("utf-8")).hexdigest() for d in dumps}
+    assert len(digests) == len(built) == 10
+    collisions = walk_store(built.root).content_id_collisions
+    assert (collisions.n_records, collisions.n_records_lost) == (10, 0)
+    assert EXPECTED_CONTENT_ID_COLLISIONS.get(_DATASET_NAME, 0) == 0
+    assert _DATASET_NAME not in EXPECTED_CONTENT_ID_COLLISIONS
 
 
 @pytest.mark.data
@@ -901,13 +953,19 @@ def test_the_released_rnr4_rows_differ_only_in_a_non_breaking_space() -> None:
     protein-function cell, the grade cell and the three trailing columns, and differ
     only in the trailing non-breaking space of the name. Table S3's two rows release
     different grades (``+`` and ``++``), so they are two released values and two
-    records, and they never shared a content id.
+    records, and they never shared a content id. The spreadsheet rows (1-based) are
+    187/188, 217/218 and 272/476.
     """
     data_root = os.environ.get("DATA_ROOT")
     if data_root is None:
         pytest.skip("DATA_ROOT is not set")
     mirror = Path(data_root, m.RAW_MIRROR_REL)
     expected_differing_columns = {"acetic": [0], "butyric": [0], "octanoic": [0, 2]}
+    expected_sheet_rows = {
+        "acetic": [187, 188],
+        "butyric": [217, 218],
+        "octanoic": [272, 476],
+    }
     for spec in m._ACID_SPECS:
         path = mirror / m._raw_relpath(spec)
         if not path.is_file():
@@ -918,15 +976,16 @@ def test_the_released_rnr4_rows_differ_only_in_a_non_breaking_space() -> None:
             i for i, row in enumerate(rows) if row and row[0] == "Gene/ORF name"
         )
         pair = [
-            row
-            for row in rows[header + 1 :]
+            (number, row)
+            for number, row in enumerate(rows[header + 1 :], start=header + 2)
             if row
             and row[0] is not None
             and row[2] is not None
             and str(row[0]).replace("\xa0", " ").strip() == "RNR4"
         ]
         assert len(pair) == 2, spec["acid"]
-        first, second = pair
+        assert [number for number, _ in pair] == expected_sheet_rows[spec["acid"]]
+        (_, first), (_, second) = pair
         differing = [i for i in range(len(first)) if first[i] != second[i]]
         assert differing == expected_differing_columns[spec["acid"]], spec["acid"]
         assert {str(first[0]), str(second[0])} == {"RNR4", "RNR4\xa0"}

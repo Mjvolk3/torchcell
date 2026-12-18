@@ -262,43 +262,17 @@ def mapped_store_lanes(
     return statuses
 
 
-#: The records each dataset's SOURCE released more than once, byte-identically, so that
-#: two stored records dump to one ``Experiment`` content id and the graph holds one node.
-#: The number is ``n_records_lost`` of the store's manifest, and a dataset is in this
-#: table only with the released evidence written down in its loader module: a value here
-#: says "the source printed one measurement twice", never "we accept losing a record".
+#: The records a dataset's SOURCE released more than once, byte-identically, that the
+#: store still holds twice, so that two stored records dump to one ``Experiment`` content
+#: id and the graph holds one node. The table is EMPTY and is meant to stay empty: since
+#: the owner's ruling of 2026-12-17 a loader stores a row the source printed twice ONCE
+#: and lists the other printed row in its dropped-records ledger (Mota 2024, Mira 2010,
+#: Pereira 2014, Sousa 2013b and Sharifpoor 2012 were the five that held both copies).
+#: Records that are distinct measurements with equal values are not duplicates and must
+#: differ by the released field that tells them apart (Valencia 2022's figure panel).
 #: Everything absent declares 0, and :func:`mapped_store_collisions` refuses the rebuild
 #: of any store whose measured count is not the declared one.
-EXPECTED_CONTENT_ID_COLLISIONS: dict[str, int] = {
-    # Mota 2024 lists RNR4 twice in Table S1 and twice in Table S2. Measured cell by
-    # cell (lane V, 2026-10-15): the two rows of each pair are EQUAL in every released
-    # column but the gene-name cell, which differs by a trailing non-breaking space that
-    # 19, 21 and 23 rows of the three sheets carry as formatting noise. One measurement
-    # printed twice, so the store keeps both released rows and the graph holds one node
-    # for each pair. Table S3's two RNR4 rows release different grades (+ and ++) and
-    # are two records; they never collided.
-    "EnvChemgenMota2024Dataset": 2,
-    # Mira 2010 Table S1 (si1.xls) prints seven calls twice: ATP11, CBF1, VPS5, MRPL49,
-    # MRPL8, RPS1B and YBR197C. Each pair is equal in the Gene and grade cells; four
-    # pairs are adjacent rows equal in every cell and three differ only in the SGD
-    # Function text. No released column names a second strain. Evidence in the loader
-    # module (measured 2026-12-17).
-    "EnvChemgenMira2010Dataset": 7,
-    # Pereira 2014 Tables S1 and S2 list PPT2 under two functional headings
-    # ("Mitochondrial function" and "Intracellular traficking and protein sorting"),
-    # one pair per medium, equal in all 23 cells; the headings group genes, not
-    # measurements. Evidence in the loader module (measured 2026-12-17).
-    "EnvChemgenPereira2014Dataset": 2,
-    # Sousa 2013b Table S1 (si3.xlsx) lists YML006C and YKR074W under two category
-    # headings each, equal in all 42 columns; the sheet has no plate, replicate or
-    # screen column. Evidence in the loader module (measured 2026-12-17).
-    "EnvChemgenSousa2013bDataset": 2,
-    # Sharifpoor 2012 Table S7 lists 36 crosses twice, once in the query kinase's
-    # block and once in the array kinase's block, with the same query strain, array
-    # ORF, score and p-value; 13 of the pairs differ only in the block label of
-    # column G (Q against QA). Evidence in the loader module (measured 2026-12-17).
-    "DmiSharifpoor2012Dataset": 36,
-}
+EXPECTED_CONTENT_ID_COLLISIONS: dict[str, int] = {}
 
 
 class StoreCollisionStatus(BaseModel):

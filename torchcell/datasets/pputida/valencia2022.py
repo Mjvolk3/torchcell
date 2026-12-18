@@ -17,7 +17,8 @@ TWO released measurement families, so TWO dataset classes, by the physical measu
   Fig. 3) each release a titer in g/L of one free fatty acid (FFA) or fatty-acid methyl
   ester (FAME) a strain MADE. The product is a typed ``Compound``; the titer is the
   released number verbatim in ``g/L``; each record is ONE replicate culture
-  (``n_samples=1``, ``replicate_id`` the sheet's own A/B/C), so it carries no dispersion
+  (``n_samples=1``, ``replicate_id`` the released culture label ``"<figure panel> <A/B/C>"``,
+  see ONE RECORD IS ONE CULTURE OF ONE PANEL below), so it carries no dispersion
   (a typed single-measurement gap). No single parental titer is released as a reference
   denominator, so the reference carries ``titer=None`` with a typed gap, the Banerjee
   2024 precedent.
@@ -46,6 +47,52 @@ HELD OUT. The ``Blank Media`` rows carry no cell and no genotype, so they are no
 as records (constitution principle 2); each is counted in the released total and serves
 as the media-only control. 132 of the 2613 released rows are blank media; the degradation
 family stores 108 of its 126 rows and the titer family 2373 of its 2487.
+
+ONE RECORD IS ONE CULTURE OF ONE PANEL, which is why ``replicate_id`` carries the sheet
+name. The workbook releases a sheet per figure panel, and several panels report the SAME
+(strain, plasmid, medium) arm again: each panel is its own production run of three
+cultures, not a reprint of another panel's. Before this was stored, 56 groups of 2 or 3
+titer records (45 pairs and 11 triples, 67 records beyond the first of each group) shared
+one ``Experiment`` content id, so those 67 released measurements were in the LMDB and
+absent from the graph. Measured over the pinned workbook, 2026-12-17:
+
+- WHAT DIFFERS IS THE SHEET AND NOTHING ELSE. Every member of a group sits in a
+  DIFFERENT sheet (no group has two members in one sheet), and the groups span exactly
+  the panels that repeat an arm: Figure 3b + 4b (21), Figure 3a + 4a (16),
+  Figure 3a + 5a (7), Figure 3a + 4a + 5a (6), Figure 3b + 4b + 5c (5), Figure 4b + 5c
+  (1). Compared cell by cell over every released column of
+  ``data/42003_2022_4336_MOESM4_ESM.xlsx``, the members of a group are byte-identical in
+  ``Strain``, ``Plasmid``, ``Media``, ``Triplicate``, ``FFA``/``FAMES`` and
+  ``Titer (g/L)``; the one column not shared is ``Thioester``, which Figures 3a, 3b and
+  Supplementary Figure 3a print and Figures 4a, 4b, 5a and 5c do not (17 groups, each a
+  plasmid-115 row whose printed label is ``R3.M4``, already cross-checked against Table 1
+  by ``_check_thioester``). No released COLUMN distinguishes the members.
+- THE PANELS ARE SEPARATE RUNS, SO THESE ARE DISTINCT CULTURES. 882 (strain, plasmid,
+  medium, product, A/B/C) keys are shared between two titer panels; 137 of them agree in
+  titer, and all 137 agreements are at 0.000 g/L. Not one shared key agrees at a nonzero
+  titer, which a panel reprinting another panel's cultures could not produce. 741 of the
+  2373 stored rows read exactly 0.0 g/L, so two distinct cultures coinciding there is
+  what the release's floor gives. Figures 3a, 3b, 4a and 4b each carry their own 27
+  ``Blank Media`` rows and each Supplementary Figure 3 panel its own 3, which is the
+  Methods' "every production run had blank media controls (n = 3)"; the Methods also
+  state every quantification used "three biologically independent samples (n = 3) where
+  each replicate was started from a different colony", and the Results compare one
+  panel's 3KO cultures with another's as a reproducibility statement ("aside from the
+  3KO strains which performed similarly to what was reported in Fig. 3").
+- WHAT IS STORED. ``replicate_id`` is the released culture label
+  ``"<sheet name> <Triplicate>"`` (``"Figure 3a A"``, ``"Supplementary Figure 3b C"``),
+  both halves verbatim from the release: the schema's documented use of the field, which
+  is the source's own replicate label scoped by its position in the release (the Nichols
+  2011 ``"Table S2 row <n>"`` precedent), and what makes (strain, condition,
+  ``replicate_id``) name one culture. Nothing synthetic is introduced, no record is
+  dropped or merged, and the record count is unchanged at 2373. All 2373 are now distinct
+  on (deletions, plasmid genes, medium, product, ``replicate_id``), so this dataset
+  declares NO entry in ``EXPECTED_CONTENT_ID_COLLISIONS``: none of the 56 groups is one
+  measurement printed twice.
+
+The degradation family needs no panel scope: Figure 2 is a single sheet, one run, and its
+108 stored rows are unique on (strain, FFA, A/B/C), with 0 content-id collisions measured.
+Its ``replicate_id`` stays the released A/B/C label.
 """
 
 from __future__ import annotations
@@ -172,6 +219,16 @@ _Q_SORGHUM: Final = (
     "acid, 4.3 g/L lactic acid"
 )
 _Q_KANAMYCIN: Final = "kanamycin (50 μg/mL)"
+#: Why a replicate label is panel-scoped: each panel is its own run of three colonies.
+_Q_COLONIES: Final = (
+    "All experiments involving the quantification of FFAs or FAMEs from bacterial "
+    "liquid cultures were conducted with three biologically independent samples (n = 3) "
+    "where each replicate was started from a different colony."
+)
+_Q_RUN_BLANKS: Final = "every production run had blank media controls (n = 3)"
+#: The Results compare one panel's 3KO cultures with another panel's, so they are not
+#: the same cultures reprinted.
+_Q_FIG4_REPEATS_FIG3: Final = "aside from the 3KO strains which performed similarly to what was reported in Fig. 3"
 
 
 def _provenance(
@@ -884,6 +941,27 @@ _TITER_SHEETS: Final[tuple[tuple[str, bool, str | None], ...]] = (
 )
 _DEGRADATION_SHEET: Final = "Figure 2"
 
+#: The replicate labels the ``Triplicate`` column prints, on every sheet of the release.
+RELEASED_REPLICATE_LABELS: Final[frozenset[str]] = frozenset({"A", "B", "C"})
+
+
+def _culture_id(sheet: str, triplicate: str) -> str:
+    """The released culture a titer row states: its figure panel and its A/B/C label.
+
+    Several panels report the same (strain, plasmid, medium) arm again, and each panel
+    is its own production run of three colonies, so the ``Triplicate`` letter alone names
+    a culture only WITHIN a panel (see the module docstring's measured evidence). Both
+    halves are released verbatim: the workbook's sheet name, which is the figure panel,
+    and the letter the row prints.
+    """
+    if triplicate not in RELEASED_REPLICATE_LABELS:
+        raise RuntimeError(
+            f"{sheet}: replicate label {triplicate!r} is not one of "
+            f"{sorted(RELEASED_REPLICATE_LABELS)}"
+        )
+    return f"{sheet} {triplicate}"
+
+
 #: Release accounting, proven against the pinned workbook (the loader's build guards).
 #: Titer: the twelve titer sheets release 2487 rows; 114 are media-only blanks held out
 #: (no cell, no genotype; constitution principle 2), 2373 are stored. Degradation:
@@ -1044,7 +1122,8 @@ class FreeFattyAcidTiterValencia2022Dataset(_Valencia2022Dataset):
                     if medium_key is None:
                         raise RuntimeError(f"{sheet}: no medium for a row")
                     code = str(row[code_col]).strip()
-                    replicate_id = str(row["Triplicate"]).strip()
+                    triplicate = str(row["Triplicate"]).strip()
+                    replicate_id = _culture_id(sheet, triplicate)
                     titer = float(row["Titer (g/L)"])
                     ipm = plasmid == "125"
                     vessel, volume = (
@@ -1081,6 +1160,7 @@ class FreeFattyAcidTiterValencia2022Dataset(_Valencia2022Dataset):
                             "medium": medium_key,
                             "product_kind": "FAME" if is_fame else "FFA",
                             "fatty_acid": code,
+                            "triplicate": triplicate,
                             "replicate_id": replicate_id,
                             "titer_g_per_l": titer,
                             "deletions": " ".join(STRAIN_DELETIONS[strain]),
@@ -1290,23 +1370,30 @@ def _plasmid_symbols(experiment: dict[str, Any]) -> tuple[str, ...]:
 def _released_titer_rows(path: str) -> list[tuple[tuple[Any, ...], float]]:
     """Every non-blank titer row of the workbook, in release order: ``(identity, g/L)``.
 
-    The identity is what the row states: deletions, plasmid genes, product name and
-    replicate label.
+    The identity is what the row states: deletions, plasmid genes, medium name, product
+    name and the panel-scoped culture label, which is what makes a row's identity unique
+    across the release (the module docstring's 56 cross-panel groups).
     """
     released: list[tuple[tuple[Any, ...], float]] = []
-    for sheet, is_fame, _ in _TITER_SHEETS:
-        _, rows = _sheet_records(path, sheet)
+    media_names = {key: builder().name for key, builder in _PRODUCTION_MEDIA.items()}
+    for sheet, is_fame, fixed_medium in _TITER_SHEETS:
+        header, rows = _sheet_records(path, sheet)
+        has_media_col = "Media" in header
         for row in rows:
             strain = str(row["Strain"]).strip()
             if strain == BLANK_MEDIA:
                 continue
             plasmid = _normalize_plasmid(row["Plasmid"])
             code = str(row["FAMES" if is_fame else "FFA"]).strip()
+            medium_key = str(row["Media"]).strip() if has_media_col else fixed_medium
+            if medium_key is None:
+                raise RuntimeError(f"{sheet}: no medium for a row")
             identity = (
                 tuple(sorted(STRAIN_DELETIONS[strain])),
                 tuple(sorted(gene.symbol for gene in _plasmid_genes(plasmid))),
+                media_names[medium_key],
                 _product_compound(code, is_fame=is_fame).name,
-                str(row["Triplicate"]).strip(),
+                _culture_id(sheet, str(row["Triplicate"]).strip()),
             )
             released.append((identity, float(row["Titer (g/L)"])))
     return released
@@ -1340,6 +1427,7 @@ def titer_report(records: list[dict[str, Any]], data_root: str) -> VerificationR
             (
                 _deleted_loci(record["experiment"]),
                 _plasmid_symbols(record["experiment"]),
+                str(record["experiment"]["environment"]["media"]["name"]),
                 str(record["experiment"]["phenotype"]["product"]["name"]),
                 str(record["experiment"]["phenotype"]["replicate_id"]),
             ),
@@ -1353,8 +1441,22 @@ def titer_report(records: list[dict[str, Any]], data_root: str) -> VerificationR
             len(stored) == len(released)
             and all(s[0] == r[0] for s, r in zip(stored, released, strict=False)),
             detail=f"{len(stored)} stored records against {len(released)} non-blank "
-            "rows; deletions, plasmid genes, product and replicate label compared "
-            "as sorted multisets (the store's key order is not the release order)",
+            "rows; deletions, plasmid genes, medium, product and the panel-scoped "
+            "culture label compared as sorted multisets (the store's key order is not "
+            "the release order)",
+        )
+    )
+    identities = [identity for identity, _ in stored]
+    report.add(
+        l3_convention(
+            "every_record_is_a_distinct_culture",
+            len(set(identities)) == len(identities),
+            detail=f"{len(set(identities))} distinct (deletions, plasmid genes, medium, "
+            f"product, replicate_id) identities over {len(identities)} records; the "
+            "replicate label is panel-scoped ('Figure 3a A') because several panels "
+            "report the same arm again as their own production run, and two records "
+            "with one identity would serialize to one Experiment content id and so to "
+            "one graph node",
         )
     )
     report.add(
@@ -1395,6 +1497,11 @@ def degradation_report(
     The shared yeast metabolite gate keys uniqueness on (strain, replicate), and here
     one culture is released once per fatty acid, so the levels are assembled directly
     with the fatty acid in the key.
+
+    No panel scope is needed on this family's ``replicate_id``, unlike the titer family's:
+    Figure 2 is the only degradation sheet, so a strain's A/B/C letters name three
+    cultures of one run, and ``one_record_per_strain_fatty_acid_and_replicate`` is the
+    check that holds it (108 records, 108 keys, 0 content-id collisions measured).
     """
     from torchcell.verification.levels import l0_structural, l1_count, l2_value_fidelity
     from torchcell.verification.report import Level, LevelResult

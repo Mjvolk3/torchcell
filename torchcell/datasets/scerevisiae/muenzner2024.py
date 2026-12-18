@@ -1941,8 +1941,10 @@ def verify_build(dataset_root: str, *, data_root: str | None = None) -> Any:
 def caudal_strain_order(data_root: str) -> list[str]:
     """The built Caudal 2024 store's isolates in LMDB order (its ``preprocess/data.csv``).
 
-    The Caudal loader writes record ``i`` for the ``i``-th of its sorted strains and the
-    same list to ``data.csv``; ``caudal_genotype_sample`` re-checks that per record.
+    The Caudal loader writes its records isolate by isolate in this order and the same
+    list to ``data.csv``. A replicated isolate holds one record per culture (Datafile 2:
+    26 isolates, 28 more records), so record ``i`` is not the ``i``-th isolate;
+    ``caudal_genotype_sample`` walks the store and re-checks the order per record.
     """
     path = osp.join(data_root, CAUDAL_ROOT, "preprocess", "data.csv")
     return pd.read_csv(path)["strain_id"].astype(str).tolist()
@@ -1955,7 +1957,9 @@ def caudal_genotype_sample(
 
     The sample is the first, middle and last shared isolate by code plus the first
     ``SACE_`` one (the spelling the release changes), so the dot-to-underscore mapping is
-    always among the compared genotypes.
+    always among the compared genotypes. The store is walked in key order: each record
+    must be a further culture of the current isolate or the first record of the next
+    isolate in ``order``, and a picked isolate's genotype is read from its first record.
     """
     ordered = sorted(overlap)
     sace = [s for s in ordered if s.startswith("SACE_")]
@@ -1967,19 +1971,26 @@ def caudal_genotype_sample(
         readahead=False,
     )
     out: dict[str, dict[str, Any]] = {}
+    position = -1
     with env.begin() as txn:
-        for strain in picks:
-            raw = txn.get(str(order.index(strain)).encode())
+        for index in range(txn.stat()["entries"]):
+            raw = txn.get(str(index).encode())
             if raw is None:
-                raise KeyError(f"Caudal store has no record for {strain}")
+                raise KeyError(f"Caudal store has no record {index}")
             genotype = pickle.loads(raw)["experiment"]["genotype"]
-            if genotype_isolate(genotype) != strain:
-                raise ValueError(
-                    f"Caudal record {order.index(strain)} is "
-                    f"{genotype_isolate(genotype)}, not {strain}"
-                )
-            out[strain] = genotype
+            isolate = genotype_isolate(genotype)
+            if position >= 0 and isolate == order[position]:
+                continue
+            position += 1
+            expected = order[position] if position < len(order) else None
+            if isolate != expected:
+                raise ValueError(f"Caudal record {index} is {isolate}, not {expected}")
+            if isolate in picks:
+                out[isolate] = genotype
     env.close()
+    for strain in picks:
+        if strain not in out:
+            raise KeyError(f"Caudal store has no record for {strain}")
     return out
 
 

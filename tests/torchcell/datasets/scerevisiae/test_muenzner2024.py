@@ -1041,6 +1041,19 @@ def test_caudal_sample_refuses_a_store_out_of_data_csv_order(
         m.caudal_genotype_sample(str(data_root), ["AAA", "SACE_YAU"], {"AAA"})
 
 
+def test_caudal_sample_reads_a_store_with_replicate_cultures(
+    proteome: m.ProteomeMuenzner2024Dataset, data_root: Path
+) -> None:
+    """A replicated isolate holds adjacent records (Caudal Datafile 2), so the second
+    isolate is not record 1; the sample still finds it and the order check still holds.
+    """
+    _caudal_store(data_root, [proteome[0], proteome[0], proteome[1]])
+    sample = m.caudal_genotype_sample(
+        str(data_root), ["AAA", "SACE_YAU"], {"AAA", "SACE_YAU"}
+    )
+    assert sorted(sample) == ["AAA", "SACE_YAU"]
+
+
 # --------------------------------------------------------------------------- #
 # time course (SI Table 13): one record per replicate culture and time point
 # --------------------------------------------------------------------------- #

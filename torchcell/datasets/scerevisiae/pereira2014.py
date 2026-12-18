@@ -75,6 +75,35 @@ protein sorting", with the same description and the same grade (``-``). The two 
 measurement printed under two categories, so they are two stored records with one
 content. The ledger beside ``processed/`` lists them.
 
+THE PPT2 REPETITIONS ARE ONE MEASUREMENT PRINTED TWICE, and nothing in the release says
+otherwise (checked cell by cell against the pinned sheets, 2026-12-17). PPT2 is the only
+token either sheet lists twice. Both sheets span columns A to W and populate three of
+them on a gene row: A ``Gene/ORF name``, B ``Cellular function`` (merged across B:J) and
+K ``Susceptibility level``; no cell outside A, B and K holds a value anywhere in either
+sheet. Table S1 (``si1.xlsx``) sheet rows 117 and 141 are EQUAL in all 23 cells A:W
+(``PPT2``, the byte-identical description "Phosphopantetheine:protein transferase
+(PPTase), activates mitochondrial acyl carrier protein (Acp1p) by
+phosphopantetheinylation", grade ``-``, every other cell empty, no fill, number format
+``General`` throughout); Table S2 (``si2.xlsx``) rows 110 and 134 are the same pair. What
+differs is only the category heading row above each: S1 rows 110 and 134, S2 rows 104
+and 127, "Mitochondrial function" against "Intracellular traficking and protein
+sorting". The heading is the authors' annotation of the GENE, assigned after the screen,
+and names no second strain, plate or grade: "Groups of genes that are overrepresented in
+our dataset, compared to yeast genome, were assigned to determined functional groups
+using the GOToolBox tool", and "Table S1 (Additional File 1, Supplementary Material) was
+put together, in which the 242 genes were grouped according to their biological
+functions". The paper's own category totals count PPT2 in both groups: "intracellular
+trafficking (34 genes)" equals the 34 scored rows under Table S1's trafficking heading,
+PPT2 among them. Table 1 lists PPT2 once.
+The consequence is stated rather than papered over: the store holds all 515 records,
+because a released row is stored as released and the authors withdrew nothing, and the
+graph holds 513 ``Experiment`` nodes, because each PPT2 pair is one measurement (LMDB
+keys 89 and 107 on WSH, 323 and 341 on SH; the 45 Table 1 cells that repeat a sheet row
+carry a different ``identifier_kind`` and never collide). That is a declared source
+duplication of 2 records (``EXPECTED_CONTENT_ID_COLLISIONS`` in
+``torchcell.database.build_dataset_lmdb``), not a lost measurement; the heading is not
+stored as a discriminator, because it describes the gene and not the measurement.
+
 NOT STORED, because it is not a measurement: the "Cellular function" and
 "Description" columns and the functional-category header rows (20 in Table S1, 19 in
 Table S2, 5 in Table 1), which are the authors' SGD-derived annotation of the gene. ``si3.pdf`` (Figure S1, a Venn diagram)

@@ -13,7 +13,8 @@ in column K, category headings with no grade, and trailing blank rows.
     WSH      YDL009c  -               record 1, released (lower-case strand) token
     WSH      "Unknown"                category heading
     WSH      YAL001C  --              record 2, systematic, rank 2 severely_reduced
-    WSH      PPT2 - (twice)           records 3 and 4, ledgered as repeated
+    WSH      PPT2 - (twice)           records 3 and 4, ledgered as repeated, one
+                                      Experiment content id
     WSH      THI3  --                 record 5; Table 1 prints the same call (a repeat)
     SH       " FAR11"  --             record 6, whitespace stripped
     SH       "YDR048C "  --           record 7, systematic after strip
@@ -27,7 +28,9 @@ order. ``_TABLE_1_ROWS`` below is typed from the printed page (J Ind Microbiol
 Biotechnol 41:1758), not from the parser.
 
 The real-mirror test (``--data``) pins the released counts: 241 WSH + 216 SH = 457
-scored rows, plus 58 Table 1 cells = 515 records.
+scored rows, plus 58 Table 1 cells = 515 records, and the two released PPT2 pairs
+equal in every cell A:W, the 2 records the build preflight declares as one measurement
+printed twice.
 """
 
 from __future__ import annotations
@@ -68,6 +71,7 @@ from torchcell.datamodels.schema import (
     Temperature,
 )
 from torchcell.datasets.scerevisiae import pereira2014 as m
+from torchcell.provenance.build_manifest import ContentIdCollisions, walk_store
 from torchcell.sequence.genome.registry import (
     SGD_S288C_R64,
     SGD_S288C_R64_GENBANK_ACCESSION,
@@ -391,6 +395,24 @@ def test_the_ledger_counts_rows_headings_and_the_repeated_token(
         "table_1_disagreements": disagreements,
         "n_table_1_repeats": 2,
     }
+
+
+def test_the_repeated_ppt2_rows_are_two_records_with_one_content_id(
+    built: m.EnvChemgenPereira2014Dataset,
+) -> None:
+    """The store keeps both PPT2 rows (records 3 and 4) and adds no discriminator, so
+    they share one ``Experiment`` content id: exactly one group, one record absent from
+    the graph. Table 1's THI3 and PEX6 repeats carry their own ``identifier_kind`` and
+    do not collide with the sheet rows they repeat.
+    """
+    walk = walk_store(built.root)
+    assert walk.content_id_collisions == ContentIdCollisions(
+        n_records=68,
+        n_distinct=67,
+        n_groups=1,
+        n_records_lost=1,
+        example_groups=[["3", "4"]],
+    )
 
 
 def test_dataset_declares_its_organism_classes_and_raw_files(
@@ -777,3 +799,80 @@ def test_released_tables_hold_457_rows_and_table_1_58_cells() -> None:
         ("SH", "BUD21", "n.i", ["-"]),
         ("SH", "RPL13B", "-", []),
     ]
+
+
+@pytest.mark.data
+def test_the_released_ppt2_pairs_are_equal_in_every_cell_but_the_heading() -> None:
+    """The evidence behind the declared count of 2 (``EXPECTED_CONTENT_ID_COLLISIONS``).
+
+    Across both pinned sheets, the scored rows that are equal in EVERY cell A:W form
+    exactly two pairs, both PPT2: Table S1 rows 117 and 141, Table S2 rows 110 and 134.
+    No cell outside A, B and K holds a value anywhere. The pairs differ only in the
+    category heading above them, which the paper assigns to the gene after the screen
+    and counts PPT2 under twice ("intracellular trafficking (34 genes)").
+    """
+    from dotenv import load_dotenv
+
+    load_dotenv()
+    data_root = os.environ["DATA_ROOT"]
+    pairs: dict[str, list[tuple[int, str]]] = {}
+    trafficking_rows = {}
+    for spec in m._TABLE_SPECS:
+        path = Path(m.raw_mirror_dir(data_root)) / "si" / spec["filename"]
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == spec["sha256"]
+        workbook = openpyxl.load_workbook(path, read_only=True)
+        sheet = workbook[workbook.sheetnames[0]]
+        rows = [
+            (number, tuple(row) + (None,) * (23 - len(row)))
+            for number, row in enumerate(sheet.iter_rows(values_only=True), start=1)
+        ]
+        workbook.close()
+        assert all(
+            value is None
+            for _, row in rows
+            for column, value in enumerate(row)
+            if column not in (0, 1, m._SCORE_COL)
+        )
+        header = next(n for n, row in rows if row[0] == m._GENE_HEADER)
+        heading = ""
+        by_cells: dict[tuple[Any, ...], list[tuple[int, str]]] = {}
+        per_heading: dict[str, int] = {}
+        for number, row in rows[header:]:
+            if row[0] is not None and row[m._SCORE_COL] is None:
+                heading = str(row[0])
+                continue
+            if row[m._SCORE_COL] is None:
+                continue
+            by_cells.setdefault(row, []).append((number, heading))
+            per_heading[heading] = per_heading.get(heading, 0) + 1
+        repeated = [group for group in by_cells.values() if len(group) > 1]
+        assert len(repeated) == 1
+        (pair,) = repeated
+        (cells,) = [row for row, group in by_cells.items() if group is pair]
+        assert cells[0] == "PPT2" and cells[m._SCORE_COL] == "-"
+        pairs[spec["medium"]] = pair
+        trafficking_rows[spec["medium"]] = per_heading[
+            "Intracellular traficking and protein sorting"
+        ]
+    headings = [
+        "Mitochondrial function",
+        "Intracellular traficking and protein sorting",
+    ]
+    assert pairs == {
+        "WSH": list(zip([117, 141], headings, strict=True)),
+        "SH": list(zip([110, 134], headings, strict=True)),
+    }
+    # One extra stored record per pair: the number the build preflight declares.
+    assert sum(len(pair) - 1 for pair in pairs.values()) == 2
+    text = (
+        Path(data_root) / "torchcell-library" / m.CITATION_KEY / "paper.md"
+    ).read_text()
+    for quote in (
+        "were assigned to determined functional groups using the GOToolBox tool",
+        "Table S1 (Additional File 1, Supplementary Material) was put together, in "
+        "which the 242 genes were grouped according to their biological functions",
+        "intracellular trafficking (34 genes)",
+    ):
+        assert quote in text
+    assert trafficking_rows["WSH"] == 34
+    assert [row[0] for row in _TABLE_1_ROWS].count("PPT2") == 1

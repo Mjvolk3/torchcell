@@ -32,3 +32,21 @@ Recount from `si/si3.xlsx` (sha256 `3ae3ddc2...6f16`, sheet `Folha2`, read with 
 - Row-shift check: the genes the paper names (ATP10, CYC7, AAC1, NDI1, YSP2 and MCA1 resistant; ATP2 and POR1 sensitive; HTA1, ISC1, KEX1, STM1, TOR1, MDV1 and the seven Set3 complex genes resistant) carry those calls in the sheet, each beside its own ORF.
 - Every `SourcedValue` quote in the loader (ten) is a substring of its pinned file: nine of `paper.md` (sha256 `ddc6ab88...99aa`) and one of the `w:t` text of `si/si2.docx`.
 - No annotation or synonym table is consulted, and nothing is deduplicated: the twelve repeated ORF names give 24 records.
+
+## 2026.12.17 - Reprinted rows stored once (2,589 to 2,587 records)
+
+The full KG build 10299 was refused by the `mapped_store_collisions` preflight: the store held two pairs of byte-identical records. Read cell by cell in the pinned `si/si3.xlsx` (`Folha2`, 42 columns; `Folha3` is empty), sheet rows 422 and 1444 (GIS4, YML006C, `+`) and 1420 and 1711 (AIM29, YKR074W, `+`) are equal in every column. Each pair differs only in the functional-category heading above it and in the alignment of cell A1420. The paper says the hits "were manually clustered into functional categories, without repetitions" (`_CLUSTERING` in the loader), so each pair is one screen call printed twice (PR #1658 recorded this evidence).
+
+Owner ruling, 2026-12-17: "yes we shouldn't be too literal and store duplicates." The loader now applies a rule read off the data (`printed_twice`): a strain row whose `Gene`, `ORF name`, `Screening result` and `Individual Test` cells equal an earlier row's builds no record. It is listed in the ledger's `printed_twice` with its sheet row, ORF, gene, call, heading and the row it repeats. On the pinned release the rule catches exactly rows 1444 (repeats 422) and 1711 (repeats 1420). The other ten repeated ORF names differ in a released cell (gene spelling or call) and stay two records each.
+
+| Count | Before | After |
+|---|---|---|
+| Strain rows / released calls | 2,583 / 2,621 | 2,583 / 2,621 |
+| Screening records | 2,583 | 2,581 |
+| Individual-test records | 6 | 6 |
+| Stored records | 2,589 | 2,587 |
+| Held out (`+` individual tests) | 32 | 32 |
+| Reprinted rows not stored twice | 0 | 2 |
+| Content-id collisions (`walk_store`) | 2 groups, 2 lost | 0 |
+
+Throwaway build at `/scratch/tmp/dedupe-sousa2013b/data/torchcell/env_chemgen_sousa2013b`: 2,587 records, 2,587 distinct experiment dumps, verifier PASS (L1 count 2,587 of 2,587, `pair_uniqueness` 2,587 unique). The dev store under `$DATA_ROOT/data/torchcell/env_chemgen_sousa2013b` still holds the 2,589-record build and must be rebuilt.

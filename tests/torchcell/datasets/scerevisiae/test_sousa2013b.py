@@ -424,35 +424,69 @@ def test_an_orf_listed_twice_is_two_records(
     assert _stored(built, 5) == _resistant(_kanmx("YJL151C", "SNA3"))
 
 
-def test_a_row_printed_under_two_headings_is_two_identical_records(
+def test_a_row_printed_again_under_another_heading_is_stored_once(
     tmp_path: Path,
 ) -> None:
-    """The GIS4 / AIM29 layout: one strain row printed, cell for cell, under two
-    category headings. Both rows are stored as released and their experiment dumps
-    are equal, so they share one content id; nothing is dropped, merged or given a
-    synthetic discriminator, and the ledger lists the pair as a repeated ORF.
+    """The GIS4 / AIM29 layout: AIM29 is printed, cell for cell, under two category
+    headings, so its later row is the same call printed again: the first printed row
+    is the record and the later row is listed in ``printed_twice`` with the row it
+    repeats and both headings. CAF 20 / CAF20 differ in the ``Gene`` cell and stay two
+    records. Nothing synthetic is added to any record.
     """
     sheet: list[list[str | None]] = [
         ["Resistant mutants"],
         _HEADER,
         ["Response to stress"],
         ["AIM29", "YKR074W", "+"],
+        ["CAF 20", "YOR276W", "+"],
         ["Function unknown"],
         ["AIM29", "YKR074W", "+"],
+        ["CAF20", "YOR276W", "+"],
     ]
     _write_sheet(tmp_path / "raw", sheet)
     dataset = m.EnvChemgenSousa2013bDataset(root=str(tmp_path))
-    assert len(dataset) == 2
-    expected = _resistant(_kanmx("YKR074W", "AIM29"))
-    assert _stored(dataset, 0) == expected
-    assert _stored(dataset, 1) == expected
+    assert len(dataset) == 3
+    assert _stored(dataset, 0) == _resistant(_kanmx("YKR074W", "AIM29"))
+    assert _stored(dataset, 1) == _resistant(_kanmx("YOR276W", "CAF 20"))
+    assert _stored(dataset, 2) == _resistant(_kanmx("YOR276W", "CAF20"))
     ledger = json.loads((tmp_path / "dropped_records.json").read_text())
-    assert ledger["n_kept_records"] == 2
-    assert ledger["n_dropped_records"] == 0
+    assert (
+        ledger["n_sheet_rows"],
+        ledger["n_released_calls"],
+        ledger["n_kept_records"],
+        ledger["n_dropped_records"],
+        ledger["n_reprinted_calls"],
+    ) == (4, 4, 3, 1, 1)
+    assert ledger["printed_twice"] == [
+        {
+            "row": _row(
+                7, _RES, "Function unknown", "AIM29", "YKR074W", "+"
+            ).model_dump(),
+            "repeats_sheet_row": 4,
+            "repeats_functional_category": "Response to stress",
+            "reason": m.PRINTED_TWICE_REASON,
+        }
+    ]
+    assert [entry["orf"] for entry in ledger["repeated"]] == ["YKR074W", "YOR276W"]
+
+
+def test_printed_twice_compares_every_call_cell_and_ignores_the_headings() -> None:
+    """A row is a reprint only when Gene, ORF name and both calls equal an earlier
+    row's; a third printing repeats the FIRST row; the headings never count.
+    """
+    rows = [
+        _row(4, _RES, "Cell cycle", "GIS4", "YML006C", "+"),
+        _row(5, _RES, "Transport", "GIS4", "YML006C", "+", "-"),
+        _row(6, _SENS, "Transport", "GIS4", "YML006C", "-"),
+        _row(7, _RES, "Signal transduction", "GIS4", "YML006C", "+"),
+        _row(8, _RES, "Function unknown", "GIS4", "YML006C", "+"),
+        _row(9, _RES, "Function unknown", "YML006C", "YML006C", "+"),
+    ]
     assert [
-        (entry["orf"], [row["functional_category"] for row in entry["rows"]])
-        for entry in ledger["repeated"]
-    ] == [("YKR074W", ["Response to stress", "Function unknown"])]
+        (reprint.row.sheet_row, reprint.repeats_sheet_row)
+        for reprint in m.printed_twice(rows)
+    ] == [(7, 4), (8, 4)]
+    assert m.printed_twice(_ROWS) == []
 
 
 def test_a_sensitive_individual_test_is_its_own_record_at_the_figure_2_dose(
@@ -490,6 +524,7 @@ def test_the_ledger_accounts_for_every_released_call(
         "n_kept_records": 9,
         "n_held_out_calls": 1,
         "n_dropped_records": 0,
+        "n_reprinted_calls": 0,
         "n_under_systematic_name": 7,
         "n_under_released_identifier": 1,
         "held_out": [
@@ -504,6 +539,7 @@ def test_the_ledger_accounts_for_every_released_call(
             {"orf": "YOR276W", "rows": [_ROWS[3].model_dump(), _ROWS[4].model_dump()]},
             {"orf": "YJL151C", "rows": [_ROWS[5].model_dump(), _ROWS[6].model_dump()]},
         ],
+        "printed_twice": [],
     }
     assert [q["value"] for q in quotes] == [
         {"acetic_acid_mM": 100.0, "minutes": 100.0, "n_samples": 3},
@@ -523,7 +559,9 @@ def test_a_store_that_does_not_account_for_every_call_refuses(
     )
     with pytest.raises(RuntimeError) as info:
         m.EnvChemgenSousa2013bDataset(root=str(tmp_path))
-    assert str(info.value) == "10 released calls != 8 stored + 1 held out"
+    assert str(info.value) == (
+        "10 released calls != 8 stored + 1 held out + 0 on reprinted rows"
+    )
     assert not (tmp_path / "processed" / "lmdb").exists()
 
 
@@ -707,18 +745,19 @@ def test_every_quote_is_verbatim_in_its_pinned_mirror_file() -> None:
 
 
 @pytest.mark.data
-def test_the_pinned_release_builds_2589_records_and_holds_out_32(
+def test_the_pinned_release_builds_2587_records_and_holds_out_32(
     tmp_path: Path,
 ) -> None:
     """Additional file 3 from the raw mirror: 2,583 strain rows (2,170 ``+``, 413
     ``-``) and 38 individual-test calls (32 ``+``, 6 ``-``) = 2,621 released calls;
-    2,583 + 6 = 2,589 records stored, 32 held out, 0 dropped.
+    sheet rows 1444 and 1711 reprint rows 422 and 1420 and are stored once, so
+    2,581 + 6 = 2,587 records stored, 32 held out, 2 reprinted rows not stored twice.
     """
     mirror = _data_root() / m.RAW_MIRROR_REL / m.XLSX_RAW_RELPATH
     if not mirror.is_file():
         pytest.skip(f"{mirror} is not mirrored")
     dataset = m.EnvChemgenSousa2013bDataset(root=str(tmp_path))
-    assert len(dataset) == 2589
+    assert len(dataset) == 2587
     items = [dataset[i]["experiment"] for i in range(len(dataset))]
 
     def key(item: dict[str, Any]) -> tuple[str, str, str, str, str]:
@@ -736,12 +775,12 @@ def test_the_pinned_release_builds_2589_records_and_holds_out_32(
     for _, _, _, column, label in keys:
         counts[(column, label)] = counts.get((column, label), 0) + 1
     assert counts == {
-        ("Screening result", "+"): 2170,
+        ("Screening result", "+"): 2168,
         ("Screening result", "-"): 413,
         ("Individual Test", "-"): 6,
     }
     assert keys[0] == ("kanmx_deletion", "YAL054C", "ACS1", "Screening result", "+")
-    assert keys[2582] == (
+    assert keys[2580] == (
         "kanmx_deletion",
         "YPR099C",
         "YPR099C",
@@ -752,7 +791,7 @@ def test_the_pinned_release_builds_2589_records_and_holds_out_32(
     # beside ORF 'YDL178'. Both are stored as printed.
     assert ("released_identifier", "YL011W", "GLC3", "Screening result", "+") in keys
     assert ("released_identifier", "YDL178", "YDL177c", "Screening result", "+") in keys
-    assert keys[2583:] == [
+    assert keys[2581:] == [
         ("kanmx_deletion", "YLR244C", "MAP1", "Individual Test", "-"),
         ("kanmx_deletion", "YDL021W", "GPM2", "Individual Test", "-"),
         ("kanmx_deletion", "YGR089W", "NNF2", "Individual Test", "-"),
@@ -761,7 +800,7 @@ def test_the_pinned_release_builds_2589_records_and_holds_out_32(
         ("kanmx_deletion", "YKR099W", "BAS1", "Individual Test", "-"),
     ]
     assert items[0] == _resistant(_kanmx("YAL054C", "ACS1"))["experiment"]
-    assert items[2582] == _sensitive(_kanmx("YPR099C", "YPR099C"))["experiment"]
+    assert items[2580] == _sensitive(_kanmx("YPR099C", "YPR099C"))["experiment"]
 
     ledger = json.loads((tmp_path / "dropped_records.json").read_text())
     assert {k: v for k, v in ledger.items() if k.startswith("n_")} == {
@@ -769,12 +808,13 @@ def test_the_pinned_release_builds_2589_records_and_holds_out_32(
         "n_screening_calls": 2583,
         "n_individual_test_calls": 38,
         "n_released_calls": 2621,
-        "n_screening_records": 2583,
+        "n_screening_records": 2581,
         "n_individual_test_records": 6,
-        "n_kept_records": 2589,
+        "n_kept_records": 2587,
         "n_held_out_calls": 32,
-        "n_dropped_records": 0,
-        "n_under_systematic_name": 2507,
+        "n_dropped_records": 2,
+        "n_reprinted_calls": 2,
+        "n_under_systematic_name": 2505,
         "n_under_released_identifier": 76,
     }
     assert [entry["row"]["orf"] for entry in ledger["held_out"]][:3] == [
@@ -800,16 +840,39 @@ def test_the_pinned_release_builds_2589_records_and_holds_out_32(
         ("YDR348C", [1773, 1901]),
         ("YDR294C", [2252, 2520]),
     ]
+    assert [
+        (
+            entry["row"]["sheet_row"],
+            entry["row"]["orf"],
+            entry["row"]["gene"],
+            entry["row"]["screening_result"],
+            entry["row"]["functional_category"],
+            entry["repeats_sheet_row"],
+            entry["repeats_functional_category"],
+        )
+        for entry in ledger["printed_twice"]
+    ] == [
+        (
+            1444,
+            "YML006C",
+            "GIS4",
+            "+",
+            "Signal transduction",
+            422,
+            "Chromatin remodelling, nucleic acid metabolism and transcription",
+        ),
+        (1711, "YKR074W", "AIM29", "+", "Function unknown", 1420, "Response to stress"),
+    ]
+    assert {entry["reason"] for entry in ledger["printed_twice"]} == {
+        m.PRINTED_TWICE_REASON
+    }
 
 
 @pytest.mark.data
-def test_the_pinned_release_stores_two_pairs_that_share_a_content_id(
-    tmp_path: Path,
-) -> None:
-    """The two byte-identical pairs, measured the way the rebuild preflight measures
-    them (``walk_store``): 2,589 records, 2,587 distinct experiment dumps, 2 groups of
-    2, so 2 stored records have no graph node of their own. Both rows of each pair are
-    stored as released; the count to declare is 2.
+def test_the_pinned_release_stores_each_reprinted_call_once(tmp_path: Path) -> None:
+    """Measured the way the rebuild preflight measures it (``walk_store``): 2,587
+    records, 2,587 distinct experiment dumps, no content-id collision. YML006C and
+    YKR074W are each stored once, as their first printed row (keys 399 and 1375).
     """
     from torchcell.provenance.build_manifest import walk_store
 
@@ -823,17 +886,18 @@ def test_the_pinned_release_stores_two_pairs_that_share_a_content_id(
         collisions.n_distinct,
         collisions.n_groups,
         collisions.n_records_lost,
-    ) == (2589, 2587, 2, 2)
-    assert sorted(sorted(group) for group in collisions.example_groups) == [
-        ["1375", "1658"],
-        ["1397", "399"],
+        collisions.example_groups,
+    ) == (2587, 2587, 0, 0, [])
+    orfs = [
+        dataset[i]["experiment"]["genotype"]["perturbations"][0]["systematic_gene_name"]
+        for i in range(len(dataset))
     ]
-    assert dataset[399]["experiment"] == dataset[1397]["experiment"]
+    assert [i for i, orf in enumerate(orfs) if orf == "YML006C"] == [399]
+    assert [i for i, orf in enumerate(orfs) if orf == "YKR074W"] == [1375]
     assert (
         dataset[399]["experiment"]
         == _resistant(_kanmx("YML006C", "GIS4"))["experiment"]
     )
-    assert dataset[1375]["experiment"] == dataset[1658]["experiment"]
     assert (
         dataset[1375]["experiment"]
         == _resistant(_kanmx("YKR074W", "AIM29"))["experiment"]

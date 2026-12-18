@@ -2953,7 +2953,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         # Table S1's 636 gene rows less 7 that print an earlier call again
         "env_chemgen_mira2010": 629,
         "env_chemgen_pereira2014": 515,
-        "env_chemgen_sousa2013b": 2589,
+        "env_chemgen_sousa2013b": 2587,
         "env_metal_depletion_effect_aulakh2025": 80833,
         # Aulakh 2025 Table S15: every released row, once per stored column
         "env_metal_depletion_fitness_aulakh2025": 80833,

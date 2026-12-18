@@ -5000,13 +5000,15 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
     },
     "env_chemgen_sousa2013b": {
         "root": "data/torchcell/env_chemgen_sousa2013b",
-        # 2,583 screening calls (every strain row of Additional file 3) + the 6 '-'
-        # individual-test calls. The 32 '+' individual-test calls are held out (their
-        # dose and time are stated only in figure images) and listed in the ledger.
-        "expected_count": 2589,
-        # YML006C (GIS4) and YKR074W (AIM29) are each listed on two rows with the same
-        # gene name and the same '+' call; both rows are stored as released
-        "expected_duplicated_pairs": 2,
+        # 2,581 screening calls (the 2,583 strain rows of Additional file 3 less the
+        # two rows that reprint an earlier row) + the 6 '-' individual-test calls. The
+        # 32 '+' individual-test calls are held out (their dose and time are stated
+        # only in figure images) and listed in the ledger.
+        "expected_count": 2587,
+        # 2026.12.17: YML006C (GIS4, sheet rows 422 and 1444) and YKR074W (AIM29, 1420
+        # and 1711) are each printed twice, equal in every released cell; the later
+        # row is not stored again (ledger printed_twice), so no duplicate remains
+        "expected_duplicated_pairs": 0,
         "background_genes": frozenset(),
         "provenance": Provenance(
             source_uri=(
@@ -5025,7 +5027,10 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
                 "verbatim (surrounding whitespace stripped): 2,507 systematic ORF names "
                 "on KanMxDeletionPerturbation, 76 other spellings on "
                 "ReleasedIdentifierPerturbation(kind=deletion); no genome is consulted. "
-                "Twelve ORF names are listed on two rows each and every row is a record. "
+                "Twelve ORF names are listed on two rows each; a row differing in a released "
+                "cell is its own record, and the 2 rows equal to an earlier row in every "
+                "cell (sheet rows 1444 and 1711, repeating 422 and 1420) are stored once "
+                "and listed in the ledger's printed_twice. "
                 "Categorical call vs the wild-type BY4741 (EUROSCARF deletion "
                 "collection), measurement_type=categorical, assay_type=other: '+' -> "
                 "ResponseCategory.resistant, '-' -> sensitive, category_label the sheet "
@@ -5046,8 +5051,8 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
                 "independent experiments') and are stored; the 32 '+' calls were run at "
                 "100 mM for 100 min (Figure 2) or 120 mM for 120 min (Additional file 2 "
                 "Figure S2C), neither caption names its '+' strains, and they are HELD "
-                "OUT, each listed in dropped_records.json. 2,621 released calls = 2,589 "
-                "stored + 32 held out"
+                "OUT, each listed in dropped_records.json. 2,621 released calls = 2,587 "
+                "stored + 32 held out + 2 on the reprinted rows"
             ),
             page=(
                 "BMC Genomics 2013 14:838 (doi:10.1186/1471-2164-14-838; PMC4046756), "

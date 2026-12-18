@@ -59,13 +59,17 @@ sheet): the ``ORF name`` cell is the strain's identifier and the ``Gene`` cell i
 (kind ``deletion``, cassette KanMX) exactly as printed. No genome is consulted, nothing
 is renamed, merged or dropped.
 
-SOURCE REPETITIONS are stored as released. Twelve ``ORF name`` values are listed on
-two rows each: ten twice with the same call (nine ``+``, one ``-``), under two
-functional categories or two gene names, and two (YJL151C, YMR282C) once as ``+`` and
-once as ``-``. Each row is its own record, and the ledger written beside ``processed/``
-lists every repeated ORF with its sheet rows, gene names, categories and calls. The
-functional category a row sits under is the authors' manual clustering, not a
-measurement, and is kept in that ledger only.
+SOURCE REPETITIONS. Twelve ``ORF name`` values are listed on two rows each: ten twice
+with the same call (nine ``+``, one ``-``), under two functional categories or two gene
+names, and two (YJL151C, YMR282C) once as ``+`` and once as ``-``. A row that differs
+from its twin in a released cell (the ``Gene`` spelling or a call) is its own record;
+a row equal to an earlier row in every cell that describes the measurement (``Gene``,
+``ORF name``, ``Screening result``, ``Individual Test``) is the same call printed again
+and is not stored a second time (``printed_twice``, below). The ledger written beside
+``processed/`` lists every repeated ORF with its sheet rows, gene names, categories and
+calls, and every row not stored as a reprint with the row it repeats. The functional
+category a row sits under is the authors' manual clustering, not a measurement, and is
+kept in that ledger only.
 
 TWO OF THOSE REPETITIONS ARE ONE MEASUREMENT PRINTED TWICE, and nothing in the release
 says otherwise (measured cell by cell in the pinned ``si3.xlsx``, 2026-12-17). The
@@ -97,20 +101,28 @@ calls ``+`` and never ``-`` (2,170 ``+`` rows, less 9 same-call repeats, these t
 among them, less YJL151C and YMR282C, which also carry a ``-``). The sensitive side
 does not reconcile as cleanly (410 such ORFs against the prose's 409), so this count is
 supporting arithmetic, not the proof; the proof is the 42 equal cells and the quoted
-clustering rule. The consequence is stated rather than papered over: the store holds
-all 2,589 records, both rows of each pair stored as released (LMDB keys 399 and 1397
-for YML006C, 1375 and 1658 for YKR074W, byte-identical experiment dumps), and the graph
-holds 2,587 ``Experiment`` nodes, because each pair is one measurement. That is a
-declared source duplication of 2 records (``EXPECTED_CONTENT_ID_COLLISIONS`` in
-``torchcell.database.build_dataset_lmdb``), not a lost measurement, and no synthetic
-discriminator is invented to make two nodes out of one measurement. The other ten
-repeated ORFs differ in a released cell (the ``Gene`` spelling, e.g. ``CAF 20`` /
-``CAF20`` and ``JIP4`` / ``YDR475C``, or the call) and never share a content id.
+clustering rule.
+
+THE REPRINT IS STORED ONCE (owner ruling, 2026-12-17: "yes we shouldn't be too literal
+and store duplicates"). The rule is read off the data, not off a list: a strain row whose
+``Gene``, ``ORF name``, ``Screening result`` and ``Individual Test`` cells (surrounding
+whitespace stripped) equal those of an EARLIER strain row is not built into a record,
+and the ledger's ``printed_twice`` entry names its sheet row, ORF, gene, call, the
+heading it sat under and the sheet row it repeats. On the pinned release the rule
+catches exactly rows 1444 (repeats 422, YML006C) and 1711 (repeats 1420, YKR074W), so
+the first printed row of each pair is the stored record. Until this change both rows
+were stored, as byte-identical experiment dumps that the graph collapsed to one node
+each (a declared collision of 2). Nothing synthetic is added to either record. The
+other ten repeated ORFs differ in a released cell (the ``Gene`` spelling, e.g. ``CAF 20``
+/ ``CAF20`` and ``JIP4`` / ``YDR475C``, or the call), so the rule leaves both of their
+rows as records, exactly as before.
 
 COUNTS -- the sheet holds 2,583 strain rows: 2,170 ``+`` and 413 ``-`` (the paper's
 prose says 2159 and 409, ``_HIT_COUNTS``; the sheet is what is stored). They carry 2,583
 screening calls and 38 individual-test calls (32 ``+``, 6 ``-``), 2,621 released calls.
-The store holds 2,589 records: all 2,583 screening calls and 6 individual-test calls.
+The store holds 2,587 records: 2,581 screening calls (the 2,583 rows less the two
+reprinted rows) and 6 individual-test calls. 2,621 = 2,587 stored + 32 held out + the
+2 screening calls on the reprinted rows, each already stored from its first printing.
 
 HELD OUT, 32 individual-test calls -- every ``+`` in the ``Individual Test`` column.
 The individual tests were run in two setups: Figure 2 (100 mM acetic acid for 100 min,
@@ -359,7 +371,7 @@ _CLUSTERING = _sv(
     note="the functional-category headings of Additional file 3 are this manual "
     "clustering, meant to file each gene once. GIS4/YML006C (sheet rows 422, 1444) and "
     "AIM29/YKR074W (1420, 1711) are filed under two headings with every released cell "
-    "equal: one screen call printed twice, stored twice as released, one graph node",
+    "equal: one screen call printed twice, stored once (the first printed row)",
 )
 
 #: The sheet's legend: the symbol in a call column and the typed call it releases.
@@ -395,11 +407,22 @@ RETENTION_RULE = (
     "one record per screening call (every strain row of Additional file 3) under the "
     "'ORF name' and 'Gene' cells verbatim (surrounding whitespace stripped): a "
     "systematic ORF name on KanMxDeletionPerturbation, any other spelling on "
-    "ReleasedIdentifierPerturbation; no genome is consulted, nothing is renamed, "
-    "merged or dropped, and an ORF listed twice is two records. One more record per "
+    "ReleasedIdentifierPerturbation; no genome is consulted and nothing is renamed. "
+    "An ORF listed twice with a differing released cell (gene spelling or call) is "
+    "two records; a strain row equal to an earlier one in every cell that describes "
+    "the measurement (Gene, ORF name, Screening result, Individual Test) is the same "
+    "call printed twice and is stored once, as the first printed row, the later row "
+    "listed in the ledger's printed_twice. One more record per "
     "'-' individual-test call (Figure 2: 100 mM, 100 min). A '+' individual-test call "
     "is held out: it was measured at 100 mM for 100 min (Figure 2) or at 120 mM for "
     "120 min (Figure S2C), and which is stated only in the figure images"
+)
+PRINTED_TWICE_REASON = (
+    "the source printed one call twice: this strain row equals an earlier strain row "
+    "in every cell that describes the measurement (Gene, ORF name, Screening result, "
+    "Individual Test) and differs only in the functional-category heading above it, "
+    "the authors' manual clustering, which the paper says was made 'without "
+    "repetitions'. The earlier row is the stored record"
 )
 HOLD_OUT_REASON = (
     "environment not stated per record: the '+' individual tests were run at 100 mM "
@@ -445,6 +468,17 @@ class HeldOutCall(BaseModel):
     reason: str
 
 
+class PrintedTwice(BaseModel):
+    """A strain row not stored because it reprints an earlier row's call."""
+
+    row: SheetRow
+    repeats_sheet_row: int = Field(description="the earlier, stored sheet row")
+    repeats_functional_category: str | None = Field(
+        description="the heading the earlier, stored row sits under"
+    )
+    reason: str
+
+
 class Ledger(BaseModel):
     """The build's accounting, written beside ``processed/``."""
 
@@ -458,12 +492,19 @@ class Ledger(BaseModel):
     n_individual_test_records: int
     n_kept_records: int
     n_held_out_calls: int
-    n_dropped_records: int = Field(description="released rows discarded: always 0")
+    n_dropped_records: int = Field(
+        description="strain rows not stored because they reprint an earlier row "
+        "(printed_twice); no other released row is discarded"
+    )
+    n_reprinted_calls: int = Field(
+        description="released calls on the printed_twice rows, stored once already"
+    )
     n_under_systematic_name: int
     n_under_released_identifier: int
     held_out: list[HeldOutCall] = Field(default_factory=list)
     held_out_quotes: list[SourcedValue] = Field(default_factory=list)
     repeated: list[RepeatedOrf] = Field(default_factory=list)
+    printed_twice: list[PrintedTwice] = Field(default_factory=list)
 
 
 def raw_mirror_dir(data_root: str | None = None) -> str:
@@ -536,6 +577,35 @@ def parse_sheet(path: str) -> list[SheetRow]:
             )
         )
     return rows
+
+
+def printed_twice(rows: list[SheetRow]) -> list[PrintedTwice]:
+    """Every strain row equal to an EARLIER row in each cell describing the call.
+
+    The cells compared are ``Gene``, ``ORF name``, ``Screening result`` and
+    ``Individual Test`` as parsed (surrounding whitespace stripped), the same cells a
+    record is built from, so a row listed here would build a record byte-identical to
+    the earlier row's. The section and category headings are not compared: they are
+    layout. A row that differs in any compared cell (another gene spelling, another
+    call) is not listed and stays its own record.
+    """
+    first: dict[tuple[str, str, str, str | None], SheetRow] = {}
+    reprints: list[PrintedTwice] = []
+    for row in rows:
+        key = (row.gene, row.orf, row.screening_result, row.individual_test)
+        earlier = first.get(key)
+        if earlier is None:
+            first[key] = row
+            continue
+        reprints.append(
+            PrintedTwice(
+                row=row,
+                repeats_sheet_row=earlier.sheet_row,
+                repeats_functional_category=earlier.functional_category,
+                reason=PRINTED_TWICE_REASON,
+            )
+        )
+    return reprints
 
 
 def _released_deletion(
@@ -766,20 +836,28 @@ class EnvChemgenSousa2013bDataset(ExperimentDataset):
             )
         return records
 
-    def _ledger(self, rows: list[SheetRow], n_records: int) -> Ledger:
-        """The accounting of the sheet against the store."""
+    def _ledger(
+        self, rows: list[SheetRow], reprints: list[PrintedTwice], n_records: int
+    ) -> Ledger:
+        """The accounting of the sheet against the store.
+
+        ``rows`` is every strain row of the sheet; the ``reprints`` among them build
+        no record and are listed, with the row each repeats.
+        """
         by_orf: dict[str, list[SheetRow]] = {}
         for row in rows:
             by_orf.setdefault(row.orf, []).append(row)
+        reprinted = {reprint.row.sheet_row for reprint in reprints}
+        stored = [row for row in rows if row.sheet_row not in reprinted]
         held_out = [
             HeldOutCall(
                 row=row, column=INDIVIDUAL_COLUMN, call="+", reason=HOLD_OUT_REASON
             )
-            for row in rows
+            for row in stored
             if row.individual_test == "+"
         ]
         n_individual = sum(row.individual_test is not None for row in rows)
-        n_systematic = sum(bool(_SYSTEMATIC_RE.match(row.orf)) for row in rows)
+        n_systematic = sum(bool(_SYSTEMATIC_RE.match(row.orf)) for row in stored)
         return Ledger(
             dataset=self.name,
             rule=RETENTION_RULE,
@@ -787,13 +865,16 @@ class EnvChemgenSousa2013bDataset(ExperimentDataset):
             n_screening_calls=len(rows),
             n_individual_test_calls=n_individual,
             n_released_calls=len(rows) + n_individual,
-            n_screening_records=len(rows),
-            n_individual_test_records=n_individual - len(held_out),
+            n_screening_records=len(stored),
+            n_individual_test_records=sum(row.individual_test == "-" for row in stored),
             n_kept_records=n_records,
             n_held_out_calls=len(held_out),
-            n_dropped_records=0,
+            n_dropped_records=len(reprints),
+            n_reprinted_calls=sum(
+                1 + (reprint.row.individual_test is not None) for reprint in reprints
+            ),
             n_under_systematic_name=n_systematic,
-            n_under_released_identifier=len(rows) - n_systematic,
+            n_under_released_identifier=len(stored) - n_systematic,
             held_out=held_out,
             held_out_quotes=[_CFU_FIGURE_2, _CFU_FIGURE_S2C] if held_out else [],
             repeated=[
@@ -801,6 +882,7 @@ class EnvChemgenSousa2013bDataset(ExperimentDataset):
                 for orf, listed in by_orf.items()
                 if len(listed) > 1
             ],
+            printed_twice=reprints,
         )
 
     @post_process
@@ -812,12 +894,17 @@ class EnvChemgenSousa2013bDataset(ExperimentDataset):
         # Parse and build every record BEFORE the store exists: a refusal must not
         # leave an empty ``processed/lmdb`` that a retry would serve as a built dataset.
         rows = parse_sheet(osp.join(self.raw_dir, XLSX_FILENAME))
-        records = self._records(rows)
-        ledger = self._ledger(rows, len(records))
-        if ledger.n_released_calls != ledger.n_kept_records + ledger.n_held_out_calls:
+        reprints = printed_twice(rows)
+        reprinted = {reprint.row.sheet_row for reprint in reprints}
+        records = self._records([row for row in rows if row.sheet_row not in reprinted])
+        ledger = self._ledger(rows, reprints, len(records))
+        if ledger.n_released_calls != (
+            ledger.n_kept_records + ledger.n_held_out_calls + ledger.n_reprinted_calls
+        ):
             raise RuntimeError(
                 f"{ledger.n_released_calls} released calls != "
-                f"{ledger.n_kept_records} stored + {ledger.n_held_out_calls} held out"
+                f"{ledger.n_kept_records} stored + {ledger.n_held_out_calls} held out "
+                f"+ {ledger.n_reprinted_calls} on reprinted rows"
             )
 
         os.makedirs(self.preprocess_dir, exist_ok=True)
@@ -843,12 +930,14 @@ class EnvChemgenSousa2013bDataset(ExperimentDataset):
             handle.write(ledger.model_dump_json(indent=2))
         log.info(
             "Wrote %d Sousa 2013 records (%d screening calls, %d individual-test "
-            "calls; %d individual-test calls held out; %d ORF names listed twice)",
+            "calls; %d individual-test calls held out; %d ORF names listed twice; "
+            "%d rows reprinting an earlier row stored once)",
             ledger.n_kept_records,
             ledger.n_screening_records,
             ledger.n_individual_test_records,
             ledger.n_held_out_calls,
             len(ledger.repeated),
+            ledger.n_dropped_records,
         )
 
     def preprocess_raw(self, df: Any, preprocess: dict[str, Any] | None = None) -> Any:

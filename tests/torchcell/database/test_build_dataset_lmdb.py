@@ -1622,9 +1622,16 @@ def test_mapped_store_collisions_refuses_a_store_whose_collisions_are_not_declar
     assert (none.has_count, none.blocks) == (False, True)
 
 
-def test_the_only_declared_source_duplication_is_motas_two_rnr4_rows() -> None:
+def test_the_declared_source_duplications_are_exactly_the_five_documented() -> None:
     """The table is a written exception list, so what is in it is part of the gate:
-    Mota 2024 printed one measurement twice in Table S1 and once more in Table S2, and
+    five sources printed measurements twice (Mota 2024, Mira 2010, Pereira 2014,
+    Sousa 2013b, Sharifpoor 2012), each with its evidence in its loader module, and
     nothing else is admitted.
     """
-    assert m.EXPECTED_CONTENT_ID_COLLISIONS == {"EnvChemgenMota2024Dataset": 2}
+    assert m.EXPECTED_CONTENT_ID_COLLISIONS == {
+        "EnvChemgenMota2024Dataset": 2,
+        "EnvChemgenMira2010Dataset": 7,
+        "EnvChemgenPereira2014Dataset": 2,
+        "EnvChemgenSousa2013bDataset": 2,
+        "DmiSharifpoor2012Dataset": 36,
+    }

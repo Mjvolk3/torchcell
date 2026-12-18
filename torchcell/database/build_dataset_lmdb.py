@@ -277,7 +277,27 @@ EXPECTED_CONTENT_ID_COLLISIONS: dict[str, int] = {
     # printed twice, so the store keeps both released rows and the graph holds one node
     # for each pair. Table S3's two RNR4 rows release different grades (+ and ++) and
     # are two records; they never collided.
-    "EnvChemgenMota2024Dataset": 2
+    "EnvChemgenMota2024Dataset": 2,
+    # Mira 2010 Table S1 (si1.xls) prints seven calls twice: ATP11, CBF1, VPS5, MRPL49,
+    # MRPL8, RPS1B and YBR197C. Each pair is equal in the Gene and grade cells; four
+    # pairs are adjacent rows equal in every cell and three differ only in the SGD
+    # Function text. No released column names a second strain. Evidence in the loader
+    # module (measured 2026-12-17).
+    "EnvChemgenMira2010Dataset": 7,
+    # Pereira 2014 Tables S1 and S2 list PPT2 under two functional headings
+    # ("Mitochondrial function" and "Intracellular traficking and protein sorting"),
+    # one pair per medium, equal in all 23 cells; the headings group genes, not
+    # measurements. Evidence in the loader module (measured 2026-12-17).
+    "EnvChemgenPereira2014Dataset": 2,
+    # Sousa 2013b Table S1 (si3.xlsx) lists YML006C and YKR074W under two category
+    # headings each, equal in all 42 columns; the sheet has no plate, replicate or
+    # screen column. Evidence in the loader module (measured 2026-12-17).
+    "EnvChemgenSousa2013bDataset": 2,
+    # Sharifpoor 2012 Table S7 lists 36 crosses twice, once in the query kinase's
+    # block and once in the array kinase's block, with the same query strain, array
+    # ORF, score and p-value; 13 of the pairs differ only in the block label of
+    # column G (Q against QA). Evidence in the loader module (measured 2026-12-17).
+    "DmiSharifpoor2012Dataset": 36,
 }
 
 

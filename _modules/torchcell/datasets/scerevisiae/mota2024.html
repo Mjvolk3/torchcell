@@ -176,35 +176,40 @@
 <span class="sd">two ORFs into YGR271C-A), renamed four systematic tokens and dropped six retired ones</span>
 <span class="sd">(13 records).</span>
 
-<span class="sd">SOURCE REPETITIONS stored as released: RNR4 is listed TWICE in every table (the</span>
-<span class="sd">paper's headline totals count both rows); acetic and butyric list it ``+`` twice,</span>
-<span class="sd">octanoic ``+`` and ``++``. Each row is its own record, and the verifier is told to</span>
-<span class="sd">expect exactly those 3 repeated (strain, condition) pairs (``expected_duplicated_pairs``</span>
-<span class="sd">in the runner spec). The ledger beside ``processed/`` lists every repeated token with</span>
-<span class="sd">its grades. A score cell outside ``0``, ``+``, ``++`` refuses the build rather than</span>
-<span class="sd">vanishing uncounted, and so does a sheet with no ``Gene/ORF name`` header row. Neither</span>
-<span class="sd">occurs in the pinned sheets (scored rows: acetic 331 ``+`` / 46 ``++``, butyric 371 /</span>
-<span class="sd">51, octanoic 437 / 53; 0 other symbols).</span>
+<span class="sd">SOURCE REPETITIONS: RNR4 is listed TWICE in every table (the paper's headline totals</span>
+<span class="sd">count both rows); acetic and butyric list it ``+`` twice, octanoic ``+`` and ``++``. A</span>
+<span class="sd">score cell outside ``0``, ``+``, ``++`` refuses the build rather than vanishing uncounted,</span>
+<span class="sd">and so does a sheet with no ``Gene/ORF name`` header row. Neither occurs in the pinned</span>
+<span class="sd">sheets (scored rows: acetic 331 ``+`` / 46 ``++``, butyric 371 / 51, octanoic 437 / 53;</span>
+<span class="sd">0 other symbols).</span>
 
 <span class="sd">THE ACETIC AND BUTYRIC REPETITIONS ARE ONE MEASUREMENT PRINTED TWICE, and nothing in</span>
 <span class="sd">the release says otherwise (lane V, 2026-10-15). Measured cell by cell: Table S1's</span>
-<span class="sd">sheet rows 186 and 187 are EQUAL in columns 1 to 5 (``Encoded Protein Function``</span>
-<span class="sd">byte-identical, ``Growth inhibition`` both ``+``, the three trailing columns empty) and</span>
-<span class="sd">differ only in column 0, ``RNR4`` against ``RNR4\xa0``; Table S2's rows 216 and 217 are</span>
-<span class="sd">the same pair. The trailing non-breaking space is formatting noise across the whole</span>
-<span class="sd">release -- 19 of Table S1's parsed rows, 21 of Table S2's and 23 of Table S3's carry</span>
-<span class="sd">one, ``ADA2\xa0`` among them -- so it names no second strain and is not a</span>
-<span class="sd">distinguishing cell. Table S3's two rows DO differ, in the grade (row 271 ``+``, row 475</span>
-<span class="sd">``++``, which sits in the sheet's ``++`` block), so they are two released values and</span>
-<span class="sd">were never one content id. The consequence is stated rather than papered over: the</span>
-<span class="sd">store holds all 1,289 released rows, because a released row is stored as released and</span>
-<span class="sd">the authors withdrew nothing, and the graph holds 1,287 ``Experiment`` nodes, because</span>
-<span class="sd">the acetic and butyric pairs are one measurement each. That is a declared source</span>
-<span class="sd">duplication (``EXPECTED_CONTENT_ID_COLLISIONS`` in</span>
-<span class="sd">``torchcell.database.build_dataset_lmdb``), not a lost measurement, and no synthetic</span>
-<span class="sd">discriminator is invented to make two nodes out of one measurement.</span>
+<span class="sd">spreadsheet rows 187 and 188 (1-based, as the sheet numbers them) are EQUAL in columns 1</span>
+<span class="sd">to 5 (``Encoded Protein Function`` byte-identical, ``Growth inhibition`` both ``+``, the</span>
+<span class="sd">three trailing columns empty) and differ only in column 0, ``RNR4`` against</span>
+<span class="sd">``RNR4\xa0``; Table S2's rows 217 and 218 are the same pair. The trailing non-breaking</span>
+<span class="sd">space is formatting noise across the whole release -- 19 of Table S1's parsed rows, 21</span>
+<span class="sd">of Table S2's and 23 of Table S3's carry one, ``ADA2\xa0`` among them -- so it names no</span>
+<span class="sd">second strain and is not a distinguishing cell. Table S3's two rows DO differ, in the</span>
+<span class="sd">grade (row 272 ``+``, row 476 ``++``, which sits in the sheet's ``++`` block), so they</span>
+<span class="sd">are two released values and two records.</span>
 
-<span class="sd">Final: acetic 377, butyric 422, octanoic 490 = 1289 records, one per scored row.</span>
+<span class="sd">PRINTED-TWICE RULE (owner ruling 2026-12-17: "we shouldn't be too literal and store</span>
+<span class="sd">duplicates"). A scored row EQUAL to an earlier scored row of the same table in every</span>
+<span class="sd">released cell, once whitespace in the gene-name cell is normalized, is the source</span>
+<span class="sd">printing one measurement twice: the FIRST printed row is stored and the later one is not</span>
+<span class="sd">built. The rule is applied by comparison over every table, not by a list of names, and</span>
+<span class="sd">each skipped row goes to the ledger beside ``processed/`` (``DropLog.printed_twice``:</span>
+<span class="sd">table, spreadsheet row, gene cell as released, grade, the row it duplicates, reason). On</span>
+<span class="sd">the pinned sheets it fires exactly twice, on the acetic and butyric RNR4 pairs, so the</span>
+<span class="sd">store holds 1,287 records and the ledger accounts for the other 2 released rows. Every</span>
+<span class="sd">graph ``Experiment`` node is now one stored record; no content id is shared and no</span>
+<span class="sd">synthetic discriminator is invented. The octanoic RNR4 rows stay two records, and the</span>
+<span class="sd">verifier expects exactly that 1 repeated (strain, condition) pair</span>
+<span class="sd">(``expected_duplicated_pairs`` in the runner spec).</span>
+
+<span class="sd">Final: acetic 376, butyric 421, octanoic 490 = 1287 records, from 1289 scored rows.</span>
 
 <span class="sd">DATA SOURCE -- the BMC open-access supplementary spreadsheets (Additional file 1 = acetic</span>
 <span class="sd">Table S1, file 2 = butyric Table S2, file 3 = octanoic Table S3) are deposited into</span>
@@ -437,12 +442,22 @@
     <span class="s2">"rank is an ORDER, not a quantity: the spacing between grades has no meaning"</span>
 <span class="p">)</span>
 
-<span class="c1">#: Retention rule (#1045): every scored row is a record under its released token.</span>
+<span class="c1">#: Retention rule (#1045, printed-twice rule 2026-12-17): every scored row is a record</span>
+<span class="c1">#: under its released token, except a row the source printed twice.</span>
 <span class="n">RETENTION_RULE</span> <span class="o">=</span> <span class="p">(</span>
     <span class="s2">"one record per scored row under the 'Gene/ORF name' token verbatim (whitespace "</span>
     <span class="s2">"stripped): a systematic name on KanMxDeletionPerturbation, any other token on "</span>
-    <span class="s2">"ReleasedIdentifierPerturbation; no genome is consulted, nothing is renamed, merged "</span>
-    <span class="s2">"or dropped, and a token a table lists twice is two records"</span>
+    <span class="s2">"ReleasedIdentifierPerturbation; no genome is consulted and nothing is renamed or "</span>
+    <span class="s2">"merged. A scored row equal to an earlier scored row of the same table in every "</span>
+    <span class="s2">"released cell (whitespace in the gene-name cell aside) is one measurement printed "</span>
+    <span class="s2">"twice: the first printed row is stored and the later one is ledgered, not built. A "</span>
+    <span class="s2">"token a table lists twice with any differing cell is two records"</span>
+<span class="p">)</span>
+
+<span class="n">PRINTED_TWICE_REASON</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"the source printed one measurement twice: this row is equal to an earlier scored "</span>
+    <span class="s2">"row of the same table in every released cell, the gene-name cell differing at most "</span>
+    <span class="s2">"in whitespace, so it is the same measurement and the earlier row's record holds it"</span>
 <span class="p">)</span>
 
 <span class="c1">#: An S288C systematic name, the form that goes on the placed deletion leaf.</span>
@@ -581,15 +596,47 @@
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">RepeatedToken</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""One token a table lists more than once, with every grade it carries."""</span>
+<span class="w">    </span><span class="sd">"""One token that is more than one STORED record of a table, with every grade."""</span>
 
     <span class="n">acid</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">token</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"the 'Gene/ORF name' cell, stripped"</span><span class="p">)</span>
     <span class="n">scores</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"the grade symbols in sheet order"</span><span class="p">)</span>
 
 
+<span class="k">class</span><span class="w"> </span><span class="nc">ScoredRow</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One scored row of a table, with where the sheet prints it."""</span>
+
+    <span class="n">sheet_row</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"1-based spreadsheet row number"</span><span class="p">)</span>
+    <span class="n">gene_cell</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"the 'Gene/ORF name' cell as released"</span><span class="p">)</span>
+    <span class="n">token</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"the gene-name cell with whitespace stripped"</span><span class="p">)</span>
+    <span class="n">score</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"the grade symbol"</span><span class="p">)</span>
+    <span class="n">cells</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"every released cell after column 0"</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">PrintedTwice</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A released row not built because the source printed its measurement twice."""</span>
+
+    <span class="n">table</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"the supplementary table, e.g. 'Table S1'"</span><span class="p">)</span>
+    <span class="n">acid</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">sheet_row</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"1-based spreadsheet row of the skipped row"</span><span class="p">)</span>
+    <span class="n">gene_cell</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"the 'Gene/ORF name' cell as released"</span><span class="p">)</span>
+    <span class="n">grade</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">duplicates_sheet_row</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"1-based spreadsheet row of the earlier row whose record holds it"</span>
+    <span class="p">)</span>
+    <span class="n">duplicates_gene_cell</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the earlier row's 'Gene/ORF name' cell as released"</span>
+    <span class="p">)</span>
+    <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">PRINTED_TWICE_REASON</span>
+
+
 <span class="k">class</span><span class="w"> </span><span class="nc">DropLog</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""The build's accounting, written beside ``processed/``: nothing is dropped."""</span>
+<span class="w">    </span><span class="sd">"""The build's accounting, written beside ``processed/``.</span>
+
+<span class="sd">    ``n_raw_rows`` counts every scored row; the only rows not built are the ones the</span>
+<span class="sd">    source printed twice, each listed in ``printed_twice``.</span>
+<span class="sd">    """</span>
 
     <span class="n">dataset</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">rule</span><span class="p">:</span> <span class="nb">str</span>
@@ -599,6 +646,7 @@
     <span class="n">n_under_systematic_name</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">n_under_released_symbol</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">repeated</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">RepeatedToken</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">printed_twice</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">PrintedTwice</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_released_deletion</span><span class="p">(</span>
@@ -635,7 +683,7 @@
         <span class="n">pre_transform</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialize the dataset; every scored row is stored under its released token."""</span>
+<span class="w">        </span><span class="sd">"""Initialize the dataset; each scored row is stored under its released token."""</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">io_workers</span><span class="p">,</span> <span class="n">transform</span><span class="p">,</span> <span class="n">pre_transform</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
     <span class="nd">@property</span>
@@ -682,26 +730,30 @@
                     <span class="n">write_verified</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">dest</span><span class="p">,</span> <span class="n">spec</span><span class="p">[</span><span class="s2">"sha256"</span><span class="p">],</span> <span class="n">url</span><span class="p">)</span></div>
 
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_parse_acid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">spec</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""Parse one acid spreadsheet into ``[(released token, score symbol)]``.</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_parse_acid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">spec</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ScoredRow</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Parse one acid spreadsheet into its scored rows, in sheet order.</span>
 
-<span class="sd">        One entry per scored row in sheet order (``RETENTION_RULE``); a reference-grade</span>
-<span class="sd">        (``0``) row, a blank token and a blank score are not scored rows.</span>
+<span class="sd">        A reference-grade (``0``) row, a blank token and a blank score are not scored</span>
+<span class="sd">        rows. Every scored row is returned, printed-twice rows included; the split into</span>
+<span class="sd">        stored and ledgered rows is ``_split_printed_twice``.</span>
 <span class="sd">        """</span>
         <span class="n">path</span> <span class="o">=</span> <span class="n">osp</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">raw_dir</span><span class="p">,</span> <span class="n">spec</span><span class="p">[</span><span class="s2">"filename"</span><span class="p">])</span>
         <span class="n">workbook</span> <span class="o">=</span> <span class="n">openpyxl</span><span class="o">.</span><span class="n">load_workbook</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">read_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">sheet</span> <span class="o">=</span> <span class="n">workbook</span><span class="p">[</span><span class="n">workbook</span><span class="o">.</span><span class="n">sheetnames</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
-        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">sheet</span><span class="o">.</span><span class="n">iter_rows</span><span class="p">(</span><span class="n">values_only</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span>
+            <span class="nb">enumerate</span><span class="p">(</span><span class="n">sheet</span><span class="o">.</span><span class="n">iter_rows</span><span class="p">(</span><span class="n">values_only</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">start</span><span class="o">=</span><span class="n">sheet</span><span class="o">.</span><span class="n">min_row</span> <span class="ow">or</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="p">)</span>
         <span class="n">header_idx</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
-            <span class="p">(</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="k">if</span> <span class="n">row</span> <span class="ow">and</span> <span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Gene/ORF name"</span><span class="p">),</span> <span class="kc">None</span>
+            <span class="p">(</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">row</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="k">if</span> <span class="n">row</span> <span class="ow">and</span> <span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Gene/ORF name"</span><span class="p">),</span>
+            <span class="kc">None</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">if</span> <span class="n">header_idx</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">spec</span><span class="p">[</span><span class="s1">'filename'</span><span class="p">]</span><span class="si">}</span><span class="s2">: no row starts with the 'Gene/ORF name' header "</span>
                 <span class="s2">"in the first sheet"</span>
             <span class="p">)</span>
-        <span class="n">scored</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">[</span><span class="n">header_idx</span> <span class="o">+</span> <span class="mi">1</span> <span class="p">:]:</span>
+        <span class="n">scored</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ScoredRow</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">sheet_row</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">[</span><span class="n">header_idx</span> <span class="o">+</span> <span class="mi">1</span> <span class="p">:]:</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">row</span> <span class="ow">or</span> <span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">row</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">continue</span>
             <span class="n">token</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\xa0</span><span class="s2">"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
@@ -715,14 +767,57 @@
                 <span class="p">)</span>
             <span class="k">if</span> <span class="n">score</span> <span class="o">==</span> <span class="n">_REFERENCE_SYMBOL</span><span class="p">:</span>
                 <span class="k">continue</span>
-            <span class="n">scored</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">token</span><span class="p">,</span> <span class="n">score</span><span class="p">))</span>
+            <span class="n">scored</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="n">ScoredRow</span><span class="p">(</span>
+                    <span class="n">sheet_row</span><span class="o">=</span><span class="n">sheet_row</span><span class="p">,</span>
+                    <span class="n">gene_cell</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+                    <span class="n">token</span><span class="o">=</span><span class="n">token</span><span class="p">,</span>
+                    <span class="n">score</span><span class="o">=</span><span class="n">score</span><span class="p">,</span>
+                    <span class="n">cells</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">:]),</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">scored</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_split_printed_twice</span><span class="p">(</span>
+        <span class="n">spec</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">scored</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ScoredRow</span><span class="p">]</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">ScoredRow</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="n">PrintedTwice</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Keep the first printing of each measurement; ledger every later printing.</span>
+
+<span class="sd">        Two scored rows of one table are one measurement printed twice when they are</span>
+<span class="sd">        equal in every released cell, the gene-name cell compared with its whitespace</span>
+<span class="sd">        stripped. The first printed row is kept.</span>
+<span class="sd">        """</span>
+        <span class="n">first</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">ScoredRow</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">kept</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ScoredRow</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">skipped</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">PrintedTwice</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">scored</span><span class="p">:</span>
+            <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">token</span><span class="p">,</span> <span class="o">*</span><span class="n">row</span><span class="o">.</span><span class="n">cells</span><span class="p">)</span>
+            <span class="n">earlier</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">earlier</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">first</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span>
+                <span class="n">kept</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+                <span class="k">continue</span>
+            <span class="n">skipped</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="n">PrintedTwice</span><span class="p">(</span>
+                    <span class="n">table</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Table S</span><span class="si">{</span><span class="n">spec</span><span class="p">[</span><span class="s1">'n'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                    <span class="n">acid</span><span class="o">=</span><span class="n">spec</span><span class="p">[</span><span class="s2">"acid"</span><span class="p">],</span>
+                    <span class="n">filename</span><span class="o">=</span><span class="n">spec</span><span class="p">[</span><span class="s2">"filename"</span><span class="p">],</span>
+                    <span class="n">sheet_row</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">sheet_row</span><span class="p">,</span>
+                    <span class="n">gene_cell</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">gene_cell</span><span class="p">,</span>
+                    <span class="n">grade</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">score</span><span class="p">,</span>
+                    <span class="n">duplicates_sheet_row</span><span class="o">=</span><span class="n">earlier</span><span class="o">.</span><span class="n">sheet_row</span><span class="p">,</span>
+                    <span class="n">duplicates_gene_cell</span><span class="o">=</span><span class="n">earlier</span><span class="o">.</span><span class="n">gene_cell</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
         <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-            <span class="s2">"Mota2024 </span><span class="si">%s</span><span class="s2"> acid: </span><span class="si">%d</span><span class="s2"> scored rows -&gt; </span><span class="si">%d</span><span class="s2"> records"</span><span class="p">,</span>
+            <span class="s2">"Mota2024 </span><span class="si">%s</span><span class="s2"> acid: </span><span class="si">%d</span><span class="s2"> scored rows -&gt; </span><span class="si">%d</span><span class="s2"> records (</span><span class="si">%d</span><span class="s2"> printed twice)"</span><span class="p">,</span>
             <span class="n">spec</span><span class="p">[</span><span class="s2">"acid"</span><span class="p">],</span>
             <span class="nb">len</span><span class="p">(</span><span class="n">scored</span><span class="p">),</span>
-            <span class="nb">len</span><span class="p">(</span><span class="n">scored</span><span class="p">),</span>
+            <span class="nb">len</span><span class="p">(</span><span class="n">kept</span><span class="p">),</span>
+            <span class="nb">len</span><span class="p">(</span><span class="n">skipped</span><span class="p">),</span>
         <span class="p">)</span>
-        <span class="k">return</span> <span class="n">scored</span>
+        <span class="k">return</span> <span class="n">kept</span><span class="p">,</span> <span class="n">skipped</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_perturbations</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">spec</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""The acid at its sourced molarity plus the typed pH edit that sets the plate."""</span>
@@ -821,24 +916,29 @@
         <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">processed_dir</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">env</span> <span class="o">=</span> <span class="n">lmdb</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">osp</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">processed_dir</span><span class="p">,</span> <span class="s2">"lmdb"</span><span class="p">),</span> <span class="n">map_size</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="mf">1e11</span><span class="p">))</span>
         <span class="n">idx</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">n_raw</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="n">n_systematic</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="n">repeated</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">RepeatedToken</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">printed_twice</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">PrintedTwice</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">with</span> <span class="n">env</span><span class="o">.</span><span class="n">begin</span><span class="p">(</span><span class="n">write</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">txn</span><span class="p">:</span>
             <span class="k">for</span> <span class="n">spec</span><span class="p">,</span> <span class="n">scored</span> <span class="ow">in</span> <span class="n">parsed</span><span class="p">:</span>
+                <span class="n">n_raw</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">scored</span><span class="p">)</span>
+                <span class="n">kept</span><span class="p">,</span> <span class="n">skipped</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_split_printed_twice</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">scored</span><span class="p">)</span>
+                <span class="n">printed_twice</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">skipped</span><span class="p">)</span>
                 <span class="n">environment</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_environment</span><span class="p">(</span><span class="n">spec</span><span class="p">)</span>
                 <span class="n">ref_dump</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reference</span><span class="p">(</span><span class="n">environment</span><span class="p">)</span><span class="o">.</span><span class="n">model_dump</span><span class="p">()</span>
                 <span class="n">by_token</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
-                <span class="k">for</span> <span class="n">token</span><span class="p">,</span> <span class="n">score</span> <span class="ow">in</span> <span class="n">scored</span><span class="p">:</span>
-                    <span class="n">by_token</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">token</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">score</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">kept</span><span class="p">:</span>
+                    <span class="n">by_token</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">token</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">score</span><span class="p">)</span>
                 <span class="n">repeated</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
                     <span class="n">RepeatedToken</span><span class="p">(</span><span class="n">acid</span><span class="o">=</span><span class="n">spec</span><span class="p">[</span><span class="s2">"acid"</span><span class="p">],</span> <span class="n">token</span><span class="o">=</span><span class="n">token</span><span class="p">,</span> <span class="n">scores</span><span class="o">=</span><span class="n">scores</span><span class="p">)</span>
                     <span class="k">for</span> <span class="n">token</span><span class="p">,</span> <span class="n">scores</span> <span class="ow">in</span> <span class="n">by_token</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
                     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span>
                 <span class="p">)</span>
-                <span class="k">for</span> <span class="n">token</span><span class="p">,</span> <span class="n">score</span> <span class="ow">in</span> <span class="n">tqdm</span><span class="p">(</span><span class="n">scored</span><span class="p">,</span> <span class="n">desc</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">spec</span><span class="p">[</span><span class="s1">'acid'</span><span class="p">]</span><span class="si">}</span><span class="s2"> acid"</span><span class="p">):</span>
-                    <span class="n">n_systematic</span> <span class="o">+=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">_SYSTEMATIC_RE</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">token</span><span class="p">))</span>
+                <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">tqdm</span><span class="p">(</span><span class="n">kept</span><span class="p">,</span> <span class="n">desc</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">spec</span><span class="p">[</span><span class="s1">'acid'</span><span class="p">]</span><span class="si">}</span><span class="s2"> acid"</span><span class="p">):</span>
+                    <span class="n">n_systematic</span> <span class="o">+=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">_SYSTEMATIC_RE</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">token</span><span class="p">))</span>
                     <span class="n">experiment</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_experiment</span><span class="p">(</span>
-                        <span class="n">token</span><span class="o">=</span><span class="n">token</span><span class="p">,</span> <span class="n">score</span><span class="o">=</span><span class="n">score</span><span class="p">,</span> <span class="n">environment</span><span class="o">=</span><span class="n">environment</span>
+                        <span class="n">token</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">token</span><span class="p">,</span> <span class="n">score</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">score</span><span class="p">,</span> <span class="n">environment</span><span class="o">=</span><span class="n">environment</span>
                     <span class="p">)</span>
                     <span class="n">txn</span><span class="o">.</span><span class="n">put</span><span class="p">(</span>
                         <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">encode</span><span class="p">(),</span>
@@ -856,20 +956,23 @@
         <span class="n">drop_log</span> <span class="o">=</span> <span class="n">DropLog</span><span class="p">(</span>
             <span class="n">dataset</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
             <span class="n">rule</span><span class="o">=</span><span class="n">RETENTION_RULE</span><span class="p">,</span>
-            <span class="n">n_raw_rows</span><span class="o">=</span><span class="n">idx</span><span class="p">,</span>
+            <span class="n">n_raw_rows</span><span class="o">=</span><span class="n">n_raw</span><span class="p">,</span>
             <span class="n">n_kept_records</span><span class="o">=</span><span class="n">idx</span><span class="p">,</span>
-            <span class="n">n_dropped_records</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+            <span class="n">n_dropped_records</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">printed_twice</span><span class="p">),</span>
             <span class="n">n_under_systematic_name</span><span class="o">=</span><span class="n">n_systematic</span><span class="p">,</span>
             <span class="n">n_under_released_symbol</span><span class="o">=</span><span class="n">idx</span> <span class="o">-</span> <span class="n">n_systematic</span><span class="p">,</span>
             <span class="n">repeated</span><span class="o">=</span><span class="n">repeated</span><span class="p">,</span>
+            <span class="n">printed_twice</span><span class="o">=</span><span class="n">printed_twice</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">osp</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="n">_DROPPED_FILENAME</span><span class="p">),</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">handle</span><span class="p">:</span>
             <span class="n">handle</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">drop_log</span><span class="o">.</span><span class="n">model_dump_json</span><span class="p">(</span><span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
         <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-            <span class="s2">"Wrote </span><span class="si">%d</span><span class="s2"> Mota2024 environment-response experiments to LMDB "</span>
-            <span class="s2">"(</span><span class="si">%d</span><span class="s2"> under a systematic name, </span><span class="si">%d</span><span class="s2"> under a released symbol, </span><span class="si">%d</span><span class="s2"> tokens "</span>
-            <span class="s2">"listed twice in a table)"</span><span class="p">,</span>
+            <span class="s2">"Wrote </span><span class="si">%d</span><span class="s2"> Mota2024 environment-response experiments to LMDB from </span><span class="si">%d</span><span class="s2"> scored "</span>
+            <span class="s2">"rows (</span><span class="si">%d</span><span class="s2"> printed twice and ledgered; </span><span class="si">%d</span><span class="s2"> under a systematic name, </span><span class="si">%d</span><span class="s2"> under "</span>
+            <span class="s2">"a released symbol; </span><span class="si">%d</span><span class="s2"> tokens that are two records of one table)"</span><span class="p">,</span>
             <span class="n">idx</span><span class="p">,</span>
+            <span class="n">n_raw</span><span class="p">,</span>
+            <span class="nb">len</span><span class="p">(</span><span class="n">printed_twice</span><span class="p">),</span>
             <span class="n">n_systematic</span><span class="p">,</span>
             <span class="n">idx</span> <span class="o">-</span> <span class="n">n_systematic</span><span class="p">,</span>
             <span class="nb">len</span><span class="p">(</span><span class="n">repeated</span><span class="p">),</span>

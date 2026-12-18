@@ -165,3 +165,38 @@ Submitted 2026-12-17 22:50 CST, same command with the new worktree and `BUILD_CO
 | 10298 | Handfield 2013 verification alone, still running at submission (3 h 42 min) |
 
 Output directory `/db/database/biocypher-out/2026-12-17_22-53-37`. At 22:55 slurm ran one large and two standard adapters beside the three training jobs and the Handfield job (104 CPUs, 460 G allocated).
+
+## 2026.12.18 - Result: KG 5.0, release 2026.12.18-b3a3745c, serving on GilaHyper
+
+Served from `/db/database/data` since 07:18 CST: 308 datasets (scerevisiae, ecoli, pputida), 178,461,339 nodes (served before: 143,075,581 nodes, 170 datasets). Version 5.0, paired with `v1.8.13`. The previous store is `/db/database/data.superseded.2026-12-18_07-16-26`.
+
+Measured, the run that produced it:
+
+| stage | job | start (CST) | duration | note |
+|---|---|---|---|---|
+| generation, 308 adapters | 10352, 10353 | 2026-12-17 22:54 | 5 h 52 min | standard tier cap 6, large tier 2, beside three training jobs |
+| merge, first attempt | 10355 | 04:46 | 51 s | refused, below |
+| merge and endpoint gate | 10687 | 05:37 | 49 min | resumed from the array output at `v1.8.13` |
+| import | 10687 | 06:27 | 27 min 30 s | `neo4j-admin` itself 23 min 4 s |
+| validate | 10687 | 06:54 | 22 min | 308 dataset nodes; live count equals CSV count for all 308 |
+| swap | 10687 | 07:16 | under 2 min | `SERVING 178461339 nodes` at 07:18:03 |
+| record, serial walk | 10687 | 07:18 | cancelled at about 2 h | one process, about a day at this size |
+| record, parallel walk | 10709, 10728 | 11:05 | 1 h 44 min and 1 h 19 min of walking | below |
+| stamp, release node, snapshot, CSV archive | 10728 | 14:18 | 31 min | CSVs at `/bulk/biocypher-out/2026-12-17_22-53-37` |
+
+The merge refusals (job 10355, then dry run 10681) were rows equal in every stated value: three `Environment` ids where one adapter dumps `CultureEnvironment`'s optional slots as null and another has no such keys, and one `Media` id where Yunus 2026 and Werner 2023 list the same M9 salts in a different order. PR #1670 fixed the comparison; dry run 10683 passed in 18 min 21 s. The CSVs are `v1.8.12`'s (`3003c63e`); the merge onward ran from `v1.8.13` (`b3a3745c`), whose only difference under `torchcell/` or `biocypher/` is that comparison ([[versioning]], 2026.12.18).
+
+Handfield 2013's verification, run alone as job 10298, passed after 11 h 50 min (1,815,851 records), so every store in the build is verified.
+
+The record stage's artifact-reference walk (89,860,544 records) took four submissions, and the lessons are in `database/scripts/kg_artifact_refs_parallel.py` (PR #1672):
+
+- 10708: 36 workers, 200,000-record chunks, 256 G. Out of memory at 400 of 1,860 chunks, nothing kept.
+- 10709: 36 workers, 50,000-record chunks (5,000 for segregant panels, 100 for isolate datasets), checkpointed, 360 G. Out of memory after about 4,580 of 6,306 chunks, all kept. MaxRSS 324.7 G.
+- 10727: 12 workers on the remainder. Cancelled after measuring: an isolate-dataset worker peaks near 25 G whatever the chunk size, about 8 chunks a minute.
+- 10728: 10 workers, isolate datasets in 1,000-record chunks. 627 chunks in 4,761 s, MaxRSS 234.4 G, completed.
+
+Next time: run the ordinary datasets wide and the isolate datasets (Caudal, De Chiara, Muenzner, Peter 2018, Teyssonniere) with at most a tenth of the job's memory in G as workers, both under one checkpoint directory.
+
+Release steps after the record stage: snapshot commit `ea74171750` (PR #1673, five supported queries acknowledged as `composite_changed` and still to be re-validated: `amino_acid_betaxanthin`, `essentiality_smf`, `expression_proteome_morphology`, `expression_proteome_morphology_043`, `solid_growth_025`); `scripts/kg_release.sh backup` started 14:56 CST into `/bulk/kg-releases/2026.12.18-b3a3745c`. Archive, ship, and the Radiant restore follow and are recorded below when they have run.
+
+Open for the owner: the 1,715 Costanzo 2010 records inside Sharifpoor 2012; Czajka 2022's three text-layer cells. Follow-ups: `test_mohamed2020_tale_growth_rate_adapter.py::test_dev_store_emits_a_closed_declared_graph` (label expectation); the retired store copies under `/bulk/torchcell-superseded/2026-12-17/`; the old generation output `/db/database/biocypher-out/2026-12-17_20-09-54` (25 adapters, unused).

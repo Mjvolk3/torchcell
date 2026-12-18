@@ -424,6 +424,37 @@ def test_an_orf_listed_twice_is_two_records(
     assert _stored(built, 5) == _resistant(_kanmx("YJL151C", "SNA3"))
 
 
+def test_a_row_printed_under_two_headings_is_two_identical_records(
+    tmp_path: Path,
+) -> None:
+    """The GIS4 / AIM29 layout: one strain row printed, cell for cell, under two
+    category headings. Both rows are stored as released and their experiment dumps
+    are equal, so they share one content id; nothing is dropped, merged or given a
+    synthetic discriminator, and the ledger lists the pair as a repeated ORF.
+    """
+    sheet: list[list[str | None]] = [
+        ["Resistant mutants"],
+        _HEADER,
+        ["Response to stress"],
+        ["AIM29", "YKR074W", "+"],
+        ["Function unknown"],
+        ["AIM29", "YKR074W", "+"],
+    ]
+    _write_sheet(tmp_path / "raw", sheet)
+    dataset = m.EnvChemgenSousa2013bDataset(root=str(tmp_path))
+    assert len(dataset) == 2
+    expected = _resistant(_kanmx("YKR074W", "AIM29"))
+    assert _stored(dataset, 0) == expected
+    assert _stored(dataset, 1) == expected
+    ledger = json.loads((tmp_path / "dropped_records.json").read_text())
+    assert ledger["n_kept_records"] == 2
+    assert ledger["n_dropped_records"] == 0
+    assert [
+        (entry["orf"], [row["functional_category"] for row in entry["rows"]])
+        for entry in ledger["repeated"]
+    ] == [("YKR074W", ["Response to stress", "Function unknown"])]
+
+
 def test_a_sensitive_individual_test_is_its_own_record_at_the_figure_2_dose(
     built: m.EnvChemgenSousa2013bDataset,
 ) -> None:
@@ -662,6 +693,7 @@ def test_every_quote_is_verbatim_in_its_pinned_mirror_file() -> None:
         "_CFU_CONDITIONS",
         "_CFU_FIGURE_2",
         "_CFU_FIGURE_S2C",
+        "_CLUSTERING",
         "_HIT_COUNTS",
         "_MEDIUM",
         "_SCREEN_AEROBICITY",
@@ -768,3 +800,97 @@ def test_the_pinned_release_builds_2589_records_and_holds_out_32(
         ("YDR348C", [1773, 1901]),
         ("YDR294C", [2252, 2520]),
     ]
+
+
+@pytest.mark.data
+def test_the_pinned_release_stores_two_pairs_that_share_a_content_id(
+    tmp_path: Path,
+) -> None:
+    """The two byte-identical pairs, measured the way the rebuild preflight measures
+    them (``walk_store``): 2,589 records, 2,587 distinct experiment dumps, 2 groups of
+    2, so 2 stored records have no graph node of their own. Both rows of each pair are
+    stored as released; the count to declare is 2.
+    """
+    from torchcell.provenance.build_manifest import walk_store
+
+    mirror = _data_root() / m.RAW_MIRROR_REL / m.XLSX_RAW_RELPATH
+    if not mirror.is_file():
+        pytest.skip(f"{mirror} is not mirrored")
+    dataset = m.EnvChemgenSousa2013bDataset(root=str(tmp_path))
+    collisions = walk_store(tmp_path).content_id_collisions
+    assert (
+        collisions.n_records,
+        collisions.n_distinct,
+        collisions.n_groups,
+        collisions.n_records_lost,
+    ) == (2589, 2587, 2, 2)
+    assert sorted(sorted(group) for group in collisions.example_groups) == [
+        ["1375", "1658"],
+        ["1397", "399"],
+    ]
+    assert dataset[399]["experiment"] == dataset[1397]["experiment"]
+    assert (
+        dataset[399]["experiment"]
+        == _resistant(_kanmx("YML006C", "GIS4"))["experiment"]
+    )
+    assert dataset[1375]["experiment"] == dataset[1658]["experiment"]
+    assert (
+        dataset[1375]["experiment"]
+        == _resistant(_kanmx("YKR074W", "AIM29"))["experiment"]
+    )
+
+
+@pytest.mark.data
+def test_the_two_pairs_are_equal_in_every_released_column() -> None:
+    """The pinned sheet's own cells, which is where the verdict comes from.
+
+    ``Folha3`` is empty, so every row is on ``Folha2`` (42 columns, ``A1:AP2682``).
+    Sheet rows 422 / 1444 (GIS4, YML006C) and 1420 / 1711 (AIM29, YKR074W) are equal
+    in all 42 columns, and they are the only strain rows equal in every column. Each
+    pair differs only in the category heading above it (the authors' clustering,
+    "without repetitions") and in the alignment of A1420; no merged range, comment or
+    hyperlink touches the four rows.
+    """
+    path = _data_root() / m.RAW_MIRROR_REL / m.XLSX_RAW_RELPATH
+    if not path.is_file():
+        pytest.skip(f"{path} is not mirrored")
+    workbook = openpyxl.load_workbook(path)
+    assert workbook.sheetnames == ["Folha2", "Folha3"]
+    empty = workbook["Folha3"]
+    assert (empty.dimensions, empty["A1"].value) == ("A1:A1", None)
+    sheet = workbook["Folha2"]
+    assert sheet.dimensions == "A1:AP2682"
+    cells = list(sheet.iter_rows(values_only=True))
+    assert {len(row) for row in cells} == {42}
+
+    strain_rows = m.parse_sheet(str(path))
+    by_cells: dict[tuple[Any, ...], list[int]] = {}
+    for row in strain_rows:
+        by_cells.setdefault(cells[row.sheet_row - 1], []).append(row.sheet_row)
+    identical = sorted(rows for rows in by_cells.values() if len(rows) > 1)
+    assert identical == [[422, 1444], [1420, 1711]]
+    assert cells[421][:4] == ("GIS4", "YML006C", "+", None)
+    assert cells[1419][:4] == ("AIM29", "YKR074W", "+", None)
+    assert all(value is None for value in cells[421][4:] + cells[1419][4:])
+
+    category = {row.sheet_row: row.functional_category for row in strain_rows}
+    assert (category[422], category[1444]) == (
+        "Chromatin remodelling, nucleic acid metabolism and transcription",
+        "Signal transduction",
+    )
+    assert (category[1420], category[1711]) == (
+        "Response to stress",
+        "Function unknown",
+    )
+
+    four = (422, 1444, 1420, 1711)
+    assert not [
+        merged
+        for merged in sheet.merged_cells.ranges
+        if any(merged.min_row <= number <= merged.max_row for number in four)
+    ]
+    for number in four:
+        for cell in sheet[number]:
+            assert cell.comment is None and cell.hyperlink is None
+    assert sheet["A1420"].alignment.horizontal == "left"
+    assert sheet["A1711"].alignment.horizontal is None

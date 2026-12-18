@@ -67,6 +67,46 @@ lists every repeated ORF with its sheet rows, gene names, categories and calls. 
 functional category a row sits under is the authors' manual clustering, not a
 measurement, and is kept in that ledger only.
 
+TWO OF THOSE REPETITIONS ARE ONE MEASUREMENT PRINTED TWICE, and nothing in the release
+says otherwise (measured cell by cell in the pinned ``si3.xlsx``, 2026-12-17). The
+workbook has two sheets; ``Folha3`` is empty (``A1:A1``, no value), so every row is on
+``Folha2``, whose used range is ``A1:AP2682`` (42 columns). GIS4 / YML006C on sheet rows
+422 and 1444, and AIM29 / YKR074W on sheet rows 1420 and 1711, are EQUAL in all 42
+columns: ``Gene``, ``ORF name`` and ``Screening result`` are byte-identical (``GIS4``,
+``YML006C``, ``+``; ``AIM29``, ``YKR074W``, ``+``; no stray whitespace in any of the
+four rows), ``Individual Test`` and the 38 columns after it are empty, and no cell
+comment, hyperlink or merged range touches the four rows. They are the only two such
+pairs among the 2,583 strain rows. The two rows of a pair differ in exactly two things,
+neither of which names a measurement:
+
+- the functional-category heading each row sits under: row 422 under ``Chromatin
+  remodelling, nucleic acid metabolism and transcription`` (heading row 371) and row
+  1444 under ``Signal transduction`` (heading row 1439); row 1420 under ``Response to
+  stress`` (heading row 1315) and row 1711 under ``Function unknown`` (heading row
+  1708). The heading is the authors' manual clustering, and the paper says that
+  clustering was meant to file each gene once (``_CLUSTERING``): "manually clustered
+  into functional categories, without repetitions". A strain under two headings is
+  therefore one call filed twice, not a second screen, plate or time point, and the
+  sheet releases no plate, well, replicate or screen column that could say otherwise;
+- one cell's horizontal alignment (A1420 is left-aligned, A1711 has the default),
+  which is formatting, not a released value.
+
+The prose totals agree with one screen call per strain on the resistant side: the
+2,159 resistant strains of ``_HIT_COUNTS`` are exactly the 2,159 distinct ORFs the sheet
+calls ``+`` and never ``-`` (2,170 ``+`` rows, less 9 same-call repeats, these two pairs
+among them, less YJL151C and YMR282C, which also carry a ``-``). The sensitive side
+does not reconcile as cleanly (410 such ORFs against the prose's 409), so this count is
+supporting arithmetic, not the proof; the proof is the 42 equal cells and the quoted
+clustering rule. The consequence is stated rather than papered over: the store holds
+all 2,589 records, both rows of each pair stored as released (LMDB keys 399 and 1397
+for YML006C, 1375 and 1658 for YKR074W, byte-identical experiment dumps), and the graph
+holds 2,587 ``Experiment`` nodes, because each pair is one measurement. That is a
+declared source duplication of 2 records (``EXPECTED_CONTENT_ID_COLLISIONS`` in
+``torchcell.database.build_dataset_lmdb``), not a lost measurement, and no synthetic
+discriminator is invented to make two nodes out of one measurement. The other ten
+repeated ORFs differ in a released cell (the ``Gene`` spelling, e.g. ``CAF 20`` /
+``CAF20`` and ``JIP4`` / ``YDR475C``, or the call) and never share a content id.
+
 COUNTS -- the sheet holds 2,583 strain rows: 2,170 ``+`` and 413 ``-`` (the paper's
 prose says 2159 and 409, ``_HIT_COUNTS``; the sheet is what is stored). They carry 2,583
 screening calls and 38 individual-test calls (32 ``+``, 6 ``-``), 2,621 released calls.
@@ -308,6 +348,18 @@ _HIT_COUNTS = _sv(
     "than the wild-type strain, whereas 409 were more sensitive.",
     note="the prose totals. Additional file 3 lists 2,170 '+' rows and 413 '-' rows; "
     "the sheet is what is stored, and the strains with no call are in no released file",
+)
+
+_CLUSTERING = _sv(
+    "without repetitions",
+    "The genes whose deletion caused a resistant or sensitive phenotype were manually "
+    "clustered into functional categories, without repetitions, according to the major "
+    "function attributed by the Gene Ontology Database and the MIPS Functional "
+    "Catalogue (Figure 1 and Additional file 3: Table S1).",
+    note="the functional-category headings of Additional file 3 are this manual "
+    "clustering, meant to file each gene once. GIS4/YML006C (sheet rows 422, 1444) and "
+    "AIM29/YKR074W (1420, 1711) are filed under two headings with every released cell "
+    "equal: one screen call printed twice, stored twice as released, one graph node",
 )
 
 #: The sheet's legend: the symbol in a call column and the typed call it releases.

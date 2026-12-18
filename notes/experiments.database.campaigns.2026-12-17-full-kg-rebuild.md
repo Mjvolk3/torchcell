@@ -108,3 +108,5 @@ KG_ORGANISMS=scerevisiae,ecoli,pputida INCLUDE_PRIVATE=1 GENERATION_MODE=array \
 ```
 
 Pick-up: the first job preflights, fences, starts the tier arrays and chains a follow-up that merges, imports, validates and swaps. A task without a `DONE` marker is re-run with `RESUME_JOB=<first job> RESUME_FROM=array`. Watch with `squeue --name=gen_adapter_standard,gen_adapter_large,gen_adapter_hoepfner` and `ls /db/database/biocypher-out/<ts>/adapters/*/DONE | wc -l`. After the swap: `scripts/kg_release.sh` backup, archive, ship, then the `DB(kg)` snapshot commit, per the `torchcell-db-build` skill.
+
+Submitted 2026-12-17 19:18 CST as job 10299. Its `config` line reads `organisms scerevisiae,ecoli,pputida`, `include private 1`, commit `5d22fb38344c0d6d7dce55eb0adfea5660613706`.

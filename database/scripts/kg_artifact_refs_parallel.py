@@ -43,8 +43,12 @@ from torchcell.knowledge_graphs import kg_manifest as km
 #: Records per chunk for an ordinary dataset. 200,000 ran job 10708 out of 256 G with 36
 #: workers on 2026-12-18 (400 of 1,860 chunks done), so a chunk is now a quarter of that.
 CHUNK = 50_000
-#: Records per chunk for a dataset whose genotypes are whole-isolate variant sets.
-HEAVY_CHUNK = 100
+#: Records per chunk for a dataset whose genotypes are whole-isolate variant sets. A
+#: worker on one of these peaks near 25 G whatever the chunk (measured on job 10727,
+#: 100-record chunks, about 8 chunks a minute on 12 workers): the cost is opening the
+#: dataset, so the chunk is large and the worker count is what bounds memory. Run these
+#: with ``--workers`` at a tenth of the job's memory in G or less.
+HEAVY_CHUNK = 1_000
 #: The pan-genome isolate families (Peter 2018 genotypes, about 5 MB each).
 HEAVY = re.compile(r"Caudal|DeChiara|Muenzner|Peter2018|Teyssonniere")
 #: Records per chunk for a segregant panel (thousands of variant calls per genotype).

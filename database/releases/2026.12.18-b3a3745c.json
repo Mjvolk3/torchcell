@@ -1,0 +1,5123 @@
+{
+  "artifact_refs": {
+    "AbsoluteGrowthRateChoe2019Dataset": [],
+    "AminoAcidCooper2010Dataset": [],
+    "AminoAcidMulleder2016Dataset": [],
+    "AminoAcidTengolics2024Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011LossOfFunction.xls.gz",
+        "sha256": "067327e1970c48f278dd08abb18f140622458829a6abc320207245c8c4b61c34",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "41586_2018_30_MOESM3_ESM.xls",
+        "sha256": "b11de13b50bcf91bb2a40cdbd0f2f35372bdef6fc9a018d7538cf5e5eea7f273",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "allReferenceGenesWithSNPsAndIndelsInferred.tar.gz",
+        "sha256": "b5400b89499fe84b1feada51abd7742c29838ae1f28c0cbd208b6622ca533f25",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "genesMatrix_Frameshift.tab.gz",
+        "sha256": "110debdf846e48ff71d21c69ec66b1dfde0239be3e199ba432544d218634bee5",
+        "tier": "genomes"
+      }
+    ],
+    "AminoAcidYu2021Dataset": [],
+    "AuxotrophyGrowthRateMulleder2012Dataset": [],
+    "BarcodeIntensityKofoed2015Dataset": [],
+    "BetaKetoadipateTiterWerner2023Dataset": [],
+    "BetaxanthinCachera2023Dataset": [
+      {
+        "key": "cacheraCRISPAHighthroughputMethod2023",
+        "path": "si/plasmids/pBTX001(ante113).gb",
+        "sha256": "bbaca60509e079222f7cdd1bb54b70d93445af3a699c65109d94b553fc0087f7",
+        "tier": "library"
+      }
+    ],
+    "BiofuelTiterBrunk2016Dataset": [],
+    "BioscreenGenerationTimeMukherjee2021Dataset": [],
+    "BioscreenLagTimeMukherjee2021Dataset": [],
+    "BioscreenYieldMukherjee2021Dataset": [],
+    "Bloom2019Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011Assemblies.tar.gz",
+        "sha256": "53540d095958ae8c32509c04485f0d2d0948069c7647f828698d611899a9b4da",
+        "tier": "genomes"
+      },
+      {
+        "key": "sgd_S288C_R64-4-1_20230830",
+        "path": "S288C_reference_sequence_R64-4-1_20230830.fsa",
+        "sha256": "dbf065ffc3f5bbaa7554ef53c6861399eecc597fe058df5f81ba557944e3f86b",
+        "tier": "genomes"
+      }
+    ],
+    "Boocock2025Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011Assemblies.tar.gz",
+        "sha256": "53540d095958ae8c32509c04485f0d2d0948069c7647f828698d611899a9b4da",
+        "tier": "genomes"
+      },
+      {
+        "key": "sgd_S288C_R64-4-1_20230830",
+        "path": "S288C_reference_sequence_R64-4-1_20230830.fsa",
+        "sha256": "dbf065ffc3f5bbaa7554ef53c6861399eecc597fe058df5f81ba557944e3f86b",
+        "tier": "genomes"
+      }
+    ],
+    "BulkDilutionRnaseqSu2023Dataset": [],
+    "ButanolLibraryEnrichmentReyes2011Dataset": [],
+    "CampaignProteomeCarruthers2025Dataset": [],
+    "CarbonSourceTong2020Dataset": [],
+    "CarotenoidOzaydin2013Dataset": [],
+    "CaudalPanTranscriptome2024Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011LossOfFunction.xls.gz",
+        "sha256": "067327e1970c48f278dd08abb18f140622458829a6abc320207245c8c4b61c34",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "41586_2018_30_MOESM3_ESM.xls",
+        "sha256": "b11de13b50bcf91bb2a40cdbd0f2f35372bdef6fc9a018d7538cf5e5eea7f273",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "allReferenceGenesWithSNPsAndIndelsInferred.tar.gz",
+        "sha256": "b5400b89499fe84b1feada51abd7742c29838ae1f28c0cbd208b6622ca533f25",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "genesMatrix_Frameshift.tab.gz",
+        "sha256": "110debdf846e48ff71d21c69ec66b1dfde0239be3e199ba432544d218634bee5",
+        "tier": "genomes"
+      }
+    ],
+    "CellYieldDeChiara2022Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011LossOfFunction.xls.gz",
+        "sha256": "067327e1970c48f278dd08abb18f140622458829a6abc320207245c8c4b61c34",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "41586_2018_30_MOESM3_ESM.xls",
+        "sha256": "b11de13b50bcf91bb2a40cdbd0f2f35372bdef6fc9a018d7538cf5e5eea7f273",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "allReferenceGenesWithSNPsAndIndelsInferred.tar.gz",
+        "sha256": "b5400b89499fe84b1feada51abd7742c29838ae1f28c0cbd208b6622ca533f25",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "genesMatrix_Frameshift.tab.gz",
+        "sha256": "110debdf846e48ff71d21c69ec66b1dfde0239be3e199ba432544d218634bee5",
+        "tier": "genomes"
+      }
+    ],
+    "CellYieldMukherjee2021Dataset": [],
+    "CrisprMagicLian2019Dataset": [],
+    "CrisprOrfSmorfDeletionGuo2018Dataset": [],
+    "CrisprPineneToleranceNiu2019Dataset": [],
+    "CrisprSgs1SubstitutionGuo2018Dataset": [],
+    "CrisprSgs1TilingGuo2018Dataset": [],
+    "CrispriArrayYunus2026Dataset": [],
+    "CrispriChemgenChoe2025Dataset": [],
+    "CrispriChemgenSmith2016Dataset": [],
+    "CrispriCrossRachwalski2024Dataset": [],
+    "CrispriDepletionMomenRoknabadi2020Dataset": [],
+    "CrispriDifferentialProteomeYunus2026Dataset": [],
+    "CrispriGeneFitnessWang2018Dataset": [],
+    "CrispriGuideFfaEnrichmentFang2025Dataset": [],
+    "CrispriGuideFitnessMcGlincy2021Dataset": [],
+    "CrispriGuideFitnessWang2018Dataset": [],
+    "CrispriKnockdownCui2018Dataset": [],
+    "CrispriKnockdownYunus2026Dataset": [],
+    "CrispriMormino2022Dataset": [],
+    "CrispriPanelProteomeYunus2026Dataset": [],
+    "CrispriScreenRousset2018Dataset": [],
+    "CrispriSegregantGoldstein2025Dataset": [
+      {
+        "key": "hale2024_322134S_variants",
+        "path": "supplemental_data13.txt",
+        "sha256": "5a69877677639778d82acf70c6d6d2025636b1ac2a382d8baab5cf9a1dd103fe",
+        "tier": "genomes"
+      },
+      {
+        "key": "sgd_S288C_R64-4-1_20230830",
+        "path": "S288C_reference_sequence_R64-4-1_20230830.fsa",
+        "sha256": "dbf065ffc3f5bbaa7554ef53c6861399eecc597fe058df5f81ba557944e3f86b",
+        "tier": "genomes"
+      }
+    ],
+    "CrispriSegregantHale2024Dataset": [
+      {
+        "key": "hale2024_322134S_variants",
+        "path": "supplemental_data13.txt",
+        "sha256": "5a69877677639778d82acf70c6d6d2025636b1ac2a382d8baab5cf9a1dd103fe",
+        "tier": "genomes"
+      },
+      {
+        "key": "sgd_S288C_R64-4-1_20230830",
+        "path": "S288C_reference_sequence_R64-4-1_20230830.fsa",
+        "sha256": "dbf065ffc3f5bbaa7554ef53c6861399eecc597fe058df5f81ba557944e3f86b",
+        "tier": "genomes"
+      }
+    ],
+    "DegronChemicalInteractionGameiro2025Dataset": [],
+    "DegronGrowthValenti2025Dataset": [],
+    "DiploidMosaicGrowthSadhu2016Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011Assemblies.tar.gz",
+        "sha256": "53540d095958ae8c32509c04485f0d2d0948069c7647f828698d611899a9b4da",
+        "tier": "genomes"
+      },
+      {
+        "key": "sgd_S288C_R64-4-1_20230830",
+        "path": "S288C_reference_sequence_R64-4-1_20230830.fsa",
+        "sha256": "dbf065ffc3f5bbaa7554ef53c6861399eecc597fe058df5f81ba557944e3f86b",
+        "tier": "genomes"
+      }
+    ],
+    "DmMicroarraySameith2015Dataset": [],
+    "DmfCostanzo2016Dataset": [],
+    "DmfKuzmin2018Dataset": [],
+    "DmfKuzmin2020Dataset": [],
+    "DmiCostanzo2016Dataset": [],
+    "DmiKuzmin2018Dataset": [],
+    "DmiKuzmin2020Dataset": [],
+    "DmiSharifpoor2012Dataset": [],
+    "DmsHsp90Flynn2020Dataset": [],
+    "DmsUbiquitinMavor2016Dataset": [],
+    "DnaDamageSensitivityBennett2001Dataset": [],
+    "DodecanolTiterOpgenorth2019Dataset": [],
+    "DoublingTimeCaglar2017Dataset": [],
+    "DoublingTimeDeChiara2022Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011LossOfFunction.xls.gz",
+        "sha256": "067327e1970c48f278dd08abb18f140622458829a6abc320207245c8c4b61c34",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "41586_2018_30_MOESM3_ESM.xls",
+        "sha256": "b11de13b50bcf91bb2a40cdbd0f2f35372bdef6fc9a018d7538cf5e5eea7f273",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "allReferenceGenesWithSNPsAndIndelsInferred.tar.gz",
+        "sha256": "b5400b89499fe84b1feada51abd7742c29838ae1f28c0cbd208b6622ca533f25",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "genesMatrix_Frameshift.tab.gz",
+        "sha256": "110debdf846e48ff71d21c69ec66b1dfde0239be3e199ba432544d218634bee5",
+        "tier": "genomes"
+      }
+    ],
+    "Douglas2012BarflexColonySizeDataset": [],
+    "Douglas2012BarflexOverexpressionDataset": [],
+    "Douglas2012Dun1SdlConfirmationDataset": [],
+    "DrugTreatmentDropSeqUrbonaite2021Dataset": [],
+    "EnvChemgenAuesukaree2009Dataset": [],
+    "EnvChemgenCostanzo2021Dataset": [],
+    "EnvChemgenGirgis2009Dataset": [],
+    "EnvChemgenHoepfner2014Dataset": [],
+    "EnvChemgenMira2010Dataset": [],
+    "EnvChemgenMota2024Dataset": [],
+    "EnvChemgenNichols2011Dataset": [],
+    "EnvChemgenParsons2006Dataset": [],
+    "EnvChemgenPereira2014Dataset": [],
+    "EnvChemgenPiotrowski2017Dataset": [],
+    "EnvChemgenShiver2016Dataset": [],
+    "EnvChemgenSousa2013bDataset": [],
+    "EnvChemgenVanacloig2022Dataset": [],
+    "EnvChemgenWang2015Dataset": [],
+    "EnvChemgenWang2024Dataset": [],
+    "EnvChemgenWildenhain2015Dataset": [],
+    "EnvChemgenYoshikawa2009Dataset": [],
+    "EnvMetalDepletionEffectAulakh2025Dataset": [],
+    "EnvMetalDepletionFitnessAulakh2025Dataset": [],
+    "EnvMetalTnseqRoyet2025Dataset": [],
+    "ExometaboliteBrunk2016Dataset": [],
+    "FattyAcidSmith2006Dataset": [],
+    "FattyAcidXue2025Dataset": [],
+    "FfaTiterFang2025Dataset": [],
+    "FineMappingMosaicGrowthSadhu2016Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011Assemblies.tar.gz",
+        "sha256": "53540d095958ae8c32509c04485f0d2d0948069c7647f828698d611899a9b4da",
+        "tier": "genomes"
+      },
+      {
+        "key": "sgd_S288C_R64-4-1_20230830",
+        "path": "S288C_reference_sequence_R64-4-1_20230830.fsa",
+        "sha256": "dbf065ffc3f5bbaa7554ef53c6861399eecc597fe058df5f81ba557944e3f86b",
+        "tier": "genomes"
+      }
+    ],
+    "FitnessBrowserEcoliDataset": [],
+    "FitnessBrowserPutidaDataset": [],
+    "FitnessContrastBorchert2023Dataset": [],
+    "FitnessDeutschbauer2005Dataset": [],
+    "FluxBlank2005Dataset": [],
+    "FluxIshii2007Dataset": [],
+    "FluxLi2021Dataset": [],
+    "FreeFattyAcidDegradationValencia2022Dataset": [],
+    "FreeFattyAcidTiterValencia2022Dataset": [],
+    "FurfuralToleranceXiao2014Dataset": [],
+    "GeneEssentialityBaba2006Dataset": [],
+    "GeneEssentialityGerdes2003Dataset": [],
+    "GeneEssentialityGoodall2018Dataset": [],
+    "GeneEssentialityPrice2018EcoliDataset": [],
+    "GeneEssentialitySgdDataset": [],
+    "GeneInteractionBabu2014Dataset": [],
+    "GeneInteractionButland2008Dataset": [],
+    "GenerationTimeMukherjee2021Dataset": [],
+    "GenomeArchitecturePuddu2019Dataset": [],
+    "GenomicDnaRatioGasch2001Dataset": [],
+    "GfpAbundanceYofe2016Dataset": [],
+    "GradedGeneEssentialityGoodall2018Dataset": [],
+    "GradedGeneEssentialityRoyet2025Dataset": [],
+    "GrowthAucRapp2026Dataset": [],
+    "GrowthCurveSplitSeqBrettner2024Dataset": [],
+    "GrowthRateCampos2018Dataset": [],
+    "GrowthRateChoe2019Dataset": [],
+    "GrowthRateFong2005Dataset": [],
+    "GrowthRateKochanowski2017Dataset": [],
+    "GrowthRateLamoureux2023Dataset": [],
+    "GrowthRateS23Schmidt2016Dataset": [],
+    "GrowthRateSchmidt2016Dataset": [],
+    "GrowthWang2015Dataset": [],
+    "GrowthYieldBaba2006Dataset": [],
+    "HeatShockSurvivalGibney2013Dataset": [],
+    "HetHillenmeyer2008Dataset": [],
+    "HomHillenmeyer2008Dataset": [],
+    "IndigoidineTiterBanerjee2020Dataset": [],
+    "InductionTimecourseHackett2020Dataset": [],
+    "InhibitorBioscreenVolk2021Dataset": [],
+    "IsobutanolScreenLopez2024Dataset": [],
+    "IsobutanolValidatedLopez2024Dataset": [],
+    "IsolateBarseqDutta2026Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011LossOfFunction.xls.gz",
+        "sha256": "067327e1970c48f278dd08abb18f140622458829a6abc320207245c8c4b61c34",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "41586_2018_30_MOESM3_ESM.xls",
+        "sha256": "b11de13b50bcf91bb2a40cdbd0f2f35372bdef6fc9a018d7538cf5e5eea7f273",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "allReferenceGenesWithSNPsAndIndelsInferred.tar.gz",
+        "sha256": "b5400b89499fe84b1feada51abd7742c29838ae1f28c0cbd208b6622ca533f25",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "genesMatrix_Frameshift.tab.gz",
+        "sha256": "110debdf846e48ff71d21c69ec66b1dfde0239be3e199ba432544d218634bee5",
+        "tier": "genomes"
+      }
+    ],
+    "IsolateGrowthPeter2018Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011LossOfFunction.xls.gz",
+        "sha256": "067327e1970c48f278dd08abb18f140622458829a6abc320207245c8c4b61c34",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "41586_2018_30_MOESM3_ESM.xls",
+        "sha256": "b11de13b50bcf91bb2a40cdbd0f2f35372bdef6fc9a018d7538cf5e5eea7f273",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "allReferenceGenesWithSNPsAndIndelsInferred.tar.gz",
+        "sha256": "b5400b89499fe84b1feada51abd7742c29838ae1f28c0cbd208b6622ca533f25",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "genesMatrix_Frameshift.tab.gz",
+        "sha256": "110debdf846e48ff71d21c69ec66b1dfde0239be3e199ba432544d218634bee5",
+        "tier": "genomes"
+      }
+    ],
+    "IsopentenolTiterFoo2014Dataset": [],
+    "IsoprenolSelectionMenasalvas2025Dataset": [],
+    "IsoprenolTiterBanerjee2024Dataset": [],
+    "IsoprenolTiterCarruthers2025Dataset": [],
+    "IsoprenolTiterDeSiqueira2025Dataset": [],
+    "IsoprenolTiterYunus2026Dataset": [],
+    "IsoprenolToleranceLim2025Dataset": [],
+    "IsoprenylAcetateTiterKang2026Dataset": [],
+    "LactamGrowthRateThompson2019Dataset": [],
+    "LactateSecretionRateFong2005Dataset": [],
+    "LactateTiterFong2005Dataset": [],
+    "LifeCycleDeChiara2022Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011LossOfFunction.xls.gz",
+        "sha256": "067327e1970c48f278dd08abb18f140622458829a6abc320207245c8c4b61c34",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "41586_2018_30_MOESM3_ESM.xls",
+        "sha256": "b11de13b50bcf91bb2a40cdbd0f2f35372bdef6fc9a018d7538cf5e5eea7f273",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "allReferenceGenesWithSNPsAndIndelsInferred.tar.gz",
+        "sha256": "b5400b89499fe84b1feada51abd7742c29838ae1f28c0cbd208b6622ca533f25",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "genesMatrix_Frameshift.tab.gz",
+        "sha256": "110debdf846e48ff71d21c69ec66b1dfde0239be3e199ba432544d218634bee5",
+        "tier": "genomes"
+      }
+    ],
+    "LimoneneFoldChangePglLibJervis2019Dataset": [],
+    "LimoneneFoldChangePmvaLibJervis2019Dataset": [],
+    "LocalizationChong2015Dataset": [],
+    "LscCellYieldMukherjee2021Dataset": [],
+    "LscGenerationTimeMukherjee2021Dataset": [],
+    "MetaboliteChoe2019Dataset": [],
+    "MetaboliteDaSilveira2014Dataset": [],
+    "MetaboliteGrowthPhaseMenasalvas2025Dataset": [],
+    "MetaboliteIntensityRapp2026Dataset": [],
+    "MetaboliteKochanowski2017Dataset": [],
+    "MetaboliteProductionPhaseMenasalvas2025Dataset": [],
+    "MetaboliteRelativeKochanowski2017Dataset": [],
+    "MetaboliteZelezniak2018Dataset": [],
+    "MetabolomeBoer2010Dataset": [],
+    "MetabolomeBrunk2016Dataset": [],
+    "MetabolomeFuhrer2017Dataset": [],
+    "MetabolomeIshii2007Dataset": [],
+    "MetabolomeRapp2026Dataset": [],
+    "MetabolomeSchastnaya2021Dataset": [],
+    "MicroarrayBrauer2008Dataset": [],
+    "MicroarrayKemmeren2014Dataset": [],
+    "MicroarrayRatioAiroldi2016Dataset": [],
+    "MicroarrayRatioGasch2000Dataset": [],
+    "MicroarrayRatioGasch2001Dataset": [],
+    "MicroarrayRatioSmith2008Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011LossOfFunction.xls.gz",
+        "sha256": "067327e1970c48f278dd08abb18f140622458829a6abc320207245c8c4b61c34",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "41586_2018_30_MOESM3_ESM.xls",
+        "sha256": "b11de13b50bcf91bb2a40cdbd0f2f35372bdef6fc9a018d7538cf5e5eea7f273",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "allReferenceGenesWithSNPsAndIndelsInferred.tar.gz",
+        "sha256": "b5400b89499fe84b1feada51abd7742c29838ae1f28c0cbd208b6622ca533f25",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "genesMatrix_Frameshift.tab.gz",
+        "sha256": "110debdf846e48ff71d21c69ec66b1dfde0239be3e199ba432544d218634bee5",
+        "tier": "genomes"
+      }
+    ],
+    "MicroarrayRatioSpellman1998Dataset": [],
+    "MicroarrayScoreHu2007Dataset": [],
+    "MismatchCrispriFitnessHawkins2020Dataset": [],
+    "MnaseMappedFragmentKaplan2009Dataset": [
+      {
+        "key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "path": "geo/GSM351491_InVitro_MS_R1.tab.gz",
+        "sha256": "b32729744beb38d088f710614cc3fa7ad026db0117acacdb4390a834a656baec",
+        "tier": "raw"
+      },
+      {
+        "key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "path": "geo/GSM351491_InVitro_R2.tab.gz",
+        "sha256": "e6081251a15ca017475464214cfa117aabf6a6ad8668c7ba5495f8d0aa68b157",
+        "tier": "raw"
+      },
+      {
+        "key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "path": "geo/GSM351492_YPD_CL_R2.tab.gz",
+        "sha256": "964d71621234d0346866a30c5c3794ac1d3f888d0bc05fbad7fa213cd5174173",
+        "tier": "raw"
+      },
+      {
+        "key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "path": "geo/GSM351492_YPD_CL_R3.tab.gz",
+        "sha256": "91cbb26262de7039cdfcf8d51a0d57b057782f78b1b58c5efb2458bdaf5c3904",
+        "tier": "raw"
+      },
+      {
+        "key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "path": "geo/GSM351492_YPD_NOCL_R1.tab.gz",
+        "sha256": "3c5913b3d0023a630be4d8190b3b703772c4093cbf04a530f18b4da49bdf84fd",
+        "tier": "raw"
+      },
+      {
+        "key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "path": "geo/GSM351492_YPD_NOCL_R2.tab.gz",
+        "sha256": "18a2823d1ba231c8162426a11db5e3cc398305af88a2911d5245f161ce15a379",
+        "tier": "raw"
+      },
+      {
+        "key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "path": "geo/GSM351492_YPD_NOCL_R3.tab.gz",
+        "sha256": "f6172d04f8467ba3a3f219f4b7ba44794bcded26e511b207d1f892fa837c5b8a",
+        "tier": "raw"
+      },
+      {
+        "key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "path": "geo/GSM351492_YPD_NOCL_R4.tab.gz",
+        "sha256": "854d057d7e997816ffc82a5f6a12823a62fe21ad3a3585b164f225cbe8672e5a",
+        "tier": "raw"
+      },
+      {
+        "key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "path": "geo/GSM351493_YPGal_CL_R1.tab.gz",
+        "sha256": "9d369dbb24172a99cadee213c61f920f3fbcdeabe5e425f4c997c6d7faebd44a",
+        "tier": "raw"
+      },
+      {
+        "key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "path": "geo/GSM351493_YPGal_NOCL_R1.tab.gz",
+        "sha256": "7de19b50f0b6523a3a9892271994bf3e942206cb08d50190d7c697645a18e814",
+        "tier": "raw"
+      },
+      {
+        "key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "path": "geo/GSM351493_YPGal_NOCL_R2.tab.gz",
+        "sha256": "8189df618887bb8f45518513f18a3fbf33495418c19061f08a8ff9c2ce2c9070",
+        "tier": "raw"
+      },
+      {
+        "key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "path": "geo/GSM351494_YPEtOH_CL_R1.tab.gz",
+        "sha256": "ffae8ca726f87af30d7db4d801e3c259970e9572b9d0c0805b2f04b8affc1103",
+        "tier": "raw"
+      },
+      {
+        "key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "path": "geo/GSM351494_YPEtOH_CL_R2.tab.gz",
+        "sha256": "a22abc711756ceb484c200a5ef6eb128a674124386317ab4a4cce5ce818903d4",
+        "tier": "raw"
+      },
+      {
+        "key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "path": "geo/GSM351494_YPEtOH_NOCL_R1.tab.gz",
+        "sha256": "dcdef7cd96c62a3b17ec52a91c544cf769db811b1e4df610848a824fa67fdda9",
+        "tier": "raw"
+      },
+      {
+        "key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "path": "geo/GSM351494_YPEtOH_NOCL_R2.tab.gz",
+        "sha256": "349f6be9dc2f3be579379c2ecbbc01e8446a2027f1380f5651380a3747f3978b",
+        "tier": "raw"
+      }
+    ],
+    "MnaseNucleosomeOccupancyKaplan2009Dataset": [
+      {
+        "key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "path": "geo/GSM351491_InVitro_normalized.tab.gz",
+        "sha256": "465b3be7ba118d184d543d924ad2a75f8cf0b4b015f48ebc162c87863f90a70c",
+        "tier": "raw"
+      },
+      {
+        "key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "path": "geo/GSM351492_YPD_normalized.tab.gz",
+        "sha256": "305b2bc46bd6e9edbb49e8778af36d20e29c7bf6f180ff359c7350eccf2d4220",
+        "tier": "raw"
+      },
+      {
+        "key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "path": "geo/GSM351493_YPGal_normalized.tab.gz",
+        "sha256": "7b097e4ad9b6dd95f05c31a41578c0b4c1ddd8790c836781ccc75536016061f5",
+        "tier": "raw"
+      },
+      {
+        "key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "path": "geo/GSM351494_YPEtOH_normalized.tab.gz",
+        "sha256": "2664586076419376e68e4dd54f9fc6473576ce62fc7e2e861bba88d10b4df90b",
+        "tier": "raw"
+      }
+    ],
+    "MorphologyCampos2018Dataset": [],
+    "MorphologySilvis2021Dataset": [],
+    "MrnaFractionBalakrishnan2022Dataset": [],
+    "MrnaTurnoverContrastSun2013Dataset": [],
+    "MrnaTurnoverSun2013Dataset": [],
+    "MuconateTiterLing2022Dataset": [],
+    "NadalRibellesPerturbSeq2025Dataset": [],
+    "NeurosporeneProductivityFarasat2014Dataset": [],
+    "Nguessan2025Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011Assemblies.tar.gz",
+        "sha256": "53540d095958ae8c32509c04485f0d2d0948069c7647f828698d611899a9b4da",
+        "tier": "genomes"
+      },
+      {
+        "key": "sgd_S288C_R64-4-1_20230830",
+        "path": "S288C_reference_sequence_R64-4-1_20230830.fsa",
+        "sha256": "dbf065ffc3f5bbaa7554ef53c6861399eecc597fe058df5f81ba557944e3f86b",
+        "tier": "genomes"
+      }
+    ],
+    "NucleosomePositionBrogaard2012Dataset": [
+      {
+        "key": "brogaardMapNucleosomePositions2012",
+        "path": "si/si4.txt",
+        "sha256": "c6ed9f60b55f58910c6d76900914f39d747cf0cf8af0ab0d528ad9905c241510",
+        "tier": "raw"
+      },
+      {
+        "key": "brogaardMapNucleosomePositions2012",
+        "path": "si/si5.txt",
+        "sha256": "8e2b583c32a1b34a1f736286d00ae3f5ea345da576cf56a295c2b0d5144af4d8",
+        "tier": "raw"
+      },
+      {
+        "key": "brogaardMapNucleosomePositions2012",
+        "path": "si/si7.txt",
+        "sha256": "a3146b53c91a302dc22564c90c96307dde25ad9839d961f8e15e54f81c430243",
+        "tier": "raw"
+      },
+      {
+        "key": "brogaardMapNucleosomePositions2012",
+        "path": "si/si8.txt",
+        "sha256": "9bf91efa0d37fa69a3b287069998357104c0ab40b7fb3a65f5aeae4d62ba4707",
+        "tier": "raw"
+      }
+    ],
+    "ObjectFeaturesHandfield2013Dataset": [],
+    "OpticalDensityKuroda2019Dataset": [],
+    "OrganicAcidYoshida2012Dataset": [],
+    "OverexpressionToxicitySopko2006Dataset": [],
+    "PBodyKofoed2015Dataset": [],
+    "PhageRbTnseqMutalik2020Dataset": [],
+    "PhosphositeIntensityPotel2018Dataset": [],
+    "PineneFoldChangeNiu2019Dataset": [],
+    "PooledBarcodeMpraRenganaath2020Dataset": [],
+    "PooledPromoterExpressionVaishnav2022Dataset": [],
+    "PromoterActivityEmsDuveau2021Dataset": [],
+    "PromoterActivityEmsRetestDuveau2021Dataset": [],
+    "PromoterActivityKochanowski2017Dataset": [],
+    "PromoterActivitySingleSiteDuveau2021Dataset": [],
+    "PromoterReporterKeren2013Dataset": [],
+    "PromoterReporterMohiuddin2022Dataset": [],
+    "ProteinAbundanceChong2015Dataset": [],
+    "ProteinAbundanceNativeprGfpWeill2018Dataset": [],
+    "ProteinAbundanceNop1prGfpWeill2018Dataset": [],
+    "ProteinAbundanceTef2prMcherryWeill2018Dataset": [],
+    "ProteinAbundanceTkach2012Dataset": [],
+    "ProteinCopyNumberTaniguchi2010Dataset": [],
+    "ProteinFluorescenceValenti2025Dataset": [],
+    "ProteinFoldChangeCaglar2017Dataset": [],
+    "ProteinFoldChangeChong2015Dataset": [],
+    "ProteinFoldChangeTkach2012Dataset": [],
+    "ProteinFragmentComplementationFaure2022Dataset": [],
+    "ProteinMoleculesChong2015Dataset": [],
+    "ProteinSynthesisRateLi2014Dataset": [],
+    "ProteinTurnoverChristiano2014Dataset": [],
+    "ProteinTurnoverGupta2024Dataset": [],
+    "ProteinTurnoverLahtvee2017Dataset": [],
+    "ProteinTurnoverMartinPerez2017Dataset": [],
+    "ProteinTurnoverMuenzner2024Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011LossOfFunction.xls.gz",
+        "sha256": "067327e1970c48f278dd08abb18f140622458829a6abc320207245c8c4b61c34",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "41586_2018_30_MOESM3_ESM.xls",
+        "sha256": "b11de13b50bcf91bb2a40cdbd0f2f35372bdef6fc9a018d7538cf5e5eea7f273",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "allReferenceGenesWithSNPsAndIndelsInferred.tar.gz",
+        "sha256": "b5400b89499fe84b1feada51abd7742c29838ae1f28c0cbd208b6622ca533f25",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "genesMatrix_Frameshift.tab.gz",
+        "sha256": "110debdf846e48ff71d21c69ec66b1dfde0239be3e199ba432544d218634bee5",
+        "tier": "genomes"
+      }
+    ],
+    "ProteomeBanerjee2025Dataset": [],
+    "ProteomeBrunk2016Dataset": [],
+    "ProteomeCaglar2017Dataset": [],
+    "ProteomeCarruthers2025Dataset": [],
+    "ProteomeDeSiqueira2025Dataset": [],
+    "ProteomeDetection30Teyssonniere2024Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011LossOfFunction.xls.gz",
+        "sha256": "067327e1970c48f278dd08abb18f140622458829a6abc320207245c8c4b61c34",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "41586_2018_30_MOESM3_ESM.xls",
+        "sha256": "b11de13b50bcf91bb2a40cdbd0f2f35372bdef6fc9a018d7538cf5e5eea7f273",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "allReferenceGenesWithSNPsAndIndelsInferred.tar.gz",
+        "sha256": "b5400b89499fe84b1feada51abd7742c29838ae1f28c0cbd208b6622ca533f25",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "genesMatrix_Frameshift.tab.gz",
+        "sha256": "110debdf846e48ff71d21c69ec66b1dfde0239be3e199ba432544d218634bee5",
+        "tier": "genomes"
+      }
+    ],
+    "ProteomeFoldChangeCarruthers2025Dataset": [],
+    "ProteomeFoldChangeLim2025Dataset": [],
+    "ProteomeIshii2007Dataset": [],
+    "ProteomeLahtvee2017Dataset": [],
+    "ProteomeLim2025Dataset": [],
+    "ProteomeLog10PercentDeSiqueira2025Dataset": [],
+    "ProteomeMartinPerez2017Dataset": [],
+    "ProteomeMenasalvas2025Dataset": [],
+    "ProteomeMessner2021Dataset": [],
+    "ProteomeMessner2023Dataset": [],
+    "ProteomeMori2021Dataset": [],
+    "ProteomeMuenzner2024Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011LossOfFunction.xls.gz",
+        "sha256": "067327e1970c48f278dd08abb18f140622458829a6abc320207245c8c4b61c34",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "41586_2018_30_MOESM3_ESM.xls",
+        "sha256": "b11de13b50bcf91bb2a40cdbd0f2f35372bdef6fc9a018d7538cf5e5eea7f273",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "allReferenceGenesWithSNPsAndIndelsInferred.tar.gz",
+        "sha256": "b5400b89499fe84b1feada51abd7742c29838ae1f28c0cbd208b6622ca533f25",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "genesMatrix_Frameshift.tab.gz",
+        "sha256": "110debdf846e48ff71d21c69ec66b1dfde0239be3e199ba432544d218634bee5",
+        "tier": "genomes"
+      }
+    ],
+    "ProteomePercentDeSiqueira2025Dataset": [],
+    "ProteomeReplicateIntensitySchmidt2016Dataset": [],
+    "ProteomeSchmidt2016Dataset": [],
+    "ProteomeSegregantJakobson2025Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011Assemblies.tar.gz",
+        "sha256": "53540d095958ae8c32509c04485f0d2d0948069c7647f828698d611899a9b4da",
+        "tier": "genomes"
+      }
+    ],
+    "ProteomeSrmSet1Schmidt2016Dataset": [],
+    "ProteomeSrmSet2Schmidt2016Dataset": [],
+    "ProteomeTeyssonniere2024Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011LossOfFunction.xls.gz",
+        "sha256": "067327e1970c48f278dd08abb18f140622458829a6abc320207245c8c4b61c34",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "41586_2018_30_MOESM3_ESM.xls",
+        "sha256": "b11de13b50bcf91bb2a40cdbd0f2f35372bdef6fc9a018d7538cf5e5eea7f273",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "allReferenceGenesWithSNPsAndIndelsInferred.tar.gz",
+        "sha256": "b5400b89499fe84b1feada51abd7742c29838ae1f28c0cbd208b6622ca533f25",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "genesMatrix_Frameshift.tab.gz",
+        "sha256": "110debdf846e48ff71d21c69ec66b1dfde0239be3e199ba432544d218634bee5",
+        "tier": "genomes"
+      }
+    ],
+    "ProteomeTimecourseMartinPerez2017Dataset": [],
+    "ProteomeTimecourseMuenzner2024Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011LossOfFunction.xls.gz",
+        "sha256": "067327e1970c48f278dd08abb18f140622458829a6abc320207245c8c4b61c34",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "41586_2018_30_MOESM3_ESM.xls",
+        "sha256": "b11de13b50bcf91bb2a40cdbd0f2f35372bdef6fc9a018d7538cf5e5eea7f273",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "allReferenceGenesWithSNPsAndIndelsInferred.tar.gz",
+        "sha256": "b5400b89499fe84b1feada51abd7742c29838ae1f28c0cbd208b6622ca533f25",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "genesMatrix_Frameshift.tab.gz",
+        "sha256": "110debdf846e48ff71d21c69ec66b1dfde0239be3e199ba432544d218634bee5",
+        "tier": "genomes"
+      }
+    ],
+    "ProteomeXia2022Dataset": [],
+    "ProteomeYu2021Dataset": [],
+    "ProteomeZelezniak2018Dataset": [],
+    "PutidaPrecise321Lim2022Dataset": [],
+    "RbTnseqBorchert2023Dataset": [],
+    "RbTnseqBorchert2024Dataset": [],
+    "RbTnseqPrice2018EcoliDataset": [],
+    "RbTnseqTeteneva2024Dataset": [],
+    "RbTnseqWetmore2015Dataset": [],
+    "RelativeGrowthRateMohamed2020Dataset": [],
+    "RibosomeFootprintWeinberg2016Dataset": [],
+    "RnaSeqLogExpressionNagalakshmi2008Dataset": [],
+    "RnaSeqRpkmWeinberg2016Dataset": [],
+    "RnaiToleranceCrook2016Dataset": [],
+    "RnaseqCaglar2017Dataset": [],
+    "RnaseqDong2021Dataset": [],
+    "RnaseqGuzman2018Dataset": [],
+    "RnaseqLamoureux2023Dataset": [],
+    "RnaseqPublicK12Lamoureux2023Dataset": [],
+    "ScRnaSeqLagPhaseJariani2020Dataset": [],
+    "ScRnaseqSu2023Dataset": [],
+    "ScmdOhnuki2018Dataset": [],
+    "ScmdOhnuki2022Dataset": [],
+    "ScmdOhya2005Dataset": [],
+    "SdlSharifpoor2012Dataset": [],
+    "SdlSpotAssaySharifpoor2012Dataset": [],
+    "Sec14GrowthRoy2018Dataset": [],
+    "SegregantFitnessNguyenBa2022Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011Assemblies.tar.gz",
+        "sha256": "53540d095958ae8c32509c04485f0d2d0948069c7647f828698d611899a9b4da",
+        "tier": "genomes"
+      },
+      {
+        "key": "sgd_S288C_R64-4-1_20230830",
+        "path": "S288C_reference_sequence_R64-4-1_20230830.fsa",
+        "sha256": "dbf065ffc3f5bbaa7554ef53c6861399eecc597fe058df5f81ba557944e3f86b",
+        "tier": "genomes"
+      }
+    ],
+    "SegregantGrowthBloom2013Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011Assemblies.tar.gz",
+        "sha256": "53540d095958ae8c32509c04485f0d2d0948069c7647f828698d611899a9b4da",
+        "tier": "genomes"
+      },
+      {
+        "key": "sgd_S288C_R64-4-1_20230830",
+        "path": "S288C_reference_sequence_R64-4-1_20230830.fsa",
+        "sha256": "dbf065ffc3f5bbaa7554ef53c6861399eecc597fe058df5f81ba557944e3f86b",
+        "tier": "genomes"
+      }
+    ],
+    "SegregantGrowthSadhu2016Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011Assemblies.tar.gz",
+        "sha256": "53540d095958ae8c32509c04485f0d2d0948069c7647f828698d611899a9b4da",
+        "tier": "genomes"
+      },
+      {
+        "key": "sgd_S288C_R64-4-1_20230830",
+        "path": "S288C_reference_sequence_R64-4-1_20230830.fsa",
+        "sha256": "dbf065ffc3f5bbaa7554ef53c6861399eecc597fe058df5f81ba557944e3f86b",
+        "tier": "genomes"
+      }
+    ],
+    "SegregantRNASeqAlbert2018Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011Assemblies.tar.gz",
+        "sha256": "53540d095958ae8c32509c04485f0d2d0948069c7647f828698d611899a9b4da",
+        "tier": "genomes"
+      },
+      {
+        "key": "sgd_S288C_R64-4-1_20230830",
+        "path": "S288C_reference_sequence_R64-4-1_20230830.fsa",
+        "sha256": "dbf065ffc3f5bbaa7554ef53c6861399eecc597fe058df5f81ba557944e3f86b",
+        "tier": "genomes"
+      }
+    ],
+    "SingleCellExpressionNadalRibelles2019Dataset": [],
+    "SingleCellNaClGasch2017Dataset": [],
+    "SingleChannelMicroarrayCauston2001Dataset": [],
+    "SmMicroarraySameith2015Dataset": [],
+    "SmfBaryshnikova2010Dataset": [],
+    "SmfCostanzo2016Dataset": [],
+    "SmfKuzmin2018Dataset": [],
+    "SmfKuzmin2020Dataset": [],
+    "SmfODuibhir2014Dataset": [],
+    "SynthLethalityYeastSynthLethDbDataset": [],
+    "SynthRescueSharifpoor2012Dataset": [],
+    "SynthRescueYeastSynthLethDbDataset": [],
+    "TagFitnessDeutschbauer2005Dataset": [],
+    "TaleGrowthRateLim2025Dataset": [],
+    "TaleGrowthRateMohamed2020Dataset": [],
+    "TargetedMetabolomeRapp2026Dataset": [],
+    "TcaMetaboliteTengolics2024Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011LossOfFunction.xls.gz",
+        "sha256": "067327e1970c48f278dd08abb18f140622458829a6abc320207245c8c4b61c34",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "41586_2018_30_MOESM3_ESM.xls",
+        "sha256": "b11de13b50bcf91bb2a40cdbd0f2f35372bdef6fc9a018d7538cf5e5eea7f273",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "allReferenceGenesWithSNPsAndIndelsInferred.tar.gz",
+        "sha256": "b5400b89499fe84b1feada51abd7742c29838ae1f28c0cbd208b6622ca533f25",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "genesMatrix_Frameshift.tab.gz",
+        "sha256": "110debdf846e48ff71d21c69ec66b1dfde0239be3e199ba432544d218634bee5",
+        "tier": "genomes"
+      }
+    ],
+    "TfDeletionPseudobulkJackson2020Dataset": [],
+    "ThreeHydroxyacidTiterSchmidt2025Dataset": [],
+    "TmfKuzmin2018Dataset": [],
+    "TmfKuzmin2020Dataset": [],
+    "TmiKuzmin2018Dataset": [],
+    "TmiKuzmin2020Dataset": [],
+    "ToleranceFactorKuroda2019Dataset": [],
+    "TranscriptBoundaryNagalakshmi2008Dataset": [
+      {
+        "key": "nagalakshmiTranscriptionalLandscapeYeast2008",
+        "path": "si/si2.zip",
+        "sha256": "3f4fbe1db9fdf88997183a710e0d9023f47826c22dc4bb0811027ad131437260",
+        "tier": "raw"
+      }
+    ],
+    "TranscriptionFactorKnockoutChoe2019Dataset": [],
+    "TrnaFitnessDomingo2018Dataset": [],
+    "UntargetedMetabolomeTengolics2024Dataset": [
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "1011LossOfFunction.xls.gz",
+        "sha256": "067327e1970c48f278dd08abb18f140622458829a6abc320207245c8c4b61c34",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "41586_2018_30_MOESM3_ESM.xls",
+        "sha256": "b11de13b50bcf91bb2a40cdbd0f2f35372bdef6fc9a018d7538cf5e5eea7f273",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "allReferenceGenesWithSNPsAndIndelsInferred.tar.gz",
+        "sha256": "b5400b89499fe84b1feada51abd7742c29838ae1f28c0cbd208b6622ca533f25",
+        "tier": "genomes"
+      },
+      {
+        "key": "peter2018_1011_assemblies",
+        "path": "genesMatrix_Frameshift.tab.gz",
+        "sha256": "110debdf846e48ff71d21c69ec66b1dfde0239be3e199ba432544d218634bee5",
+        "tier": "genomes"
+      }
+    ],
+    "ValerolactamTiterThompson2019Dataset": []
+  },
+  "biocypher_version": "0.15.2",
+  "built_at": "2026-12-18T07:18:07-06:00",
+  "composite_sha256": "240882f6c02ff0d1a8f8c9017d6dd896e8f50626ce8fd18749060b3574e46412",
+  "datasets": {
+    "AbsoluteGrowthRateChoe2019Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "9c8929404e6c837f20ce8058452a9c777f06ce1f00ba3e1b745c8de2a234314d",
+      "dataset_class": "AbsoluteGrowthRateChoe2019Dataset",
+      "import_mode": "full",
+      "n_experiments": 29,
+      "organism": "ecoli"
+    },
+    "AminoAcidCooper2010Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "76f7ed73893c7ebd81345c77b2431eede1f5b418735e3e046d13cfaa70b341c6",
+      "dataset_class": "AminoAcidCooper2010Dataset",
+      "import_mode": "full",
+      "n_experiments": 4382,
+      "organism": "scerevisiae"
+    },
+    "AminoAcidMulleder2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "4a62a8044aa503b81844c896bb8c7036293eaeb46a1bbb294e0e7edcc13defe5",
+      "dataset_class": "AminoAcidMulleder2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 9731,
+      "organism": "scerevisiae"
+    },
+    "AminoAcidTengolics2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "0a50ce5e13fef47d0e2ecd7af5af8177b092342119fa2d0b3918d9df56eb1e3e",
+      "dataset_class": "AminoAcidTengolics2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 652,
+      "organism": "scerevisiae"
+    },
+    "AminoAcidYu2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "ec04b092894841a1683064ca3b14548c7e6da4a3c176ebc1b96a6fe7071fe551",
+      "dataset_class": "AminoAcidYu2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 27,
+      "organism": "scerevisiae"
+    },
+    "AuxotrophyGrowthRateMulleder2012Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "51d9599249a3bced41d7b94280cac45320c04fd32e9552df2a678aedcf046b38",
+      "dataset_class": "AuxotrophyGrowthRateMulleder2012Dataset",
+      "import_mode": "full",
+      "n_experiments": 32,
+      "organism": "scerevisiae"
+    },
+    "BarcodeIntensityKofoed2015Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "a8362b7f329d049f3f343df526bee6be0c10e709b3a2309d2ecc8ae8237789af",
+      "dataset_class": "BarcodeIntensityKofoed2015Dataset",
+      "import_mode": "full",
+      "n_experiments": 2358,
+      "organism": "scerevisiae"
+    },
+    "BetaKetoadipateTiterWerner2023Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "391965cfa6231828d149288419164df4d89961e700741a7f59ca77a1fa196a02",
+      "dataset_class": "BetaKetoadipateTiterWerner2023Dataset",
+      "import_mode": "full",
+      "n_experiments": 549,
+      "organism": "pputida"
+    },
+    "BetaxanthinCachera2023Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "4f588be8a32da4085a62c570c2e6e227a3a74f210bc8e4c01863d201d196bb2d",
+      "dataset_class": "BetaxanthinCachera2023Dataset",
+      "import_mode": "full",
+      "n_experiments": 68834,
+      "organism": "scerevisiae"
+    },
+    "BiofuelTiterBrunk2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "ab2b8015c7a6a373dfa12c679dfd495a8ff860b2e0ed80ca6366ae0e50a4a585",
+      "dataset_class": "BiofuelTiterBrunk2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 72,
+      "organism": "ecoli"
+    },
+    "BioscreenGenerationTimeMukherjee2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "7fea5110cf651dd35517b6e283529e88f287dc8f871abc47261a81d42f20595b",
+      "dataset_class": "BioscreenGenerationTimeMukherjee2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 2015,
+      "organism": "scerevisiae"
+    },
+    "BioscreenLagTimeMukherjee2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "6268bd5cd062375b9e719100e360adef8b0ca6a6f60a22fad87ccf1fc3faf2b8",
+      "dataset_class": "BioscreenLagTimeMukherjee2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 2015,
+      "organism": "scerevisiae"
+    },
+    "BioscreenYieldMukherjee2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "7e578b9357135e85cc1a7249baa0585ac03bacc72cc7a15d03b5e7fd98d94107",
+      "dataset_class": "BioscreenYieldMukherjee2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 2015,
+      "organism": "scerevisiae"
+    },
+    "Bloom2019Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "f2b0cdd6bd0e4e9865fa747b99337f1ea122de1803268efc95a9f62dd2e84620",
+      "dataset_class": "Bloom2019Dataset",
+      "import_mode": "full",
+      "n_experiments": 558000,
+      "organism": "scerevisiae"
+    },
+    "Boocock2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "5b634309dc70dc77bebc5205774c0dd3834c3d02b7389f915a3928c5bbf0cf6b",
+      "dataset_class": "Boocock2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 79516,
+      "organism": "scerevisiae"
+    },
+    "BulkDilutionRnaseqSu2023Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "6f4e20d6fb6ce9c285af85fe7c8699671692331a921af85a0e8c36e60e26f8c7",
+      "dataset_class": "BulkDilutionRnaseqSu2023Dataset",
+      "import_mode": "full",
+      "n_experiments": 59,
+      "organism": "scerevisiae"
+    },
+    "ButanolLibraryEnrichmentReyes2011Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "5d1b551e71dad0448942a3d08e0bdf133e527d12bbcce5856c04757950517648",
+      "dataset_class": "ButanolLibraryEnrichmentReyes2011Dataset",
+      "import_mode": "full",
+      "n_experiments": 63716,
+      "organism": "ecoli"
+    },
+    "CampaignProteomeCarruthers2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "4307a93e2579f97b7c3e2d49f57de711ade087ac05250877cb3f4eb8d8b22df8",
+      "dataset_class": "CampaignProteomeCarruthers2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 1407,
+      "organism": "pputida"
+    },
+    "CarbonSourceTong2020Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "263749ba7a56d252160709cf0802b47168aa7629dc0ea72797217482aafe398d",
+      "dataset_class": "CarbonSourceTong2020Dataset",
+      "import_mode": "full",
+      "n_experiments": 111420,
+      "organism": "ecoli"
+    },
+    "CarotenoidOzaydin2013Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "da8a2524ccbb3cc799e1c847648c4e6229baa65cd6d7442b6dd9e156f1eaa15b",
+      "dataset_class": "CarotenoidOzaydin2013Dataset",
+      "import_mode": "full",
+      "n_experiments": 4727,
+      "organism": "scerevisiae"
+    },
+    "CaudalPanTranscriptome2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "7029633a1261d0910b81e1fc4cf24f314da22e339590034c54d89f5bdce532e6",
+      "dataset_class": "CaudalPanTranscriptome2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 971,
+      "organism": "scerevisiae"
+    },
+    "CellYieldDeChiara2022Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "449fdfeed4610d3b322910db00755a847ffb7df63bda3173d50c7107c93870aa",
+      "dataset_class": "CellYieldDeChiara2022Dataset",
+      "import_mode": "full",
+      "n_experiments": 36286,
+      "organism": "scerevisiae"
+    },
+    "CellYieldMukherjee2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "cbaadf6549a3e00f71bd392dbd2dd48304886464b9a0aa450182c83a99e7ed7b",
+      "dataset_class": "CellYieldMukherjee2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 144079,
+      "organism": "scerevisiae"
+    },
+    "CrisprMagicLian2019Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "f1dc7d7710795cb261c506bf950413c2c39dd140e908f613aa0deb8a4b5cfd4e",
+      "dataset_class": "CrisprMagicLian2019Dataset",
+      "import_mode": "full",
+      "n_experiments": 798912,
+      "organism": "scerevisiae"
+    },
+    "CrisprOrfSmorfDeletionGuo2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "0d891175b649cfa20dbe1336ac832dcbe199b726817ce7428536260f10250047",
+      "dataset_class": "CrisprOrfSmorfDeletionGuo2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 2488,
+      "organism": "scerevisiae"
+    },
+    "CrisprPineneToleranceNiu2019Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "962a8c5f245619541c6f13051fd322befbe6c2ad39b9e0fd117b7c89f254b39e",
+      "dataset_class": "CrisprPineneToleranceNiu2019Dataset",
+      "import_mode": "full",
+      "n_experiments": 54,
+      "organism": "ecoli"
+    },
+    "CrisprSgs1SubstitutionGuo2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "a6fe7426a4e9a5ee01c394229517386a03f456d2190e78619ec4cc3b891cf19b",
+      "dataset_class": "CrisprSgs1SubstitutionGuo2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 456,
+      "organism": "scerevisiae"
+    },
+    "CrisprSgs1TilingGuo2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "0151aad183c12aa1c26896147bd3ce7d04b1e5961c8306ca0b94d19e7e002415",
+      "dataset_class": "CrisprSgs1TilingGuo2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 237,
+      "organism": "scerevisiae"
+    },
+    "CrispriArrayYunus2026Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "fd67c93ae2b45aeb4c8aeb6ffd6d5f299167123ca04b27514014939e6d2c4bb4",
+      "dataset_class": "CrispriArrayYunus2026Dataset",
+      "import_mode": "full",
+      "n_experiments": 25,
+      "organism": "pputida"
+    },
+    "CrispriChemgenChoe2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "b6c6847d9d42b7899714eb4e699ec9a58f24a9b816a527e8bf64872eacb3a826",
+      "dataset_class": "CrispriChemgenChoe2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 470502,
+      "organism": "ecoli"
+    },
+    "CrispriChemgenSmith2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "ac373aa693144570297deae789fccb5b447e23dff469afb587d956796fa6da30",
+      "dataset_class": "CrispriChemgenSmith2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 17707,
+      "organism": "scerevisiae"
+    },
+    "CrispriCrossRachwalski2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "c27f3af876439c2006b5c673914dd1e2c5697e9ac6940fee8364d13fab7c5d83",
+      "dataset_class": "CrispriCrossRachwalski2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 112872,
+      "organism": "ecoli"
+    },
+    "CrispriDepletionMomenRoknabadi2020Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "8df7df94b2e9aba2d372ebc6c9ae58b88e5c320c9a628221b28b797df8c178c8",
+      "dataset_class": "CrispriDepletionMomenRoknabadi2020Dataset",
+      "import_mode": "full",
+      "n_experiments": 81452,
+      "organism": "scerevisiae"
+    },
+    "CrispriDifferentialProteomeYunus2026Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "0287a710cc6a04a36e1e1476ded945a63f0fbe7896e39c854eca95d900c99309",
+      "dataset_class": "CrispriDifferentialProteomeYunus2026Dataset",
+      "import_mode": "full",
+      "n_experiments": 1,
+      "organism": "pputida"
+    },
+    "CrispriGeneFitnessWang2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "72e7ea664fb45b90519449c6419d3386764b6b2ac27b804ad0a86ff7ffe5291b",
+      "dataset_class": "CrispriGeneFitnessWang2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 20158,
+      "organism": "ecoli"
+    },
+    "CrispriGuideFfaEnrichmentFang2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "8dc7c00d4b792bdfe6b6a33cace46603d9835c3c01235dd9d0f7e2d46476f371",
+      "dataset_class": "CrispriGuideFfaEnrichmentFang2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 15711,
+      "organism": "ecoli"
+    },
+    "CrispriGuideFitnessMcGlincy2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "a617d2f5e743587ded2b0f27aac89cd915b39b4ee4f23fec18d5d270d46755df",
+      "dataset_class": "CrispriGuideFitnessMcGlincy2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 35246,
+      "organism": "scerevisiae"
+    },
+    "CrispriGuideFitnessWang2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "cb057571918134a62500beb8b53e4e2a765bc818db32d1df9fe3558c4405552d",
+      "dataset_class": "CrispriGuideFitnessWang2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 240481,
+      "organism": "ecoli"
+    },
+    "CrispriKnockdownCui2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "6879d04b7861139e9476ea3e2ee1e7e6f8a44c495c612f1dca8779cb9fdbf600",
+      "dataset_class": "CrispriKnockdownCui2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 143392,
+      "organism": "ecoli"
+    },
+    "CrispriKnockdownYunus2026Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "771e97906ab7ff52b329fe1d4eb2d5b44717749e6ec4dec4c927daac89093160",
+      "dataset_class": "CrispriKnockdownYunus2026Dataset",
+      "import_mode": "full",
+      "n_experiments": 102,
+      "organism": "pputida"
+    },
+    "CrispriMormino2022Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "26dec65d0a4144ddc7277e98e7133ff771952d270b68ba9919a4c65132653da8",
+      "dataset_class": "CrispriMormino2022Dataset",
+      "import_mode": "full",
+      "n_experiments": 12,
+      "organism": "scerevisiae"
+    },
+    "CrispriPanelProteomeYunus2026Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "29e99b7011fe4bd931c7ca0c98e0c2aeb97f0d213c538687ce85b10567428202",
+      "dataset_class": "CrispriPanelProteomeYunus2026Dataset",
+      "import_mode": "full",
+      "n_experiments": 131,
+      "organism": "pputida"
+    },
+    "CrispriScreenRousset2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "940262e45e73cecc6e620e48e2afedb5f7b69c021c3eaa918b226f693e54e561",
+      "dataset_class": "CrispriScreenRousset2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 92252,
+      "organism": "ecoli"
+    },
+    "CrispriSegregantGoldstein2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "578329980c09729029978a98cc545810901745d569983c1d4a3ce48180f446ff",
+      "dataset_class": "CrispriSegregantGoldstein2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 6067090,
+      "organism": "scerevisiae"
+    },
+    "CrispriSegregantHale2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "807261f4fb0f92bf4a1c832dfda5dd8fac4ab78c5df3c1021c7b7a22e1753db7",
+      "dataset_class": "CrispriSegregantHale2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 8692635,
+      "organism": "scerevisiae"
+    },
+    "DegronChemicalInteractionGameiro2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "01fa88f45fe03f81a6fd1f26db0eebf35402bbac9b446f923bf6edacde7bf60b",
+      "dataset_class": "DegronChemicalInteractionGameiro2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 16860,
+      "organism": "scerevisiae"
+    },
+    "DegronGrowthValenti2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "19e0e1272fa8a59e245d03e145e1c2cd2baccd3b4efaf188941fc68ed8358091",
+      "dataset_class": "DegronGrowthValenti2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 15447,
+      "organism": "scerevisiae"
+    },
+    "DiploidMosaicGrowthSadhu2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "9ccbbc62769e11a6c139fedad2b682b1ce37195bf06029c9ccf73b497027ed6c",
+      "dataset_class": "DiploidMosaicGrowthSadhu2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 11134,
+      "organism": "scerevisiae"
+    },
+    "DmMicroarraySameith2015Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "1cb7e70c4066e6bac72ff5c6206018ded297291a25db5950c89dfdb2d80eb351",
+      "dataset_class": "DmMicroarraySameith2015Dataset",
+      "import_mode": "full",
+      "n_experiments": 143,
+      "organism": "scerevisiae"
+    },
+    "DmfCostanzo2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "d0ffa6a058e71cf3ba9460efb88daa98ac8d387be2bd663c63a6b255e6cb276e",
+      "dataset_class": "DmfCostanzo2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 20705612,
+      "organism": "scerevisiae"
+    },
+    "DmfKuzmin2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "8936a8df3524078488edc81a2b83d3a58e1a6c89520280dcb17c66183ca4f37c",
+      "dataset_class": "DmfKuzmin2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 410571,
+      "organism": "scerevisiae"
+    },
+    "DmfKuzmin2020Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "19f8b776992c76d2254332adfea6a646e035866a1f6239601303f5188ba9b31b",
+      "dataset_class": "DmfKuzmin2020Dataset",
+      "import_mode": "full",
+      "n_experiments": 632998,
+      "organism": "scerevisiae"
+    },
+    "DmiCostanzo2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "0246d439738bc02a579792418dd7310867ad4b727c6a4ad69b3b5f8725388066",
+      "dataset_class": "DmiCostanzo2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 20705612,
+      "organism": "scerevisiae"
+    },
+    "DmiKuzmin2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "d1b70184b8596e1cd1d45de3b739163664b45e7f3cb2044844c1fc7bc94f91b1",
+      "dataset_class": "DmiKuzmin2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 410399,
+      "organism": "scerevisiae"
+    },
+    "DmiKuzmin2020Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "dff0e4ed95f7165f1d088c607de0c763fa7a57885d963d026ceb5cdbbe315f65",
+      "dataset_class": "DmiKuzmin2020Dataset",
+      "import_mode": "full",
+      "n_experiments": 632797,
+      "organism": "scerevisiae"
+    },
+    "DmiSharifpoor2012Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "8595b3d702a72cce8d7caa88d8dc5d8a9ed94f124d55376f21283dfcb411735e",
+      "dataset_class": "DmiSharifpoor2012Dataset",
+      "import_mode": "full",
+      "n_experiments": 7391,
+      "organism": "scerevisiae"
+    },
+    "DmsHsp90Flynn2020Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "7bc1010381ab1890a1ecc700899e4799b41bbc80cef6359ff1ff4aabdba7c16b",
+      "dataset_class": "DmsHsp90Flynn2020Dataset",
+      "import_mode": "full",
+      "n_experiments": 102259,
+      "organism": "scerevisiae"
+    },
+    "DmsUbiquitinMavor2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "21ed37ca4230825ad0e2be77ee2b009ac19b557d26d9371f9bfcd986d98df9ed",
+      "dataset_class": "DmsUbiquitinMavor2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 7007,
+      "organism": "scerevisiae"
+    },
+    "DnaDamageSensitivityBennett2001Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "0eec4a58b30d388b2ba3a1f5d0b27c10b3d489e3d3d2deb844d54124729cbbbb",
+      "dataset_class": "DnaDamageSensitivityBennett2001Dataset",
+      "import_mode": "full",
+      "n_experiments": 828,
+      "organism": "scerevisiae"
+    },
+    "DodecanolTiterOpgenorth2019Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "1c81017d357ac795f271131d4ed800baf01eeef64fe813072e7aeb6c1d6a9061",
+      "dataset_class": "DodecanolTiterOpgenorth2019Dataset",
+      "import_mode": "full",
+      "n_experiments": 884,
+      "organism": "ecoli"
+    },
+    "DoublingTimeCaglar2017Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "72ac51a607d4495ed28f7c420aa470011b823a7939c167c7f44e7f0b16547506",
+      "dataset_class": "DoublingTimeCaglar2017Dataset",
+      "import_mode": "full",
+      "n_experiments": 55,
+      "organism": "ecoli"
+    },
+    "DoublingTimeDeChiara2022Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "6b089dc09f2b96a936d83647493eb815c53966ae4b2282582af0dfe1ae61ffd3",
+      "dataset_class": "DoublingTimeDeChiara2022Dataset",
+      "import_mode": "full",
+      "n_experiments": 36295,
+      "organism": "scerevisiae"
+    },
+    "Douglas2012BarflexColonySizeDataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "48634ee0f615011e3293115b1b3fc74386d20f6bb68ca29244710a392666186d",
+      "dataset_class": "Douglas2012BarflexColonySizeDataset",
+      "import_mode": "full",
+      "n_experiments": 422,
+      "organism": "scerevisiae"
+    },
+    "Douglas2012BarflexOverexpressionDataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "2395dc12340a5c908d1e4fc34599124a2ce72a5a3047d1d00f5bfb41af7ed79d",
+      "dataset_class": "Douglas2012BarflexOverexpressionDataset",
+      "import_mode": "full",
+      "n_experiments": 5256,
+      "organism": "scerevisiae"
+    },
+    "Douglas2012Dun1SdlConfirmationDataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "fafe4117bec772f709e28379e0b97fd5a3e1c6c889f47824d33563f2010d3b97",
+      "dataset_class": "Douglas2012Dun1SdlConfirmationDataset",
+      "import_mode": "full",
+      "n_experiments": 84,
+      "organism": "scerevisiae"
+    },
+    "DrugTreatmentDropSeqUrbonaite2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "b6cd0e52cbd04dd754563408a868f52ca2042a931252d06dcc8095e444d81b15",
+      "dataset_class": "DrugTreatmentDropSeqUrbonaite2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 844,
+      "organism": "scerevisiae"
+    },
+    "EnvChemgenAuesukaree2009Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "4121221b97dceb2e852afd1730333ebe95566f1bbe7404e631499da2fab132a2",
+      "dataset_class": "EnvChemgenAuesukaree2009Dataset",
+      "import_mode": "full",
+      "n_experiments": 525,
+      "organism": "scerevisiae"
+    },
+    "EnvChemgenCostanzo2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "5cb88a8137ee4067cac69be0a46bc42519e791a38848935bd01397c484ace034",
+      "dataset_class": "EnvChemgenCostanzo2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 61640,
+      "organism": "scerevisiae"
+    },
+    "EnvChemgenGirgis2009Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "d3d7b5bd81c9cae681a32e7d945e76303e63983bff4678601f92e59cfe44f654",
+      "dataset_class": "EnvChemgenGirgis2009Dataset",
+      "import_mode": "full",
+      "n_experiments": 365459,
+      "organism": "ecoli"
+    },
+    "EnvChemgenHoepfner2014Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "764edc8d1d8005d3aea29a83e48d90da0089110113e2e1f8830dbc21d6b0c281",
+      "dataset_class": "EnvChemgenHoepfner2014Dataset",
+      "import_mode": "full",
+      "n_experiments": 4110955,
+      "organism": "scerevisiae"
+    },
+    "EnvChemgenMira2010Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "4cccdc24b3ecd913aa2d9bf877e4138abdf718a520353cbcc24756aa45f3cc52",
+      "dataset_class": "EnvChemgenMira2010Dataset",
+      "import_mode": "full",
+      "n_experiments": 629,
+      "organism": "scerevisiae"
+    },
+    "EnvChemgenMota2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "4521523ca088bebaefdf83c83d27966b28bb44172a367b00067f6584dcad4275",
+      "dataset_class": "EnvChemgenMota2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 1287,
+      "organism": "scerevisiae"
+    },
+    "EnvChemgenNichols2011Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "26b54e65ea44e7da4365ba2db1845f25f471a5c977f75e4b84c8a8d4eb63f3cb",
+      "dataset_class": "EnvChemgenNichols2011Dataset",
+      "import_mode": "full",
+      "n_experiments": 1286962,
+      "organism": "ecoli"
+    },
+    "EnvChemgenParsons2006Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "cc65e772745257ad0c63162291e787c2b921bddf1a4663a71d4aabfa592a3868",
+      "dataset_class": "EnvChemgenParsons2006Dataset",
+      "import_mode": "full",
+      "n_experiments": 300834,
+      "organism": "scerevisiae"
+    },
+    "EnvChemgenPereira2014Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "107f65b4c0685298ebf5f79b90a6d2bef279f0db847c2d483860ee29112c4a29",
+      "dataset_class": "EnvChemgenPereira2014Dataset",
+      "import_mode": "full",
+      "n_experiments": 467,
+      "organism": "scerevisiae"
+    },
+    "EnvChemgenPiotrowski2017Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "f6624b2fed82843cac826e9a759b46ecdb892815b377e93eeb62decb388959d1",
+      "dataset_class": "EnvChemgenPiotrowski2017Dataset",
+      "import_mode": "full",
+      "n_experiments": 3430343,
+      "organism": "scerevisiae"
+    },
+    "EnvChemgenShiver2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "085b663d6db7b70e728311e26919cdb4a784687ddde3767c24fd37ab519bbcda",
+      "dataset_class": "EnvChemgenShiver2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 212210,
+      "organism": "ecoli"
+    },
+    "EnvChemgenSousa2013bDataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "7dd9846a2e5d78df9e50414ccf83bf61f73ff292dd5910bccedd1f80022cb74f",
+      "dataset_class": "EnvChemgenSousa2013bDataset",
+      "import_mode": "full",
+      "n_experiments": 2587,
+      "organism": "scerevisiae"
+    },
+    "EnvChemgenVanacloig2022Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "0b9cf662efc4fb9441324e37ef1491a9adad57d77e48dc2854cd63526861a0eb",
+      "dataset_class": "EnvChemgenVanacloig2022Dataset",
+      "import_mode": "full",
+      "n_experiments": 492615,
+      "organism": "scerevisiae"
+    },
+    "EnvChemgenWang2015Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "f9a8897274b264a4763df049bb53a6c1b2dbe7a1ecbe5348f8138b94cb9f855d",
+      "dataset_class": "EnvChemgenWang2015Dataset",
+      "import_mode": "full",
+      "n_experiments": 46,
+      "organism": "ecoli"
+    },
+    "EnvChemgenWang2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "d2bb38f7a94da0c3d24e5071a40f984fc0f5456446050b39b781f3d8767e040a",
+      "dataset_class": "EnvChemgenWang2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 26514,
+      "organism": "ecoli"
+    },
+    "EnvChemgenWildenhain2015Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "180e87a69f2914b9fc7af64e25269864f4972d77b4f0ac21795c06cc48d159fa",
+      "dataset_class": "EnvChemgenWildenhain2015Dataset",
+      "import_mode": "full",
+      "n_experiments": 448655,
+      "organism": "scerevisiae"
+    },
+    "EnvChemgenYoshikawa2009Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "d1c4bc2e5f10aa9d3379ef7248ca4007d3f54966715b6463b88b4b1ff7bba7f0",
+      "dataset_class": "EnvChemgenYoshikawa2009Dataset",
+      "import_mode": "full",
+      "n_experiments": 37832,
+      "organism": "scerevisiae"
+    },
+    "EnvMetalDepletionEffectAulakh2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "af69bf9b4bd7841ff470c2c16fbb85d2f5824601cea2a4fa747e8b7c4f239cb4",
+      "dataset_class": "EnvMetalDepletionEffectAulakh2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 80833,
+      "organism": "scerevisiae"
+    },
+    "EnvMetalDepletionFitnessAulakh2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "b98c13bca516222b2729c4e8d77fb241badf8edb9ec44a4f5660b083cfbc252d",
+      "dataset_class": "EnvMetalDepletionFitnessAulakh2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 80833,
+      "organism": "scerevisiae"
+    },
+    "EnvMetalTnseqRoyet2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "ad3468028ffe6ebd9c1cb99858c1202912e02482d450f17dc1dd89d7f2357510",
+      "dataset_class": "EnvMetalTnseqRoyet2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 21583,
+      "organism": "pputida"
+    },
+    "ExometaboliteBrunk2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "69da462b337f04fcd0a5173fb340966c5c1ae8d6c9cb562d00c95b5d1f5e94fc",
+      "dataset_class": "ExometaboliteBrunk2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 126,
+      "organism": "ecoli"
+    },
+    "FattyAcidSmith2006Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "74e229d7df353d30b01fb1fc0951fa5e566e794952f5bdf2f10a5617b9f76250",
+      "dataset_class": "FattyAcidSmith2006Dataset",
+      "import_mode": "full",
+      "n_experiments": 14310,
+      "organism": "scerevisiae"
+    },
+    "FattyAcidXue2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "a7db6cd1cdeb21cbc45e73be7339da6ff8e4b4e7afe7aecd1b13817334f2df90",
+      "dataset_class": "FattyAcidXue2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 519,
+      "organism": "scerevisiae"
+    },
+    "FfaTiterFang2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "6b34fa4353d54734956da7b36dde4e979ac7e09a4056f80749937f3a0f643d31",
+      "dataset_class": "FfaTiterFang2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 306,
+      "organism": "ecoli"
+    },
+    "FineMappingMosaicGrowthSadhu2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "ecb8ec1ed7f3c03606df1217f27711a69b145ec8fc01b030d1f6f585cc1b3731",
+      "dataset_class": "FineMappingMosaicGrowthSadhu2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 6261,
+      "organism": "scerevisiae"
+    },
+    "FitnessBrowserEcoliDataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "a80bb327b1cc6d8eaf53613d9e1b6d402bf9f96ffd4083eb9b47665c1cd2e8f3",
+      "dataset_class": "FitnessBrowserEcoliDataset",
+      "import_mode": "full",
+      "n_experiments": 22734,
+      "organism": "ecoli"
+    },
+    "FitnessBrowserPutidaDataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "5f637e4612872422038d7db43d9f3c9040d96de4f02f8bc06091233a0dfcaa94",
+      "dataset_class": "FitnessBrowserPutidaDataset",
+      "import_mode": "full",
+      "n_experiments": 1118052,
+      "organism": "pputida"
+    },
+    "FitnessContrastBorchert2023Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "a9b4fa36a1234b880d4f996711a8922b324e9eba9e733f3588fe9122b4d4fc82",
+      "dataset_class": "FitnessContrastBorchert2023Dataset",
+      "import_mode": "full",
+      "n_experiments": 64853,
+      "organism": "pputida"
+    },
+    "FitnessDeutschbauer2005Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "186b4bd23199653597d2f3ab6bd147e759446ccff6ab4b55522422c331ba3682",
+      "dataset_class": "FitnessDeutschbauer2005Dataset",
+      "import_mode": "full",
+      "n_experiments": 41665,
+      "organism": "scerevisiae"
+    },
+    "FluxBlank2005Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "8b3abc4aa984e924914e40b6f6ea08ccb2d7b77529786baf2ff667ff8439104d",
+      "dataset_class": "FluxBlank2005Dataset",
+      "import_mode": "full",
+      "n_experiments": 37,
+      "organism": "scerevisiae"
+    },
+    "FluxIshii2007Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "f2770ccab357d367c3c47ed7e23851c2b60448a17a8fa52a45da3e451e898bb4",
+      "dataset_class": "FluxIshii2007Dataset",
+      "import_mode": "full",
+      "n_experiments": 32,
+      "organism": "ecoli"
+    },
+    "FluxLi2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "a26d56743922b1b82d5f779ae9fa5378bfa8ccbde3fd12df88202d5fc8f36905",
+      "dataset_class": "FluxLi2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 3,
+      "organism": "ecoli"
+    },
+    "FreeFattyAcidDegradationValencia2022Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "1e716a35b6c27b73fdbcf9eb15a3fc1586771a85bbc35e488d4fa65fee7d3a80",
+      "dataset_class": "FreeFattyAcidDegradationValencia2022Dataset",
+      "import_mode": "full",
+      "n_experiments": 108,
+      "organism": "pputida"
+    },
+    "FreeFattyAcidTiterValencia2022Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "b834e91d82e4b7efedfc71ad0a260be195cd32f8b43a24c44c08dec3de1e9691",
+      "dataset_class": "FreeFattyAcidTiterValencia2022Dataset",
+      "import_mode": "full",
+      "n_experiments": 2373,
+      "organism": "pputida"
+    },
+    "FurfuralToleranceXiao2014Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "a17fa84f542c09b59f439d39f7322ff380f47b7af1c109666be69a16fe7eeb6d",
+      "dataset_class": "FurfuralToleranceXiao2014Dataset",
+      "import_mode": "full",
+      "n_experiments": 26,
+      "organism": "scerevisiae"
+    },
+    "GeneEssentialityBaba2006Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "7ce172549888594b0b1522fc5e91447396a7abddd292a5a26562e99d7b96327a",
+      "dataset_class": "GeneEssentialityBaba2006Dataset",
+      "import_mode": "full",
+      "n_experiments": 4288,
+      "organism": "ecoli"
+    },
+    "GeneEssentialityGerdes2003Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "81ec5779a4a5eb74d5546ef0cfa55fe27b8b037d6539cf90c56fd0cb1f571777",
+      "dataset_class": "GeneEssentialityGerdes2003Dataset",
+      "import_mode": "full",
+      "n_experiments": 3739,
+      "organism": "ecoli"
+    },
+    "GeneEssentialityGoodall2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "ae212344dab0633ce7f01afd8000de3d42fbda467fca1ed519bc7b2d994feae5",
+      "dataset_class": "GeneEssentialityGoodall2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 8309,
+      "organism": "ecoli"
+    },
+    "GeneEssentialityPrice2018EcoliDataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "cd036a03aef3a4951bf741b42ed18a9f652631d0dd71a637362c2b27e27c61c5",
+      "dataset_class": "GeneEssentialityPrice2018EcoliDataset",
+      "import_mode": "full",
+      "n_experiments": 324,
+      "organism": "ecoli"
+    },
+    "GeneEssentialitySgdDataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "874ed1136246262c512fb391c575641f48ace20f7779565a927e0ca1c8023102",
+      "dataset_class": "GeneEssentialitySgdDataset",
+      "import_mode": "full",
+      "n_experiments": 1329,
+      "organism": "scerevisiae"
+    },
+    "GeneInteractionBabu2014Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "84c7554f8f1fa10cdfd1f555072ae8c3549b5a0c4c8720bec988cbc74509550f",
+      "dataset_class": "GeneInteractionBabu2014Dataset",
+      "import_mode": "full",
+      "n_experiments": 42705,
+      "organism": "ecoli"
+    },
+    "GeneInteractionButland2008Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "5ce1874bfcfff77b5b444e613ac1bc201d5875bea9a588c71f343e85b115f3ec",
+      "dataset_class": "GeneInteractionButland2008Dataset",
+      "import_mode": "full",
+      "n_experiments": 314769,
+      "organism": "ecoli"
+    },
+    "GenerationTimeMukherjee2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "7cb44b9c4fa5337c1acd0cbcffbed7c77399b18dc820c0fcee5d0166cf60ab5b",
+      "dataset_class": "GenerationTimeMukherjee2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 144079,
+      "organism": "scerevisiae"
+    },
+    "GenomeArchitecturePuddu2019Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "df53042dd1c9df9c4f381a3b66954b4747008cbb4af38075904087d3438592a3",
+      "dataset_class": "GenomeArchitecturePuddu2019Dataset",
+      "import_mode": "full",
+      "n_experiments": 8843,
+      "organism": "scerevisiae"
+    },
+    "GenomicDnaRatioGasch2001Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "2dbe6886fc10c4289740693c2124f15b0bfa23d45cb13b1dc8226d94a1d5376c",
+      "dataset_class": "GenomicDnaRatioGasch2001Dataset",
+      "import_mode": "full",
+      "n_experiments": 3,
+      "organism": "scerevisiae"
+    },
+    "GfpAbundanceYofe2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "7110c318672857f1989ba267657a598940d58ec5ca53a6b919a2ec42a9b324d0",
+      "dataset_class": "GfpAbundanceYofe2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 3197,
+      "organism": "scerevisiae"
+    },
+    "GradedGeneEssentialityGoodall2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "05edfdae2c7d36be4a305b900ed80d9879e695a4677f5ba95ea4e429efdede86",
+      "dataset_class": "GradedGeneEssentialityGoodall2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 317,
+      "organism": "ecoli"
+    },
+    "GradedGeneEssentialityRoyet2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "58390e24bd2d41308b6e22d1bb0889170d8617e73a64852a25afcac56f24f105",
+      "dataset_class": "GradedGeneEssentialityRoyet2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 11458,
+      "organism": "pputida"
+    },
+    "GrowthAucRapp2026Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "f8f0b8a44be74278c0e4074dfb99172b5480c00cdb0741978275bf94c354a551",
+      "dataset_class": "GrowthAucRapp2026Dataset",
+      "import_mode": "full",
+      "n_experiments": 1515,
+      "organism": "ecoli"
+    },
+    "GrowthCurveSplitSeqBrettner2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "91229d9c588ffdb92e199e30e49cfb2810ce897527efdd8630c5d76150c020b1",
+      "dataset_class": "GrowthCurveSplitSeqBrettner2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 963434,
+      "organism": "scerevisiae"
+    },
+    "GrowthRateCampos2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "c22ba5b2d5027cad41d823c67eca3010f6eada1d76f6c8df2e3e4c38d55bb306",
+      "dataset_class": "GrowthRateCampos2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 4024,
+      "organism": "ecoli"
+    },
+    "GrowthRateChoe2019Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "a69a6687d62ab2beae6551d162527a320946014be814eb2f8b31b0f528abc310",
+      "dataset_class": "GrowthRateChoe2019Dataset",
+      "import_mode": "full",
+      "n_experiments": 12,
+      "organism": "ecoli"
+    },
+    "GrowthRateFong2005Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "19b507b4de81443f8adeaf81ebb2b4cb1b565aeead69c4a32d2a22d51152f292",
+      "dataset_class": "GrowthRateFong2005Dataset",
+      "import_mode": "full",
+      "n_experiments": 23,
+      "organism": "ecoli"
+    },
+    "GrowthRateKochanowski2017Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "041caeb87e4db7206106bf5eb233914fdb5db89010878fcd7bf935df9b8a4bf5",
+      "dataset_class": "GrowthRateKochanowski2017Dataset",
+      "import_mode": "full",
+      "n_experiments": 199,
+      "organism": "ecoli"
+    },
+    "GrowthRateLamoureux2023Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "4023efa1c0795d0031269cd0b62d97edc87c1b9c8a8a6f03a4dcfc63a3aca08a",
+      "dataset_class": "GrowthRateLamoureux2023Dataset",
+      "import_mode": "full",
+      "n_experiments": 354,
+      "organism": "ecoli"
+    },
+    "GrowthRateS23Schmidt2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "57223df5803d218fe419d54c22ef9c2a3b98713857b749f15967113997aa1e85",
+      "dataset_class": "GrowthRateS23Schmidt2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 26,
+      "organism": "ecoli"
+    },
+    "GrowthRateSchmidt2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "151e6c7c1c318f17353d17d4045b44f4be2ff2ecf2d4edd9ead48860e7a24985",
+      "dataset_class": "GrowthRateSchmidt2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 22,
+      "organism": "ecoli"
+    },
+    "GrowthWang2015Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "ae97db0b2748414c756093724c8c8c12186402767df02600667750faa682c521",
+      "dataset_class": "GrowthWang2015Dataset",
+      "import_mode": "full",
+      "n_experiments": 46,
+      "organism": "ecoli"
+    },
+    "GrowthYieldBaba2006Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "c330beb9f69f3c0fcef41794eec39715e13462cf33b8e0e57fa85cc01f6f6b5c",
+      "dataset_class": "GrowthYieldBaba2006Dataset",
+      "import_mode": "full",
+      "n_experiments": 11735,
+      "organism": "ecoli"
+    },
+    "HeatShockSurvivalGibney2013Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "433c891428210a26b23540a4f646bf97a9b9e1c18ceb21cdb585c222ccebbb8b",
+      "dataset_class": "HeatShockSurvivalGibney2013Dataset",
+      "import_mode": "full",
+      "n_experiments": 7217,
+      "organism": "scerevisiae"
+    },
+    "HetHillenmeyer2008Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "375420e7afbcd1c3e2a5c0c73b1aed9e6debe69f281b94a0784d1ee24b4d42b9",
+      "dataset_class": "HetHillenmeyer2008Dataset",
+      "import_mode": "full",
+      "n_experiments": 4094099,
+      "organism": "scerevisiae"
+    },
+    "HomHillenmeyer2008Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "33a42de1deefdad21e2e705c682065c8570ab7d0e0f7bdb4c7f136771e50998d",
+      "dataset_class": "HomHillenmeyer2008Dataset",
+      "import_mode": "full",
+      "n_experiments": 1750292,
+      "organism": "scerevisiae"
+    },
+    "IndigoidineTiterBanerjee2020Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "cc6cbcaad693b18e3131fca340efd5944aae07171ad355ca42d6bcec237e97bf",
+      "dataset_class": "IndigoidineTiterBanerjee2020Dataset",
+      "import_mode": "full",
+      "n_experiments": 6,
+      "organism": "pputida"
+    },
+    "InductionTimecourseHackett2020Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "18eaa428f29d1128514f56cef62fb02f5a25a9856b9312a6f0c2d49729768f94",
+      "dataset_class": "InductionTimecourseHackett2020Dataset",
+      "import_mode": "full",
+      "n_experiments": 1752,
+      "organism": "scerevisiae"
+    },
+    "InhibitorBioscreenVolk2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "37530b986cd4bc4bb6b00081983f6d9fb31e7ffca1123e107b6392ca6b0de77f",
+      "dataset_class": "InhibitorBioscreenVolk2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 977,
+      "organism": "scerevisiae"
+    },
+    "IsobutanolScreenLopez2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "60ac7322117ba14a3915032225685ce54a667b88a3660d1f21cf8b680d486a23",
+      "dataset_class": "IsobutanolScreenLopez2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 4805,
+      "organism": "scerevisiae"
+    },
+    "IsobutanolValidatedLopez2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "f8d0a1b6e3f76daba971c003134e025eb1abceff39ee1b7ef6932bd68abb9b92",
+      "dataset_class": "IsobutanolValidatedLopez2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 227,
+      "organism": "scerevisiae"
+    },
+    "IsolateBarseqDutta2026Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "e2cea3e9fc1c3c93e6a9050f5196d2c3858008be3dad4d66c1018b0b1c1d6404",
+      "dataset_class": "IsolateBarseqDutta2026Dataset",
+      "import_mode": "full",
+      "n_experiments": 62062,
+      "organism": "scerevisiae"
+    },
+    "IsolateGrowthPeter2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "d7bbe504adb4ee327076064ef171f82933583d743d8a805685fecb975f417eee",
+      "dataset_class": "IsolateGrowthPeter2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 33985,
+      "organism": "scerevisiae"
+    },
+    "IsopentenolTiterFoo2014Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "a91cb4ca4b5d2ad7757f888cf0f3c1d304d20e095057f99ded871d43901b16a0",
+      "dataset_class": "IsopentenolTiterFoo2014Dataset",
+      "import_mode": "full",
+      "n_experiments": 9,
+      "organism": "ecoli"
+    },
+    "IsoprenolSelectionMenasalvas2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "6ad252fcdd426de445fa80f06f5b2d681c24ce9a7ba33ec97580803e736c7307",
+      "dataset_class": "IsoprenolSelectionMenasalvas2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 58,
+      "organism": "pputida"
+    },
+    "IsoprenolTiterBanerjee2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "19c96ceb25d59ce09fc6f8d2966ea0c3173b14e692d72e992b78e13d53e2344a",
+      "dataset_class": "IsoprenolTiterBanerjee2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 20,
+      "organism": "pputida"
+    },
+    "IsoprenolTiterCarruthers2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "ea2e2ba21a26d04788137ef2ccfd76da8f7e5943dd77d87392f71a9a073de4f5",
+      "dataset_class": "IsoprenolTiterCarruthers2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 1561,
+      "organism": "pputida"
+    },
+    "IsoprenolTiterDeSiqueira2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "b698954f5db5b4ab22a31d5ebc6ec980d68883c67e0b2c6ffdd0b84e2241f8e7",
+      "dataset_class": "IsoprenolTiterDeSiqueira2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 10,
+      "organism": "pputida"
+    },
+    "IsoprenolTiterYunus2026Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "7d8efe01b2a74b9ebf2671eb9a4b650314f9e933009634ab12341e7d074ee180",
+      "dataset_class": "IsoprenolTiterYunus2026Dataset",
+      "import_mode": "full",
+      "n_experiments": 131,
+      "organism": "pputida"
+    },
+    "IsoprenolToleranceLim2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "c75e81eb5f6f473fc09e7d6b008e0901fb63f8195202ed47b1cc39ec7e578efe",
+      "dataset_class": "IsoprenolToleranceLim2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 1,
+      "organism": "pputida"
+    },
+    "IsoprenylAcetateTiterKang2026Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "610fa99e59b452fa080dbfd8b6723d8e5977dfc2dd1d72b0ee35552571752cf0",
+      "dataset_class": "IsoprenylAcetateTiterKang2026Dataset",
+      "import_mode": "full",
+      "n_experiments": 26,
+      "organism": "pputida"
+    },
+    "LactamGrowthRateThompson2019Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "b3d61a25dd967bc9836b480f9f01fc9123d84927fc84e2fd39c29ebac9b1f45d",
+      "dataset_class": "LactamGrowthRateThompson2019Dataset",
+      "import_mode": "full",
+      "n_experiments": 9,
+      "organism": "pputida"
+    },
+    "LactateSecretionRateFong2005Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "2ac3cf4c4bf1d705689fb2b8b2df25837a832c10e92dbbc14e2e531250e9c721",
+      "dataset_class": "LactateSecretionRateFong2005Dataset",
+      "import_mode": "full",
+      "n_experiments": 23,
+      "organism": "ecoli"
+    },
+    "LactateTiterFong2005Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "505929c637f35d89ddc93becc83dedd6f94304be6a10715571053f9fc2d675f5",
+      "dataset_class": "LactateTiterFong2005Dataset",
+      "import_mode": "full",
+      "n_experiments": 23,
+      "organism": "ecoli"
+    },
+    "LifeCycleDeChiara2022Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "00f6dd2b56778a3552820a67e9a7051b6344acd7dac34c2ec5979f8dcc5fa9a5",
+      "dataset_class": "LifeCycleDeChiara2022Dataset",
+      "import_mode": "full",
+      "n_experiments": 4039,
+      "organism": "scerevisiae"
+    },
+    "LimoneneFoldChangePglLibJervis2019Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "4184beaa59fdd134508d5d64f41b529a067c7822ffad4476afca090c98d39d27",
+      "dataset_class": "LimoneneFoldChangePglLibJervis2019Dataset",
+      "import_mode": "full",
+      "n_experiments": 60,
+      "organism": "ecoli"
+    },
+    "LimoneneFoldChangePmvaLibJervis2019Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "1bccb02ec97986e99e9cf0becb762ac0f053b3d1a11ef746d0fdf2e333fe9376",
+      "dataset_class": "LimoneneFoldChangePmvaLibJervis2019Dataset",
+      "import_mode": "full",
+      "n_experiments": 39,
+      "organism": "ecoli"
+    },
+    "LocalizationChong2015Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "88f31fe3ac8b8b318b86b3eb4c2dc651a01d893d61cd81bca07e32cb1ed1f6a5",
+      "dataset_class": "LocalizationChong2015Dataset",
+      "import_mode": "full",
+      "n_experiments": 50983,
+      "organism": "scerevisiae"
+    },
+    "LscCellYieldMukherjee2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "751d18c48a5d815330be6eaa6d4cdbc23b0e26b69abd5fda75cdcbff1f71f97f",
+      "dataset_class": "LscCellYieldMukherjee2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 144079,
+      "organism": "scerevisiae"
+    },
+    "LscGenerationTimeMukherjee2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "1a476f4720e1d6e9aef427a883f9f316fab296b3b58a5eba1968fae892e6d33b",
+      "dataset_class": "LscGenerationTimeMukherjee2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 144079,
+      "organism": "scerevisiae"
+    },
+    "MetaboliteChoe2019Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "3921983ed0d3635abb57afb8eda1436da4c173fedb77a255741387c50b05128a",
+      "dataset_class": "MetaboliteChoe2019Dataset",
+      "import_mode": "full",
+      "n_experiments": 38,
+      "organism": "ecoli"
+    },
+    "MetaboliteDaSilveira2014Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "82f92313b58c5479496eab587e1c6220f764eff5bc04781edf2c7b5fc901f1a1",
+      "dataset_class": "MetaboliteDaSilveira2014Dataset",
+      "import_mode": "full",
+      "n_experiments": 130,
+      "organism": "scerevisiae"
+    },
+    "MetaboliteGrowthPhaseMenasalvas2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "75315fe0ce1d7f2772a13dfb6307441cc943f9658774387c15b58411669ff959",
+      "dataset_class": "MetaboliteGrowthPhaseMenasalvas2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 3,
+      "organism": "pputida"
+    },
+    "MetaboliteIntensityRapp2026Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "e9dfef3dc5dbfdd2252c8ba146896160186f2aa6a58b7e8363d6ad0366dbb1e3",
+      "dataset_class": "MetaboliteIntensityRapp2026Dataset",
+      "import_mode": "full",
+      "n_experiments": 822,
+      "organism": "ecoli"
+    },
+    "MetaboliteKochanowski2017Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "0289f1b0f996dccaa4ee5fb3dec9bc92b756d8939ba8cfaee84371dcb4a31d20",
+      "dataset_class": "MetaboliteKochanowski2017Dataset",
+      "import_mode": "full",
+      "n_experiments": 23,
+      "organism": "ecoli"
+    },
+    "MetaboliteProductionPhaseMenasalvas2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "1f723b0377506e2bb3932dd8bfb74b0307bc09ab93d41d0619033680024ba190",
+      "dataset_class": "MetaboliteProductionPhaseMenasalvas2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 3,
+      "organism": "pputida"
+    },
+    "MetaboliteRelativeKochanowski2017Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "f92103adecd53e8412659c8de8067ac34ce300234b9bc2d736ef7ac8bbbf2324",
+      "dataset_class": "MetaboliteRelativeKochanowski2017Dataset",
+      "import_mode": "full",
+      "n_experiments": 23,
+      "organism": "ecoli"
+    },
+    "MetaboliteZelezniak2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "f78f0f2921b98b7fe13953bad50aedf64145b8276188922cffe6f7cf2dd691b7",
+      "dataset_class": "MetaboliteZelezniak2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 192,
+      "organism": "scerevisiae"
+    },
+    "MetabolomeBoer2010Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "0b7f104c8cd75e3976fa349e8a6e7e6a53c6a9f5b16365ebacc74bcc34b52976",
+      "dataset_class": "MetabolomeBoer2010Dataset",
+      "import_mode": "full",
+      "n_experiments": 136,
+      "organism": "scerevisiae"
+    },
+    "MetabolomeBrunk2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "2a2ec42f6a68275929b47689e679eea60a78f72f04930f0775df50e9e69e7d5d",
+      "dataset_class": "MetabolomeBrunk2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 117,
+      "organism": "ecoli"
+    },
+    "MetabolomeFuhrer2017Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "7b937006e6518f8b8cda786e91b5d13a0746a657d0b4136efa40cf8ae415dc65",
+      "dataset_class": "MetabolomeFuhrer2017Dataset",
+      "import_mode": "full",
+      "n_experiments": 11570,
+      "organism": "ecoli"
+    },
+    "MetabolomeIshii2007Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "6ff570dd115c3c6330f6a4e821865c1e9a59e4457370af32814758c179637f01",
+      "dataset_class": "MetabolomeIshii2007Dataset",
+      "import_mode": "full",
+      "n_experiments": 34,
+      "organism": "ecoli"
+    },
+    "MetabolomeRapp2026Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "6217ce7c1fa51a91a741bba10e89fdff922f4aef6ff279fcdbe4534167c90bd8",
+      "dataset_class": "MetabolomeRapp2026Dataset",
+      "import_mode": "full",
+      "n_experiments": 3024,
+      "organism": "ecoli"
+    },
+    "MetabolomeSchastnaya2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "afe07e8c1cae9e57f01151b31499b0a9a97fcbe3bbd36d174bb17adc4047ce31",
+      "dataset_class": "MetabolomeSchastnaya2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 200,
+      "organism": "ecoli"
+    },
+    "MicroarrayBrauer2008Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "897ad1e7c440bfa1ee9a6d4ec64eef05e8e44ac90b78751ff5a5cce6f99d07c2",
+      "dataset_class": "MicroarrayBrauer2008Dataset",
+      "import_mode": "full",
+      "n_experiments": 36,
+      "organism": "scerevisiae"
+    },
+    "MicroarrayKemmeren2014Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "e23ca3be4d901e1d8a565635e336920c08a4ea2b1851e2e4de250c47846e5d95",
+      "dataset_class": "MicroarrayKemmeren2014Dataset",
+      "import_mode": "full",
+      "n_experiments": 3061,
+      "organism": "scerevisiae"
+    },
+    "MicroarrayRatioAiroldi2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "78a6afe594111306489d2c199beeb238860daec9047abfff8a91562995a25998",
+      "dataset_class": "MicroarrayRatioAiroldi2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 102,
+      "organism": "scerevisiae"
+    },
+    "MicroarrayRatioGasch2000Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "55cb3435b1b92b8059440d34dc21bd88dea67c4faca18a4d7f91ad5842362ba5",
+      "dataset_class": "MicroarrayRatioGasch2000Dataset",
+      "import_mode": "full",
+      "n_experiments": 165,
+      "organism": "scerevisiae"
+    },
+    "MicroarrayRatioGasch2001Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "d9ab8ef4da70571a3ffde4e5c0d74bcc76e8b72f25452fbfd99ef4513cf660b9",
+      "dataset_class": "MicroarrayRatioGasch2001Dataset",
+      "import_mode": "full",
+      "n_experiments": 49,
+      "organism": "scerevisiae"
+    },
+    "MicroarrayRatioSmith2008Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "c45ffd97aa5c0cbe13b5983a5987bdc89c518122dc9dfa5b508658c74cb2084f",
+      "dataset_class": "MicroarrayRatioSmith2008Dataset",
+      "import_mode": "full",
+      "n_experiments": 24,
+      "organism": "scerevisiae"
+    },
+    "MicroarrayRatioSpellman1998Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "c4382557038d336917fc1fa02e0be5e8a93d3806012e36f1eb58888b88031a4f",
+      "dataset_class": "MicroarrayRatioSpellman1998Dataset",
+      "import_mode": "full",
+      "n_experiments": 57,
+      "organism": "scerevisiae"
+    },
+    "MicroarrayScoreHu2007Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "91f0efeb2094089aef41c78040aa6cc4e83e4a512675b3e732f0260ad986aea9",
+      "dataset_class": "MicroarrayScoreHu2007Dataset",
+      "import_mode": "full",
+      "n_experiments": 263,
+      "organism": "scerevisiae"
+    },
+    "MismatchCrispriFitnessHawkins2020Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "68594b675cfb2ca59e3dbe5cbad1f11015db8fa90e9e1b53da1d25ff6cd0acd7",
+      "dataset_class": "MismatchCrispriFitnessHawkins2020Dataset",
+      "import_mode": "full",
+      "n_experiments": 24186,
+      "organism": "ecoli"
+    },
+    "MnaseMappedFragmentKaplan2009Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "b6b240d675ed6abf24cba4e92757547d60f02626c3bb5fad6137d85a67da531b",
+      "dataset_class": "MnaseMappedFragmentKaplan2009Dataset",
+      "import_mode": "full",
+      "n_experiments": 15,
+      "organism": "scerevisiae"
+    },
+    "MnaseNucleosomeOccupancyKaplan2009Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "e8ba9a32c74c07de8b0d7397608c29e90e4974927d51ae4e3588b21791385efa",
+      "dataset_class": "MnaseNucleosomeOccupancyKaplan2009Dataset",
+      "import_mode": "full",
+      "n_experiments": 4,
+      "organism": "scerevisiae"
+    },
+    "MorphologyCampos2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "32f429b4728390b21383b6974ea5d4b15ed1b63e041e8d168d33a03c33ec7656",
+      "dataset_class": "MorphologyCampos2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 4024,
+      "organism": "ecoli"
+    },
+    "MorphologySilvis2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "1bbd1e5e2142a1f4e96c86918ff2833ce575e1fd92d9cdd9c38bded9f7e49025",
+      "dataset_class": "MorphologySilvis2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 585,
+      "organism": "ecoli"
+    },
+    "MrnaFractionBalakrishnan2022Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "f21386476da28ba8569d071e6ecaa4f7aacb16efa6263fb76dcc5a4a5fd01fb6",
+      "dataset_class": "MrnaFractionBalakrishnan2022Dataset",
+      "import_mode": "full",
+      "n_experiments": 28,
+      "organism": "ecoli"
+    },
+    "MrnaTurnoverContrastSun2013Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "b68bb49dc84ebdb8812a3309e03de2a7e79727f855a8964fc26c737229f40bef",
+      "dataset_class": "MrnaTurnoverContrastSun2013Dataset",
+      "import_mode": "full",
+      "n_experiments": 50,
+      "organism": "scerevisiae"
+    },
+    "MrnaTurnoverSun2013Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "8afef315a9226ac74e560f88c44f764719b4224dff96991b20935b2327a382a6",
+      "dataset_class": "MrnaTurnoverSun2013Dataset",
+      "import_mode": "full",
+      "n_experiments": 50,
+      "organism": "scerevisiae"
+    },
+    "MuconateTiterLing2022Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "b0279756eba860c6e26690c8534e9a179c0ca55cf404f07793a9d150ea4ca814",
+      "dataset_class": "MuconateTiterLing2022Dataset",
+      "import_mode": "full",
+      "n_experiments": 71,
+      "organism": "pputida"
+    },
+    "NadalRibellesPerturbSeq2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "5e2ab3583993a1012152e9dd82652891ede0f3891bafdb7bccc8e7d4b3ca1d6a",
+      "dataset_class": "NadalRibellesPerturbSeq2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 6188,
+      "organism": "scerevisiae"
+    },
+    "NeurosporeneProductivityFarasat2014Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "b4b55417b309fdfdea07b80304a02181800ae45b7b1c6ae3a2be7c139ced147a",
+      "dataset_class": "NeurosporeneProductivityFarasat2014Dataset",
+      "import_mode": "full",
+      "n_experiments": 120,
+      "organism": "ecoli"
+    },
+    "Nguessan2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "97b886473e30cac0a3e23dba66a828da857df09fa5c077e24d44364e762e8636",
+      "dataset_class": "Nguessan2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 2951,
+      "organism": "scerevisiae"
+    },
+    "NucleosomePositionBrogaard2012Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "5454762f930fe1163479fde4bac586701d77ef8e6436e57c15ce4be6c8ba8e2a",
+      "dataset_class": "NucleosomePositionBrogaard2012Dataset",
+      "import_mode": "full",
+      "n_experiments": 4,
+      "organism": "scerevisiae"
+    },
+    "ObjectFeaturesHandfield2013Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "9810eeb9bdd42d906a4934adffdd93a2003749032d5122de3439ad847abdde11",
+      "dataset_class": "ObjectFeaturesHandfield2013Dataset",
+      "import_mode": "full",
+      "n_experiments": 1815851,
+      "organism": "scerevisiae"
+    },
+    "OpticalDensityKuroda2019Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "24bd6524041d28e34457376450e674b7522ed3f6e533794c4c6aa271e3b26d28",
+      "dataset_class": "OpticalDensityKuroda2019Dataset",
+      "import_mode": "full",
+      "n_experiments": 8902,
+      "organism": "scerevisiae"
+    },
+    "OrganicAcidYoshida2012Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "7814d9007073e632d45d9cfa36bb41acf2670b4fff5ee0e1bb8c0d955dc067c3",
+      "dataset_class": "OrganicAcidYoshida2012Dataset",
+      "import_mode": "full",
+      "n_experiments": 17,
+      "organism": "scerevisiae"
+    },
+    "OverexpressionToxicitySopko2006Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "1900fabbb917978e3c3dfdfe4fac8a6585be319683b5c38a80930498b9427c0d",
+      "dataset_class": "OverexpressionToxicitySopko2006Dataset",
+      "import_mode": "full",
+      "n_experiments": 1537,
+      "organism": "scerevisiae"
+    },
+    "PBodyKofoed2015Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "b26b2d386f58a816614f7985b6615c921a36daf324ce2e74ea179374b73d3e55",
+      "dataset_class": "PBodyKofoed2015Dataset",
+      "import_mode": "full",
+      "n_experiments": 169,
+      "organism": "scerevisiae"
+    },
+    "PhageRbTnseqMutalik2020Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "26787d27c15c8b785c8cf918a3849bf1f5aff29be1751dfb4b5526d35f1eeef4",
+      "dataset_class": "PhageRbTnseqMutalik2020Dataset",
+      "import_mode": "full",
+      "n_experiments": 298883,
+      "organism": "ecoli"
+    },
+    "PhosphositeIntensityPotel2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "a17448e66f5b870351853f5ba09ff92fe307b001f3186fbccfb06205ff45fa87",
+      "dataset_class": "PhosphositeIntensityPotel2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 12,
+      "organism": "ecoli"
+    },
+    "PineneFoldChangeNiu2019Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "f293fb2191d47bc6af49d2adb7670c821d03885194a7de3ebef4c09de94bcce8",
+      "dataset_class": "PineneFoldChangeNiu2019Dataset",
+      "import_mode": "full",
+      "n_experiments": 40,
+      "organism": "ecoli"
+    },
+    "PooledBarcodeMpraRenganaath2020Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "8a95af5d603871645a8b7a8ff70032a326bb17b85df3798c5c74c8c4c7d281e0",
+      "dataset_class": "PooledBarcodeMpraRenganaath2020Dataset",
+      "import_mode": "full",
+      "n_experiments": 148034,
+      "organism": "scerevisiae"
+    },
+    "PooledPromoterExpressionVaishnav2022Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "27e47fd519e19477630d8ebb8812bd95e5aac3adbcacc54a40ddda83d17766cb",
+      "dataset_class": "PooledPromoterExpressionVaishnav2022Dataset",
+      "import_mode": "full",
+      "n_experiments": 71158,
+      "organism": "scerevisiae"
+    },
+    "PromoterActivityEmsDuveau2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "9bdb38877c2e229d922e0cbe2b3fa76a6ee8424a4d09da18921e0e9313434142",
+      "dataset_class": "PromoterActivityEmsDuveau2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 97,
+      "organism": "scerevisiae"
+    },
+    "PromoterActivityEmsRetestDuveau2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "7929331deec550ef28e977b8b725233404ef4cdfe7ed0c61235a4b0b93fb5a4d",
+      "dataset_class": "PromoterActivityEmsRetestDuveau2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 40,
+      "organism": "scerevisiae"
+    },
+    "PromoterActivityKochanowski2017Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "9fc5aae148133ed844e45ef7566a9c96965f2dbd345efcf2217d52b076689a35",
+      "dataset_class": "PromoterActivityKochanowski2017Dataset",
+      "import_mode": "full",
+      "n_experiments": 5612,
+      "organism": "ecoli"
+    },
+    "PromoterActivitySingleSiteDuveau2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "3b5ea95591043b5c436d1978484a48d1936bc7130c6ef6af97dc2a4fc17f025f",
+      "dataset_class": "PromoterActivitySingleSiteDuveau2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 41,
+      "organism": "scerevisiae"
+    },
+    "PromoterReporterKeren2013Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "2d2005843a1275a3d8526aa17559b7373ea938e96eb1579970f80098341bde4a",
+      "dataset_class": "PromoterReporterKeren2013Dataset",
+      "import_mode": "full",
+      "n_experiments": 8413,
+      "organism": "scerevisiae"
+    },
+    "PromoterReporterMohiuddin2022Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "065a316685f6572771f49736bab497a1dd22882f6679919220967ff61b9cfb02",
+      "dataset_class": "PromoterReporterMohiuddin2022Dataset",
+      "import_mode": "full",
+      "n_experiments": 69480,
+      "organism": "ecoli"
+    },
+    "ProteinAbundanceChong2015Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "55e9410624eedc46ad1569a2019bbc00e0e19c85182cb17cd7ad6cf10d9209b3",
+      "dataset_class": "ProteinAbundanceChong2015Dataset",
+      "import_mode": "full",
+      "n_experiments": 70086,
+      "organism": "scerevisiae"
+    },
+    "ProteinAbundanceNativeprGfpWeill2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "690262031a97c073e07f382db114f4ec584a201c78854937d35abdf6edfa8684",
+      "dataset_class": "ProteinAbundanceNativeprGfpWeill2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 5300,
+      "organism": "scerevisiae"
+    },
+    "ProteinAbundanceNop1prGfpWeill2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "72a4435afc4c7dbe675ab5a1adb691172727c104ac91a31916cabbb6af2079d4",
+      "dataset_class": "ProteinAbundanceNop1prGfpWeill2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 5455,
+      "organism": "scerevisiae"
+    },
+    "ProteinAbundanceTef2prMcherryWeill2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "fd8e3b417212331f7c61c7b39f08db92bdd8092d3a8e76b1cb64165d4c07ecfe",
+      "dataset_class": "ProteinAbundanceTef2prMcherryWeill2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 5171,
+      "organism": "scerevisiae"
+    },
+    "ProteinAbundanceTkach2012Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "1be01ed7ffa6c36bf681b7837e9363e2b4a3dfd28cce6dcdc1894b00e97338f8",
+      "dataset_class": "ProteinAbundanceTkach2012Dataset",
+      "import_mode": "full",
+      "n_experiments": 12203,
+      "organism": "scerevisiae"
+    },
+    "ProteinCopyNumberTaniguchi2010Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "18a5b53d39693b8e7869d85580d01a663f08944916fd958641b715e977a36847",
+      "dataset_class": "ProteinCopyNumberTaniguchi2010Dataset",
+      "import_mode": "full",
+      "n_experiments": 1018,
+      "organism": "ecoli"
+    },
+    "ProteinFluorescenceValenti2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "00b3c06848e8ffd50a4d253615b105275e937651d42ccb3853dcd68c38f7686f",
+      "dataset_class": "ProteinFluorescenceValenti2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 41342,
+      "organism": "scerevisiae"
+    },
+    "ProteinFoldChangeCaglar2017Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "49fa8e3e419f3091e104e2a38de09d136a27c6e4975f5c087769658e3ac7e81b",
+      "dataset_class": "ProteinFoldChangeCaglar2017Dataset",
+      "import_mode": "full",
+      "n_experiments": 8,
+      "organism": "ecoli"
+    },
+    "ProteinFoldChangeChong2015Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "dd9bea970a6a3baa34752678715f864bcb68db2b6fd471b30f1624e9a3c92e46",
+      "dataset_class": "ProteinFoldChangeChong2015Dataset",
+      "import_mode": "full",
+      "n_experiments": 56061,
+      "organism": "scerevisiae"
+    },
+    "ProteinFoldChangeTkach2012Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "7e14d412073b087a785b92ac2437ef643f6ba5f19533a363998549fab75cfacd",
+      "dataset_class": "ProteinFoldChangeTkach2012Dataset",
+      "import_mode": "full",
+      "n_experiments": 8125,
+      "organism": "scerevisiae"
+    },
+    "ProteinFragmentComplementationFaure2022Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "a1439dd7291b29b6a35043bc664a234a97b4ebb1e75fcc5f56831c44654c70f3",
+      "dataset_class": "ProteinFragmentComplementationFaure2022Dataset",
+      "import_mode": "full",
+      "n_experiments": 112038,
+      "organism": "scerevisiae"
+    },
+    "ProteinMoleculesChong2015Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "481b7dd21be696e874129f75164af34be1734ffcb1b52a98470e2d99526d6c61",
+      "dataset_class": "ProteinMoleculesChong2015Dataset",
+      "import_mode": "full",
+      "n_experiments": 52608,
+      "organism": "scerevisiae"
+    },
+    "ProteinSynthesisRateLi2014Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "6c99477992891a0b0b0f0239b6531e94749cb1b86c13e33233d5ece7ff805129",
+      "dataset_class": "ProteinSynthesisRateLi2014Dataset",
+      "import_mode": "full",
+      "n_experiments": 3,
+      "organism": "ecoli"
+    },
+    "ProteinTurnoverChristiano2014Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "c16371700f7f2bebfd338108e7a0052985643724b07dd6d2263c21e2a67819c1",
+      "dataset_class": "ProteinTurnoverChristiano2014Dataset",
+      "import_mode": "full",
+      "n_experiments": 1,
+      "organism": "scerevisiae"
+    },
+    "ProteinTurnoverGupta2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "057449c077d6c03a6c025062f5c6faff47b6f34f55c86bc14b067d31905477f7",
+      "dataset_class": "ProteinTurnoverGupta2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 26,
+      "organism": "ecoli"
+    },
+    "ProteinTurnoverLahtvee2017Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "103db92ef447732b993a34934ce312170c1202c855d8d3b9c908902389663434",
+      "dataset_class": "ProteinTurnoverLahtvee2017Dataset",
+      "import_mode": "full",
+      "n_experiments": 1,
+      "organism": "scerevisiae"
+    },
+    "ProteinTurnoverMartinPerez2017Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "c0f20f54dee832bd320b43000ca1f0cfe07b8c375653621dd08ac4c4426468ba",
+      "dataset_class": "ProteinTurnoverMartinPerez2017Dataset",
+      "import_mode": "full",
+      "n_experiments": 24,
+      "organism": "scerevisiae"
+    },
+    "ProteinTurnoverMuenzner2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "43c4cbb73910aa2ef1966957e7cd329f38b8eda9076cd60fcb11e472e937b49d",
+      "dataset_class": "ProteinTurnoverMuenzner2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 55,
+      "organism": "scerevisiae"
+    },
+    "ProteomeBanerjee2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "d71cac446a2b06708718f02aeb93bf3e6d0ba9bcbd97611f93ceb5a73ea74327",
+      "dataset_class": "ProteomeBanerjee2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 6,
+      "organism": "pputida"
+    },
+    "ProteomeBrunk2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "642866b58ad3f22854d91b8410056292786463f423c7e13573f265264c3f56ed",
+      "dataset_class": "ProteomeBrunk2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 81,
+      "organism": "ecoli"
+    },
+    "ProteomeCaglar2017Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "63685a6da2d086572c669b39d1cd72717f628ad1f79a49d1b8d3e4d7c7b5d5ce",
+      "dataset_class": "ProteomeCaglar2017Dataset",
+      "import_mode": "full",
+      "n_experiments": 105,
+      "organism": "ecoli"
+    },
+    "ProteomeCarruthers2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "cf57758c52c2c877a389241a5fd9e7c6587b72673d1523603fbf42303af59d62",
+      "dataset_class": "ProteomeCarruthers2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 99,
+      "organism": "pputida"
+    },
+    "ProteomeDeSiqueira2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "028e5b77eb91477fc87ba9824295e59f0b2448513fb0ceb9ab21a8b98ac2ec69",
+      "dataset_class": "ProteomeDeSiqueira2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 17,
+      "organism": "pputida"
+    },
+    "ProteomeDetection30Teyssonniere2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "a951763160cac2d050a6dfa61ce948e35a01c8034dec14c9d80bb3ba5f4b1a3f",
+      "dataset_class": "ProteomeDetection30Teyssonniere2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 941,
+      "organism": "scerevisiae"
+    },
+    "ProteomeFoldChangeCarruthers2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "f46f49107a6a4b75bab90cf0ef7f6992a0da434446fb6fd93576c2b03f95d400",
+      "dataset_class": "ProteomeFoldChangeCarruthers2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 16,
+      "organism": "pputida"
+    },
+    "ProteomeFoldChangeLim2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "a2cc8e49ba434ded61fb482ae4b5b27678dc54e7fa8435be291c8fb1c0d2d8f6",
+      "dataset_class": "ProteomeFoldChangeLim2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 4,
+      "organism": "pputida"
+    },
+    "ProteomeIshii2007Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "156e4bb92c56a3e0aa6cbc9682449fbaf1466dfc709e775b63fea2f5b8b34882",
+      "dataset_class": "ProteomeIshii2007Dataset",
+      "import_mode": "full",
+      "n_experiments": 29,
+      "organism": "ecoli"
+    },
+    "ProteomeLahtvee2017Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "fced4fdcecd0d6f2d15f48be8165d3c1cc21e22a1d214eb8ee7607e708a4376b",
+      "dataset_class": "ProteomeLahtvee2017Dataset",
+      "import_mode": "full",
+      "n_experiments": 10,
+      "organism": "scerevisiae"
+    },
+    "ProteomeLim2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "ff738e857d303fec995ed37bdb7c2ac071640d1becde251d3d173217febf6594",
+      "dataset_class": "ProteomeLim2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 3,
+      "organism": "pputida"
+    },
+    "ProteomeLog10PercentDeSiqueira2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "77d6c96025267d7a0fa448e31f2e4dafb3dc84ed4017ec19f0df0c63c4864a36",
+      "dataset_class": "ProteomeLog10PercentDeSiqueira2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 17,
+      "organism": "pputida"
+    },
+    "ProteomeMartinPerez2017Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "370a7f49198a9839e6ece1b2afea7ca921e091fda857c0317853158f54b0dde2",
+      "dataset_class": "ProteomeMartinPerez2017Dataset",
+      "import_mode": "full",
+      "n_experiments": 22,
+      "organism": "scerevisiae"
+    },
+    "ProteomeMenasalvas2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "06aa97d1fd4b1faedcf13694c65b028e22ed12eb05f9c438422322e7d9340618",
+      "dataset_class": "ProteomeMenasalvas2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 18,
+      "organism": "pputida"
+    },
+    "ProteomeMessner2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "e8e7b92d519c99a4e9f928c9e78dd15eaf5d11d968bb6cf915c78b62780d92b6",
+      "dataset_class": "ProteomeMessner2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 94,
+      "organism": "scerevisiae"
+    },
+    "ProteomeMessner2023Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "c15927adfa8c32bf6b5cca0e236551d14693ccd963d5d33cf2fa15d6b1b07ce7",
+      "dataset_class": "ProteomeMessner2023Dataset",
+      "import_mode": "full",
+      "n_experiments": 5087,
+      "organism": "scerevisiae"
+    },
+    "ProteomeMori2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "cf3a7bf5de618ca71b4b90fafe917d4d50743f1468f76bab01d65c08be15fb44",
+      "dataset_class": "ProteomeMori2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 3,
+      "organism": "ecoli"
+    },
+    "ProteomeMuenzner2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "cd164371872aad16efa12f052b7d681feca7aa3c0145c807eaf947a07e8a4507",
+      "dataset_class": "ProteomeMuenzner2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 795,
+      "organism": "scerevisiae"
+    },
+    "ProteomePercentDeSiqueira2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "f9343f945c07cec10153b0e79ab936624a9fb5d857b978665dbf401deb2055b7",
+      "dataset_class": "ProteomePercentDeSiqueira2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 17,
+      "organism": "pputida"
+    },
+    "ProteomeReplicateIntensitySchmidt2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "9b6a22737df249f97472d4353ad7a0e4506d4734a0261b5f6ab3bb7e554d022f",
+      "dataset_class": "ProteomeReplicateIntensitySchmidt2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 66,
+      "organism": "ecoli"
+    },
+    "ProteomeSchmidt2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "28f9c02ca8ad091ede5f0fba9c48c1f46bb23844299f0aad0153eb2e0d5c164d",
+      "dataset_class": "ProteomeSchmidt2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 21,
+      "organism": "ecoli"
+    },
+    "ProteomeSegregantJakobson2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "d36f13ab9959c306d81bc19d161ed3c3d83cdc53473c4353b85e9931a2aa22b3",
+      "dataset_class": "ProteomeSegregantJakobson2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 887,
+      "organism": "scerevisiae"
+    },
+    "ProteomeSrmSet1Schmidt2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "07a89faad099ab295e83696677ce454e9e296168638d441c16c483a2489fd5b4",
+      "dataset_class": "ProteomeSrmSet1Schmidt2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 18,
+      "organism": "ecoli"
+    },
+    "ProteomeSrmSet2Schmidt2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "312df6b44f31cf061fc26d273031ee6a8cafc6f35b61702fc86584693df7187f",
+      "dataset_class": "ProteomeSrmSet2Schmidt2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 21,
+      "organism": "ecoli"
+    },
+    "ProteomeTeyssonniere2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "92a2fedfb71a3b69070c47f95f6f840e1a08602c932ba63945a0b9e6837750c0",
+      "dataset_class": "ProteomeTeyssonniere2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 941,
+      "organism": "scerevisiae"
+    },
+    "ProteomeTimecourseMartinPerez2017Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "f205f3240a75927f94589fec1fd4c602c0a1ad945fa448a673ed072dfa597bf4",
+      "dataset_class": "ProteomeTimecourseMartinPerez2017Dataset",
+      "import_mode": "full",
+      "n_experiments": 12,
+      "organism": "scerevisiae"
+    },
+    "ProteomeTimecourseMuenzner2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "f6c1f9453de64ea6cadaa5e9f161ab3a48f53a7866a051897b396bc458d0c103",
+      "dataset_class": "ProteomeTimecourseMuenzner2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 30,
+      "organism": "scerevisiae"
+    },
+    "ProteomeXia2022Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "a483397840a45e260784ea30ca717abb104bf9f266c87c75fb46bd248ce5eb03",
+      "dataset_class": "ProteomeXia2022Dataset",
+      "import_mode": "full",
+      "n_experiments": 27,
+      "organism": "scerevisiae"
+    },
+    "ProteomeYu2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "ad5850b47cde918a2a1d952484a5686ff96c408fe1122ccf069bb2b7d19cdd01",
+      "dataset_class": "ProteomeYu2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 42,
+      "organism": "scerevisiae"
+    },
+    "ProteomeZelezniak2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "2c1411dd534fe36130875966234c60c28a9098fef2bfaece76768a17033884fd",
+      "dataset_class": "ProteomeZelezniak2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 364,
+      "organism": "scerevisiae"
+    },
+    "PutidaPrecise321Lim2022Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "6cafdbce9995b1534998fb2b345bd6a3cf337ce2daf2e4409728da02f91c54d8",
+      "dataset_class": "PutidaPrecise321Lim2022Dataset",
+      "import_mode": "full",
+      "n_experiments": 321,
+      "organism": "pputida"
+    },
+    "RbTnseqBorchert2023Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "35ad875167f0c536e7cce66ff16b3f3b8616163fdcb7b7a23b117f444f244c88",
+      "dataset_class": "RbTnseqBorchert2023Dataset",
+      "import_mode": "full",
+      "n_experiments": 10824,
+      "organism": "pputida"
+    },
+    "RbTnseqBorchert2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "b4124b937fa035adb17cf88dbdce69185644c4ec3af46247597fc108a1df7c93",
+      "dataset_class": "RbTnseqBorchert2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 1466920,
+      "organism": "pputida"
+    },
+    "RbTnseqPrice2018EcoliDataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "4d71b8c4bf06b55f241c63c072a06bdc8a495ae164175f808d46f9ac2e919d13",
+      "dataset_class": "RbTnseqPrice2018EcoliDataset",
+      "import_mode": "full",
+      "n_experiments": 598662,
+      "organism": "ecoli"
+    },
+    "RbTnseqTeteneva2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "66f1f98e8147ec28a3f46163a9876ff5ff9690ef8b27d67ff0a1f5d46577631b",
+      "dataset_class": "RbTnseqTeteneva2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 66162,
+      "organism": "ecoli"
+    },
+    "RbTnseqWetmore2015Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "3b889d7e2dc644e9aeefcb02c38f497d0f0c75d390c2d0184e9cf2fd51934183",
+      "dataset_class": "RbTnseqWetmore2015Dataset",
+      "import_mode": "full",
+      "n_experiments": 353662,
+      "organism": "ecoli"
+    },
+    "RelativeGrowthRateMohamed2020Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "9d8e18174cf1e32632512ab72a9d13024db252a04acf95fda4db821672f4cac9",
+      "dataset_class": "RelativeGrowthRateMohamed2020Dataset",
+      "import_mode": "full",
+      "n_experiments": 10,
+      "organism": "pputida"
+    },
+    "RibosomeFootprintWeinberg2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "443a8a380adac787ba96a92e1536cb8a1187d18eed47444ca3d936620cc386d6",
+      "dataset_class": "RibosomeFootprintWeinberg2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 1,
+      "organism": "scerevisiae"
+    },
+    "RnaSeqLogExpressionNagalakshmi2008Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "988f25307ca6660af32cc846a8bc06bebec321e78f45992ff9ca2a0f07391d82",
+      "dataset_class": "RnaSeqLogExpressionNagalakshmi2008Dataset",
+      "import_mode": "full",
+      "n_experiments": 1,
+      "organism": "scerevisiae"
+    },
+    "RnaSeqRpkmWeinberg2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "787972ab3e5d59c3a333867edb8bf74b6a02f84c31bd6f32d2bbfa3055bb61e7",
+      "dataset_class": "RnaSeqRpkmWeinberg2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 4,
+      "organism": "scerevisiae"
+    },
+    "RnaiToleranceCrook2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "4cd219e6791bc77861da6052c2796edd2d19d066f447ccfa50886442ff1ce4c6",
+      "dataset_class": "RnaiToleranceCrook2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 11,
+      "organism": "scerevisiae"
+    },
+    "RnaseqCaglar2017Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "57164d85e8093fad81107507f60dda25f1e4fa55449b3eb106f9bfefa96e3476",
+      "dataset_class": "RnaseqCaglar2017Dataset",
+      "import_mode": "full",
+      "n_experiments": 152,
+      "organism": "ecoli"
+    },
+    "RnaseqDong2021Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "ae1dc971fa0863e5ea37a1f4a030b4958ccf19a21a128c51dcdafca5e51d3194",
+      "dataset_class": "RnaseqDong2021Dataset",
+      "import_mode": "full",
+      "n_experiments": 12,
+      "organism": "scerevisiae"
+    },
+    "RnaseqGuzman2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "0fb5613df43f9f3bf6a53f899922c44e572170686dfe24c47a8d42ccfbf837c7",
+      "dataset_class": "RnaseqGuzman2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 14,
+      "organism": "ecoli"
+    },
+    "RnaseqLamoureux2023Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "8932aeaa0c31c084eb5aa747f22bf7594121bb4ea0f8705fd062450ea78bc695",
+      "dataset_class": "RnaseqLamoureux2023Dataset",
+      "import_mode": "full",
+      "n_experiments": 1035,
+      "organism": "ecoli"
+    },
+    "RnaseqPublicK12Lamoureux2023Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "cfae7b164a0de15ca8e3ff5699abd00a9a354baac8d03b05bdfe28879700ffbd",
+      "dataset_class": "RnaseqPublicK12Lamoureux2023Dataset",
+      "import_mode": "full",
+      "n_experiments": 1675,
+      "organism": "ecoli"
+    },
+    "ScRnaSeqLagPhaseJariani2020Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "332681f731f170aef3bd6a96797f2c175965f611ad7bb61d0806e0652c6bb1b0",
+      "dataset_class": "ScRnaSeqLagPhaseJariani2020Dataset",
+      "import_mode": "full",
+      "n_experiments": 6118,
+      "organism": "scerevisiae"
+    },
+    "ScRnaseqSu2023Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "54d07835ea8ee9ddaab80c45230434e65a9f19c8a7fd0b0293e0e1dee452069a",
+      "dataset_class": "ScRnaseqSu2023Dataset",
+      "import_mode": "full",
+      "n_experiments": 117,
+      "organism": "scerevisiae"
+    },
+    "ScmdOhnuki2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "8df86b4affa7bcedc4dc1026cd12380ba2b37e8e0786016204375d53cadbd2f6",
+      "dataset_class": "ScmdOhnuki2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 1226,
+      "organism": "scerevisiae"
+    },
+    "ScmdOhnuki2022Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "3f03abb2fd0e58e53919fca66c7f78b2a34e061be859e9013477572223b4adbb",
+      "dataset_class": "ScmdOhnuki2022Dataset",
+      "import_mode": "full",
+      "n_experiments": 2731,
+      "organism": "scerevisiae"
+    },
+    "ScmdOhya2005Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "c3bbdaf2585de1fbc9e11980cec491e373df2eb4f01733702671ce7ae1477305",
+      "dataset_class": "ScmdOhya2005Dataset",
+      "import_mode": "full",
+      "n_experiments": 4840,
+      "organism": "scerevisiae"
+    },
+    "SdlSharifpoor2012Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "00fb071eb1bd4e9bf0848084cb6c2ff2acafba491403335876bef9448d387c70",
+      "dataset_class": "SdlSharifpoor2012Dataset",
+      "import_mode": "full",
+      "n_experiments": 934,
+      "organism": "scerevisiae"
+    },
+    "SdlSpotAssaySharifpoor2012Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "e52e454ac9b558f79f0e1a692346537bac3ff00cdbfc9d5bd389fe1735ada29f",
+      "dataset_class": "SdlSpotAssaySharifpoor2012Dataset",
+      "import_mode": "full",
+      "n_experiments": 626,
+      "organism": "scerevisiae"
+    },
+    "Sec14GrowthRoy2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "775780c7a799bc51d94cf2b5ed747d493155c58b7bbaa7c9ee4897086005142a",
+      "dataset_class": "Sec14GrowthRoy2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 7476,
+      "organism": "scerevisiae"
+    },
+    "SegregantFitnessNguyenBa2022Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "fbaba1c4c282cb1bf7f37e4ba0232ca3d004d19773d8da0644b551babc83a2ba",
+      "dataset_class": "SegregantFitnessNguyenBa2022Dataset",
+      "import_mode": "full",
+      "n_experiments": 1760473,
+      "organism": "scerevisiae"
+    },
+    "SegregantGrowthBloom2013Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "f5b055b8747e47f0a67b584310f434fb7b44591a2d2a73166a1cad010354bc60",
+      "dataset_class": "SegregantGrowthBloom2013Dataset",
+      "import_mode": "full",
+      "n_experiments": 87456,
+      "organism": "scerevisiae"
+    },
+    "SegregantGrowthSadhu2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "5eba15f1b89d30293a37a7c43f4f60afac86322e83572386f2944507c3d101b0",
+      "dataset_class": "SegregantGrowthSadhu2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 20124,
+      "organism": "scerevisiae"
+    },
+    "SegregantRNASeqAlbert2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "512dcff13aad415172efc4a61fbfdd6fc1254f5dcf9dad5388ba6aa464d743fb",
+      "dataset_class": "SegregantRNASeqAlbert2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 1012,
+      "organism": "scerevisiae"
+    },
+    "SingleCellExpressionNadalRibelles2019Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "dc0c3b68d0478050e0ed5167a0a58d9b03bab3b5e0cb56a222ac1223752caa0c",
+      "dataset_class": "SingleCellExpressionNadalRibelles2019Dataset",
+      "import_mode": "full",
+      "n_experiments": 175,
+      "organism": "scerevisiae"
+    },
+    "SingleCellNaClGasch2017Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "ee2cacdaf3329708cc4019a0a1b3203a0fb87e45adb1e0bb10520e53c009519a",
+      "dataset_class": "SingleCellNaClGasch2017Dataset",
+      "import_mode": "full",
+      "n_experiments": 163,
+      "organism": "scerevisiae"
+    },
+    "SingleChannelMicroarrayCauston2001Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "76db49b7e295d938cfb09b0fafe48326d80de399f9870ef769639e041df4c948",
+      "dataset_class": "SingleChannelMicroarrayCauston2001Dataset",
+      "import_mode": "full",
+      "n_experiments": 45,
+      "organism": "scerevisiae"
+    },
+    "SmMicroarraySameith2015Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "84efba5d95305399d69d900bf97c6746b5a274281aa1c3b39050b4de12a23c5c",
+      "dataset_class": "SmMicroarraySameith2015Dataset",
+      "import_mode": "full",
+      "n_experiments": 144,
+      "organism": "scerevisiae"
+    },
+    "SmfBaryshnikova2010Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "fa98846a786e00036db9dba9104329b02264cbec3fea1037aa6ff3f7f2ac9805",
+      "dataset_class": "SmfBaryshnikova2010Dataset",
+      "import_mode": "full",
+      "n_experiments": 6023,
+      "organism": "scerevisiae"
+    },
+    "SmfCostanzo2016Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "d942027edc96bf983e563db21278414f0b40070263391369a743d344a0347200",
+      "dataset_class": "SmfCostanzo2016Dataset",
+      "import_mode": "full",
+      "n_experiments": 20484,
+      "organism": "scerevisiae"
+    },
+    "SmfKuzmin2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "19dcb8889a5bcec523871b087524104b9e11ef2007a8f823218a076e6e02f5ab",
+      "dataset_class": "SmfKuzmin2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 1542,
+      "organism": "scerevisiae"
+    },
+    "SmfKuzmin2020Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "b196e23750f75d1c78e8e2112f20d2246ada14861ffe1de4c28f40184ecbe9da",
+      "dataset_class": "SmfKuzmin2020Dataset",
+      "import_mode": "full",
+      "n_experiments": 472,
+      "organism": "scerevisiae"
+    },
+    "SmfODuibhir2014Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "f4b09ed9b0c946a037df4cc60ef10d150fc0e6983930f5691e2de43722a1104e",
+      "dataset_class": "SmfODuibhir2014Dataset",
+      "import_mode": "full",
+      "n_experiments": 1312,
+      "organism": "scerevisiae"
+    },
+    "SynthLethalityYeastSynthLethDbDataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "dcc7f8daf9f4f2865a4e219a28f98ccfb1f5f59c31bad7ccb8a43509c9e9065d",
+      "dataset_class": "SynthLethalityYeastSynthLethDbDataset",
+      "import_mode": "full",
+      "n_experiments": 14000,
+      "organism": "scerevisiae"
+    },
+    "SynthRescueSharifpoor2012Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "e41bd7415ed004a9975f6f19008a89cac7eb17f9095059331875b241d3acb2e7",
+      "dataset_class": "SynthRescueSharifpoor2012Dataset",
+      "import_mode": "full",
+      "n_experiments": 40,
+      "organism": "scerevisiae"
+    },
+    "SynthRescueYeastSynthLethDbDataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "f350d07e5a2e09bc87ec69add82bb5e250844cae4d6168c34521f9deb4b66f38",
+      "dataset_class": "SynthRescueYeastSynthLethDbDataset",
+      "import_mode": "full",
+      "n_experiments": 6948,
+      "organism": "scerevisiae"
+    },
+    "TagFitnessDeutschbauer2005Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "356f8c13dfd45763cd6d812b0712633b814b685bfe850d7c932dc280f1888325",
+      "dataset_class": "TagFitnessDeutschbauer2005Dataset",
+      "import_mode": "full",
+      "n_experiments": 105832,
+      "organism": "scerevisiae"
+    },
+    "TaleGrowthRateLim2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "d408d05ad27faf02fe228d50e95cdd990041a67141437a178fdb489cb30ad3b8",
+      "dataset_class": "TaleGrowthRateLim2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 16,
+      "organism": "pputida"
+    },
+    "TaleGrowthRateMohamed2020Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "b764bf723a877768c1256f29ad4fdaf0be6e724461feb80282f9011a9a53f7a9",
+      "dataset_class": "TaleGrowthRateMohamed2020Dataset",
+      "import_mode": "full",
+      "n_experiments": 26,
+      "organism": "pputida"
+    },
+    "TargetedMetabolomeRapp2026Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "26de92826af280bcdda47fb067182d58f61ceeb7695a49a21bb3fc1a1ad9a2a7",
+      "dataset_class": "TargetedMetabolomeRapp2026Dataset",
+      "import_mode": "full",
+      "n_experiments": 482,
+      "organism": "ecoli"
+    },
+    "TcaMetaboliteTengolics2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "89314ac509f0fda941e1383689ecabbb9c338e0c5e217157a84814f2e11d4f94",
+      "dataset_class": "TcaMetaboliteTengolics2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 532,
+      "organism": "scerevisiae"
+    },
+    "TfDeletionPseudobulkJackson2020Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "a237d12acc0a29bd54d0ea3a75fcd474e4ec1271ebc53307bcc28049f211be6a",
+      "dataset_class": "TfDeletionPseudobulkJackson2020Dataset",
+      "import_mode": "full",
+      "n_experiments": 784,
+      "organism": "scerevisiae"
+    },
+    "ThreeHydroxyacidTiterSchmidt2025Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "f44d14f3fe2080ad82617e6e683d35165295629f7edee63b58e47256361ddbcd",
+      "dataset_class": "ThreeHydroxyacidTiterSchmidt2025Dataset",
+      "import_mode": "full",
+      "n_experiments": 3,
+      "organism": "pputida"
+    },
+    "TmfKuzmin2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "3ccc87fd114e76be855adbe7c07315b09f251bc1b1cd93ee7c30e6c9839afdac",
+      "dataset_class": "TmfKuzmin2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 91111,
+      "organism": "scerevisiae"
+    },
+    "TmfKuzmin2020Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "c8a2bc8ab2bb4aef5611645e5b5b47b7ebfbf67ce7ee348aa7abc030185cfea5",
+      "dataset_class": "TmfKuzmin2020Dataset",
+      "import_mode": "full",
+      "n_experiments": 301798,
+      "organism": "scerevisiae"
+    },
+    "TmiKuzmin2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "88faf43d9823c65b48beb0a1b5ff923f90d7d838d77698daaa44ea8d8b2ab731",
+      "dataset_class": "TmiKuzmin2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 91111,
+      "organism": "scerevisiae"
+    },
+    "TmiKuzmin2020Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "af9c784e3918d2e33f19822a2e3efceadf9216c28b12036d70b34fd9c4c8003e",
+      "dataset_class": "TmiKuzmin2020Dataset",
+      "import_mode": "full",
+      "n_experiments": 301798,
+      "organism": "scerevisiae"
+    },
+    "ToleranceFactorKuroda2019Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "a75a323dfaa64bdb25d496071915c38b4fff87eba9b18db7bd943a34bd0ac248",
+      "dataset_class": "ToleranceFactorKuroda2019Dataset",
+      "import_mode": "full",
+      "n_experiments": 4833,
+      "organism": "scerevisiae"
+    },
+    "TranscriptBoundaryNagalakshmi2008Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "3cf72dbb748961eeeb295f5d71ad76d64150be382eb2255a4c3442f401b7cdbb",
+      "dataset_class": "TranscriptBoundaryNagalakshmi2008Dataset",
+      "import_mode": "full",
+      "n_experiments": 1,
+      "organism": "scerevisiae"
+    },
+    "TranscriptionFactorKnockoutChoe2019Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "a5431fba6a15faf4f792fe8196865ddbec450fa63e37a611619477ac5d9e2294",
+      "dataset_class": "TranscriptionFactorKnockoutChoe2019Dataset",
+      "import_mode": "full",
+      "n_experiments": 2,
+      "organism": "ecoli"
+    },
+    "TrnaFitnessDomingo2018Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "9ba8b1fcff3a4f0d04b1d804676fb8d4f569f13d5f319bd6d2171ab6c54df41f",
+      "dataset_class": "TrnaFitnessDomingo2018Dataset",
+      "import_mode": "full",
+      "n_experiments": 4176,
+      "organism": "scerevisiae"
+    },
+    "UntargetedMetabolomeTengolics2024Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "a69b3bf6386e3d9f5e36eb1e87eb5b55a00f3de4c902f4fa847fc584504d1f38",
+      "dataset_class": "UntargetedMetabolomeTengolics2024Dataset",
+      "import_mode": "full",
+      "n_experiments": 890,
+      "organism": "scerevisiae"
+    },
+    "ValerolactamTiterThompson2019Dataset": {
+      "admitted_at": "2026-12-18T07:18:07-06:00",
+      "content_sha256": "65dc3558d5c84e020cf33dc751febf7bfb3f9b3f56f38af87a3bb789ce3c37b0",
+      "dataset_class": "ValerolactamTiterThompson2019Dataset",
+      "import_mode": "full",
+      "n_experiments": 8,
+      "organism": "pputida"
+    }
+  },
+  "events": [
+    {
+      "at": "2026-12-18T13:19:03.473698+00:00",
+      "datasets": [
+        "AbsoluteGrowthRateChoe2019Dataset",
+        "AminoAcidCooper2010Dataset",
+        "AminoAcidMulleder2016Dataset",
+        "AminoAcidTengolics2024Dataset",
+        "AminoAcidYu2021Dataset",
+        "AuxotrophyGrowthRateMulleder2012Dataset",
+        "BarcodeIntensityKofoed2015Dataset",
+        "BetaKetoadipateTiterWerner2023Dataset",
+        "BetaxanthinCachera2023Dataset",
+        "BiofuelTiterBrunk2016Dataset",
+        "BioscreenGenerationTimeMukherjee2021Dataset",
+        "BioscreenLagTimeMukherjee2021Dataset",
+        "BioscreenYieldMukherjee2021Dataset",
+        "Bloom2019Dataset",
+        "Boocock2025Dataset",
+        "BulkDilutionRnaseqSu2023Dataset",
+        "ButanolLibraryEnrichmentReyes2011Dataset",
+        "CampaignProteomeCarruthers2025Dataset",
+        "CarbonSourceTong2020Dataset",
+        "CarotenoidOzaydin2013Dataset",
+        "CaudalPanTranscriptome2024Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "CellYieldMukherjee2021Dataset",
+        "CrisprMagicLian2019Dataset",
+        "CrisprOrfSmorfDeletionGuo2018Dataset",
+        "CrisprPineneToleranceNiu2019Dataset",
+        "CrisprSgs1SubstitutionGuo2018Dataset",
+        "CrisprSgs1TilingGuo2018Dataset",
+        "CrispriArrayYunus2026Dataset",
+        "CrispriChemgenChoe2025Dataset",
+        "CrispriChemgenSmith2016Dataset",
+        "CrispriCrossRachwalski2024Dataset",
+        "CrispriDepletionMomenRoknabadi2020Dataset",
+        "CrispriDifferentialProteomeYunus2026Dataset",
+        "CrispriGeneFitnessWang2018Dataset",
+        "CrispriGuideFfaEnrichmentFang2025Dataset",
+        "CrispriGuideFitnessMcGlincy2021Dataset",
+        "CrispriGuideFitnessWang2018Dataset",
+        "CrispriKnockdownCui2018Dataset",
+        "CrispriKnockdownYunus2026Dataset",
+        "CrispriMormino2022Dataset",
+        "CrispriPanelProteomeYunus2026Dataset",
+        "CrispriScreenRousset2018Dataset",
+        "CrispriSegregantGoldstein2025Dataset",
+        "CrispriSegregantHale2024Dataset",
+        "DegronChemicalInteractionGameiro2025Dataset",
+        "DegronGrowthValenti2025Dataset",
+        "DiploidMosaicGrowthSadhu2016Dataset",
+        "DmMicroarraySameith2015Dataset",
+        "DmfCostanzo2016Dataset",
+        "DmfKuzmin2018Dataset",
+        "DmfKuzmin2020Dataset",
+        "DmiCostanzo2016Dataset",
+        "DmiKuzmin2018Dataset",
+        "DmiKuzmin2020Dataset",
+        "DmiSharifpoor2012Dataset",
+        "DmsHsp90Flynn2020Dataset",
+        "DmsUbiquitinMavor2016Dataset",
+        "DnaDamageSensitivityBennett2001Dataset",
+        "DodecanolTiterOpgenorth2019Dataset",
+        "DoublingTimeCaglar2017Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "Douglas2012BarflexColonySizeDataset",
+        "Douglas2012BarflexOverexpressionDataset",
+        "Douglas2012Dun1SdlConfirmationDataset",
+        "DrugTreatmentDropSeqUrbonaite2021Dataset",
+        "EnvChemgenAuesukaree2009Dataset",
+        "EnvChemgenCostanzo2021Dataset",
+        "EnvChemgenGirgis2009Dataset",
+        "EnvChemgenHoepfner2014Dataset",
+        "EnvChemgenMira2010Dataset",
+        "EnvChemgenMota2024Dataset",
+        "EnvChemgenNichols2011Dataset",
+        "EnvChemgenParsons2006Dataset",
+        "EnvChemgenPereira2014Dataset",
+        "EnvChemgenPiotrowski2017Dataset",
+        "EnvChemgenShiver2016Dataset",
+        "EnvChemgenSousa2013bDataset",
+        "EnvChemgenVanacloig2022Dataset",
+        "EnvChemgenWang2015Dataset",
+        "EnvChemgenWang2024Dataset",
+        "EnvChemgenWildenhain2015Dataset",
+        "EnvChemgenYoshikawa2009Dataset",
+        "EnvMetalDepletionEffectAulakh2025Dataset",
+        "EnvMetalDepletionFitnessAulakh2025Dataset",
+        "EnvMetalTnseqRoyet2025Dataset",
+        "ExometaboliteBrunk2016Dataset",
+        "FattyAcidSmith2006Dataset",
+        "FattyAcidXue2025Dataset",
+        "FfaTiterFang2025Dataset",
+        "FineMappingMosaicGrowthSadhu2016Dataset",
+        "FitnessBrowserEcoliDataset",
+        "FitnessBrowserPutidaDataset",
+        "FitnessContrastBorchert2023Dataset",
+        "FitnessDeutschbauer2005Dataset",
+        "FluxBlank2005Dataset",
+        "FluxIshii2007Dataset",
+        "FluxLi2021Dataset",
+        "FreeFattyAcidDegradationValencia2022Dataset",
+        "FreeFattyAcidTiterValencia2022Dataset",
+        "FurfuralToleranceXiao2014Dataset",
+        "GeneEssentialityBaba2006Dataset",
+        "GeneEssentialityGerdes2003Dataset",
+        "GeneEssentialityGoodall2018Dataset",
+        "GeneEssentialityPrice2018EcoliDataset",
+        "GeneEssentialitySgdDataset",
+        "GeneInteractionBabu2014Dataset",
+        "GeneInteractionButland2008Dataset",
+        "GenerationTimeMukherjee2021Dataset",
+        "GenomeArchitecturePuddu2019Dataset",
+        "GenomicDnaRatioGasch2001Dataset",
+        "GfpAbundanceYofe2016Dataset",
+        "GradedGeneEssentialityGoodall2018Dataset",
+        "GradedGeneEssentialityRoyet2025Dataset",
+        "GrowthAucRapp2026Dataset",
+        "GrowthCurveSplitSeqBrettner2024Dataset",
+        "GrowthRateCampos2018Dataset",
+        "GrowthRateChoe2019Dataset",
+        "GrowthRateFong2005Dataset",
+        "GrowthRateKochanowski2017Dataset",
+        "GrowthRateLamoureux2023Dataset",
+        "GrowthRateS23Schmidt2016Dataset",
+        "GrowthRateSchmidt2016Dataset",
+        "GrowthWang2015Dataset",
+        "GrowthYieldBaba2006Dataset",
+        "HeatShockSurvivalGibney2013Dataset",
+        "HetHillenmeyer2008Dataset",
+        "HomHillenmeyer2008Dataset",
+        "IndigoidineTiterBanerjee2020Dataset",
+        "InductionTimecourseHackett2020Dataset",
+        "InhibitorBioscreenVolk2021Dataset",
+        "IsobutanolScreenLopez2024Dataset",
+        "IsobutanolValidatedLopez2024Dataset",
+        "IsolateBarseqDutta2026Dataset",
+        "IsolateGrowthPeter2018Dataset",
+        "IsopentenolTiterFoo2014Dataset",
+        "IsoprenolSelectionMenasalvas2025Dataset",
+        "IsoprenolTiterBanerjee2024Dataset",
+        "IsoprenolTiterCarruthers2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "IsoprenolTiterYunus2026Dataset",
+        "IsoprenolToleranceLim2025Dataset",
+        "IsoprenylAcetateTiterKang2026Dataset",
+        "LactamGrowthRateThompson2019Dataset",
+        "LactateSecretionRateFong2005Dataset",
+        "LactateTiterFong2005Dataset",
+        "LifeCycleDeChiara2022Dataset",
+        "LimoneneFoldChangePglLibJervis2019Dataset",
+        "LimoneneFoldChangePmvaLibJervis2019Dataset",
+        "LocalizationChong2015Dataset",
+        "LscCellYieldMukherjee2021Dataset",
+        "LscGenerationTimeMukherjee2021Dataset",
+        "MetaboliteChoe2019Dataset",
+        "MetaboliteDaSilveira2014Dataset",
+        "MetaboliteGrowthPhaseMenasalvas2025Dataset",
+        "MetaboliteIntensityRapp2026Dataset",
+        "MetaboliteKochanowski2017Dataset",
+        "MetaboliteProductionPhaseMenasalvas2025Dataset",
+        "MetaboliteRelativeKochanowski2017Dataset",
+        "MetaboliteZelezniak2018Dataset",
+        "MetabolomeBoer2010Dataset",
+        "MetabolomeBrunk2016Dataset",
+        "MetabolomeFuhrer2017Dataset",
+        "MetabolomeIshii2007Dataset",
+        "MetabolomeRapp2026Dataset",
+        "MetabolomeSchastnaya2021Dataset",
+        "MicroarrayBrauer2008Dataset",
+        "MicroarrayKemmeren2014Dataset",
+        "MicroarrayRatioAiroldi2016Dataset",
+        "MicroarrayRatioGasch2000Dataset",
+        "MicroarrayRatioGasch2001Dataset",
+        "MicroarrayRatioSmith2008Dataset",
+        "MicroarrayRatioSpellman1998Dataset",
+        "MicroarrayScoreHu2007Dataset",
+        "MismatchCrispriFitnessHawkins2020Dataset",
+        "MnaseMappedFragmentKaplan2009Dataset",
+        "MnaseNucleosomeOccupancyKaplan2009Dataset",
+        "MorphologyCampos2018Dataset",
+        "MorphologySilvis2021Dataset",
+        "MrnaFractionBalakrishnan2022Dataset",
+        "MrnaTurnoverContrastSun2013Dataset",
+        "MrnaTurnoverSun2013Dataset",
+        "MuconateTiterLing2022Dataset",
+        "NadalRibellesPerturbSeq2025Dataset",
+        "NeurosporeneProductivityFarasat2014Dataset",
+        "Nguessan2025Dataset",
+        "NucleosomePositionBrogaard2012Dataset",
+        "ObjectFeaturesHandfield2013Dataset",
+        "OpticalDensityKuroda2019Dataset",
+        "OrganicAcidYoshida2012Dataset",
+        "OverexpressionToxicitySopko2006Dataset",
+        "PBodyKofoed2015Dataset",
+        "PhageRbTnseqMutalik2020Dataset",
+        "PhosphositeIntensityPotel2018Dataset",
+        "PineneFoldChangeNiu2019Dataset",
+        "PooledBarcodeMpraRenganaath2020Dataset",
+        "PooledPromoterExpressionVaishnav2022Dataset",
+        "PromoterActivityEmsDuveau2021Dataset",
+        "PromoterActivityEmsRetestDuveau2021Dataset",
+        "PromoterActivityKochanowski2017Dataset",
+        "PromoterActivitySingleSiteDuveau2021Dataset",
+        "PromoterReporterKeren2013Dataset",
+        "PromoterReporterMohiuddin2022Dataset",
+        "ProteinAbundanceChong2015Dataset",
+        "ProteinAbundanceNativeprGfpWeill2018Dataset",
+        "ProteinAbundanceNop1prGfpWeill2018Dataset",
+        "ProteinAbundanceTef2prMcherryWeill2018Dataset",
+        "ProteinAbundanceTkach2012Dataset",
+        "ProteinCopyNumberTaniguchi2010Dataset",
+        "ProteinFluorescenceValenti2025Dataset",
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteinFoldChangeChong2015Dataset",
+        "ProteinFoldChangeTkach2012Dataset",
+        "ProteinFragmentComplementationFaure2022Dataset",
+        "ProteinMoleculesChong2015Dataset",
+        "ProteinSynthesisRateLi2014Dataset",
+        "ProteinTurnoverChristiano2014Dataset",
+        "ProteinTurnoverGupta2024Dataset",
+        "ProteinTurnoverLahtvee2017Dataset",
+        "ProteinTurnoverMartinPerez2017Dataset",
+        "ProteinTurnoverMuenzner2024Dataset",
+        "ProteomeBanerjee2025Dataset",
+        "ProteomeBrunk2016Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteomeCarruthers2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeDetection30Teyssonniere2024Dataset",
+        "ProteomeFoldChangeCarruthers2025Dataset",
+        "ProteomeFoldChangeLim2025Dataset",
+        "ProteomeIshii2007Dataset",
+        "ProteomeLahtvee2017Dataset",
+        "ProteomeLim2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomeMartinPerez2017Dataset",
+        "ProteomeMenasalvas2025Dataset",
+        "ProteomeMessner2021Dataset",
+        "ProteomeMessner2023Dataset",
+        "ProteomeMori2021Dataset",
+        "ProteomeMuenzner2024Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeReplicateIntensitySchmidt2016Dataset",
+        "ProteomeSchmidt2016Dataset",
+        "ProteomeSegregantJakobson2025Dataset",
+        "ProteomeSrmSet1Schmidt2016Dataset",
+        "ProteomeSrmSet2Schmidt2016Dataset",
+        "ProteomeTeyssonniere2024Dataset",
+        "ProteomeTimecourseMartinPerez2017Dataset",
+        "ProteomeTimecourseMuenzner2024Dataset",
+        "ProteomeXia2022Dataset",
+        "ProteomeYu2021Dataset",
+        "ProteomeZelezniak2018Dataset",
+        "PutidaPrecise321Lim2022Dataset",
+        "RbTnseqBorchert2023Dataset",
+        "RbTnseqBorchert2024Dataset",
+        "RbTnseqPrice2018EcoliDataset",
+        "RbTnseqTeteneva2024Dataset",
+        "RbTnseqWetmore2015Dataset",
+        "RelativeGrowthRateMohamed2020Dataset",
+        "RibosomeFootprintWeinberg2016Dataset",
+        "RnaSeqLogExpressionNagalakshmi2008Dataset",
+        "RnaSeqRpkmWeinberg2016Dataset",
+        "RnaiToleranceCrook2016Dataset",
+        "RnaseqCaglar2017Dataset",
+        "RnaseqDong2021Dataset",
+        "RnaseqGuzman2018Dataset",
+        "RnaseqLamoureux2023Dataset",
+        "RnaseqPublicK12Lamoureux2023Dataset",
+        "ScRnaSeqLagPhaseJariani2020Dataset",
+        "ScRnaseqSu2023Dataset",
+        "ScmdOhnuki2018Dataset",
+        "ScmdOhnuki2022Dataset",
+        "ScmdOhya2005Dataset",
+        "SdlSharifpoor2012Dataset",
+        "SdlSpotAssaySharifpoor2012Dataset",
+        "Sec14GrowthRoy2018Dataset",
+        "SegregantFitnessNguyenBa2022Dataset",
+        "SegregantGrowthBloom2013Dataset",
+        "SegregantGrowthSadhu2016Dataset",
+        "SegregantRNASeqAlbert2018Dataset",
+        "SingleCellExpressionNadalRibelles2019Dataset",
+        "SingleCellNaClGasch2017Dataset",
+        "SingleChannelMicroarrayCauston2001Dataset",
+        "SmMicroarraySameith2015Dataset",
+        "SmfBaryshnikova2010Dataset",
+        "SmfCostanzo2016Dataset",
+        "SmfKuzmin2018Dataset",
+        "SmfKuzmin2020Dataset",
+        "SmfODuibhir2014Dataset",
+        "SynthLethalityYeastSynthLethDbDataset",
+        "SynthRescueSharifpoor2012Dataset",
+        "SynthRescueYeastSynthLethDbDataset",
+        "TagFitnessDeutschbauer2005Dataset",
+        "TaleGrowthRateLim2025Dataset",
+        "TaleGrowthRateMohamed2020Dataset",
+        "TargetedMetabolomeRapp2026Dataset",
+        "TcaMetaboliteTengolics2024Dataset",
+        "TfDeletionPseudobulkJackson2020Dataset",
+        "ThreeHydroxyacidTiterSchmidt2025Dataset",
+        "TmfKuzmin2018Dataset",
+        "TmfKuzmin2020Dataset",
+        "TmiKuzmin2018Dataset",
+        "TmiKuzmin2020Dataset",
+        "ToleranceFactorKuroda2019Dataset",
+        "TranscriptBoundaryNagalakshmi2008Dataset",
+        "TranscriptionFactorKnockoutChoe2019Dataset",
+        "TrnaFitnessDomingo2018Dataset",
+        "UntargetedMetabolomeTengolics2024Dataset",
+        "ValerolactamTiterThompson2019Dataset"
+      ],
+      "kind": "bootstrap",
+      "note": "reconstructed from the full build at b3a3745c313475adb90800d9db9f286eaa0a6cd7; built_at 2026-12-18T07:18:07-06:00",
+      "torchcell_commit": "b3a3745c313475adb90800d9db9f286eaa0a6cd7"
+    }
+  ],
+  "graph_schema": {
+    "bacterial morphology phenotype": {
+      "kind": "node",
+      "properties": [
+        "assay",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "morphology",
+        "morphology_coefficient_of_variation",
+        "n_samples",
+        "object_class",
+        "replicate_id",
+        "sample_unit"
+      ],
+      "source": [],
+      "target": []
+    },
+    "biosensor fluorescence phenotype": {
+      "kind": "node",
+      "properties": [
+        "biosensor_signal",
+        "biosensor_signal_se",
+        "biosensor_signal_uncertainty",
+        "biosensor_signal_uncertainty_type",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "n_samples",
+        "readout",
+        "reporter_gene",
+        "sample_unit",
+        "sensed_metabolite",
+        "sensor_name",
+        "signal_units"
+      ],
+      "source": [],
+      "target": []
+    },
+    "calmorph phenotype": {
+      "kind": "node",
+      "properties": [
+        "calmorph",
+        "calmorph_coefficient_of_variation",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "replicate_id"
+      ],
+      "source": [],
+      "target": []
+    },
+    "crispr construct": {
+      "kind": "node",
+      "properties": [
+        "effector",
+        "effector_plasmid_ref",
+        "effector_plasmid_sha256",
+        "guide_sequence",
+        "library_pool",
+        "n_guides"
+      ],
+      "source": [],
+      "target": []
+    },
+    "crispr construct member of": {
+      "kind": "edge",
+      "properties": [],
+      "source": [
+        "crispr construct"
+      ],
+      "target": [
+        "perturbation"
+      ]
+    },
+    "dataset": {
+      "kind": "node",
+      "properties": [],
+      "source": [],
+      "target": []
+    },
+    "diploid mosaic genotype": {
+      "kind": "node",
+      "properties": [
+        "cross",
+        "directed_break_chromosome",
+        "directed_break_cut_parent",
+        "directed_break_position",
+        "line_id",
+        "n_blocks",
+        "parent_1",
+        "parent_2"
+      ],
+      "source": [],
+      "target": []
+    },
+    "dropseq expression phenotype": {
+      "kind": "node",
+      "properties": [
+        "cell_barcodes",
+        "cell_libraries",
+        "cell_total_umis",
+        "dropseq_umi_count",
+        "feature_universe_sha256",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "library_cell_counts",
+        "measurement_type",
+        "n_cells",
+        "n_features",
+        "total_umis"
+      ],
+      "source": [],
+      "target": []
+    },
+    "environment": {
+      "kind": "node",
+      "properties": [
+        "media",
+        "serialized_data",
+        "temperature"
+      ],
+      "source": [],
+      "target": []
+    },
+    "environment member of": {
+      "kind": "edge",
+      "properties": [],
+      "source": [
+        "environment"
+      ],
+      "target": [
+        "experiment",
+        "experiment reference"
+      ]
+    },
+    "environment perturbation": {
+      "kind": "node",
+      "properties": [
+        "compound_name",
+        "concentration_unit",
+        "concentration_value",
+        "description",
+        "factor",
+        "inchikey",
+        "perturbation_type"
+      ],
+      "source": [],
+      "target": []
+    },
+    "environment perturbation member of": {
+      "kind": "edge",
+      "properties": [],
+      "source": [
+        "environment perturbation",
+        "phage perturbation"
+      ],
+      "target": [
+        "environment"
+      ]
+    },
+    "environment response phenotype": {
+      "kind": "node",
+      "properties": [
+        "assay_type",
+        "category",
+        "category_label",
+        "confidence_level",
+        "environment_response",
+        "environment_response_lower",
+        "environment_response_p_value",
+        "environment_response_p_value_adjusted",
+        "environment_response_se",
+        "environment_response_t_statistic",
+        "environment_response_upper",
+        "environment_response_z_score",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "p_value_adjustment_method",
+        "replicate_id",
+        "screen_id"
+      ],
+      "source": [],
+      "target": []
+    },
+    "experiment": {
+      "kind": "node",
+      "properties": [
+        "serialized_data"
+      ],
+      "source": [],
+      "target": []
+    },
+    "experiment member of": {
+      "kind": "edge",
+      "properties": [],
+      "source": [
+        "experiment"
+      ],
+      "target": [
+        "dataset"
+      ]
+    },
+    "experiment reference": {
+      "kind": "node",
+      "properties": [
+        "serialized_data"
+      ],
+      "source": [],
+      "target": []
+    },
+    "experiment reference member of": {
+      "kind": "edge",
+      "properties": [],
+      "source": [
+        "experiment reference"
+      ],
+      "target": [
+        "dataset"
+      ]
+    },
+    "experiment reference of": {
+      "kind": "edge",
+      "properties": [],
+      "source": [
+        "experiment reference"
+      ],
+      "target": [
+        "experiment"
+      ]
+    },
+    "fitness contrast phenotype": {
+      "kind": "node",
+      "properties": [
+        "contrast_label",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "n_replicates_condition",
+        "n_replicates_reference",
+        "p_value",
+        "q_value",
+        "q_value_adjusted",
+        "q_value_adjustment_method",
+        "q_value_method",
+        "t_statistic",
+        "test_name"
+      ],
+      "source": [],
+      "target": []
+    },
+    "fitness phenotype": {
+      "kind": "node",
+      "properties": [
+        "fitness",
+        "fitness_std",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "replicate_id",
+        "screen_id"
+      ],
+      "source": [],
+      "target": []
+    },
+    "flux phenotype": {
+      "kind": "node",
+      "properties": [
+        "confidence_level",
+        "exchange_flux",
+        "exchange_flux_lower",
+        "exchange_flux_upper",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "n_samples",
+        "net_flux",
+        "net_flux_lower",
+        "net_flux_upper",
+        "replicate_id",
+        "sample_unit",
+        "target_reaction_ids"
+      ],
+      "source": [],
+      "target": []
+    },
+    "full length single cell expression phenotype": {
+      "kind": "node",
+      "properties": [
+        "cell_ids",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "n_cells",
+        "n_genes_detected",
+        "normalization",
+        "normalized_read_count",
+        "read_count",
+        "spike_in_normalized_read_count",
+        "spike_in_reads",
+        "total_reads"
+      ],
+      "source": [],
+      "target": []
+    },
+    "gene essentiality phenotype": {
+      "kind": "node",
+      "properties": [
+        "evidence",
+        "graph_level",
+        "is_essential",
+        "label_name"
+      ],
+      "source": [],
+      "target": []
+    },
+    "gene interaction phenotype": {
+      "kind": "node",
+      "properties": [
+        "gene_interaction",
+        "gene_interaction_p_value",
+        "gene_interaction_uncertainty",
+        "gene_interaction_uncertainty_type",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "n_samples",
+        "replicate_id",
+        "sample_unit",
+        "screen_id"
+      ],
+      "source": [],
+      "target": []
+    },
+    "genome": {
+      "kind": "node",
+      "properties": [
+        "assembly_set",
+        "serialized_data",
+        "species",
+        "strain"
+      ],
+      "source": [],
+      "target": []
+    },
+    "genome architecture phenotype": {
+      "kind": "node",
+      "properties": [
+        "assay",
+        "genome_architecture",
+        "genome_architecture_sd",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "n_samples",
+        "sample_accession",
+        "sample_id",
+        "sample_unit",
+        "uncertainty_type"
+      ],
+      "source": [],
+      "target": []
+    },
+    "genome member of": {
+      "kind": "edge",
+      "properties": [],
+      "source": [
+        "genome"
+      ],
+      "target": [
+        "experiment reference"
+      ]
+    },
+    "genotype": {
+      "kind": "node",
+      "properties": [
+        "perturbation_types",
+        "perturbed_gene_names",
+        "systematic_gene_names"
+      ],
+      "source": [],
+      "target": []
+    },
+    "genotype member of": {
+      "kind": "edge",
+      "properties": [],
+      "source": [
+        "diploid mosaic genotype",
+        "genotype",
+        "perturbed segregant genotype",
+        "segregant genotype"
+      ],
+      "target": [
+        "experiment"
+      ]
+    },
+    "graded gene essentiality phenotype": {
+      "kind": "node",
+      "properties": [
+        "essentiality_call",
+        "evidence",
+        "graph_level",
+        "label_name"
+      ],
+      "source": [],
+      "target": []
+    },
+    "induction timecourse expression phenotype": {
+      "kind": "node",
+      "properties": [
+        "experiment_date",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "log2_cleaned",
+        "log2_noise_sd",
+        "log2_shrunken",
+        "release_table",
+        "strain_label",
+        "timecourse_id"
+      ],
+      "source": [],
+      "target": []
+    },
+    "interned constant": {
+      "kind": "node",
+      "properties": [
+        "kind",
+        "serialized_data"
+      ],
+      "source": [],
+      "target": []
+    },
+    "life cycle phenotype": {
+      "kind": "node",
+      "properties": [
+        "assay",
+        "cells_per_sample",
+        "cells_per_sample_is_minimum",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "life_cycle",
+        "n_samples",
+        "sample_unit"
+      ],
+      "source": [],
+      "target": []
+    },
+    "media": {
+      "kind": "node",
+      "properties": [
+        "name",
+        "serialized_data",
+        "state"
+      ],
+      "source": [],
+      "target": []
+    },
+    "media member of": {
+      "kind": "edge",
+      "properties": [],
+      "source": [
+        "media"
+      ],
+      "target": [
+        "environment"
+      ]
+    },
+    "metabolite phenotype": {
+      "kind": "node",
+      "properties": [
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "metabolite_level",
+        "metabolite_level_se",
+        "replicate_id"
+      ],
+      "source": [],
+      "target": []
+    },
+    "microarray expression phenotype": {
+      "kind": "node",
+      "properties": [
+        "expression_log2_ratio",
+        "expression_log2_ratio_se",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "replicate_id"
+      ],
+      "source": [],
+      "target": []
+    },
+    "microarray expression ratio phenotype": {
+      "kind": "node",
+      "properties": [
+        "array_platform",
+        "expression_log2_ratio",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "n_replicates",
+        "reference_basis"
+      ],
+      "source": [],
+      "target": []
+    },
+    "microarray expression score phenotype": {
+      "kind": "node",
+      "properties": [
+        "array_platform",
+        "expression_score",
+        "expression_score_p_value",
+        "graph_level",
+        "harvest_optical_density",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "n_replicates",
+        "reference_basis"
+      ],
+      "source": [],
+      "target": []
+    },
+    "microarray genomic dna ratio phenotype": {
+      "kind": "node",
+      "properties": [
+        "array_platform",
+        "dna_log2_ratio",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "n_replicates",
+        "reference_basis"
+      ],
+      "source": [],
+      "target": []
+    },
+    "mnase mapped fragment phenotype": {
+      "kind": "node",
+      "properties": [
+        "chromatin_preparation",
+        "fragment_ref",
+        "genome_build",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "replicate_id"
+      ],
+      "source": [],
+      "target": []
+    },
+    "mnase nucleosome occupancy phenotype": {
+      "kind": "node",
+      "properties": [
+        "chromatin_preparations",
+        "genome_build",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "n_samples",
+        "track_ref"
+      ],
+      "source": [],
+      "target": []
+    },
+    "mrna number fraction phenotype": {
+      "kind": "node",
+      "properties": [
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "mrna_number_fraction",
+        "n_libraries"
+      ],
+      "source": [],
+      "target": []
+    },
+    "mrna turnover contrast phenotype": {
+      "kind": "node",
+      "properties": [
+        "contrast_label",
+        "global_fold_summary",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "labeled_level_contrast",
+        "measurement_type",
+        "mrna_degradation_rate_contrast",
+        "n_replicates_condition",
+        "n_replicates_reference",
+        "p_value_adjustment_method",
+        "test_name",
+        "total_level_contrast"
+      ],
+      "source": [],
+      "target": []
+    },
+    "mrna turnover phenotype": {
+      "kind": "node",
+      "properties": [
+        "confidence_level",
+        "graph_level",
+        "interval_method",
+        "label_name",
+        "label_statistic_name",
+        "labeled_level",
+        "labeled_level_lower",
+        "labeled_level_upper",
+        "labeling_time_minutes",
+        "measurement_type",
+        "mrna_degradation_rate",
+        "mrna_degradation_rate_lower",
+        "mrna_degradation_rate_upper",
+        "n_replicates",
+        "rate_time_unit",
+        "replicate_id",
+        "total_level",
+        "total_level_lower",
+        "total_level_upper"
+      ],
+      "source": [],
+      "target": []
+    },
+    "nucleosome position phenotype": {
+      "kind": "node",
+      "properties": [
+        "call_ref",
+        "genome_build",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "map_kind",
+        "n_samples",
+        "nucleosomes"
+      ],
+      "source": [],
+      "target": []
+    },
+    "perturbation": {
+      "kind": "node",
+      "properties": [
+        "description",
+        "host_genome",
+        "perturbation_type",
+        "perturbed_gene_name",
+        "strain_id",
+        "systematic_gene_name"
+      ],
+      "source": [],
+      "target": []
+    },
+    "perturbation member of": {
+      "kind": "edge",
+      "properties": [],
+      "source": [
+        "perturbation",
+        "sequence variant perturbation"
+      ],
+      "target": [
+        "genotype"
+      ]
+    },
+    "perturbation of genome": {
+      "kind": "edge",
+      "properties": [],
+      "source": [
+        "perturbation",
+        "sequence variant perturbation"
+      ],
+      "target": [
+        "genome"
+      ]
+    },
+    "perturbed segregant genotype": {
+      "kind": "node",
+      "properties": [
+        "background_role",
+        "cross",
+        "n_blocks",
+        "parent_1",
+        "parent_2",
+        "perturbation_types",
+        "perturbed_gene_names",
+        "segregant_id",
+        "systematic_gene_names"
+      ],
+      "source": [],
+      "target": []
+    },
+    "phage perturbation": {
+      "kind": "node",
+      "properties": [
+        "description",
+        "genome_accession",
+        "multiplicity_of_infection",
+        "ncbi_taxid",
+        "perturbation_type",
+        "phage_name",
+        "titer_pfu_per_ml"
+      ],
+      "source": [],
+      "target": []
+    },
+    "phenotype member of": {
+      "kind": "edge",
+      "properties": [],
+      "source": [
+        "bacterial morphology phenotype",
+        "biosensor fluorescence phenotype",
+        "calmorph phenotype",
+        "dropseq expression phenotype",
+        "environment response phenotype",
+        "fitness contrast phenotype",
+        "fitness phenotype",
+        "flux phenotype",
+        "full length single cell expression phenotype",
+        "gene essentiality phenotype",
+        "gene interaction phenotype",
+        "genome architecture phenotype",
+        "graded gene essentiality phenotype",
+        "induction timecourse expression phenotype",
+        "life cycle phenotype",
+        "metabolite phenotype",
+        "microarray expression phenotype",
+        "microarray expression ratio phenotype",
+        "microarray expression score phenotype",
+        "microarray genomic dna ratio phenotype",
+        "mnase mapped fragment phenotype",
+        "mnase nucleosome occupancy phenotype",
+        "mrna number fraction phenotype",
+        "mrna turnover contrast phenotype",
+        "mrna turnover phenotype",
+        "nucleosome position phenotype",
+        "phosphosite intensity phenotype",
+        "pooled barcode mpra phenotype",
+        "pooled sort seq expression phenotype",
+        "product titer phenotype",
+        "promoter activity phenotype",
+        "protein abundance phenotype",
+        "protein fluorescence phenotype",
+        "protein fold change phenotype",
+        "protein fragment complementation phenotype",
+        "protein synthesis rate phenotype",
+        "protein turnover phenotype",
+        "pseudobulk expression phenotype",
+        "ribosome footprint phenotype",
+        "rnaseq expression phenotype",
+        "rnaseq log expression phenotype",
+        "rnaseq rpkm expression phenotype",
+        "single cell expression phenotype",
+        "single cell normalized expression phenotype",
+        "single channel microarray expression phenotype",
+        "specific productivity phenotype",
+        "splitseq expression phenotype",
+        "subcellular localization phenotype",
+        "synthetic lethality phenotype",
+        "synthetic rescue phenotype",
+        "transcript boundary phenotype",
+        "visual score phenotype"
+      ],
+      "target": [
+        "experiment",
+        "experiment reference"
+      ]
+    },
+    "phosphosite intensity phenotype": {
+      "kind": "node",
+      "properties": [
+        "graph_level",
+        "harvest_growth_phase",
+        "harvest_optical_density",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "phosphosite_intensity",
+        "quantification",
+        "replicate",
+        "replicate_unit",
+        "sample_label",
+        "sites"
+      ],
+      "source": [],
+      "target": []
+    },
+    "pooled barcode mpra phenotype": {
+      "kind": "node",
+      "properties": [
+        "count_units",
+        "dna_count",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "library_id",
+        "replicate_id",
+        "reporter_gene",
+        "rna_count",
+        "sequence_id"
+      ],
+      "source": [],
+      "target": []
+    },
+    "pooled sort seq expression phenotype": {
+      "kind": "node",
+      "properties": [
+        "expression_level",
+        "expression_level_se",
+        "expression_level_uncertainty",
+        "expression_level_uncertainty_type",
+        "expression_units",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "library_id",
+        "n_samples",
+        "read_count",
+        "readout",
+        "reporter_gene",
+        "sample_unit",
+        "sequence_id"
+      ],
+      "source": [],
+      "target": []
+    },
+    "product titer phenotype": {
+      "kind": "node",
+      "properties": [
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "n_samples",
+        "product",
+        "product_yield",
+        "product_yield_unit",
+        "productivity",
+        "productivity_unit",
+        "quantification_method",
+        "replicate_id",
+        "sample_unit",
+        "titer",
+        "titer_censoring",
+        "titer_se",
+        "titer_uncertainty",
+        "titer_uncertainty_type",
+        "titer_unit"
+      ],
+      "source": [],
+      "target": []
+    },
+    "promoter activity phenotype": {
+      "kind": "node",
+      "properties": [
+        "activity_units",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "n_samples",
+        "promoter_activity",
+        "promoter_activity_se",
+        "promoter_activity_uncertainty",
+        "promoter_activity_uncertainty_type",
+        "promoter_gene",
+        "promoter_name",
+        "readout",
+        "reporter_gene",
+        "sample_unit",
+        "well_id"
+      ],
+      "source": [],
+      "target": []
+    },
+    "protein abundance phenotype": {
+      "kind": "node",
+      "properties": [
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "protein_abundance",
+        "protein_abundance_se",
+        "replicate_id"
+      ],
+      "source": [],
+      "target": []
+    },
+    "protein fluorescence phenotype": {
+      "kind": "node",
+      "properties": [
+        "fold_change",
+        "fold_change_reference_basis",
+        "fold_change_scale",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "n_samples",
+        "protein_fluorescence",
+        "protein_fluorescence_se",
+        "protein_fluorescence_uncertainty",
+        "protein_fluorescence_uncertainty_type",
+        "quantity",
+        "readout",
+        "replicate_id",
+        "reporter_gene",
+        "sample_unit",
+        "signal_units",
+        "tagged_protein"
+      ],
+      "source": [],
+      "target": []
+    },
+    "protein fold change phenotype": {
+      "kind": "node",
+      "properties": [
+        "fold_change_scale",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "n_replicates",
+        "p_value_adjustment_method",
+        "protein_fold_change",
+        "protein_fold_change_p_value",
+        "protein_fold_change_p_value_adjusted",
+        "protein_fold_change_se",
+        "reference_basis",
+        "replicate_id"
+      ],
+      "source": [],
+      "target": []
+    },
+    "protein fragment complementation phenotype": {
+      "kind": "node",
+      "properties": [
+        "assay",
+        "count_unit",
+        "graph_level",
+        "growth_rate",
+        "growth_rate_uncertainty",
+        "growth_rate_uncertainty_type",
+        "growth_rate_units",
+        "input_count",
+        "interactor_a",
+        "interactor_b",
+        "label_name",
+        "label_statistic_name",
+        "library_id",
+        "n_samples",
+        "output_count",
+        "pca_score",
+        "pca_score_se",
+        "pca_score_uncertainty",
+        "pca_score_uncertainty_type",
+        "replicate_id",
+        "reporter_enzyme",
+        "sample_unit",
+        "score_scale",
+        "score_units",
+        "variant_hamming_distance"
+      ],
+      "source": [],
+      "target": []
+    },
+    "protein synthesis rate phenotype": {
+      "kind": "node",
+      "properties": [
+        "censoring",
+        "generation_time_minutes",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "n_replicates",
+        "rate_unit",
+        "synthesis_rate",
+        "synthesis_rate_se"
+      ],
+      "source": [],
+      "target": []
+    },
+    "protein turnover phenotype": {
+      "kind": "node",
+      "properties": [
+        "censoring",
+        "confidence_level",
+        "degradation_rate",
+        "degradation_rate_lower",
+        "degradation_rate_se",
+        "degradation_rate_upper",
+        "graph_level",
+        "half_life",
+        "interval_method",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "n_replicates",
+        "replicate_id",
+        "synthesis_rate"
+      ],
+      "source": [],
+      "target": []
+    },
+    "pseudobulk expression phenotype": {
+      "kind": "node",
+      "properties": [
+        "dispersion",
+        "expression_log2_ratio",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "n_cells"
+      ],
+      "source": [],
+      "target": []
+    },
+    "publication": {
+      "kind": "node",
+      "properties": [
+        "doi",
+        "doi_url",
+        "identifier",
+        "identifier_url",
+        "pubmed_id",
+        "pubmed_url",
+        "serialized_data",
+        "source_type",
+        "title"
+      ],
+      "source": [],
+      "target": []
+    },
+    "publication mentions experiment": {
+      "kind": "edge",
+      "properties": [],
+      "source": [
+        "publication"
+      ],
+      "target": [
+        "experiment"
+      ]
+    },
+    "ribosome footprint phenotype": {
+      "kind": "node",
+      "properties": [
+        "footprint_rpkm",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "replicate_id"
+      ],
+      "source": [],
+      "target": []
+    },
+    "rnaseq expression phenotype": {
+      "kind": "node",
+      "properties": [
+        "expression_tpm",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "n_mapped_reads",
+        "replicate_id"
+      ],
+      "source": [],
+      "target": []
+    },
+    "rnaseq log expression phenotype": {
+      "kind": "node",
+      "properties": [
+        "expression_log2",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "replicate_id"
+      ],
+      "source": [],
+      "target": []
+    },
+    "rnaseq rpkm expression phenotype": {
+      "kind": "node",
+      "properties": [
+        "expression_rpkm",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "replicate_id",
+        "rna_selection"
+      ],
+      "source": [],
+      "target": []
+    },
+    "segregant background of": {
+      "kind": "edge",
+      "properties": [],
+      "source": [
+        "segregant genotype"
+      ],
+      "target": [
+        "perturbed segregant genotype"
+      ]
+    },
+    "segregant genotype": {
+      "kind": "node",
+      "properties": [
+        "cross",
+        "n_blocks",
+        "parent_1",
+        "parent_2",
+        "segregant_id"
+      ],
+      "source": [],
+      "target": []
+    },
+    "sequence variant perturbation": {
+      "kind": "node",
+      "properties": [
+        "call_mode",
+        "description",
+        "host_genome",
+        "perturbation_type",
+        "perturbed_gene_name",
+        "position_end",
+        "position_start",
+        "reference_sequence",
+        "systematic_gene_name",
+        "variant_frequency",
+        "variant_type"
+      ],
+      "source": [],
+      "target": []
+    },
+    "single cell expression phenotype": {
+      "kind": "node",
+      "properties": [
+        "cell_barcodes",
+        "cell_cycle_stage_counts",
+        "cell_libraries",
+        "cell_total_umis",
+        "feature_universe_sha256",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "library_cell_counts",
+        "marker_umi_count",
+        "measurement_type",
+        "n_cells",
+        "n_features",
+        "total_umis",
+        "umi_count"
+      ],
+      "source": [],
+      "target": []
+    },
+    "single cell normalized expression phenotype": {
+      "kind": "node",
+      "properties": [
+        "cell_ids",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "n_cells",
+        "normalization",
+        "normalized_expression"
+      ],
+      "source": [],
+      "target": []
+    },
+    "single channel microarray expression phenotype": {
+      "kind": "node",
+      "properties": [
+        "array_platform",
+        "detection_call",
+        "expression_intensity",
+        "graph_level",
+        "intensity_floor",
+        "label_name",
+        "label_statistic_name",
+        "measurement_type",
+        "replicate_id"
+      ],
+      "source": [],
+      "target": []
+    },
+    "specific productivity phenotype": {
+      "kind": "node",
+      "properties": [
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "n_samples",
+        "product",
+        "quantification_method",
+        "replicate_id",
+        "sample_unit",
+        "specific_productivity",
+        "specific_productivity_se",
+        "specific_productivity_uncertainty",
+        "specific_productivity_uncertainty_type",
+        "specific_productivity_unit"
+      ],
+      "source": [],
+      "target": []
+    },
+    "splitseq expression phenotype": {
+      "kind": "node",
+      "properties": [
+        "barcode_libraries",
+        "barcode_total_umis",
+        "barcodes",
+        "feature_universe_sha256",
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "library_barcode_counts",
+        "measurement_type",
+        "n_barcodes",
+        "n_features",
+        "round1_primer_types",
+        "round1_primer_wells",
+        "rt_wells",
+        "splitseq_umi_count",
+        "total_umis"
+      ],
+      "source": [],
+      "target": []
+    },
+    "subcellular localization phenotype": {
+      "kind": "node",
+      "properties": [
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "localization_score",
+        "n_cells",
+        "protein",
+        "replicate_id",
+        "score_type"
+      ],
+      "source": [],
+      "target": []
+    },
+    "synthetic lethality phenotype": {
+      "kind": "node",
+      "properties": [
+        "graph_level",
+        "is_synthetic_lethal",
+        "label_name",
+        "label_statistic_name",
+        "synthetic_lethality_statistic_score"
+      ],
+      "source": [],
+      "target": []
+    },
+    "synthetic rescue phenotype": {
+      "kind": "node",
+      "properties": [
+        "graph_level",
+        "is_synthetic_rescue",
+        "label_name",
+        "label_statistic_name",
+        "synthetic_rescue_statistic_score"
+      ],
+      "source": [],
+      "target": []
+    },
+    "temperature": {
+      "kind": "node",
+      "properties": [
+        "serialized_data",
+        "unit",
+        "value"
+      ],
+      "source": [],
+      "target": []
+    },
+    "temperature member of": {
+      "kind": "edge",
+      "properties": [],
+      "source": [
+        "temperature"
+      ],
+      "target": [
+        "environment"
+      ]
+    },
+    "transcript boundary phenotype": {
+      "kind": "node",
+      "properties": [
+        "boundaries",
+        "call_ref",
+        "genome_build",
+        "graph_level",
+        "label_name",
+        "label_statistic_name"
+      ],
+      "source": [],
+      "target": []
+    },
+    "visual score phenotype": {
+      "kind": "node",
+      "properties": [
+        "graph_level",
+        "label_name",
+        "label_statistic_name",
+        "n_replicates",
+        "replicate_id",
+        "target_metabolite_id",
+        "target_product",
+        "visual_score"
+      ],
+      "source": [],
+      "target": []
+    }
+  },
+  "n_nodes": 178461339,
+  "neo4j_version": "5.26.28",
+  "organisms": [
+    "scerevisiae",
+    "ecoli",
+    "pputida"
+  ],
+  "release": "2026.12.18-b3a3745c",
+  "store_host": "gilahyper",
+  "torchcell_commit": "b3a3745c313475adb90800d9db9f286eaa0a6cd7",
+  "torchcell_tag": "v1.8.13",
+  "torchcell_version": "1.8.13",
+  "version": "5.0"
+}

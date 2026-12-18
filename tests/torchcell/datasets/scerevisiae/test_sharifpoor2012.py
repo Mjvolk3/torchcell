@@ -365,6 +365,35 @@ def test_sga_stores_every_row_with_query_kinds(tmp_path: Path) -> None:
     assert lines[2] == "4,YAL025C_damp,MAK16,YJL095W,BCK1,-0.2,0.01,A"
 
 
+def test_sga_cross_listed_under_both_kinases_is_stored_twice(tmp_path: Path) -> None:
+    # Sheet rows 1966 (DUN1's query block, flag Q) and 3710 (BCK1's array block, flag
+    # QA): one cross printed twice. Both rows are stored, and the two records are equal
+    # in everything the graph hashes, because the flag is not a record field.
+    printed_twice = [
+        ("YDL101C", "DUN1", "YJL095W", "BCK1", 0.098, 0.00414, "Q"),
+        ("YDL101C", "DUN1", "YJL095W", "BCK1", 0.098, 0.00414, "QA"),
+    ]
+    root = _root(tmp_path, "dmi_sharifpoor2012", sga_rows=_SGA_ROWS + printed_twice)
+    dataset = m.DmiSharifpoor2012Dataset(root=str(root))
+    assert len(dataset) == 7
+    assert dataset[5]["experiment"] == dataset[6]["experiment"]
+    assert dataset[5]["reference"] == dataset[6]["reference"]
+    # The two DUN1 x CHK1 rows print different values: two records, never one id.
+    assert dataset[3]["experiment"] != dataset[4]["experiment"]
+
+    rows = m.read_sga(root / "raw" / m.XLSX_NAME)
+    repeats = m.sga_measurement_repeats(rows)
+    assert [[r.row_index for r in group] for group in repeats] == [[8, 9]]
+    assert [r.kinase_side for r in repeats[0]] == ["Q", "QA"]
+    accounting = _accounting(root)
+    assert accounting["n_pairs_on_more_than_one_row"] == 2
+    lines = (root / "preprocess" / "data.csv").read_text().splitlines()
+    assert lines[-2:] == [
+        "8,YDL101C,DUN1,YJL095W,BCK1,0.098,0.00414,Q",
+        "9,YDL101C,DUN1,YJL095W,BCK1,0.098,0.00414,QA",
+    ]
+
+
 def test_sga_query_kinds_and_refusal() -> None:
     assert isinstance(m.sga_query("YAL017W", "PSK1"), SgaNatMxDeletionPerturbation)
     assert isinstance(m.sga_query("YAL025C_damp", "MAK16"), SgaDampPerturbation)
@@ -578,3 +607,83 @@ def test_released_row_counts_on_the_pinned_workbook() -> None:
         -0.082,
         0.00879,
     )
+
+
+def _block_of(rows: list[m.SgaRow], i: int) -> tuple[str, str]:
+    """The kinase block of sheet-order row ``i``: ("query", cell) or ("array", ORF).
+
+    A block is a run of rows that share the query cell (one kinase as the query) or the
+    array ORF (one kinase as the array strain); a row belongs to the longer of its two
+    runs.
+    """
+
+    def run(value: Any, key: Any) -> int:
+        lo = hi = i
+        while lo > 0 and key(rows[lo - 1]) == value:
+            lo -= 1
+        while hi < len(rows) - 1 and key(rows[hi + 1]) == value:
+            hi += 1
+        return hi - lo + 1
+
+    def query(r: m.SgaRow) -> str:
+        return r.query_cell
+
+    def array(r: m.SgaRow) -> str:
+        return r.array_orf
+
+    if run(rows[i].query_cell, query) >= run(rows[i].array_orf, array):
+        return ("query", rows[i].query_cell)
+    return ("array", rows[i].array_orf)
+
+
+@pytest.mark.data
+def test_table_s7_prints_36_measurements_twice() -> None:
+    path = _mirror("torchcell-raw") / m.XLSX_RELPATH
+    if not path.exists():
+        pytest.skip("raw mirror absent")
+    rows = m.read_sga(path)
+    # Columns H to K of the sheet are empty on every row: G is the last released cell.
+    sheet = m._sheet(path, m.SHEET_SGA)
+    assert all(all(c is None for c in row[7:]) for row in sheet)
+
+    by_pair: dict[tuple[str, str], list[m.SgaRow]] = {}
+    for row in rows:
+        by_pair.setdefault((row.query_cell, row.array_orf), []).append(row)
+    repeated = [group for group in by_pair.values() if len(group) > 1]
+    assert sorted(len(group) for group in repeated) == [2] * 47
+    every_cell = [
+        g
+        for g in repeated
+        if len({r.model_dump_json(exclude={"row_index"}) for r in g}) == 1
+    ]
+    flag_only = [
+        g
+        for g in repeated
+        if g not in every_cell
+        and len({(r.score, r.p_value, r.query_gene, r.array_gene) for r in g}) == 1
+    ]
+    assert (len(every_cell), len(flag_only)) == (23, 13)
+    assert all(sorted(r.kinase_side for r in g) == ["Q", "QA"] for g in flag_only)
+
+    repeats = m.sga_measurement_repeats(rows)
+    assert sum(len(g) - 1 for g in repeats) == m.SGA_ROWS_PRINTED_TWICE == 36
+    assert sorted(g[0].row_index for g in repeats) == sorted(
+        g[0].row_index for g in every_cell + flag_only
+    )
+    # Sheet rows of the two examples the build preflight printed (LMDB key = row - 3).
+    pairs = {tuple(r.row_index for r in g) for g in repeats}
+    assert {(1966, 3710), (2034, 4146)} <= pairs
+
+    # Each repeat is one cross listed under both of its kinases: one row in the query
+    # kinase's query block, the other in the array kinase's array block.
+    index = {r.row_index: i for i, r in enumerate(rows)}
+    for group in repeats:
+        blocks = sorted(_block_of(rows, index[r.row_index]) for r in group)
+        assert blocks == [("array", group[0].array_orf), ("query", group[0].query_cell)]
+    # The flag is constant within every kinase block: it labels the block, not the cross.
+    flags: dict[tuple[str, str], set[str]] = {}
+    for i, row in enumerate(rows):
+        flags.setdefault(_block_of(rows, i), set()).add(row.kinase_side)
+    assert all(len(v) == 1 for v in flags.values())
+    kinds = [kind for kind, _ in flags]
+    assert (kinds.count("query"), kinds.count("array")) == (75, 36)

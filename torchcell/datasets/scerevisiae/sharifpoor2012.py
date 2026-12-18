@@ -30,10 +30,63 @@ THREE STORES, ONE PER RELEASED VALUE TABLE (rows counted on the pinned workbook)
 * ``DmiSharifpoor2012Dataset``: Table S7, 7,427 rows. Double-mutant SGA scores at the
   intermediate cutoff, the union of 30 kinase queries screened here and the kinase
   data of Costanzo 2010 (the table does not mark which row came from which). Every
-  row is a record; 47 query/array pairs appear on two rows (23 of them byte-identical
-  in every column) and both rows are stored. Query cells follow the Costanzo strain
-  convention: a bare ORF is a NatR deletion query, ``<ORF>_damp`` a DAmP allele and
-  ``<ORF>_tsq<N>`` a temperature-sensitive allele; the cell is the ``strain_id``.
+  row is a record; 47 query/array pairs appear on two rows and both rows are stored.
+  36 of the 47 print one measurement twice (below). Query cells follow the Costanzo
+  strain convention: a bare ORF is a NatR deletion query, ``<ORF>_damp`` a DAmP allele
+  and ``<ORF>_tsq<N>`` a temperature-sensitive allele; the cell is the ``strain_id``.
+
+TABLE S7 PRINTS 36 MEASUREMENTS TWICE, and nothing in the release says they are two
+(measured cell by cell on the pinned workbook, 2026-12-17). The sheet carries eleven
+columns; A to G hold the six ``SGA_HEADER`` cells and ``Kinase query or array?``, and H
+to K are empty on every row. 47 (query cell, array ORF) pairs are printed on exactly two
+rows each:
+
+* 23 pairs are EQUAL in all eleven columns.
+* 13 pairs are equal in every column but G, which reads ``Q`` on one row and ``QA`` on
+  the other.
+* 11 pairs print different score and p-value cells (the last bullet).
+
+The 23 + 13 = 36 pairs are equal in every cell a record is built from, so each pair is
+two byte-identical records with one ``Experiment`` content id. Example: LMDB keys 1963
+and 3707 are sheet rows 1966 and 3710, query ``YDL101C`` (DUN1) x array ``YJL095W``
+(BCK1), SGA score 0.098, p-value 0.00414 on both rows.
+
+Why the sheet repeats them: its title reads "Table S7- Positive and negative genetic
+interactions of the kinome (Combined kinase query and array, |ε|≥0.08, P<0.05)", and its
+body is a run of kinase blocks, each listing one kinase's interactions either as the
+query (75 blocks, one per kinase query, the paper's "45 kinases from Costanzo et al,
+2010" plus "an additional 30 kinase queries") or as the array strain (36 blocks). In
+every one of the 36 pairs one row sits in the query kinase's query block and the other
+in the array kinase's array block (19 pairs with the query block first, 17 the other
+way). Both rows print the SAME query strain cell and the SAME array ORF, so they are one
+query x array cross listed under each of its two kinases, not a reciprocal cross (which
+would print the two kinases in swapped columns). The two rows agree in score to the
+printed three decimals and in p-value to the printed three significant figures over
+p-values from 0.0486 to 4.92e-119. The listing is not systematic: 27 other crosses of a
+query-block kinase with an array-block kinase are printed once, so the repetition is a
+fact of how the table was assembled, not a rule a loader could apply.
+
+Column G does not distinguish a measurement. It is constant within every kinase block
+of the sheet, so it labels the kinase a row is LISTED UNDER, not the cross. In the 13
+pairs it differs only because the two kinases' blocks carry different labels: DUN1's
+query block (rows 1917 to 2023) reads ``Q`` and BCK1's array block (rows 3690 to 3834)
+reads ``QA``. The flag stays verbatim in ``preprocess/data.csv`` beside every row.
+
+The consequence is stated rather than papered over: the store holds all 7,427 released
+rows, because a released row is stored as released and the authors withdrew nothing,
+and the graph holds 7,391 ``Experiment`` nodes, because each of the 36 pairs is one
+measurement. That is a declared source duplication (``SGA_ROWS_PRINTED_TWICE``, to be
+matched by ``EXPECTED_CONTENT_ID_COLLISIONS`` in
+``torchcell.database.build_dataset_lmdb``), not a lost measurement, and no synthetic
+discriminator is invented to make two nodes out of one measurement.
+
+* The other 11 pairs are two records with two content ids and never collided. Each has
+  one row in the main section of the sheet (rows 3 to 6510, three-decimal scores) and
+  one in a tail section of six kinases (rows 6511 to 7429, four-decimal scores and
+  five-significant-figure p-values). Ten agree once the tail value is rounded to the
+  main section's precision; the eleventh (MKK2 x MKK1, -0.223 against -0.2225) sits at
+  a rounding half-way. Whether these are also one measurement at two precisions is an
+  untested hypothesis; the release prints two different values, so both are stored.
 
 NOT STORED, AND WHY (each is in ``preprocess/release_accounting.json``):
 
@@ -213,6 +266,10 @@ DUPLICATE_RULE = (
     "a pair printed on more than one row is stored once per row, in sheet order; "
     "nothing is collapsed"
 )
+#: Table S7 rows beyond the first of a group equal in every measurement cell: one
+#: query x array cross listed under both of its kinases (module docstring). These are
+#: the store's byte-identical records, one ``Experiment`` content id per group.
+SGA_ROWS_PRINTED_TWICE = 36
 
 
 def _sv(
@@ -761,6 +818,27 @@ def _pair_repeats(pairs: Sequence[tuple[str, str]]) -> tuple[int, int]:
     counts = Counter(pairs)
     repeated = [n for n in counts.values() if n > 1]
     return len(repeated), sum(n - 1 for n in repeated)
+
+
+def sga_measurement_repeats(rows: Sequence[SgaRow]) -> list[list[SgaRow]]:
+    """Groups of Table S7 rows equal in every cell a record is built from.
+
+    The cells are the query strain, both gene names, the array ORF, the SGA score and
+    the p-value. ``kinase_side`` is not one of them: it labels the kinase block a row is
+    listed under, not the cross (module docstring). Groups come in sheet order.
+    """
+    groups: dict[tuple[Any, ...], list[SgaRow]] = {}
+    for row in rows:
+        key = (
+            row.query_cell,
+            row.query_gene,
+            row.array_orf,
+            row.array_gene,
+            row.score,
+            row.p_value,
+        )
+        groups.setdefault(key, []).append(row)
+    return [group for group in groups.values() if len(group) > 1]
 
 
 # --------------------------------------------------------------------------- #

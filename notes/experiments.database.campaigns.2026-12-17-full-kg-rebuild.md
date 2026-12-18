@@ -84,3 +84,27 @@ Pick-up, in order:
 5. `KG_ORGANISMS=scerevisiae,ecoli,pputida INCLUDE_PRIVATE=1 sbatch --export=ALL,TORCHCELL_SRC=<worktree>,BUILD_COMMIT=<sha> database/slurm/scripts/gilahyper_live_rebuild-slurm_docker.slurm`, then follow the `torchcell-db-build` skill.
 
 The onboarding batch that still held the HamediRad 2018 and Melamed 2013 rows was stopped before submission so nothing else writes dev stores during the sweep; both rows wait at their gate for the next build.
+
+## 2026.12.17 - Sweep result and the graph build
+
+Sweep, measured: job 9881 ran 305 tasks from 03:26 to 18:20 CST, 302 completed; job 9882 (Nadal-Ribelles) completed in 9 min 42 s. Three stores needed a second look:
+
+- `ProteomeMessner2021Dataset` failed its cross-check against the Messner 2023 store while that store was mid-rebuild; rerun 10274_1 passed.
+- `ProteomeMuenzner2024Dataset` failed with `Caudal record 485 is BKK, not BLI`. The verifier located a Caudal 2024 isolate by row number, which the one-record-per-culture Caudal store (943 isolates, 971 records since `96c1a6e3fb`) no longer supports. Fixed in PR #1653 (`3626837b1a`); rebuilt from the tag commit in job 10287, `VERIFY OUTCOME: passed`, 795 records.
+- `ObjectFeaturesHandfield2013Dataset` built 1,815,851 records in 17 min and holds a fresh build manifest, but its verification had not finished when the 12 h limit ended task 9881_99. Job 10298 runs the verification alone with a 36 h limit. The build's fence digests every build manifest, so a failed verification retires the manifest and the build refuses before the import.
+
+`python scripts/served_count_drift.py`: 118 of 170 served datasets unchanged, the rest increased, two lower from landed restructurings of 2026-11-25 (`ProteomeMori2021Dataset` 7 to 3, `e0036f6f65`; `IsoprenolToleranceLim2025Dataset` 3 to 1, `2b81cd8f1a`).
+
+Release pair: `DB(kg)` commit `bff4cdb04e` (PR #1654), bump commit and tag `v1.8.10` at `5d22fb38344c0d6d7dce55eb0adfea5660613706`. Build worktree `torchcell.worktrees/build/kg-v1.8.10`, detached at the tag. `--list-stale` from it prints nothing. Generation image `tc-neo4j-gen:5d22fb38344c` prebuilt by job 10297 (4 min 16 s).
+
+Generation mode: per-adapter array, the mode the KG 4.0 release of 2026-10-17 was built in (the serial mode ran 17 h 38 min on 170 datasets without finishing; this build maps 308).
+
+```bash
+BW=$HOME/Documents/projects/torchcell.worktrees/build/kg-v1.8.10
+cd $BW
+KG_ORGANISMS=scerevisiae,ecoli,pputida INCLUDE_PRIVATE=1 GENERATION_MODE=array \
+    sbatch --export=ALL,TORCHCELL_SRC=$BW,BUILD_COMMIT=5d22fb38344c0d6d7dce55eb0adfea5660613706 \
+    database/slurm/scripts/gilahyper_live_rebuild-slurm_docker.slurm
+```
+
+Pick-up: the first job preflights, fences, starts the tier arrays and chains a follow-up that merges, imports, validates and swaps. A task without a `DONE` marker is re-run with `RESUME_JOB=<first job> RESUME_FROM=array`. Watch with `squeue --name=gen_adapter_standard,gen_adapter_large,gen_adapter_hoepfner` and `ls /db/database/biocypher-out/<ts>/adapters/*/DONE | wc -l`. After the swap: `scripts/kg_release.sh` backup, archive, ship, then the `DB(kg)` snapshot commit, per the `torchcell-db-build` skill.

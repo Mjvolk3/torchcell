@@ -1,0 +1,21 @@
+{
+  "mmseqs_version": "8cc5ce367b5638c4306c2d7cfc652dd099a4643f",
+  "mmseqs_binary_sha256": "b7ef6e0e33df5dd4fa9cf988cbd8b4988c11a3a1255d2c377f13e1bb40c157fb",
+  "command": "mmseqs easy-search <fasta> <fasta> <hits> <tmp> --min-seq-id <t> -c 0.8 --cov-mode 0 -s 7.5 -e 1e-3 --max-seqs 5000 --threads 1, then connected components of the hit graph",
+  "parameters_from": "experiments/050-ecoli-benchmark/scripts/cluster_proteins.py",
+  "assembly_set": "pputida_KT2440_ASM756v2",
+  "clusters": {
+    "pputida_KT2440_ASM756v2.seqid30": {
+      "proteins": 5564,
+      "clusters": 4323,
+      "proteins_in_clusters_of_two_or_more": 1761,
+      "largest_cluster": 64
+    },
+    "pputida_KT2440_ASM756v2.seqid50": {
+      "proteins": 5564,
+      "clusters": 5243,
+      "proteins_in_clusters_of_two_or_more": 544,
+      "largest_cluster": 9
+    }
+  }
+}

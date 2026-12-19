@@ -1,0 +1,135 @@
+{
+  "served_records": 1561,
+  "campaign_cultures": 1416,
+  "panel_and_induced_cultures": 145,
+  "strain_cycles": 465,
+  "distinct_constructs": 401,
+  "cultures_passing_filter": 642,
+  "per_cycle": [
+    {
+      "cycle": 0,
+      "cultures": 375,
+      "designs": 121,
+      "new_designs": 121,
+      "genes": 121,
+      "min_targets": 1,
+      "max_targets": 1,
+      "mean_titer": 165.90981528,
+      "control_titer": 169.7658,
+      "cultures_passing_filter": 216
+    },
+    {
+      "cycle": 1,
+      "cultures": 180,
+      "designs": 57,
+      "new_designs": 57,
+      "genes": 57,
+      "min_targets": 2,
+      "max_targets": 3,
+      "mean_titer": 234.92926888888888,
+      "control_titer": 154.4024,
+      "cultures_passing_filter": 93
+    },
+    {
+      "cycle": 2,
+      "cultures": 177,
+      "designs": 59,
+      "new_designs": 58,
+      "genes": 15,
+      "min_targets": 2,
+      "max_targets": 4,
+      "mean_titer": 317.5654429378531,
+      "control_titer": 156.7333,
+      "cultures_passing_filter": 36
+    },
+    {
+      "cycle": 3,
+      "cultures": 162,
+      "designs": 54,
+      "new_designs": 3,
+      "genes": 16,
+      "min_targets": 1,
+      "max_targets": 4,
+      "mean_titer": 309.0383461111111,
+      "control_titer": 168.8314,
+      "cultures_passing_filter": 60
+    },
+    {
+      "cycle": 4,
+      "cultures": 171,
+      "designs": 57,
+      "new_designs": 48,
+      "genes": 16,
+      "min_targets": 2,
+      "max_targets": 4,
+      "mean_titer": 358.99607368421056,
+      "control_titer": 152.8553,
+      "cultures_passing_filter": 66
+    },
+    {
+      "cycle": 5,
+      "cultures": 174,
+      "designs": 58,
+      "new_designs": 58,
+      "genes": 16,
+      "min_targets": 2,
+      "max_targets": 4,
+      "mean_titer": 388.4679201149425,
+      "control_titer": 163.02,
+      "cultures_passing_filter": 126
+    },
+    {
+      "cycle": 6,
+      "cultures": 177,
+      "designs": 59,
+      "new_designs": 56,
+      "genes": 14,
+      "min_targets": 2,
+      "max_targets": 4,
+      "mean_titer": 330.73686949152545,
+      "control_titer": 155.1945,
+      "cultures_passing_filter": 45
+    }
+  ],
+  "gene_usage": {
+    "genes": 121,
+    "genes_first_seen_after_cycle_0": {},
+    "most_used_gene": [
+      "PP_0815",
+      105
+    ],
+    "genes_in_exactly_one_design": 64,
+    "combination_genes": 57,
+    "combination_designs": 282,
+    "genes_with_ten_or_more_combination_designs": [
+      "PP_0368",
+      "PP_0437",
+      "PP_0528",
+      "PP_0751",
+      "PP_0812",
+      "PP_0813",
+      "PP_0814",
+      "PP_0815",
+      "PP_1317",
+      "PP_1506",
+      "PP_1769",
+      "PP_2136",
+      "PP_4120",
+      "PP_4189",
+      "PP_4191",
+      "PP_4192"
+    ],
+    "top_combination_genes": {
+      "PP_0815": 105,
+      "PP_0751": 73,
+      "PP_0814": 56,
+      "PP_0368": 54,
+      "PP_0812": 51,
+      "PP_0813": 51,
+      "PP_1769": 42,
+      "PP_4189": 40,
+      "PP_0528": 39,
+      "PP_1506": 32
+    }
+  }
+}

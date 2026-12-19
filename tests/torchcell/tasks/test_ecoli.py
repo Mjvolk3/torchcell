@@ -32,7 +32,7 @@ import pandas as pd
 import pytest
 
 from torchcell.sequence.genome.base import GeneNameResolution, GeneNameStatus
-from torchcell.tasks import ecoli
+from torchcell.tasks import TASKS, ecoli
 from torchcell.tasks.ecoli import (
     ECOLI_TASKS,
     SPLIT_SHA256,
@@ -492,7 +492,9 @@ def test_task_registry_matches_shipped_files() -> None:
         for entry in resources.files("torchcell.tasks").joinpath("data").iterdir()
         if entry.name.endswith(".splits.csv.gz")
     )
-    assert shipped == sorted(f"{name}.splits.csv.gz" for name in ECOLI_TASKS)
+    # Every task of every organism ships exactly one split file, and the package
+    # data directory holds no file that no task names.
+    assert shipped == sorted(f"{name}.splits.csv.gz" for name in TASKS)
     # The two Campos 2018 tasks share one sample set, hence one split file.
     assert SPLIT_SHA256[GROWTH] == SPLIT_SHA256[MORPHOLOGY]
 

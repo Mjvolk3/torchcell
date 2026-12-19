@@ -2,7 +2,7 @@
   "record_version": 1,
   "slug": "crispr-construct-effector-vector",
   "date": "2026-12-19",
-  "pr": null,
+  "pr": 1685,
   "author_kind": "agent",
   "base_commit": "e7e383a042763606307b2ba74bdeb91ca35537de",
   "python_version": "3.13.0",

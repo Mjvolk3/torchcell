@@ -18,6 +18,10 @@ Carruthers and colleagues ran six automated design-build-test-learn cycles of mu
 | Records of the dataset set aside | 145 Source Data panel and induced cultures (listed with a reason in `task.excluded`) |
 | Pinned splits | 43 |
 
+![The splits of the task](./pputida-isoprenol-task-splits.svg)
+
+**The splits of the task.** **a**, The campaign's seven cycles: cycle 0 is a single-guide screen of 121 genes, cycles 1 to 6 combine two to four of those same genes, and cycle 3 re-measures most of cycle 2 on the repaired vector. **b**, One split per forward round, test on cycle *k*, train on everything before it, the later cycles in no part. **c**, The gene splits, asked apart from the rounds. **d**, The protocol. Drawn by `experiments/048-pputida-isoprenol-cgt/scripts/figure_task_splits.py` from the committed split summary.
+
 ## The protocol, and why it has a refit
 
 A forward round asks what the campaign itself asked: given every culture measured up to round *k*, how well is round *k* predicted? So a round's parts are not the usual three. `val` selects, `refit` fits the model that is scored, and `test` is read once:
@@ -61,22 +65,24 @@ The unit that never straddles a split is the DESIGN WITHIN A CYCLE: every cultur
 
 ### The forward rounds in detail
 
-Cultures per part, then the test cycle's constructs: how many were never measured before (`novel`) and how many are an earlier design re-measured (`repeated`). The last two columns are the ordinary least-squares floor on the multi-hot target indicator, which has no hyperparameter.
+Cultures per part, then the test cycle's constructs: how many were never measured before (`novel`) and how many are an earlier design re-measured (`repeated`). The last four columns are the two linear floors on the multi-hot target indicator, both fit under the protocol above: **ridge** over the standard penalty grid of the *E. coli* benchmark, the penalty chosen on validation, and **OLS**, which drops the columns that do not vary and has no hyperparameter at all. R-squared is against the test part's own mean, so a negative value does worse than predicting that constant.
 
-| Split | Train | Val | Refit | Test | Test designs | Novel | Repeated | OLS design rho | OLS design R2 |
-| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| `dbtl_r1_temporal` | 300 | 75 | 375 | 180 | 57 | 57 | 0 | +0.647 | -0.874 |
-| `dbtl_r1_grouped` | 300 | 75 | 375 | 180 | 57 | 57 | 0 | +0.647 | -0.874 |
-| `dbtl_r2_temporal` | 375 | 180 | 555 | 177 | 59 | 58 | 1 | +0.213 | -2.409 |
-| `dbtl_r2_grouped` | 441 | 114 | 555 | 177 | 59 | 58 | 1 | +0.213 | -2.409 |
-| `dbtl_r3_temporal` | 555 | 177 | 732 | 162 | 54 | 3 | 51 | +0.600 | +0.413 |
-| `dbtl_r3_grouped` | 582 | 150 | 732 | 162 | 54 | 3 | 51 | +0.600 | +0.413 |
-| `dbtl_r4_temporal` | 732 | 162 | 894 | 171 | 57 | 48 | 9 | +0.423 | +0.165 |
-| `dbtl_r4_grouped` | 711 | 183 | 894 | 171 | 57 | 48 | 9 | +0.423 | +0.165 |
-| `dbtl_r5_temporal` | 894 | 171 | 1,065 | 174 | 58 | 58 | 0 | +0.626 | +0.269 |
-| `dbtl_r5_grouped` | 846 | 219 | 1,065 | 174 | 58 | 58 | 0 | +0.626 | +0.269 |
-| `dbtl_r6_temporal` | 1,065 | 174 | 1,239 | 177 | 59 | 56 | 3 | +0.466 | +0.016 |
-| `dbtl_r6_grouped` | 984 | 255 | 1,239 | 177 | 59 | 56 | 3 | +0.466 | +0.016 |
+| Split | Train | Val | Refit | Test | Test designs | Novel | Repeated | ridge R2 | ridge rho | OLS R2 | OLS rho |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| `dbtl_r1_temporal` | 300 | 75 | 375 | 180 | 57 | 57 | 0 | -0.802 | +0.647 | -0.874 | +0.647 |
+| `dbtl_r1_grouped` | 300 | 75 | 375 | 180 | 57 | 57 | 0 | -0.802 | +0.647 | -0.874 | +0.647 |
+| `dbtl_r2_temporal` | 375 | 180 | 555 | 177 | 59 | 58 | 1 | -2.413 | +0.177 | -2.409 | +0.213 |
+| `dbtl_r2_grouped` | 441 | 114 | 555 | 177 | 59 | 58 | 1 | -1.403 | +0.205 | -2.409 | +0.213 |
+| `dbtl_r3_temporal` | 555 | 177 | 732 | 162 | 54 | 3 | 51 | +0.410 | +0.595 | +0.413 | +0.600 |
+| `dbtl_r3_grouped` | 582 | 150 | 732 | 162 | 54 | 3 | 51 | +0.118 | +0.506 | +0.413 | +0.600 |
+| `dbtl_r4_temporal` | 732 | 162 | 894 | 171 | 57 | 48 | 9 | +0.165 | +0.423 | +0.165 | +0.423 |
+| `dbtl_r4_grouped` | 711 | 183 | 894 | 171 | 57 | 48 | 9 | -0.155 | +0.271 | +0.165 | +0.423 |
+| `dbtl_r5_temporal` | 894 | 171 | 1,065 | 174 | 58 | 58 | 0 | +0.269 | +0.626 | +0.269 | +0.626 |
+| `dbtl_r5_grouped` | 846 | 219 | 1,065 | 174 | 58 | 58 | 0 | +0.334 | +0.631 | +0.269 | +0.626 |
+| `dbtl_r6_temporal` | 1,065 | 174 | 1,239 | 177 | 59 | 56 | 3 | +0.081 | +0.465 | +0.016 | +0.466 |
+| `dbtl_r6_grouped` | 984 | 255 | 1,239 | 177 | 59 | 56 | 3 | +0.081 | +0.465 | +0.016 | +0.466 |
+
+Full tables for every split, including the per-penalty ridge path and the per-culture metrics, are in the experiment's `results/task_linear_baselines.csv` and `results/task_ridge_path.csv`.
 
 ## Caveats a result has to carry
 

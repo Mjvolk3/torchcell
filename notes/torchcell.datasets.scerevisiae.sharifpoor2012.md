@@ -53,3 +53,18 @@ Table S7 prints 36 measurements twice (evidence in the loader docstring, from #1
 | dmi_sharifpoor2012 | Table S7 | 7,427 rows | 7,391 | 36 rows repeat an earlier row's measurement (ledgered); 11 pairs printed with two different values (3-decimal main body vs 4-decimal tail) stay two records each |
 
 Throwaway build (`/scratch/tmp/dedupe-sharifpoor2012/`): 7,391 records, 0 byte-identical, manifest `content_id_collisions.n_records_lost` 0, ledger 36 rows. `verify_gene_interaction_entry` on it: PASS (L1 count 7391, pair_uniqueness 11 against 11, L2 released_values against the sheet read with `skip_repeated_rows`).
+
+## 2026.12.18 - Costanzo 2010 measurements inside Table S7: kept for now, to be sorted out when Costanzo 2010 is added
+
+Table S7 mixes this study's screens with measurements reprinted from Costanzo et al. 2010. The paper: "We included genetic interaction data for 45 kinases from Costanzo et al, 2010 (Costanzo et al., 2010) (37 of which provided SDL interactions) and performed genome-wide SGA screens for an additional 30 kinase queries (Table S7, Fig S5)." Methods: "positive GIs identified both as query genes from our study or as array hits from a previous analysis of fitness defects in double deletion mutants (Costanzo et al., 2010)".
+
+What the sheet layout separates (measured 2026-12-17 on the pinned `si3.xlsx`, after the printed-twice rows were stored once, 7,391 records):
+
+- **1,715 records identifiable as Costanzo 2010.** They sit in the 36 kinase-as-array blocks and their query is not one of the 75 kinase queries: 441 `_tsq` alleles, 158 `_damp` alleles, 1,116 other deletions. This study screened kinase queries only, and the Methods sentence above names the array hits as Costanzo 2010.
+- **5,645 records not separable.** The 75 kinase-as-query blocks hold the 45 reused kinases and the 30 new ones with no source column; column G does not track source, Table S1's "Screend (SL)" column marks 79 kinases, and Fig S5 lists the 75 without marking origin.
+
+torchcell serves no Costanzo 2010 dataset. `DmiCostanzo2016Dataset` holds the same (query, array) pair for 6,533 of the 7,427 Table S7 rows, none with the same score and p-value (section 2026.12.07 above; not re-measured).
+
+**Decision, owner, 2026-12-18:** "i think for now this policy is good, but if / when we add 2010 costanzo we should try to sort this out. add this in notes." So every non-duplicate Table S7 record stays stored under Sharifpoor 2012 in KG 5.0, although the general rule of 2026-12-17 is not to store data a paper republishes from an earlier study. Dropping the 1,715 now would remove those values from the database, because nothing else serves them.
+
+**When Costanzo 2010 is added:** (1) load its release and match Table S7 rows to it by (query, array, score, p-value); (2) the rows that match move to the Costanzo 2010 dataset and leave this store through the dropped-records ledger, starting with the 1,715 above; (3) the match also answers which 45 of the 75 kinase-query blocks are reused, which the Sharifpoor release cannot; (4) check the 11 pairs printed at two precisions (3-decimal body against the 4-decimal tail) against the Costanzo 2010 values.

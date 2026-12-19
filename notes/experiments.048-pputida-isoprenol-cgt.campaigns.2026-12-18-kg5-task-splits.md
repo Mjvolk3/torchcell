@@ -180,9 +180,9 @@ has to be said**: it separates 15 of 121 genes from a relative, and the other 10
 are unrelated to everything in the screen at this threshold. `screen_random` is
 the matched control, and the two differ by about one design per part.
 
-### The OLS floor, on every split
+### The OLS floor, on every split (2026-12-18; ridge was added 2026-12-19)
 
-`task_ols_baseline.py`, ordinary least squares on the multi-hot CRISPRi target
+`task_linear_baselines.py` (then named `task_ols_baseline.py`), ordinary least squares on the multi-hot CRISPRi target
 indicator, fit on `refit`, test read once. Columns constant across the fitted
 rows are dropped, since the raw matrix is wider than the fit is tall and `lstsq`
 would otherwise return a minimum-norm solution, which is ridge by the back door.
@@ -251,7 +251,7 @@ it.
   campaign, so a model fit on earlier cycles ranks the next cycle usefully and
   predicts its level too low.
 - `combo_lgo_PP_4192`'s passing-only Spearman is -0.034 on a handful of cultures;
-  the per-split passing counts are in `results/task_ols_baseline.csv`.
+  the per-split passing counts are in `results/task_linear_baselines.csv`.
 
 ### What is built, with paths
 
@@ -270,7 +270,8 @@ Code, all in the worktree:
   `698dd3ff388b2ae36c513814ee51d36ae4e73b0047785cbbad6cecc88312a76d`.
 - `experiments/048-pputida-isoprenol-cgt/scripts/build_splits.py`,
   `campaign_cycle_audit.py`, `cluster_kt2440_proteins.py`,
-  `task_ols_baseline.py`, `gh_task_split_048.slurm`.
+  `task_linear_baselines.py`, `task_card.py`, `figure_task_splits.py`,
+  `figure_review_page.py`, `queue_task_splits.sh`, `gh_task_split_048.slurm`.
 - `experiments/048-pputida-isoprenol-cgt/scripts/pputida_cgt_data.py` -- the KG
   5.0 join, `task_splits`.
 - `experiments/048-pputida-isoprenol-cgt/scripts/train_isoprenol_cgt.py` --
@@ -280,7 +281,9 @@ Code, all in the worktree:
 Artifacts, under `experiments/048-pputida-isoprenol-cgt/results/`:
 `campaign_per_cycle.csv`, `campaign_cycle_audit.json`, `splits_summary.csv`,
 `splits_sha256.json`, `dbtl_test_strata.csv`, `combination_design_counts.csv`,
-`clusters/`, `task_ols_baseline.csv`, `task_ols_baseline.json`, and the training
+`clusters/`, `task_linear_baselines.csv`, `task_linear_baselines.json`,
+`task_ridge_path.csv`, `task_splits/summary.{csv,md}`, `task_splits/scatter.json`,
+and the training
 reports under `results/task_splits/`.
 
 The cell-graph build is
@@ -474,60 +477,190 @@ the reaction and metabolite stores are carried and unread on this branch too, an
 the earlier 5.2e-08 head-output measurement is consistent with a structural fact
 rather than being the only evidence for it.
 
-### The first results
+### 2026-12-19 17:30 CST - the figure, the ridge floor, and R-squared first
 
-Written by `summarize_task_splits.py` from the per-run reports, with each run
-beside the OLS floor of its own split.
+![The splits of the task](./assets/drawio/pputida-isoprenol-task-splits.drawio.svg)
 
-| split | tag | best epoch | CGT design rho | OLS design rho | gap | verdict | CGT design R2 | no-refit rho |
-|---|---|---|---|---|---|---|---|---|
-| `dbtl_r1_temporal` | pooled | 7 | +0.634 | +0.647 | -0.013 | inside noise | +0.067 | +0.494 |
-| `dbtl_r6_temporal` | smoke | 2 | +0.522 | +0.466 | +0.056 | inside noise | +0.213 | +0.535 |
-| `design_random_s0` | pooled | 4 | +0.718 | +0.592 | +0.126 | over the floor | +0.415 | +0.622 |
+**Figure 1. The splits of the P. putida isoprenol titer task.** **a**, The
+campaign's seven cycles, with the cultures, designs, target counts and gene
+counts of each; cycle 0 is the single-guide screen and cycles 1 to 6 combine the
+same genes, and cycle 3 re-measures 51 of cycle 2's 54 designs on the repaired
+dCas9 vector. **b**, One split per forward round: test is every culture of cycle
+k, train and validation are everything measured before it, and the later cycles
+are in no part at all. **c**, The gene splits, drawn apart from the rounds
+because no round introduces a gene the screen did not already test alone.
+**d**, The protocol. Drawn by
+`experiments/048-pputida-isoprenol-cgt/scripts/figure_task_splits.py` from the
+committed split summary; the captioned review page is built by
+`scripts/figure_review_page.py`. Measured export: 178.72 x 137.85 mm, inside the
+179.4 mm full-width slot and the 170 mm height cap, every label on the font
+ladder (8.3 units body, 11.1 panel letters) by
+`paper/nature-biotech/scripts/drawio_font_band.py --check`.
 
-**`design_random_s0` (job 10808, 17 min 27 s, 35 epochs run) is the first real
-result: design-mean Spearman +0.718 against the floor's +0.592, R-squared
-+0.415.** The refit earned its place on this split, +0.718 against +0.622 without
-it.
+#### The ridge floor, and where its grid comes from
 
-**Round 1 (job 10819, 5 min 20 s, 38 epochs run) is a draw with the floor and its
-validation part says why.** Design-mean Spearman +0.634 against OLS's +0.647, so
-the gap is -0.013, and R-squared is +0.067: the model orders cycle 1 about as
-well as a linear fit on the guide identity and explains almost none of its titer
-variance. Phase 1 ended at train MSE 0.105 against validation 1.76 with
-validation Spearman between -0.22 and +0.07 at every tenth epoch, which is the
-split doing what it was built to do: round 1 trains on the 300 cycle-0
-single-target cultures and is asked about combinations of two and three guides,
-so there is nothing in its training set that resembles its test set. The refit
-still helped, +0.629 against +0.494 per culture.
+Owner, 2026-12-19: "I want drawio figures panel describing splits then all
+results with ridge regression results as comparison for different splits. our
+collaborators care about R^2 mainly, but we also want spearman to highlight."
 
-**That round-1 validation curve is also the strongest case yet that the early
-selected epochs are the selection statistic and not an optimum.** Validation MSE
-moved 2.27, 1.72, 1.66, 1.76 over 38 epochs and the rule picked epoch 7; on a
-75-culture validation part of 24 designs that series is mostly noise. The
-`_grouped` variants validate on more designs and are the comparison that bears on
-it.
+**The grid, the solver and the selection rule are reused VERBATIM from the E.
+coli benchmark**, commit `34491faa7` on `exp/050-ridge-baselines` ("ridge over a
+standard penalty grid replaces OLS as the E. coli baseline", PR #1618, 2026-12-10),
+so a ridge number here and one there mean the same thing:
 
-**"Inside noise" means one thing only and it is stated plainly.** The verdict
-column compares a gap with 0.062, the seed standard deviation of the KG 4.0
-trial's headline configuration on its cycle split, which is CARRIED OVER and not
-re-measured on the per-culture store. That trial also found two groups of
-identical settings at identical seeds differing by 0.040 in mean Spearman,
-because the trainer does not set `torch.use_deterministic_algorithms` and the
-forward pass uses `index_add_` and scatter reductions whose CUDA accumulation
-order is not fixed. So the smoke's +0.056 gap is not a result, and
-`design_random_s0`'s +0.126 is over the floor by twice the carried scatter at one
-seed. Seeds 1 to 4 of `design_random` are queued (10832 to 10835) and will
-measure the scatter on THIS store, which is the number the verdict column should
-eventually use.
+- `RIDGE_LAMBDAS = (0, 1e-4, 1e-3, 1e-2, 1e-1, 1, 10, 100, 1e3, 1e4)`, with
+  lambda multiplying `n_train * ||w||^2` of standardized features, so lambda 0 is
+  the minimum-norm least squares fit;
+- the eigendecomposition solver `ridge_path`, including its rank cutoff and its
+  `CONSTANT_TOLERANCE = 1e-6` rule that sets a prediction with no real variance
+  to its mean rather than scoring rounding noise as a correlation;
+- `select_lambda`: the highest VALIDATION PEARSON, an undefined value losing to
+  any defined one, a tie going to the LARGER penalty, and the largest penalty
+  selected when no value is defined.
 
-**One thing to watch in every run so far: the selected epoch is very early**,
-2 for the smoke and 4 for `design_random_s0` out of 35 run. The low-data trial
-saw the same thing across its grid (best epochs 1, 2, 3, 3, 3, 4, ... 123) and
-could not resolve whether it is the selection statistic's noise on a small
-validation part or a real early optimum. With a 1,416-record store and a
-141-culture validation part it is worth a second look, and the `_grouped`
-variants, whose validation parts are larger, are the comparison that bears on it.
+That commit is not on `main`, so the three pieces are COPIED into
+`task_linear_baselines.py` with their provenance rather than imported. When
+#1618 lands they should become an import, and a reader should check the copies
+have not drifted.
+
+**The penalty never sees the test part**, and the fit follows the task's own
+protocol, which is the CGT's: fit on train, choose the penalty on validation,
+refit on train plus validation at that penalty, read test once.
+
+**OLS is kept, and there are now two of it, which is the point.** `ols` is 048's
+definition since PR #1286: drop the columns that do not vary across the fitted
+rows, then an unpenalized fit. `ridge_lambda0` is the lambda-0 row of the 050
+grid, which is the minimum-norm solution. They are different estimators on a
+design matrix wider than the fit is tall, and the earlier note's argument against
+minimum-norm ("ridge by the back door") is exactly why both are printed.
+
+**Two things the reused rule does that a reader has to know.** On the five
+`screen_*` splits every validation Pearson is undefined, because every test and
+validation gene is unseen and the fit returns a constant, so the rule falls
+through to the LARGEST penalty, 1e4: the ridge row there is a default, not a
+choice. And because the penalty is chosen on validation Pearson per culture
+rather than on this task's design-mean headline, ridge sometimes scores below OLS
+on design R-squared (`design_random_s2`: +0.456 against +0.620). The per-penalty
+table `results/task_ridge_path.csv` is committed so another rule's choice is
+readable without refitting.
+
+### Results, R-squared first
+
+Written by `summarize_task_splits.py`, which joins each run to the floors of its
+own split. Every run below is the pooled readout at lambda 1e-05, seed 42,
+selection on validation MSE, with `--refit`, except the rows tagged `flux`
+(`--flux`, the metabolic module read by the head) and `smoke` (three epochs, not
+a result).
+
+**R-squared first, Spearman beside it.** R-squared is against the test part's own mean, so 0.000 is the test-mean predictor and a negative number does worse than that constant. `n/a` is a rank statistic that does not exist: fewer than ten test designs, or a prediction with no variance, which is what a gene indicator returns for a gene it never saw.
+
+**Design means, the task headline.**
+
+| split | tag | designs | cultures | CGT R2 | ridge R2 | OLS R2 | CGT rho | ridge rho | OLS rho | rho gap vs ridge | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `combo_lgo_PP_0368` | pooled | 60 | 180 | +0.102 | +0.238 | +0.271 | +0.498 | +0.569 | +0.583 | -0.071 | under ridge |
+| `combo_lgo_PP_0528` | pooled | 52 | 156 | -1.801 | -0.540 | -0.531 | +0.265 | +0.443 | +0.451 | -0.177 | under ridge |
+| `combo_lgo_PP_0751` | pooled | 87 | 261 | -0.066 | +0.125 | +0.282 | +0.467 | +0.490 | +0.535 | -0.024 | inside carried scatter |
+| `combo_lgo_PP_0812` | pooled | 59 | 177 | -1.443 | -0.193 | -0.139 | +0.045 | +0.522 | +0.526 | -0.477 | under ridge |
+| `combo_lgo_PP_0813` | pooled | 65 | 195 | -1.207 | +0.116 | +0.167 | +0.226 | +0.708 | +0.722 | -0.482 | under ridge |
+| `combo_lgo_PP_0814` | pooled | 71 | 219 | +0.469 | -0.109 | +0.014 | +0.694 | +0.564 | +0.613 | +0.129 | over ridge |
+| `combo_lgo_PP_0815` | pooled | 124 | 372 | -0.183 | -0.048 | -0.027 | +0.381 | +0.481 | +0.485 | -0.100 | under ridge |
+| `combo_lgo_PP_1317` | pooled | 43 | 129 | -0.841 | -0.026 | -0.136 | +0.307 | +0.426 | +0.432 | -0.120 | under ridge |
+| `combo_lgo_PP_1769` | pooled | 56 | 168 | -0.101 | -2.531 | -2.531 | +0.338 | +0.094 | +0.094 | +0.245 | over ridge |
+| `combo_lgo_PP_4120` | pooled | 22 | 66 | -0.038 | -1.075 | -1.075 | +0.471 | +0.233 | +0.233 | +0.237 | over ridge |
+| `combo_lgo_PP_4189` | pooled | 55 | 168 | +0.004 | +0.137 | +0.139 | +0.566 | +0.680 | +0.681 | -0.115 | under ridge |
+| `dbtl_r1_grouped` | pooled | 57 | 180 | +0.067 | -0.802 | -0.874 | +0.634 | +0.647 | +0.647 | -0.013 | inside carried scatter |
+| `dbtl_r1_temporal` | pooled | 57 | 180 | +0.067 | -0.802 | -0.874 | +0.634 | +0.647 | +0.647 | -0.013 | inside carried scatter |
+| `dbtl_r2_grouped` | pooled | 59 | 177 | +0.011 | -1.403 | -2.409 | +0.102 | +0.205 | +0.213 | -0.102 | under ridge |
+| `dbtl_r2_temporal` | pooled | 59 | 177 | -0.037 | -2.413 | -2.409 | +0.267 | +0.177 | +0.213 | +0.089 | over ridge |
+| `dbtl_r3_grouped` | pooled | 54 | 162 | +0.517 | +0.118 | +0.413 | +0.718 | +0.506 | +0.600 | +0.212 | over ridge |
+| `dbtl_r3_temporal` | pooled | 54 | 162 | +0.475 | +0.410 | +0.413 | +0.746 | +0.595 | +0.600 | +0.150 | over ridge |
+| `dbtl_r4_grouped` | pooled | 57 | 171 | -0.092 | -0.155 | +0.165 | +0.252 | +0.271 | +0.423 | -0.018 | inside carried scatter |
+| `dbtl_r4_temporal` | pooled | 57 | 171 | +0.133 | +0.165 | +0.165 | +0.444 | +0.423 | +0.423 | +0.020 | inside carried scatter |
+| `dbtl_r5_grouped` | pooled | 58 | 174 | -0.034 | +0.334 | +0.269 | +0.753 | +0.631 | +0.626 | +0.122 | over ridge |
+| `dbtl_r5_temporal` | pooled | 58 | 174 | +0.207 | +0.269 | +0.269 | +0.554 | +0.626 | +0.626 | -0.072 | under ridge |
+| `dbtl_r6_grouped` | pooled | 59 | 177 | -0.197 | +0.081 | +0.016 | +0.481 | +0.465 | +0.466 | +0.017 | inside carried scatter |
+| `dbtl_r6_temporal` | flux | 59 | 177 | +0.012 | +0.081 | +0.016 | +0.625 | +0.465 | +0.466 | +0.161 | over ridge |
+| `dbtl_r6_temporal` | pooled | 59 | 177 | +0.219 | +0.081 | +0.016 | +0.487 | +0.465 | +0.466 | +0.023 | inside carried scatter |
+| `dbtl_r6_temporal` | smoke | 59 | 177 | +0.213 | +0.081 | +0.016 | +0.522 | +0.465 | +0.466 | +0.057 | inside carried scatter |
+| `design_random_s0` | flux | 47 | 141 | +0.401 | +0.420 | +0.421 | +0.761 | +0.696 | +0.592 | +0.065 | over ridge |
+| `design_random_s0` | pooled | 47 | 141 | +0.415 | +0.420 | +0.421 | +0.718 | +0.696 | +0.592 | +0.021 | inside carried scatter |
+| `design_random_s1` | pooled | 45 | 138 | +0.203 | +0.396 | +0.458 | +0.564 | +0.697 | +0.675 | -0.133 | under ridge |
+| `design_random_s2` | pooled | 47 | 141 | +0.802 | +0.456 | +0.620 | +0.918 | +0.837 | +0.836 | +0.081 | over ridge |
+| `design_random_s3` | pooled | 46 | 141 | +0.459 | +0.298 | +0.276 | +0.551 | +0.575 | +0.476 | -0.024 | inside carried scatter |
+| `design_random_s4` | pooled | 45 | 138 | +0.734 | +0.501 | +0.482 | +0.832 | +0.725 | +0.686 | +0.107 | over ridge |
+| `screen_gene_similarity_s0` | pooled | 11 | 36 | -0.533 | -0.162 | -0.155 | -0.469 | n/a | n/a | n/a | no floor |
+
+**Per culture, the same runs.**
+
+| split | tag | CGT R2 | ridge R2 | OLS R2 | CGT rho | ridge rho | OLS rho | CGT MAE | ridge MAE | best epoch | epochs run |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `combo_lgo_PP_0368` | pooled | +0.101 | +0.235 | +0.268 | +0.492 | +0.561 | +0.575 | 107.4 | 104.0 | 27 | 58 |
+| `combo_lgo_PP_0528` | pooled | -1.772 | -0.532 | -0.523 | +0.256 | +0.429 | +0.437 | 165.9 | 122.0 | 26 | 57 |
+| `combo_lgo_PP_0751` | pooled | -0.065 | +0.123 | +0.278 | +0.464 | +0.487 | +0.531 | 123.9 | 122.1 | 30 | 61 |
+| `combo_lgo_PP_0812` | pooled | -1.407 | -0.188 | -0.136 | +0.045 | +0.509 | +0.513 | 165.8 | 115.9 | 16 | 47 |
+| `combo_lgo_PP_0813` | pooled | -1.185 | +0.114 | +0.164 | +0.235 | +0.700 | +0.713 | 168.1 | 101.8 | 12 | 43 |
+| `combo_lgo_PP_0814` | pooled | +0.449 | -0.116 | +0.007 | +0.674 | +0.538 | +0.587 | 65.0 | 104.9 | 48 | 79 |
+| `combo_lgo_PP_0815` | pooled | -0.182 | -0.048 | -0.027 | +0.380 | +0.477 | +0.480 | 156.7 | 148.5 | 67 | 98 |
+| `combo_lgo_PP_1317` | pooled | -0.813 | -0.025 | -0.132 | +0.278 | +0.423 | +0.426 | 116.7 | 91.8 | 10 | 41 |
+| `combo_lgo_PP_1769` | pooled | -0.098 | -2.462 | -2.462 | +0.340 | +0.101 | +0.101 | 62.1 | 109.0 | 13 | 44 |
+| `combo_lgo_PP_4120` | pooled | -0.038 | -1.066 | -1.066 | +0.476 | +0.219 | +0.219 | 77.2 | 119.8 | 18 | 49 |
+| `combo_lgo_PP_4189` | pooled | -0.021 | +0.128 | +0.129 | +0.520 | +0.654 | +0.653 | 82.2 | 75.2 | 47 | 78 |
+| `dbtl_r1_grouped` | pooled | +0.069 | -0.833 | -0.711 | +0.628 | +0.638 | +0.638 | 57.1 | 80.9 | 7 | 38 |
+| `dbtl_r1_temporal` | pooled | +0.069 | -0.833 | -0.711 | +0.629 | +0.638 | +0.638 | 57.1 | 80.9 | 7 | 38 |
+| `dbtl_r2_grouped` | pooled | +0.010 | -1.266 | -2.174 | +0.121 | +0.192 | +0.202 | 69.3 | 104.8 | 2 | 33 |
+| `dbtl_r2_temporal` | pooled | -0.034 | -2.178 | -2.174 | +0.268 | +0.171 | +0.202 | 70.9 | 132.7 | 4 | 35 |
+| `dbtl_r3_grouped` | pooled | +0.497 | +0.113 | +0.397 | +0.702 | +0.489 | +0.590 | 40.1 | 57.4 | 21 | 52 |
+| `dbtl_r3_temporal` | pooled | +0.456 | +0.394 | +0.397 | +0.727 | +0.584 | +0.590 | 41.4 | 45.5 | 9 | 40 |
+| `dbtl_r4_grouped` | pooled | -0.091 | -0.153 | +0.163 | +0.240 | +0.260 | +0.412 | 126.0 | 123.5 | 34 | 65 |
+| `dbtl_r4_temporal` | pooled | +0.132 | +0.163 | +0.163 | +0.430 | +0.412 | +0.412 | 106.5 | 105.3 | 35 | 66 |
+| `dbtl_r5_grouped` | pooled | -0.034 | +0.328 | +0.264 | +0.741 | +0.624 | +0.620 | 100.4 | 87.9 | 24 | 55 |
+| `dbtl_r5_temporal` | pooled | +0.202 | +0.264 | +0.264 | +0.559 | +0.620 | +0.620 | 104.8 | 90.4 | 8 | 39 |
+| `dbtl_r6_grouped` | pooled | -0.196 | +0.081 | +0.016 | +0.476 | +0.457 | +0.459 | 157.6 | 160.6 | 66 | 97 |
+| `dbtl_r6_temporal` | flux | +0.012 | +0.081 | +0.016 | +0.619 | +0.457 | +0.459 | 149.9 | 160.6 | 21 | 52 |
+| `dbtl_r6_temporal` | pooled | +0.218 | +0.081 | +0.016 | +0.486 | +0.457 | +0.459 | 134.0 | 160.6 | 19 | 50 |
+| `dbtl_r6_temporal` | smoke | +0.212 | +0.081 | +0.016 | +0.517 | +0.457 | +0.459 | 146.3 | 160.6 | 2 | 3 |
+| `design_random_s0` | flux | +0.387 | +0.405 | +0.406 | +0.752 | +0.684 | +0.584 | 95.2 | 88.7 | 10 | 41 |
+| `design_random_s0` | pooled | +0.400 | +0.405 | +0.406 | +0.718 | +0.684 | +0.584 | 86.5 | 88.7 | 4 | 35 |
+| `design_random_s1` | pooled | +0.201 | +0.390 | +0.453 | +0.564 | +0.700 | +0.673 | 94.5 | 87.5 | 11 | 42 |
+| `design_random_s2` | pooled | +0.789 | +0.448 | +0.610 | +0.909 | +0.828 | +0.829 | 56.2 | 84.8 | 26 | 57 |
+| `design_random_s3` | pooled | +0.456 | +0.286 | +0.267 | +0.563 | +0.583 | +0.488 | 95.7 | 113.8 | 21 | 52 |
+| `design_random_s4` | pooled | +0.706 | +0.484 | +0.465 | +0.812 | +0.720 | +0.684 | 57.5 | 80.8 | 52 | 83 |
+| `screen_gene_similarity_s0` | pooled | -0.512 | -0.140 | -0.133 | -0.392 | n/a | n/a | 61.8 | 52.1 | 58 | 89 |
+
+**The two scatters.** Across the 5 `design_random` splits, measured HERE on this store: CGT design R-squared +0.523 with standard deviation 0.245, CGT design Spearman +0.717 with standard deviation 0.162, ridge design R-squared +0.414 with standard deviation 0.076. That is split-to-split spread, a different random partition of the designs each time, NOT the initialization scatter of one fit. The verdict column uses 0.062, the initialization scatter CARRIED OVER from the KG 4.0 trial and not measured on this store; the runs that would measure it are the same split at seeds 43 and 44.
+
+**How to read the verdict column, plainly.** It compares the CGT-minus-ridge gap
+on design-mean Spearman with 0.062, the INITIALIZATION scatter carried over from
+the KG 4.0 trial and NOT measured on this store. Of the 32 runs, the ones outside
+that band in the CGT's favor are `dbtl_r3` (both variants), `dbtl_r5_grouped`,
+`dbtl_r6_temporal --flux`, `design_random_s2`, `design_random_s4`,
+`combo_lgo_PP_0814`, `combo_lgo_PP_1769` and `combo_lgo_PP_4120`; the ones
+outside it against the CGT are `combo_lgo_PP_0813`, `combo_lgo_PP_0812`,
+`combo_lgo_PP_0528`, `design_random_s1`, `combo_lgo_PP_4189`,
+`combo_lgo_PP_1317`, `combo_lgo_PP_0815`, `dbtl_r2_grouped`,
+`combo_lgo_PP_0368` and `dbtl_r5_temporal`. **At one seed per split that is a
+pattern, not a result**, and the four runs that would measure the initialization
+scatter on this store are queued (`design_random_s0` and `dbtl_r6_temporal` at
+seeds 43 and 44).
+
+**What the R-squared column says that the Spearman column does not.** The CGT
+wins or ties on rank far more often than it wins on level: on the forward rounds
+its design R-squared is +0.067, -0.037, +0.475, +0.133, +0.207 and +0.219 for
+rounds 1 to 6, while ridge is -0.802, -2.413, +0.410, +0.165, +0.269 and +0.081.
+Both sit near or below zero on rounds 1 and 2, meaning near or worse than
+predicting the test cycle's own mean titer, and the linear floors are far worse
+there than the model. Rounds 1 and 2 are where the campaign's titer was still
+climbing steeply, so a fit made on earlier cycles predicts the next one too low,
+and R-squared punishes that while Spearman does not notice it.
+
+**The metabolic module, measured rather than assumed.** `--flux` on
+`dbtl_r6_temporal` scores design-mean Spearman +0.625 against the pooled head's
++0.487, and on `design_random_s0` +0.761 against +0.718; on R-squared it is
++0.012 against +0.219 and +0.401 against +0.415. So the flux readout ranks better
+and calibrates worse on both splits, which is the same rank-versus-scale
+dissociation the KG 4.0 trial reported for it. Two splits at one seed each is not
+enough to call it, and it is labeled that way here.
 
 ### Known limitation: the store does not say which dCas9 vector a culture carried
 
@@ -594,10 +727,13 @@ python experiments/048-pputida-isoprenol-cgt/scripts/summarize_task_splits.py
 
 ### What is owed
 
-- Seeds 43 and 44 on whichever rounds the first pass makes worth replicating. The
-  queued `design_random` seeds 1 to 4 measure the run-to-run scatter on THIS
-  store, which the verdict column currently borrows from the KG 4.0 trial.
-- A figure over `results/task_splits/summary.csv`, with the OLS floor as the line
-  every bar is read against.
+- The initialization scatter ON THIS STORE: `design_random_s0` and
+  `dbtl_r6_temporal` at seeds 43 and 44 are queued, and until they land every
+  verdict in the results table borrows 0.062 from the KG 4.0 trial.
+- A bar figure over `results/task_splits/summary.csv`, with the ridge floor as
+  the line every bar is read against. The split figure is done; the results
+  figure is not.
+- The remaining `combo_lgo` folds and the `_grouped` variants of rounds 1, 3 and
+  5 are queued and will fill the table as they land.
 - A rebuild of both stores and of `isoprenol_cgt_kg5` once the dCas9 vector field
   lands from `fix/carruthers2025-dcas9-vector`.

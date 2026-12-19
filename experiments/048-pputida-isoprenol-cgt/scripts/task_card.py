@@ -6,7 +6,8 @@
 The page a reader of the benchmark site lands on: what each split family asks,
 the protocol a result is reported under, the caveats a result has to carry, and
 the OLS floor. Every number in it is read from the committed artifacts
-(``splits_summary.csv``, ``task_ols_baseline.csv``, ``campaign_cycle_audit.json``)
+(``splits_summary.csv``, ``task_linear_baselines.csv``,
+``campaign_cycle_audit.json``, ``task_splits/summary.md``)
 rather than typed in, so the card cannot drift from the splits it describes.
 
 The page is written under ``experiments/048-pputida-isoprenol-cgt/website/`` in
@@ -21,6 +22,7 @@ from __future__ import annotations
 import json
 import os
 import os.path as osp
+import shutil
 
 import pandas as pd
 from dotenv import load_dotenv
@@ -104,36 +106,70 @@ def family_rows(summary: pd.DataFrame) -> list[str]:
     return rows
 
 
-def round_rows(summary: pd.DataFrame, ols: pd.DataFrame) -> list[str]:
-    """One row per forward round: sizes, novelty of its test designs, the floor."""
+def number(value: float, fmt: str = "%+.3f") -> str:
+    """A metric as text, ``n/a`` when it is undefined."""
+    return "n/a" if value != value else fmt % value
+
+
+def round_rows(summary: pd.DataFrame, floors: pd.DataFrame) -> list[str]:
+    """One row per forward round: sizes, test-design novelty, and both floors."""
     rows = []
     for round_k in range(1, 7):
         for variant in ("temporal", "grouped"):
             name = f"dbtl_r{round_k}_{variant}"
             s = summary[summary["split"] == name].iloc[0]
-            o = ols[ols["split"] == name].iloc[0]
-            rho = o["design_spearman"]
+            ridge = floors.loc[(name, "ridge")]
+            ols = floors.loc[(name, "ols")]
             rows.append(
                 f"| `{name}` | {int(s['train_cultures']):,} | "
                 f"{int(s['val_cultures']):,} | {int(s['refit_cultures']):,} | "
                 f"{int(s['test_cultures']):,} | {int(s['test_constructs'])} | "
                 f"{int(s['test_constructs_novel'])} | "
                 f"{int(s['test_constructs_repeated'])} | "
-                f"{rho:+.3f} | {o['design_r2']:+.3f} |"
+                f"{number(ridge['design_r2'])} | "
+                f"{number(ridge['design_spearman'])} | "
+                f"{number(ols['design_r2'])} | "
+                f"{number(ols['design_spearman'])} |"
             )
     return rows
+
+
+FIGURE_STEM = "pputida-isoprenol-task-splits"
+
+
+def copy_figure() -> str:
+    """Put the split figure beside the card and return its file name.
+
+    The card references the SVG, which is the same file the campaign note embeds
+    and the same one draw.io exported, so the page and the note cannot show two
+    different figures.
+    """
+    source = osp.join(
+        osp.dirname(os.environ["ASSET_IMAGES_DIR"]),
+        "drawio",
+        f"{FIGURE_STEM}.drawio.svg",
+    )
+    if not osp.exists(source):
+        raise SystemExit(
+            f"{source} is missing; run figure_task_splits.py and export it first"
+        )
+    shutil.copy(source, osp.join(osp.dirname(PAGE), f"{FIGURE_STEM}.svg"))
+    return f"{FIGURE_STEM}.svg"
 
 
 def main() -> None:
     """Write the card from the committed artifacts."""
     summary = pd.read_csv(osp.join(RESULTS, "splits_summary.csv"))
-    ols = pd.read_csv(osp.join(RESULTS, "task_ols_baseline.csv"))
+    floors = pd.read_csv(osp.join(RESULTS, "task_linear_baselines.csv")).set_index(
+        ["split", "fit"]
+    )
     with open(osp.join(RESULTS, "campaign_cycle_audit.json"), encoding="utf-8") as f:
         audit = json.load(f)
     spec = PPUTIDA_TASKS[TASK_NAME]
     per_cycle = audit["per_cycle"]
     cultures = sum(int(row["cultures"]) for row in per_cycle)
     os.makedirs(osp.dirname(PAGE), exist_ok=True)
+    figure = copy_figure()
 
     lines = [
         "---",
@@ -163,6 +199,17 @@ def main() -> None:
         f"{audit['panel_and_induced_cultures']} Source Data panel and induced "
         "cultures (listed with a reason in `task.excluded`) |",
         f"| Pinned splits | {len(summary)} |",
+        "",
+        f"![The splits of the task](./{figure})",
+        "",
+        "**The splits of the task.** **a**, The campaign's seven cycles: cycle 0 "
+        "is a single-guide screen of 121 genes, cycles 1 to 6 combine two to four "
+        "of those same genes, and cycle 3 re-measures most of cycle 2 on the "
+        "repaired vector. **b**, One split per forward round, test on cycle *k*, "
+        "train on everything before it, the later cycles in no part. **c**, The "
+        "gene splits, asked apart from the rounds. **d**, The protocol. Drawn by "
+        "`experiments/048-pputida-isoprenol-cgt/scripts/figure_task_splits.py` "
+        "from the committed split summary.",
         "",
         "## The protocol, and why it has a refit",
         "",
@@ -224,14 +271,22 @@ def main() -> None:
         "",
         "Cultures per part, then the test cycle's constructs: how many were "
         "never measured before (`novel`) and how many are an earlier design "
-        "re-measured (`repeated`). The last two columns are the ordinary "
-        "least-squares floor on the multi-hot target indicator, which has no "
-        "hyperparameter.",
+        "re-measured (`repeated`). The last four columns are the two linear "
+        "floors on the multi-hot target indicator, both fit under the protocol "
+        "above: **ridge** over the standard penalty grid of the *E. coli* "
+        "benchmark, the penalty chosen on validation, and **OLS**, which drops "
+        "the columns that do not vary and has no hyperparameter at all. "
+        "R-squared is against the test part's own mean, so a negative value does "
+        "worse than predicting that constant.",
         "",
         "| Split | Train | Val | Refit | Test | Test designs | Novel | Repeated | "
-        "OLS design rho | OLS design R2 |",
-        "| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: |",
-        *round_rows(summary, ols),
+        "ridge R2 | ridge rho | OLS R2 | OLS rho |",
+        "| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |",
+        *round_rows(summary, floors),
+        "",
+        "Full tables for every split, including the per-penalty ridge path and "
+        "the per-culture metrics, are in the experiment's "
+        "`results/task_linear_baselines.csv` and `results/task_ridge_path.csv`.",
         "",
         "## Caveats a result has to carry",
         "",

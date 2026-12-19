@@ -46,7 +46,11 @@ RECORD = one strain's released flux map, 3 in all, each a ``FluxExperiment``:
 - REFERENCE: KT2440 on the same medium with a gapped flux map. No separate reference
   (parent-strain) flux map is released; the three strains ARE the measurements.
 
-THE THREE TEXT-LAYER CELLS (operator ruling 2026-12-17). The MinerU OCR lost the
+THE THREE TEXT-LAYER CELLS (owner ruling 2026-12-18, verbatim: "approve the pdftotext
+exception for czajka - I think we can build this in as extra verification and
+consensus layer."). The ruling covers these three cells of this dataset only; the
+pipeline rule against reading a PDF with another library is unchanged. The MinerU OCR
+lost the
 wrapped second line of three cells of the ``CO2_unlabeled <-> CO2`` row:
 Table S5 (page 35) its standard error (``220190``) and upper bound (``-124``), and
 Table S6 (page 40) its standard error (``186820``). Those are read from the embedded
@@ -185,7 +189,14 @@ SI4_OCR_SHA256: Final = (
 )
 SI4_OCR_FILENAME: Final = "si4_advanced_ocr.md"
 
-#: The supplementary PDF, source of the three text-layer cells (operator ruling).
+#: The owner's ruling that permits the text-layer read of the three cells, verbatim.
+CO2_TEXT_LAYER_RULING_DATE: Final = "2026-12-18"
+CO2_TEXT_LAYER_RULING_QUOTE: Final = (
+    "approve the pdftotext exception for czajka - I think we can build this in as "
+    "extra verification and consensus layer."
+)
+
+#: The supplementary PDF, source of the three text-layer cells (owner ruling above).
 SI4_PDF_RELPATH: Final = "si/si4.pdf"
 SI4_PDF_SHA256: Final = (
     "93b859c2471c5b389ae17bd98a0ceefa315b2b13c546057d58bde68438a37128"
@@ -489,7 +500,7 @@ def _co2_override(
 
 
 # --------------------------------------------------------------------------- #
-# The three text-layer cells (operator ruling 2026-12-17)
+# The three text-layer cells (owner ruling 2026-12-18, CO2_TEXT_LAYER_RULING_QUOTE)
 # --------------------------------------------------------------------------- #
 def _pdftotext_version() -> str:
     """The pdftotext (poppler) version, for the extraction's provenance."""
@@ -589,7 +600,12 @@ def _co2_provenance() -> dict[str, Any]:
         "source_file": SI4_PDF_RELPATH,
         "source_sha256": SI4_PDF_SHA256,
         "pages": {"eng_co2_unlabeled": 35, "psp_co2_unlabeled": 40},
-        "ruling": "operator ruling 2026-12-17; these three cells only",
+        "ruling": {
+            "by": "owner",
+            "date": CO2_TEXT_LAYER_RULING_DATE,
+            "quote": CO2_TEXT_LAYER_RULING_QUOTE,
+            "scope": "these three cells only",
+        },
         "extracted_at": datetime.now(UTC).isoformat(),
     }
 
@@ -924,7 +940,13 @@ def deposit_raw_mirror(data_root: str | None = None) -> Path:
                     method=RetrievalMethod.manual_browser,
                     source_url=f"pdftotext://{CITATION_KEY}/{SI4_PDF_RELPATH}",
                     retriever=f"{__name__}.extract_co2_text_layer_cells",
-                    params={"pages": "35,40", "ruling": "operator 2026-12-17"},
+                    params={
+                        "pages": "35,40",
+                        "ruling": (
+                            f"owner {CO2_TEXT_LAYER_RULING_DATE}: "
+                            f"{CO2_TEXT_LAYER_RULING_QUOTE}"
+                        ),
+                    },
                     sha256=_sha256(derived),
                     retrieved_at=datetime.now(UTC).isoformat(),
                 ),

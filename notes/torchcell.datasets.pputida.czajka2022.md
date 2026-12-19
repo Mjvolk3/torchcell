@@ -21,3 +21,11 @@ Build: slurm job 9869 (`gilahyper_build_dataset_lmdb.slurm`, `--retire-existing 
 | L4 | perturbed_locus_in_kt2440_annotation | 13 of 13 loci are KT2440 gene rows (finding, never a gate) |
 
 Released rows: 3 flux tables; stored records: 3; difference 0. Standard-error values are stored as the released confidence interval (see `preprocess/not_stored.json`).
+
+## 2026.12.18 - Owner ruling on the three text-layer cells
+
+The MinerU text lost the wrapped second line of three cells of the row `CO2_unlabeled <-> CO2` in `si/si4.pdf`: Table S5 (page 35) Std Err (`220190`) and UB (`-124`), and Table S6 (page 40) Std Err (`186820`). The loader reads those three cells, and only those, from the embedded text layer of the sha256-pinned PDF (`93b859c2471c5b389ae17bd98a0ceefa315b2b13c546057d58bde68438a37128`) with `pdftotext -layout` (poppler 21.01.0), joining the two lines of each cell (`extract_co2_text_layer_cells` in `torchcell/datasets/pputida/czajka2022.py`). Every other value comes from the pinned MinerU text.
+
+The basis is the owner's ruling of 2026-12-18, verbatim: "approve the pdftotext exception for czajka - I think we can build this in as extra verification and consensus layer."
+
+It is a recorded exception for these three cells of this dataset. The pipeline rule "Do not read a PDF with another library" stays as written. The ruling quote and date are stored in the provenance block of `derived/co2_unlabeled_text_layer.json` in the raw mirror and in the retrieval record of `flux_manifest.json`.

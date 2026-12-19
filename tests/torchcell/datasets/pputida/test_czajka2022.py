@@ -367,7 +367,24 @@ def test_deposit_writes_the_ocr_text_and_derived_cells(
     assert cells["eng_co2_unlabeled"]["ub"] == -124
     # idempotent: a second deposit with the pinned bytes present does not raise
     assert m.deposit_raw_mirror() == root
+    provenance = json.loads((root / m.CO2_DERIVED_RELPATH).read_text())["provenance"]
+    assert provenance["ruling"] == {
+        "by": "owner",
+        "date": "2026-12-18",
+        "quote": (
+            "approve the pdftotext exception for czajka - I think we can build this "
+            "in as extra verification and consensus layer."
+        ),
+        "scope": "these three cells only",
+    }
     manifest = json.loads((root / "flux_manifest.json").read_text())
+    derived_file = next(
+        f for f in manifest["files"] if f["path"] == m.CO2_DERIVED_RELPATH
+    )
+    assert derived_file["retrieval"]["params"]["ruling"] == (
+        "owner 2026-12-18: approve the pdftotext exception for czajka - I think we "
+        "can build this in as extra verification and consensus layer."
+    )
     assert {f["path"] for f in manifest["files"]} == {
         f"si/{m.SI4_OCR_FILENAME}",
         m.CO2_DERIVED_RELPATH,
@@ -395,6 +412,13 @@ def test_pinned_shas_match_the_mirror() -> None:
 
 @pytest.mark.data
 def test_real_extraction_recovers_the_three_text_layer_cells() -> None:
+    """The pinned PDF's text layer gives the three wrapped cells.
+
+    Runs ``pdftotext`` on the pinned ``si/si4.pdf`` under the owner's ruling of
+    2026-12-18, verbatim: "approve the pdftotext exception for czajka - I think we can
+    build this in as extra verification and consensus layer." It covers the three
+    wrapped ``CO2_unlabeled <-> CO2`` cells of this dataset only.
+    """
     cells = m.extract_co2_text_layer_cells(
         m.raw_mirror_dir(_data_root()) / m.SI4_PDF_RELPATH
     )
@@ -406,6 +430,13 @@ def test_real_extraction_recovers_the_three_text_layer_cells() -> None:
 
 @pytest.mark.data
 def test_real_tables_have_the_released_reaction_counts_and_values() -> None:
+    """The pinned MinerU text plus the three text-layer cells give the released maps.
+
+    Runs ``pdftotext`` on the pinned ``si/si4.pdf`` under the owner's ruling of
+    2026-12-18, verbatim: "approve the pdftotext exception for czajka - I think we can
+    build this in as extra verification and consensus layer." It covers the three
+    wrapped ``CO2_unlabeled <-> CO2`` cells of this dataset only.
+    """
     lines = (
         (Path(_data_root()) / m.LIBRARY_DIR_REL / m.SI4_OCR_RELPATH)
         .read_text(encoding="utf-8")

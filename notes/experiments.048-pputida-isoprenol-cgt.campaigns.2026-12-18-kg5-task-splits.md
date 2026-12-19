@@ -368,10 +368,54 @@ W&B project `torchcell_048-pputida-isoprenol-task`, one group per split. The
 low-data trial's project `torchcell_048-pputida-isoprenol-low-data-trial` is a
 different series and its runs are not comparable with these.
 
+### Status at 2026-12-19 01:00 CST
+
+Done and committed:
+
+- the KG 5.0 rebuild, the cycle join and the audit (`eec0ccc43`),
+- the 43 pinned splits, the task module and its 20 tests, 86 of 86 tests in
+  `tests/torchcell/tasks/` pass (`eec0ccc43`),
+- the OLS floor on every split (`eec0ccc43`),
+- the task card, the `torchcell.tasks` API page and the run summary script
+  (`604fd32b9`),
+- the refit phase's data-module fix (`e4f95e8f4`).
+
+Verified on the built store, CPU only, before any GPU time: the pinned split file
+joins to the KG 5.0 build index for index, and every split's sizes equal
+`splits_summary.csv` row for row, with `refit` exactly train plus validation and
+train disjoint from test. Checked on `design_random_s0`, `dbtl_r4_temporal`,
+`dbtl_r4_grouped`, `screen_gene_similarity_s0` and `combo_lgo_PP_0815`.
+
+**BLOCKED on a card, not on code.** Job **10773** (`048-task`, the three-epoch
+smoke on `dbtl_r6_temporal`) is `PENDING (Resources)`. All four GilaHyper cards
+are allocated: `031-r23-screen-e120` holds three (10745, 10747, 10765) and
+`030-smoke-crps-greg-ro` (10772, a two-hour limit) took the one free card at
+00:40. The smoke starts by itself when a card frees; nothing was cancelled and no
+048 job will run beside another.
+
+**What the next session does, in order.**
+
+1. Read the smoke's output and run the gate, pasting its output here verbatim:
+
+   ```bash
+   tail -60 /scratch/projects/torchcell-scratch/experiments/048-pputida-isoprenol-cgt/slurm/output/048-task_10773.out
+   python scripts/check_wandb_run_keys.py zhao-group/torchcell_048-pputida-isoprenol-task/<run_id> \
+       --require refit/train/loss --require train/spearman --require val/spearman
+   ```
+
+   The trainer logs `train/loss`, `val/loss`, `train/lr`, `train/grad_norm` and
+   every metric under `train/` and `val/`, with the refit phase under `refit/`
+   where the validation pass is logged as `train_recent` because it IS training
+   data there. A smoke that lacks one of those is a trainer fix and a resubmit,
+   not a chain.
+2. Submit the queue in the order above, one job per split, each
+   `--dependency=afterany:<previous>`.
+3. Keep this note current: job id, split, seed and outcome per row.
+
 ### What is owed
 
-- The task card as a docs page beside the E. coli ones, generated from
-  `splits_summary.csv` rather than hand-written. Not published.
-- Tests for `torchcell/tasks/pputida.py` and for the shipped split file.
-- The CGT queue beyond the first jobs, and a summary script over
-  `results/task_splits/`.
+- The gate output for the smoke, pasted here.
+- The queue itself, and seeds beyond 42 on whatever the first results make worth
+  replicating.
+- A figure over `results/task_splits/summary.csv` once more than one split has a
+  run; the OLS floor is the line it is read against.

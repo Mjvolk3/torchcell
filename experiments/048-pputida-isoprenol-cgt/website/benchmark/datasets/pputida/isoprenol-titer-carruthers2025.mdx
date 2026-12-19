@@ -1,0 +1,87 @@
+---
+title: "Isoprenol titer of CRISPRi strains (Carruthers 2025)"
+sidebar_label: "Isoprenol titer (Carruthers 2025)"
+description: "1 target: isoprenol titer of one culture, in ug/mL"
+---
+
+Carruthers and colleagues ran six automated design-build-test-learn cycles of multiplexed CRISPRi over an isoprenol-producing *Pseudomonas putida* KT2440 chassis, each cycle choosing its guide arrays from the previous cycles' results. The label is the isoprenol titer of one culture in ug/mL. A model receives the genes a strain's guides target and predicts that number.
+
+| Property | Value |
+| :-- | :-- |
+| Task name | `pputida-isoprenol-titer-carruthers2025` |
+| Dataset class | `torchcell.datasets.pputida.carruthers2025.IsoprenolTiterCarruthers2025Dataset` |
+| Genome | `pputida_KT2440_ASM756v2` |
+| One sample is | one released culture |
+| Label | 1 target: isoprenol titer of one culture, in ug/mL |
+| Benchmark samples | 1,416 campaign cultures |
+| Designs | 401 constructs over 465 (construct, cycle) strain-cycles |
+| Records of the dataset set aside | 145 Source Data panel and induced cultures (listed with a reason in `task.excluded`) |
+| Pinned splits | 43 |
+
+## The protocol, and why it has a refit
+
+A forward round asks what the campaign itself asked: given every culture measured up to round *k*, how well is round *k* predicted? So a round's parts are not the usual three. `val` selects, `refit` fits the model that is scored, and `test` is read once:
+
+1. choose hyperparameters and the stopping rule on `split.val`,
+2. refit that configuration on `split.refit`, which is train and validation together and is everything measured before the test cycle,
+3. predict `split.unlock_test(...)` once.
+
+Fitting on `train` alone and skipping the refit scores a model that was denied the most recent cycle, which no lab would do. The cycles AFTER the test cycle are in no part at all: `split.unused` names them, because they are data the lab did not have.
+
+```python
+from torchcell.tasks import load_task
+
+task = load_task("pputida-isoprenol-titer-carruthers2025")
+split = task.split("dbtl_r4_temporal")
+
+task.genes[split.refit]   # the CRISPRi targets, padded to 4 columns
+task.y[split.refit]       # titers in ug/mL, one column
+split.val                 # choose hyperparameters here
+split.refit               # then fit the scored model on this
+split.unlock_test(reason="final evaluation")  # read once
+```
+
+## Scoring
+
+The headline is **Spearman over design means within the test set**: three cultures of one construct in one cycle are three readings of one quantity, so scoring cultures weights a design by how many times it was plated and lets replicate noise into the rank correlation. `torchcell.tasks.pputida.design_means` does that averaging. Pearson, R-squared and MAE are reported beside it, and every metric is also reported per culture. A test set with fewer than ten designs gets no rank correlation.
+
+`passed_crispri_filter`, the authors' own QC flag, is a column on every sample and no culture is dropped for it: the paper is explicit that the filter shaped only its own model training. Report every metric on all test cultures and on the passing ones.
+
+## Splits
+
+The unit that never straddles a split is the DESIGN WITHIN A CYCLE: every culture of one construct in one cycle is in one part.
+
+| Family | Split names | Splits | Train | Validation | Refit | Test | What it asks |
+| :-- | :-- | --: | --: | --: | --: | --: | :-- |
+| Forward DBTL rounds | `dbtl_r1_temporal` to `dbtl_r6_grouped` | 12 | 300 to 1,065 | 75 to 255 | 375 to 1,239 | 162 to 180 | Test is every culture of DBTL cycle *k*; train and validation are everything measured before it, and the later cycles are `unused`. `_temporal` validates on cycle *k - 1*, so selection faces the same one-cycle extrapolation the test does; `_grouped` validates on a fifth of the designs of every earlier cycle. |
+| Gene similarity, cycle-0 screen | `screen_gene_similarity_s0` to `screen_gene_similarity_s4` | 5 | 300 | 39 to 42 | 339 to 342 | 33 to 36 | The 121 single-target knockdowns of cycle 0, split by whole MMseqs2 cluster at 30% sequence identity. Asks whether a model places a gene it has never seen perturbed. |
+| Random genes, cycle-0 screen | `screen_random_s0` to `screen_random_s4` | 5 | 300 | 39 | 339 | 36 | The same genes split at random, the matched control for the similarity split. |
+| Leave one gene out of its combinations | `combo_lgo_PP_0368` to `combo_lgo_PP_4192` | 16 | 930 to 1,209 | 111 to 144 | 1,041 to 1,353 | 60 to 372 | Test is every combination design containing that gene; train and validation are the other combination designs plus the cycle-0 singles with that gene's own single knockdown held out. One fold per gene that carries ten or more combination designs. |
+| Random designs | `design_random_s0` to `design_random_s4` | 5 | 1,134 | 141 to 144 | 1,275 to 1,278 | 138 to 141 | All campaign cultures, 80/10/10 by construct, every cycle in every part. The in-distribution ceiling the other families are read against. |
+
+### The forward rounds in detail
+
+Cultures per part, then the test cycle's constructs: how many were never measured before (`novel`) and how many are an earlier design re-measured (`repeated`). The last two columns are the ordinary least-squares floor on the multi-hot target indicator, which has no hyperparameter.
+
+| Split | Train | Val | Refit | Test | Test designs | Novel | Repeated | OLS design rho | OLS design R2 |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| `dbtl_r1_temporal` | 300 | 75 | 375 | 180 | 57 | 57 | 0 | +0.647 | -0.874 |
+| `dbtl_r1_grouped` | 300 | 75 | 375 | 180 | 57 | 57 | 0 | +0.647 | -0.874 |
+| `dbtl_r2_temporal` | 375 | 180 | 555 | 177 | 59 | 58 | 1 | +0.213 | -2.409 |
+| `dbtl_r2_grouped` | 441 | 114 | 555 | 177 | 59 | 58 | 1 | +0.213 | -2.409 |
+| `dbtl_r3_temporal` | 555 | 177 | 732 | 162 | 54 | 3 | 51 | +0.600 | +0.413 |
+| `dbtl_r3_grouped` | 582 | 150 | 732 | 162 | 54 | 3 | 51 | +0.600 | +0.413 |
+| `dbtl_r4_temporal` | 732 | 162 | 894 | 171 | 57 | 48 | 9 | +0.423 | +0.165 |
+| `dbtl_r4_grouped` | 711 | 183 | 894 | 171 | 57 | 48 | 9 | +0.423 | +0.165 |
+| `dbtl_r5_temporal` | 894 | 171 | 1,065 | 174 | 58 | 58 | 0 | +0.626 | +0.269 |
+| `dbtl_r5_grouped` | 846 | 219 | 1,065 | 174 | 58 | 58 | 0 | +0.626 | +0.269 |
+| `dbtl_r6_temporal` | 1,065 | 174 | 1,239 | 177 | 59 | 56 | 3 | +0.466 | +0.016 |
+| `dbtl_r6_grouped` | 984 | 255 | 1,239 | 177 | 59 | 56 | 3 | +0.466 | +0.016 |
+
+## Caveats a result has to carry
+
+- **The vector was repaired mid-campaign.** The authors report 40% DBTL2 failure from low dCas9 expression, a repair that removed a redundant linker and raised fidelity 25%, and that DBTL3 repeated DBTL2's sgRNA arrays. Cycles 0 to 2 are pre-repair measurements of the same kind of edit.
+- **Round 3 is a reproducibility round, not a design round.** 51 of its 54 designs are cycle-2 designs on the repaired vector, so only 3 of its test constructs are novel. Its headline measures agreement across a vector change.
+- **The combination space is 16 genes wide.** Cycle 0 screens 121 genes one at a time and rounds 1 to 6 introduce no further gene: every later design is a new combination of genes already screened alone, and only 16 genes carry ten or more combination designs. A model that places those genes well has not been shown to place the other loci of KT2440.
+- **The gene-generalization splits are not paired with the rounds**, for that same reason: a round's test genes are all in its own training set, so a round cannot ask the question. It is asked over the cycle-0 screen and the leave-gene-out folds instead.
+- **An indicator baseline cannot score the screen splits at all.** Every test gene of a gene-holdout split is unseen in training, so OLS on the target indicator returns a constant and has no rank correlation. Anything above zero there is something the baseline cannot do in principle.

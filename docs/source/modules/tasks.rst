@@ -5,7 +5,7 @@ torchcell.tasks
 
 .. currentmodule:: torchcell.tasks
 
-Standardized benchmark tasks. A task pins one dataset, the genome its records are written against, one label and a set of pinned train, validation and test splits. :func:`~torchcell.tasks.ecoli.load_task` is the one import a benchmark script needs; the test part of every split is locked until :meth:`~torchcell.tasks.task.Split.unlock_test` is called. The tasks, their splits, example scripts and baseline results are on the benchmark website.
+Standardized benchmark tasks. A task pins one dataset, the genome its records are written against, one label and a set of pinned train, validation and test splits. :func:`torchcell.tasks.load_task` is the one import a benchmark script needs, whichever organism the task is about; the test part of every split is locked until :meth:`~torchcell.tasks.task.Split.unlock_test` is called. The tasks, their splits, example scripts and baseline results are on the benchmark website.
 
 .. contents:: Contents
     :local:
@@ -47,6 +47,35 @@ E. coli tasks
    match_records
    read_labels
    write_splits
+   read_splits
+
+P. putida task
+--------------
+
+One task, whose splits are the campaign's own forward design-build-test-learn
+rounds: test is a whole DBTL cycle and the cycles after it are in no part at all.
+:attr:`~torchcell.tasks.task.Split.refit` is train and validation together, which
+is what the round's protocol fits the scored model on.
+
+.. currentmodule:: torchcell.tasks.pputida
+
+.. autosummary::
+   :nosignatures:
+   :toctree: ../generated
+   :template: autosummary/class.rst
+
+   CampaignCulture
+
+.. autosummary::
+   :nosignatures:
+   :toctree: ../generated
+
+   load_task
+   build_task
+   match_records
+   pass_filter_rows
+   cycle_of_control
+   design_means
    read_splits
 
 Split functions

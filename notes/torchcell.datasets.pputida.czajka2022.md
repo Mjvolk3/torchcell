@@ -29,3 +29,7 @@ The MinerU text lost the wrapped second line of three cells of the row `CO2_unla
 The basis is the owner's ruling of 2026-12-18, verbatim: "approve the pdftotext exception for czajka - I think we can build this in as extra verification and consensus layer."
 
 It is a recorded exception for these three cells of this dataset. The pipeline rule "Do not read a PDF with another library" stays as written. The ruling quote and date are stored in the provenance block of `derived/co2_unlabeled_text_layer.json` in the raw mirror and in the retrieval record of `flux_manifest.json`.
+
+## 2026.12.18 - Rebuild on the final loader
+
+Slurm job 10757 (`--retire-existing --verify`), 10 s, COMPLETED: 3 records stored, 687 stored values equal Tables S4-S6 (0 mismatched), 0 best fits outside their bounds, 12 provenance quotes verified, 13 of 13 loci are KT2440 gene rows (finding only). Released rows 3, stored 3, difference 0. The L0-L4 table above is unchanged.

@@ -13,7 +13,20 @@ A run whose report holds no refit is marked so rather than silently compared wit
 one that refit: the two are different protocols and their test scores are not
 interchangeable.
 
-Writes ``results/task_splits/summary.csv`` and prints it.
+**A gap over the floor is marked when it is inside the run-to-run scatter**, and
+the scatter is a number carried over from the KG 4.0 low-data trial rather than
+measured again here: two groups of the SAME settings at the SAME three seeds,
+launched at different times, differed by 0.040 in mean test Spearman, and the
+per-configuration seed standard deviations on the cycle split ran 0.056 to 0.107
+([[experiments.048-pputida-isoprenol-cgt.low-data-feasibility-goal]]). The
+trainer seeds python, numpy and torch and sets cudnn deterministic but does not
+set ``torch.use_deterministic_algorithms``, and the forward pass uses
+``index_add_`` and scatter reductions whose CUDA accumulation order is not fixed,
+so a single-seed gap under :data:`CARRIED_SEED_SCATTER` is NOT a result. Whether
+that scatter is the same on the per-culture store is unmeasured.
+
+Writes ``results/task_splits/summary.csv``, the markdown table the campaign note
+embeds (``summary.md``), and prints it.
 
     python experiments/048-pputida-isoprenol-cgt/scripts/summarize_task_splits.py
 """
@@ -34,6 +47,45 @@ RESULTS = osp.join(
     os.environ["EXPERIMENT_ROOT"], "048-pputida-isoprenol-cgt", "results"
 )
 RUNS = osp.join(RESULTS, "task_splits")
+
+#: The run-to-run Spearman scatter carried over from the KG 4.0 low-data trial:
+#: the seed standard deviation of its headline configuration on the cycle split.
+#: A gap over the OLS floor smaller than this is inside the noise of one run.
+CARRIED_SEED_SCATTER = 0.062
+
+
+def write_markdown(table: pd.DataFrame) -> None:
+    """Write the table the campaign note embeds, one row per run.
+
+    A gap inside the carried scatter is printed as ``inside noise`` rather than
+    as a number a reader would rank, because at one seed it is not a measurement.
+    """
+    lines = [
+        "| split | tag | best epoch | CGT design rho | OLS design rho | gap | "
+        "verdict | CGT design R2 | no-refit rho |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for row in table.itertuples():
+        gap = row.gap_over_ols
+        verdict = (
+            "no floor"
+            if gap is None or gap != gap
+            else (
+                "inside noise" if row.gap_inside_carried_scatter else "over the floor"
+            )
+        )
+        lines.append(
+            f"| `{row.split}` | {row.tag} | {row.best_epoch} | "
+            f"{row.design_spearman:+.3f} | "
+            f"{'n/a' if row.ols_design_spearman is None else f'{row.ols_design_spearman:+.3f}'} | "
+            f"{'n/a' if gap is None or gap != gap else f'{gap:+.3f}'} | {verdict} | "
+            f"{row.design_r2:+.3f} | {row.no_refit_culture_spearman:+.3f} |"
+        )
+    path = osp.join(RUNS, "summary.md")
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(lines) + "\n")
+    print("\n".join(lines))
+    print(f"markdown -> {path}")
 
 
 def main() -> None:
@@ -82,6 +134,11 @@ def main() -> None:
             if row["ols_design_spearman"] is None
             else row["design_spearman"] - row["ols_design_spearman"]
         )
+        row["gap_inside_carried_scatter"] = (
+            None
+            if row["gap_over_ols"] is None or row["gap_over_ols"] != row["gap_over_ols"]
+            else abs(row["gap_over_ols"]) < CARRIED_SEED_SCATTER
+        )
         rows.append(row)
     if not rows:
         raise SystemExit(f"no run reports under {RUNS}")
@@ -90,14 +147,17 @@ def main() -> None:
     columns = [
         "split",
         "seed",
+        "tag",
         "refit",
         "best_epoch",
         "design_spearman",
         "ols_design_spearman",
         "gap_over_ols",
+        "gap_inside_carried_scatter",
         "design_r2",
     ]
     print(table[columns].to_string(index=False))
+    write_markdown(table)
     print(f"summary -> {osp.join(RUNS, 'summary.csv')}")
 
 

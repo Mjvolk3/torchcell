@@ -368,10 +368,11 @@ W&B project `torchcell_048-pputida-isoprenol-task`, one group per split. The
 low-data trial's project `torchcell_048-pputida-isoprenol-low-data-trial` is a
 different series and its runs are not comparable with these.
 
-### 2026-12-19 00:55 CST - the smoke passed the gate, and the queue is running
+### 2026-12-19 00:49 CST - the smoke passed the gate
 
-The three-epoch smoke on `dbtl_r6_temporal` ran as job **10773**, 3 min 14 s wall,
-and completed. Its W&B run:
+The three-epoch smoke on `dbtl_r6_temporal` ran as job **10773**: submitted
+00:24:23, started 00:46:38 after 22 minutes on `Resources`, ended 00:49:52, 3 min
+14 s elapsed. Its W&B run:
 
 https://wandb.ai/zhao-group/torchcell_048-pputida-isoprenol-task/runs/u3v5ykvi
 
@@ -404,27 +405,148 @@ records, where the KG 4.0 trial measured 4.6 s per epoch at 465. Phase 1 and the
 refit each pay it, so a run that stops near epoch 90 costs about 70 min and the
 worst case at the 250-epoch cap is 3.7 h. The launcher's `--time 06:00:00` holds.
 
-**The queue, submitted 00:53 CST**, one job per split, each `afterany` the one
-before it so only one 048 job ever runs:
+### 2026-12-19 09:41 CST - the chain was submitted 8 h 48 min after the gate passed
 
-| job | split | state at 00:55 |
-|---|---|---|
-| 10808 | `design_random_s0` | RUNNING |
-| 10809 | `dbtl_r1_temporal` | PENDING (Dependency) |
-| 10810 | `dbtl_r2_temporal` | PENDING (Dependency) |
-| 10811 | `dbtl_r3_temporal` | PENDING (Dependency) |
-| 10812 | `dbtl_r4_temporal` | PENDING (Dependency) |
-| 10813 | `dbtl_r5_temporal` | PENDING (Dependency) |
-| 10814 | `dbtl_r6_temporal` | PENDING (Dependency) |
-| 10815 | `screen_gene_similarity_s0` | PENDING (Dependency) |
-| 10816 | `combo_lgo_PP_0815` | PENDING (Dependency) |
+**The finding, and it is not a slurm defect.** `sacct` reports every one of the
+nine chain jobs 10808 to 10816 with `Submit=2026-12-19T09:41:13`, and 10808 with
+`Start=2026-12-19T09:41:13`, the same second. So nothing delayed the jobs once
+they existed: there was no `--begin`, no dependency on a job that never existed
+and no failed submission. `scontrol show job 10809` carried
+`EligibleTime=Unknown` only because its `afterany:10808` was still unfulfilled,
+which is the chain working as designed.
 
-Every one of them is the pooled readout at lambda 1e-05, seed 42, selection on
-validation MSE, with `--refit`. The `_grouped` variants, further seeds and the
-`--flux` arm are not queued; they are the next decisions, and the first results
-of this chain should inform them.
+**What actually happened is that the sbatch call itself came 8 h 48 min after the
+gate passed.** The smoke finished at 00:49:52, the gate was run against it, and
+the session then sat idle until the submission at 09:41:13. The 00:53 / 00:55 /
+01:00 timestamps the earlier version of this note carried were inferred from the
+smoke's finish time rather than read off a clock, and they were wrong by nearly
+nine hours. About 8.5 h of card time went unused, with nothing of this
+experiment's queued.
 
-### Status at 2026-12-19 01:00 CST
+**Two fixes, both landed.**
+
+1. `queue_task_splits.sh` is committed: it deals the WHOLE backlog across
+   independent slurm lanes in one call and prints `date` as it submits. A gate
+   that passes is now followed by one command, not by nine hand-written sbatch
+   lines, and the backlog is never a thing that exists only in a note.
+2. Every time in this note is now a `sacct` time. A submit or start time that was
+   not read off `sacct` or `date` does not go in.
+
+### 2026-12-19 10:00 CST - three lanes, and what caps them
+
+The nine-job serial chain's pending members (10809 to 10816) were cancelled and
+the whole backlog resubmitted as **three independent lanes**, 35 jobs, dealt
+round robin so the most informative work starts first. 10808 was left alone: it
+was 16 minutes in and finished normally.
+
+**The concurrency is capped at ONE by the owner's own jobs, not by the lane
+count.** The node has four cards (`Gres=gpu:rtx6000:4`) and `squeue -o "%b"`
+shows four running jobs each holding `gres/gpu:1`: 10819 (mine) plus 10793, 10799
+and 10818, all `031-r23-screen-e120`. The second and third lanes read
+`PENDING (Resources)` and `PENDING (Priority)`, which is correct. GPU 0 reading
+21 MiB and GPU 2 reading 7% is utilization, not allocation: slurm has given all
+four cards out, and a card an 031 job holds while loading its data is still that
+job's card. The lanes take a second and a third card the moment an 031 job ends,
+and never a fourth.
+
+Nothing was run outside slurm to use an idle-looking card. Each 031 job holds
+about 40 GB of a 46 GB card, so a process placed beside one would be competing
+for memory it is already counting on.
+
+| lane | jobs, in the order they run |
+|---|---|
+| 0 | 10819 `dbtl_r1_temporal`, 10822 `dbtl_r4_temporal`, 10825 `screen_gene_similarity_s0`, 10828 `dbtl_r6_temporal --flux`, 10831 `dbtl_r2_grouped`, 10834 `design_random_s3`, 10837 `dbtl_r3_grouped`, 10840 `combo_lgo_PP_0814`, 10843 `combo_lgo_PP_0812`, 10846 `combo_lgo_PP_0528`, 10849 `combo_lgo_PP_1506`, 10852 `combo_lgo_PP_0437` |
+| 1 | 10820 `dbtl_r2_temporal`, 10823 `dbtl_r5_temporal`, 10826 `combo_lgo_PP_0815`, 10829 `dbtl_r6_grouped`, 10832 `design_random_s1`, 10835 `design_random_s4`, 10838 `dbtl_r5_grouped`, 10841 `combo_lgo_PP_0813`, 10844 `combo_lgo_PP_4189`, 10847 `combo_lgo_PP_4191`, 10850 `combo_lgo_PP_2136`, 10853 `combo_lgo_PP_4192` |
+| 2 | 10821 `dbtl_r3_temporal`, 10824 `dbtl_r6_temporal`, 10827 `design_random_s0 --flux`, 10830 `dbtl_r4_grouped`, 10833 `design_random_s2`, 10836 `dbtl_r1_grouped`, 10839 `combo_lgo_PP_0751`, 10842 `combo_lgo_PP_0368`, 10845 `combo_lgo_PP_1769`, 10848 `combo_lgo_PP_1317`, 10851 `combo_lgo_PP_4120` |
+
+Every job is the pooled readout at lambda 1e-05, seed 42, selection on validation
+MSE, with `--refit`, except the two tagged `flux`, which add `--flux`.
+
+**The flux arm does read the metabolic module, and that is now proved from the
+code rather than from a numeric difference.** `CellGraphTransformer.forward` reads
+`self.gene_embedding`, the CLS token, the transformer layers and
+`batch["gene"].perturbation_indices`, and its own docstring says of the cell
+graph "not used directly, genes indexed by order"; it never indexes
+`cell_graph["reaction"]`, `cell_graph["metabolite"]`, `rmr` or `gpr`. The
+subclass's forward enters its flux branch only under
+`if self.flux_layer is not None and self.flux_head_names`. So without `--flux`
+the reaction and metabolite stores are carried and unread on this branch too, and
+the earlier 5.2e-08 head-output measurement is consistent with a structural fact
+rather than being the only evidence for it.
+
+### The first results
+
+Written by `summarize_task_splits.py` from the per-run reports, with each run
+beside the OLS floor of its own split.
+
+| split | tag | best epoch | CGT design rho | OLS design rho | gap | verdict | CGT design R2 | no-refit rho |
+|---|---|---|---|---|---|---|---|---|
+| `dbtl_r6_temporal` | smoke | 2 | +0.522 | +0.466 | +0.056 | inside noise | +0.213 | +0.535 |
+| `design_random_s0` | pooled | 4 | +0.718 | +0.592 | +0.126 | over the floor | +0.415 | +0.622 |
+
+**`design_random_s0` (job 10808, 17 min 27 s, 35 epochs run) is the first real
+result: design-mean Spearman +0.718 against the floor's +0.592, R-squared
++0.415.** The refit earned its place on this split, +0.718 against +0.622 without
+it.
+
+**"Inside noise" means one thing only and it is stated plainly.** The verdict
+column compares a gap with 0.062, the seed standard deviation of the KG 4.0
+trial's headline configuration on its cycle split, which is CARRIED OVER and not
+re-measured on the per-culture store. That trial also found two groups of
+identical settings at identical seeds differing by 0.040 in mean Spearman,
+because the trainer does not set `torch.use_deterministic_algorithms` and the
+forward pass uses `index_add_` and scatter reductions whose CUDA accumulation
+order is not fixed. So the smoke's +0.056 gap is not a result, and
+`design_random_s0`'s +0.126 is over the floor by twice the carried scatter at one
+seed. Seeds 1 to 4 of `design_random` are queued (10832 to 10835) and will
+measure the scatter on THIS store, which is the number the verdict column should
+eventually use.
+
+**One thing to watch in every run so far: the selected epoch is very early**,
+2 for the smoke and 4 for `design_random_s0` out of 35 run. The low-data trial
+saw the same thing across its grid (best epochs 1, 2, 3, 3, 3, 4, ... 123) and
+could not resolve whether it is the selection statistic's noise on a small
+validation part or a real early optimum. With a 1,416-record store and a
+141-culture validation part it is worth a second look, and the `_grouped`
+variants, whose validation parts are larger, are the comparison that bears on it.
+
+### Known limitation: the store does not say which dCas9 vector a culture carried
+
+A model trained on this task cannot see which vector version a culture was grown
+with, because no served record carries it. The campaign repaired the dCas9 vector
+between DBTL2 and DBTL3, and the splits treat that as a property of the CYCLE:
+`dbtl_r3` is the round where 51 of 54 designs are cycle-2 designs re-measured on
+the repaired vector, and the task card says its headline is reproducibility
+rather than design generalization. That is a workaround for a missing field, not
+a substitute for it.
+
+**The source releases the field.** Supplementary Table 4 carries a `Vector`
+column per array, `pIY989` for cycles 1 to 2 and `DBTL3-6_Vector` for cycles 3 to
+6, with JBEI accessions in Supplementary Table 3. The owner has asked for it to
+be stored, and **another agent is implementing that in the worktree
+`fix/carruthers2025-dcas9-vector`**. Nothing here touches the loader, the store
+or that branch.
+
+What that change means for this campaign, when it lands:
+
+- **The splits stay valid.** They key on `<replicate_id>@<cycle>`, both of which
+  the released cells already carry, so adding a field to a record does not move a
+  culture between parts. The pinned split file's sha256 is unaffected.
+- **Both stores must be rebuilt.** The loader's own store changes, so
+  `$DATA_ROOT/data/torchcell/isoprenol_titer_carruthers2025` is rebuilt, the KG is
+  rebuilt or the dataset admitted, and the 048 cell-graph build
+  `isoprenol_cgt_kg5` is rebuilt against it. A record whose serialization changes
+  is the full-rebuild case, not an incremental admission.
+- **`load_task` will refuse the stale pair loudly rather than quietly**, since it
+  compares the samples built from the store with the pinned split file row for
+  row. That is the behavior to want here.
+- **Models deliberately do not use the field yet.** Owner, 2026-12-19: "in models
+  we don't want to account for this yet, but will ahve to consider it in future."
+  So a result measured before and after the rebuild stays comparable as long as
+  the trainer keeps ignoring the field, and a future arm that conditions on it is
+  its own decision.
+
+### What was built, as of 2026-12-19 10:05 CST
 
 Done and committed:
 
@@ -442,30 +564,21 @@ joins to the KG 5.0 build index for index, and every split's sizes equal
 train disjoint from test. Checked on `design_random_s0`, `dbtl_r4_temporal`,
 `dbtl_r4_grouped`, `screen_gene_similarity_s0` and `combo_lgo_PP_0815`.
 
-The card situation went from one free card to none and back: at 00:40
-`030-smoke-crps-greg-ro` took the free card and the 048 smoke waited 7 minutes on
-`PENDING (Resources)` rather than displacing it. Nothing of anybody else's was
-cancelled and no two 048 jobs ever run together.
+**How to keep this going.**
 
-**What the next session does, in order.**
-
-1. `python experiments/048-pputida-isoprenol-cgt/scripts/summarize_task_splits.py`
-   once 10808 has finished, which puts each run beside the OLS floor of its own
-   split.
-2. Read the forward rounds in order and decide what to replicate. A round whose
-   gap over OLS is inside the run-to-run spread is not a result: the KG 4.0 trial
-   measured that runs are NOT reproducible at a fixed seed here, two groups of
-   the same settings at the same three seeds differing by 0.040 mean Spearman,
-   because the forward pass uses `index_add_` and scatter reductions whose CUDA
-   accumulation order is not fixed. Seeds 43 and 44 on the rounds worth keeping
-   are the cheapest way to size that.
-3. Then the `_grouped` variants of whichever rounds matter, and the `--flux` arm
-   (`EXTRA="--flux"`), which the trial left with negative R-squared on every
-   configuration it measured.
+```bash
+# re-deal whatever is left after a lane dies; an entry whose report exists is skipped
+bash experiments/048-pputida-isoprenol-cgt/scripts/queue_task_splits.sh 3
+# the results table, written to results/task_splits/summary.{csv,md}
+python experiments/048-pputida-isoprenol-cgt/scripts/summarize_task_splits.py
+```
 
 ### What is owed
 
-- Seeds beyond 42 on whatever the first results make worth replicating, and the
-  `_grouped` variants.
-- A figure over `results/task_splits/summary.csv` once more than one split has a
-  run; the OLS floor is the line it is read against.
+- Seeds 43 and 44 on whichever rounds the first pass makes worth replicating. The
+  queued `design_random` seeds 1 to 4 measure the run-to-run scatter on THIS
+  store, which the verdict column currently borrows from the KG 4.0 trial.
+- A figure over `results/task_splits/summary.csv`, with the OLS floor as the line
+  every bar is read against.
+- A rebuild of both stores and of `isoprenol_cgt_kg5` once the dCas9 vector field
+  lands from `fix/carruthers2025-dcas9-vector`.

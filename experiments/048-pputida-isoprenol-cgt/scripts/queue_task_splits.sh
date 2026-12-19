@@ -1,0 +1,103 @@
+#!/bin/bash
+# experiments/048-pputida-isoprenol-cgt/scripts/queue_task_splits.sh
+# [[experiments.048-pputida-isoprenol-cgt.scripts.queue_task_splits]]
+# https://github.com/Mjvolk3/torchcell/tree/main/experiments/048-pputida-isoprenol-cgt/scripts/queue_task_splits.sh
+#
+# Deal a list of task splits across LANES independent slurm chains, so exactly
+# LANES of them run at a time and no more. Each lane is a serial --dependency
+# chain; the lanes do not depend on each other, so slurm runs one job per lane.
+#
+#   bash experiments/048-pputida-isoprenol-cgt/scripts/queue_task_splits.sh [LANES]
+#
+# Why a script and not nine sbatch lines by hand: the first chain of this
+# campaign was submitted 8 h 48 min after its smoke passed the gate, because
+# nothing queued it. A committed launcher is the whole fix -- it submits the
+# entire backlog in one call, and it prints the clock so a note can quote the
+# submit time instead of inferring it.
+#
+# WORK is the backlog in priority order, most informative first. Each entry is
+# "<split>|<seed>|<extra flags>|<tag>"; the lanes are dealt round robin, so the
+# top of the list starts first. An entry whose report already exists is skipped,
+# which makes the script safe to re-run after a lane dies.
+set -euo pipefail
+
+LANES="${1:-3}"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+cd "$ROOT"
+LAUNCHER=experiments/048-pputida-isoprenol-cgt/scripts/gh_task_split_048.slurm
+REPORTS=experiments/048-pputida-isoprenol-cgt/results/task_splits
+
+WORK=(
+    # the six forward rounds, the question the campaign itself asked
+    "dbtl_r1_temporal|42||pooled"
+    "dbtl_r2_temporal|42||pooled"
+    "dbtl_r3_temporal|42||pooled"
+    "dbtl_r4_temporal|42||pooled"
+    "dbtl_r5_temporal|42||pooled"
+    "dbtl_r6_temporal|42||pooled"
+    # where the indicator baseline cannot score at all, and the widest fold
+    "screen_gene_similarity_s0|42||pooled"
+    "combo_lgo_PP_0815|42||pooled"
+    # does the metabolic module enter a prediction usefully
+    "design_random_s0|42|--flux|flux"
+    "dbtl_r6_temporal|42|--flux|flux"
+    # the second validation variant of the rounds that matter most
+    "dbtl_r6_grouped|42||pooled"
+    "dbtl_r4_grouped|42||pooled"
+    "dbtl_r2_grouped|42||pooled"
+    # the ceiling's seed scatter, which every gap is read against
+    "design_random_s1|42||pooled"
+    "design_random_s2|42||pooled"
+    "design_random_s3|42||pooled"
+    "design_random_s4|42||pooled"
+    # the rest of the grouped variants
+    "dbtl_r1_grouped|42||pooled"
+    "dbtl_r3_grouped|42||pooled"
+    "dbtl_r5_grouped|42||pooled"
+    # the remaining leave-gene-out folds, widest test set first
+    "combo_lgo_PP_0751|42||pooled"
+    "combo_lgo_PP_0814|42||pooled"
+    "combo_lgo_PP_0813|42||pooled"
+    "combo_lgo_PP_0368|42||pooled"
+    "combo_lgo_PP_0812|42||pooled"
+    "combo_lgo_PP_4189|42||pooled"
+    "combo_lgo_PP_1769|42||pooled"
+    "combo_lgo_PP_0528|42||pooled"
+    "combo_lgo_PP_4191|42||pooled"
+    "combo_lgo_PP_1317|42||pooled"
+    "combo_lgo_PP_1506|42||pooled"
+    "combo_lgo_PP_2136|42||pooled"
+    "combo_lgo_PP_4120|42||pooled"
+    "combo_lgo_PP_0437|42||pooled"
+    "combo_lgo_PP_4192|42||pooled"
+)
+
+declare -a LANE_TAIL
+for ((lane = 0; lane < LANES; lane++)); do
+    LANE_TAIL[lane]=""
+done
+
+echo "queueing $((${#WORK[@]})) jobs across ${LANES} lanes at $(date '+%F %T %Z')"
+index=0
+for entry in "${WORK[@]}"; do
+    IFS='|' read -r split seed extra tag <<<"$entry"
+    if [ -f "${REPORTS}/train_${split}_${tag}_seed${seed}.json" ]; then
+        echo "  skip ${split} ${tag} seed ${seed}, its report exists"
+        continue
+    fi
+    lane=$((index % LANES))
+    args="ALL,TASK_SPLIT=${split},SEED=${seed},TAG=${tag}"
+    if [ -n "${extra}" ]; then
+        args="${args},EXTRA=${extra}"
+    fi
+    if [ -z "${LANE_TAIL[lane]}" ]; then
+        job=$(sbatch --parsable --export="${args}" "${LAUNCHER}")
+    else
+        job=$(sbatch --parsable --dependency="afterany:${LANE_TAIL[lane]}" \
+            --export="${args}" "${LAUNCHER}")
+    fi
+    LANE_TAIL[lane]=$job
+    printf '  %s  lane %d  %-28s %s %s\n' "$job" "$lane" "$split" "$tag" "$extra"
+    index=$((index + 1))
+done
+echo "lane tails: ${LANE_TAIL[*]}"

@@ -85,3 +85,13 @@ Cultures per part, then the test cycle's constructs: how many were never measure
 - **The combination space is 16 genes wide.** Cycle 0 screens 121 genes one at a time and rounds 1 to 6 introduce no further gene: every later design is a new combination of genes already screened alone, and only 16 genes carry ten or more combination designs. A model that places those genes well has not been shown to place the other loci of KT2440.
 - **The gene-generalization splits are not paired with the rounds**, for that same reason: a round's test genes are all in its own training set, so a round cannot ask the question. It is asked over the cycle-0 screen and the leave-gene-out folds instead.
 - **An indicator baseline cannot score the screen splits at all.** Every test gene of a gene-holdout split is unseen in training, so OLS on the target indicator returns a constant and has no rank correlation. Anything above zero there is something the baseline cannot do in principle.
+
+## Known limitation: the dCas9 vector version is not a field yet
+
+The campaign repaired the dCas9 vector between DBTL2 and DBTL3, and no served record says which version a culture carried, so **a model cannot see it**. The splits treat the vector as a property of the cycle, which is why round 3 is read as a reproducibility round, and that is a workaround for a missing field rather than a substitute for it.
+
+The source does release it: Supplementary Table 4 carries a `Vector` column per array, `pIY989` for cycles 1 to 2 and `DBTL3-6_Vector` for cycles 3 to 6, with JBEI accessions in Supplementary Table 3. Storing it is in progress. When it lands:
+
+- the splits are unchanged, because they key on the released `replicate_id` and cycle, so the pinned file's sha256 still holds;
+- the dataset store is rebuilt, and a task loaded against a store whose samples no longer match the pinned file raises rather than drifting;
+- a result measured before the rebuild stays comparable, because the models of this round deliberately do not condition on the vector. An arm that does is a later decision.

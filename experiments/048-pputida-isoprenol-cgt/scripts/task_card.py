@@ -261,6 +261,27 @@ def main() -> None:
         "Anything above zero there is something the baseline cannot do in "
         "principle.",
         "",
+        "## Known limitation: the dCas9 vector version is not a field yet",
+        "",
+        "The campaign repaired the dCas9 vector between DBTL2 and DBTL3, and no "
+        "served record says which version a culture carried, so **a model cannot "
+        "see it**. The splits treat the vector as a property of the cycle, which "
+        "is why round 3 is read as a reproducibility round, and that is a "
+        "workaround for a missing field rather than a substitute for it.",
+        "",
+        "The source does release it: Supplementary Table 4 carries a `Vector` "
+        "column per array, `pIY989` for cycles 1 to 2 and `DBTL3-6_Vector` for "
+        "cycles 3 to 6, with JBEI accessions in Supplementary Table 3. Storing it "
+        "is in progress. When it lands:",
+        "",
+        "- the splits are unchanged, because they key on the released "
+        "`replicate_id` and cycle, so the pinned file's sha256 still holds;",
+        "- the dataset store is rebuilt, and a task loaded against a store whose "
+        "samples no longer match the pinned file raises rather than drifting;",
+        "- a result measured before the rebuild stays comparable, because the "
+        "models of this round deliberately do not condition on the vector. An arm "
+        "that does is a later decision.",
+        "",
     ]
     with open(PAGE, "w", encoding="utf-8") as handle:
         handle.write("\n".join(lines))

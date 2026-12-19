@@ -481,12 +481,31 @@ beside the OLS floor of its own split.
 
 | split | tag | best epoch | CGT design rho | OLS design rho | gap | verdict | CGT design R2 | no-refit rho |
 |---|---|---|---|---|---|---|---|---|
+| `dbtl_r1_temporal` | pooled | 7 | +0.634 | +0.647 | -0.013 | inside noise | +0.067 | +0.494 |
 | `dbtl_r6_temporal` | smoke | 2 | +0.522 | +0.466 | +0.056 | inside noise | +0.213 | +0.535 |
 | `design_random_s0` | pooled | 4 | +0.718 | +0.592 | +0.126 | over the floor | +0.415 | +0.622 |
 
 **`design_random_s0` (job 10808, 17 min 27 s, 35 epochs run) is the first real
 result: design-mean Spearman +0.718 against the floor's +0.592, R-squared
 +0.415.** The refit earned its place on this split, +0.718 against +0.622 without
+it.
+
+**Round 1 (job 10819, 5 min 20 s, 38 epochs run) is a draw with the floor and its
+validation part says why.** Design-mean Spearman +0.634 against OLS's +0.647, so
+the gap is -0.013, and R-squared is +0.067: the model orders cycle 1 about as
+well as a linear fit on the guide identity and explains almost none of its titer
+variance. Phase 1 ended at train MSE 0.105 against validation 1.76 with
+validation Spearman between -0.22 and +0.07 at every tenth epoch, which is the
+split doing what it was built to do: round 1 trains on the 300 cycle-0
+single-target cultures and is asked about combinations of two and three guides,
+so there is nothing in its training set that resembles its test set. The refit
+still helped, +0.629 against +0.494 per culture.
+
+**That round-1 validation curve is also the strongest case yet that the early
+selected epochs are the selection statistic and not an optimum.** Validation MSE
+moved 2.27, 1.72, 1.66, 1.76 over 38 epochs and the rule picked epoch 7; on a
+75-culture validation part of 24 designs that series is mostly noise. The
+`_grouped` variants validate on more designs and are the comparison that bears on
 it.
 
 **"Inside noise" means one thing only and it is stated plainly.** The verdict

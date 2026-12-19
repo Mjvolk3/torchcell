@@ -11,11 +11,11 @@ This module serves every released readout, as three dataset classes because
 ``ExperimentDataset.transform_item`` validates against ONE ``experiment_class``:
 
 - :class:`IsoprenolTiterCarruthers2025Dataset` -- ``ProductTiterExperiment``, one record
-  per released CULTURE (1,525 of them), each storing that culture's own titer in
+  per released CULTURE (1,561 of them), each storing that culture's own titer in
   ``ug/mL``.
 - :class:`ProteomeCarruthers2025Dataset` -- ``ProteinAbundanceExperiment``, one
-  record per released off-target-study ``(sample, replicate)`` (63 of them; Top3 DIA-NN
-  abundances).
+  record per released off-target-study or overexpression ``(sample, replicate)``
+  (99 of them; Top3 DIA-NN abundances).
 - :class:`CampaignProteomeCarruthers2025Dataset` -- ``ProteinAbundanceExperiment``, one
   record per released culture of the deposited campaign matrix (1,407 of them;
   percent-of-proteome Top3).
@@ -47,6 +47,46 @@ Everything added on top of it is a perturbation in ``Genotype``:
 - each guide target as a ``CrisprInterferencePerturbation`` with its ``PP_``
   locus tag (``ProteomeCarruthers2025Dataset`` adds the chromosomal ``PP_0815``
   knockout its panel was built in as a ``DeletionStrainPerturbation``).
+
+WHICH dCas9 VECTOR THE CULTURE CARRIES, BECAUSE THE CAMPAIGN DID NOT RUN ON ONE PLASMID
+(#1216). "Following DBTL2, we repaired the dCas9 vector to eliminate a redundant linker
+and reduce spurious recombination during adaptation, thereby increasing dCas9 fidelity.
+DBTL3 was then repeated with the same sgRNA arrays from DBTL2". Supplementary Table 4
+(MOESM7) releases, per built array, which vector it was built in, and the loader READS
+that column: measured on the pinned bytes, 360 arrays, 60 in each of DBTL1-6, every row
+with its own JBEI accession, and the ``Vector`` cell constant inside a cycle --
+``pIY989`` for DBTL1-2 and ``DBTL3-6_Vector`` for DBTL3-6, with no mixing. Each
+culture's ``CrisprConstruct`` therefore carries ``effector_vector_name`` (that cell,
+verbatim) and ``effector_vector_accession`` (that vector's own row in Supplementary
+Table 3: ``JBx_249165`` for pIY989, ``JBx_273384`` for pDBTL3-6_Vector).
+
+The cycle is NOT a substitute a consumer can reconstruct. The same array is two
+different materials across DBTL2 and DBTL3, and the authors split their own training set
+by vector rather than by cycle: "models after DBTL3 were trained only on data from the
+improved dCas9 plasmid".
+
+WHERE THE VECTOR IS ABSENT, AND WHY THAT IS NOT A GUESS. ``effector_vector_name`` is
+``None`` for the DBTL0 cultures, the four Source Data panels' knockdowns, the off-target
+proteome panel and the fold-change contrasts, and the absence is ledgered as a typed
+``ProvenanceGap`` in ``preprocess/dcas9_vector_gaps.json``. Supplementary Table 4 is the
+only released table with a ``Vector`` column and it covers DBTL1-6; Supplementary Table 3
+lists DBTL0's 125 single-guide plasmids and the 14 ``OTS_Screen_*`` plasmids under their
+own names and accessions with no vector column. Their part strings DO carry the lineage
+-- DBTL0's are pIY989's string with the guide in the sfGFP slot and no ``L7``, the
+``OTS_Screen_*`` ones carry ``L7`` -- and the SI says "DBTL0-2 occurred across homologous
+linkers that flanked dCas9", but a part string and a cycle range are not a released
+vector cell, so the name is not written from them.
+
+THE ``L7`` QUESTION, SETTLED BY THE SI AND NOT BY THE NAME. The Results say the repair
+"eliminate[d] a redundant linker" while the repaired plasmid's released description ADDS
+a part: ``pRSF1010-Gm-NagR-pNagAa-dCas9-thrLABC-sfGFP`` becomes
+``pRSF1010-Gm-L7-NagR-pNagAa-dCas9-thrLABC-sfGFP``. The Supplementary Fig. 6 discussion
+reconciles the two: "This failure mode was repaired in DBTL3 onwards by replacing the
+flexible linker, "L1", with a different linker, "L7"". So it is a REPLACEMENT, and
+Supplementary Table 2 carries the ``Linker7_F`` / ``Linker7_R`` oligos that built it.
+What stays unstated is where L1 sat in pIY989's part string, since that description
+names no linker at all, so the stored facts are the two released vector names and their
+accessions, never a reconstructed part order (:data:`DCAS9_VECTOR_LINKER`).
 
 THE CHASSIS, AND A SOURCE DISAGREEMENT KEPT RATHER THAN RESOLVED BY PREFERENCE. Two
 mirrored statements of IY1449b's genotype do not match. Methods: "The selected chassis
@@ -348,7 +388,19 @@ SOURCE_DATA_SHA256 = "1b3a7ab5f165386ba1c11e8873c397e7b03f5189274c0a423c5c60dd36
 TARGETS_FILENAME = "41467_2025_66304_MOESM4_ESM.xlsx"
 TARGETS_REL = f"si/{TARGETS_FILENAME}"
 TARGETS_SHA256 = "236c8dc5d3b18b7a459f69a6812efa534bba13cd49e20e1a89a01b7371d1e54b"
+#: Supplementary Data 3 (MOESM6) = "Supplementary Table 3: List of plasmids used in this
+#: study outside of cycles DBTL1-6". Read for the JBEI accession of each dCas9 VECTOR.
+PLASMIDS_FILENAME = "41467_2025_66304_MOESM6_ESM.xlsx"
+PLASMIDS_REL = f"si/{PLASMIDS_FILENAME}"
+#: Supplementary Data 4 (MOESM7) = "Supplementary Table 4: List of CRISPRi arrays built
+#: during cycles DBTL1-6". Read for the ``Vector`` cell of every built array.
+ARRAYS_FILENAME = "41467_2025_66304_MOESM7_ESM.xlsx"
+ARRAYS_REL = f"si/{ARRAYS_FILENAME}"
+ARRAYS_SHA256 = "ddf4badd0cfa60147a6db186bf81ab19eb78683ff9fc8342bbc4de305532d63d"
 SI_RETRIEVED_AT = "2026-10-07"
+#: When MOESM6 and MOESM7 were deposited into the raw mirror, which is when the loader
+#: started READING them rather than only quoting the library mirror's copy (#1216).
+VECTOR_SI_RETRIEVED_AT = "2026-12-19"
 
 #: Mirrored OCR / SI files every sourced value quotes (torchcell-library, not raw).
 PAPER_MD = "paper.md"
@@ -360,9 +412,15 @@ SI1_MD_SHA256 = "2f83cfecc539e6607e33c51c420fb0be95c335a494cba6ef485eb5cb627ea0a
 #: :data:`FOLD_CHANGE_N_REPLICATES`).
 SI2_MD = "si/si2.md"
 SI2_MD_SHA256 = "5961601d89aece72e1f47e39dc1936e00d1fad029653cdbead4db671c5a3b505"
-#: Supplementary Data 3: the plasmid table that states pIY670's part composition.
+#: Supplementary Data 3: the plasmid table that states pIY670's part composition, the
+#: dCas9 vectors' own descriptions and their JBEI accessions. ``PLASMIDS_XLSX`` is the
+#: path a :class:`SourcedValue` quotes (the library mirror); :data:`PLASMIDS_REL` is the
+#: same bytes in the raw mirror, which is where the loader READS it from.
 PLASMIDS_XLSX = "si/si6.xlsx"
 PLASMIDS_SHA256 = "e6704d6176d61c76f12243e8248bcff0767d7d57c6a0737da07d5574072c4759"
+#: Supplementary Data 4 in the library mirror, quoted by the vector values; the same
+#: bytes the loader reads from :data:`ARRAYS_REL`.
+ARRAYS_XLSX = "si/si7.xlsx"
 
 #: The seven PRIDE projects the campaign's raw DIA files were deposited to, one per
 #: DBTL cycle. Enumerated in full because a seventh of a campaign is not the campaign.
@@ -851,6 +909,25 @@ def _plasmid(value: Any, quote: str, *, note: str | None = None) -> SourcedValue
     )
 
 
+def _arrays(value: Any, quote: str, *, note: str | None = None) -> SourcedValue:
+    """Bind a value to a verbatim cell of Supplementary Data 4's CRISPRi array table."""
+    return SourcedValue(
+        value=value,
+        quote=quote,
+        note=note,
+        provenance=Provenance(
+            source_uri=ARRAYS_XLSX,
+            citation_key=CITATION_KEY,
+            sha256=ARRAYS_SHA256,
+            method="published Supplementary Data 4 workbook (mirror)",
+            page=(
+                "Supplementary Table 4: List of CRISPRi arrays built during cycles "
+                "DBTL1-6"
+            ),
+        ),
+    )
+
+
 def _source_data(
     value: Any, quote: str, *, page: str, note: str | None = None
 ) -> SourcedValue:
@@ -951,6 +1028,46 @@ _Q_PATHWAY = (
 )
 _Q_PIY670 = "pRK2-Kan-araC-PBAD-MvaSEf-MvaEEf-TrpoH-Ptrc1-O-MKMm-PMDScHKQ-AphA"
 _Q_PIY989 = "pRSF1010-Gm-NagR-pNagAa-dCas9-thrLABC-sfGFP"
+#: Supplementary Table 3's description of the REPAIRED dCas9 vector. It is the pIY989
+#: part string with one part added, ``L7``.
+_Q_DBTL3_6_VECTOR = "pRSF1010-Gm-L7-NagR-pNagAa-dCas9-thrLABC-sfGFP"
+#: The repair itself, in the Results. "eliminate a redundant linker" is what the main
+#: text says; the SI says what was eliminated (see :data:`_Q_SI_L7_REPLACED_L1`).
+_Q_VECTOR_REPAIR = (
+    "Following DBTL2, we repaired the dCas9 vector to eliminate a redundant linker and "
+    "reduce spurious recombination during adaptation, thereby increasing dCas9 fidelity."
+)
+_Q_DBTL3_REPEAT = (
+    "DBTL3 was then repeated with the same sgRNA arrays from DBTL2, with a noted $2 5 "
+    "\\%$ improvement in dCas9 fidelity."
+)
+#: Why the vector identity is a MODELING fact and not a footnote: the authors' own
+#: training split is by vector, not by cycle number.
+_Q_TRAINED_ON_IMPROVED = (
+    "models after DBTL3 were trained only on data from the improved dCas9 plasmid"
+)
+#: The Methods naming BOTH dCas9 vectors. A third spelling of the repaired one:
+#: ``pDBTL3-Template`` here, ``pDBTL3-6_Vector`` in Supplementary Table 3,
+#: ``DBTL3-6_Vector`` in Supplementary Table 4's own ``Vector`` cells.
+_Q_METHODS_DCAS9_VECTORS = (
+    "The dCas9-harboring vectors pIY989 or pDBTL3-Template also expressed sfGFP flanked "
+    "by BsaI recognition sites, enabling fluorescent screening of successful "
+    "transformants."
+)
+#: The SI's own statement of which cycles carried the UNrepaired vector.
+_Q_SI_DBTL0_2_FAILURE = (
+    "DBTL0-2 occurred across homologous linkers that flanked dCas9, resulting in a "
+    "plasmid that lacked dCas9 altogether."
+)
+#: What the repair actually did to the linker, which the main text leaves implicit: L1
+#: was REPLACED by L7, not merely deleted.
+_Q_SI_L7_REPLACED_L1 = (
+    "This failure mode was repaired in DBTL3 onwards by replacing the flexible linker, "
+    "“L1”, with a different linker, “L7”, which tended to improve dCas9 fidelity."
+)
+_Q_SI_REENGINEERED = (
+    "The dCas9 plasmid was re-engineered after DBTL2 to improve fidelity."
+)
 _Q_CULTURE = (
     "Following adaptation, strains were inoculated in triplicate into $1 . 5 \\mathsf "
     "{ m l }$ of M9-NREL media in a 48-well BioLector flower plate without optodes and "
@@ -1357,6 +1474,57 @@ DCAS9_SOURCE = _plasmid(
     "sfGFP placeholder. The spacer sequences are NOT released in any mirrored file "
     "(Supplementary Data 2's PP_*_gRNA oligos are the Cpf1 knockout guides, paired "
     "with PP_*_Repair oligos), so CrisprConstruct.guide_sequence stays None",
+)
+#: The two dCas9 vectors, named by the Methods. This is the statement that there are
+#: exactly two of them, which is what makes the per-cycle ``Vector`` column complete.
+DCAS9_VECTORS_NAMED = _paper(
+    ("pIY989", "pDBTL3-Template"),
+    _Q_METHODS_DCAS9_VECTORS,
+    page="Methods, 'Automated construction of sgRNA arrays'",
+    note="the Methods name TWO dCas9-harboring vectors and no third. The repaired one "
+    "is spelled three ways across the release: 'pDBTL3-Template' here, "
+    "'pDBTL3-6_Vector' in Supplementary Table 3 and 'DBTL3-6_Vector' in Supplementary "
+    "Table 4's own Vector cells. The stored effector_vector_name is Supplementary "
+    "Table 4's cell verbatim, because that is the cell that says which vector an array "
+    "was built in; effector_vector_accession is what ties the three spellings together",
+)
+#: WHY the vector is on the record: the repair, and the authors' own training split.
+DCAS9_VECTOR_REPAIR = _paper(
+    "repaired after DBTL2",
+    _Q_VECTOR_REPAIR,
+    page="Results, 'Active learning driven DBTL cycles'",
+    note=f"the repair is also why the cycle is not a substitute for the vector: "
+    f"'{_Q_DBTL3_REPEAT}' -- DBTL3 re-measured DBTL2's own arrays in the repaired "
+    f"vector, so the SAME array is two different materials across the two cycles. And "
+    f"the authors split their own training set by vector, not by cycle: "
+    f"'{_Q_TRAINED_ON_IMPROVED}'",
+)
+#: What the repair DID, from the SI, which is the only mirrored sentence that reconciles
+#: "eliminate a redundant linker" with a released name that GAINS a part.
+DCAS9_VECTOR_LINKER = _si(
+    "L1 replaced by L7",
+    _Q_SI_L7_REPLACED_L1,
+    page="Supplementary Fig. 6 discussion",
+    note="the main text says the repair 'eliminate[d] a redundant linker' while the "
+    f"repaired plasmid's released description ADDS a part: '{_Q_PIY989}' becomes "
+    f"'{_Q_DBTL3_6_VECTOR}'. This SI sentence settles it as a REPLACEMENT, L1 -> L7, "
+    "and Supplementary Table 2 carries the Linker7_F / Linker7_R oligos that built it. "
+    "What no mirrored file states is where L1 sat in pIY989's part string, since that "
+    "description names no linker at all, so the stored fact is the two released vector "
+    "NAMES and their accessions, never a reconstructed part order",
+)
+#: Which cycles carried the UNrepaired vector, from the SI. DBTL0 is inside the span.
+DCAS9_VECTOR_PRE_REPAIR_CYCLES = _si(
+    "DBTL0-2",
+    _Q_SI_DBTL0_2_FAILURE,
+    page="Supplementary Fig. 6 discussion",
+    note=f"grouped with '{_Q_SI_REENGINEERED}'. Supplementary Table 4 independently "
+    "releases pIY989 for all 120 of its DBTL1 and DBTL2 arrays, so the two agree "
+    "wherever they overlap. They do NOT agree on DBTL0 because Supplementary Table 4 "
+    "does not cover DBTL0 at all, and Supplementary Table 3's 125 DBTL0 single-guide "
+    "plasmids carry their OWN names and accessions with no Vector column, so no "
+    "released cell states a vector for a DBTL0 culture. The DBTL0 records therefore "
+    "leave effector_vector_name None and the absence is ledgered with this quote",
 )
 MEDIUM = _paper(
     "M9-NREL",
@@ -2049,26 +2217,47 @@ def deposit_raw_mirror(
     *,
     source_data_path: str | Path,
     targets_path: str | Path,
+    plasmids_path: str | Path,
+    arrays_path: str | Path,
     retrieved_at: str = SI_RETRIEVED_AT,
+    vector_retrieved_at: str = VECTOR_SI_RETRIEVED_AT,
     data_root: str | None = None,
 ) -> Path:
-    """Write the raw mirror (Source Data + Supplementary Data 1) and its ``manifest.json``.
+    """Write the raw mirror (Source Data + Supplementary Data 1, 3 and 4) and its manifest.
 
     Idempotent by sha256: an existing mirror file whose digest matches is left alone and
-    a differing one raises rather than being overwritten. Both files are verified BEFORE
-    anything is written, so a refusal leaves no partial deposit. Both come from the PMC
-    Article Datasets bucket, which is directly scriptable: the recorded retrieval
-    re-runs as-is and reproduced both pinned digests on ``retrieved_at``.
+    a differing one raises rather than being overwritten. Every file is verified BEFORE
+    anything is written, so a refusal leaves no partial deposit. All four come from the
+    PMC Article Datasets bucket, which is directly scriptable: the recorded retrieval
+    re-runs as-is and reproduced every pinned digest on its ``retrieved_at``.
+
+    Supplementary Data 3 and 4 joined the mirror on 2026-12-19 (#1216), when the loader
+    started READING them for each culture's dCas9 vector; before that they were only
+    quoted from the library mirror.
     """
     root = raw_mirror_dir(data_root)
     deposits = (
-        (source_data_path, SOURCE_DATA_REL, SOURCE_DATA_FILENAME, SOURCE_DATA_SHA256),
-        (targets_path, TARGETS_REL, TARGETS_FILENAME, TARGETS_SHA256),
+        (
+            source_data_path,
+            SOURCE_DATA_REL,
+            SOURCE_DATA_FILENAME,
+            SOURCE_DATA_SHA256,
+            retrieved_at,
+        ),
+        (targets_path, TARGETS_REL, TARGETS_FILENAME, TARGETS_SHA256, retrieved_at),
+        (
+            plasmids_path,
+            PLASMIDS_REL,
+            PLASMIDS_FILENAME,
+            PLASMIDS_SHA256,
+            vector_retrieved_at,
+        ),
+        (arrays_path, ARRAYS_REL, ARRAYS_FILENAME, ARRAYS_SHA256, vector_retrieved_at),
     )
-    for source, _, _, expected in deposits:
+    for source, _, _, expected, _ in deposits:
         verify_sha256(source, expected)
     files: list[ArtifactRecord] = []
-    for source, relpath, filename, expected in deposits:
+    for source, relpath, filename, expected, file_retrieved_at in deposits:
         dest = root / relpath
         dest.parent.mkdir(parents=True, exist_ok=True)
         if dest.exists():
@@ -2091,7 +2280,7 @@ def deposit_raw_mirror(
                     retriever="torchcell.literature.retrieve.pmc_cloud_object",
                     params={"key": key},
                     sha256=expected,
-                    retrieved_at=retrieved_at,
+                    retrieved_at=file_retrieved_at,
                 ),
             )
         )
@@ -2108,6 +2297,8 @@ def deposit_raw_mirror(
         si_data_sources=[
             f"https://pmc-oa-opendata.s3.amazonaws.com/{pmc_cloud_key(SOURCE_DATA_FILENAME)}",
             f"https://pmc-oa-opendata.s3.amazonaws.com/{pmc_cloud_key(TARGETS_FILENAME)}",
+            f"https://pmc-oa-opendata.s3.amazonaws.com/{pmc_cloud_key(PLASMIDS_FILENAME)}",
+            f"https://pmc-oa-opendata.s3.amazonaws.com/{pmc_cloud_key(ARRAYS_FILENAME)}",
             f"https://doi.org/{DRYAD_DOI}",
             f"https://github.com/{CODE_REPO}",
             f"https://doi.org/{CODE_ZENODO_DOI}",
@@ -2123,11 +2314,24 @@ def deposit_raw_mirror(
             "Supplementary Data 1 (MOESM4) -- deposited; consumed only as the "
             "cross-source oracle for the per-target DBTL0 mean titer. It lists 120 "
             "targets while 121 were screened: PP_3365 is absent from it",
-            "Supplementary Data 2-4 (MOESM5-7) -- oligonucleotides, plasmids and the "
-            "DBTL1-6 CRISPRi array list. NOT deposited: no loader reads them, and the "
-            "array list covers cycles 1 and 3-6 only (no DBTL2), so the Source Data's "
-            "own cycle column is the authority. Supplementary Data 3 is quoted for "
-            "pIY670's part composition from the torchcell-library mirror",
+            "Supplementary Data 3 (MOESM6) -- DEPOSITED 2026-12-19; the plasmid table. "
+            "Quoted for pIY670's part composition, and READ for the JBEI accession and "
+            "description of each dCas9 vector (pIY989 / JBx_249165, pDBTL3-6_Vector / "
+            "JBx_273384). It also lists the 125 DBTL0 single-guide plasmids and the 14 "
+            "OTS_Screen off-target plasmids under their own names, with NO vector "
+            "column, which is why those cultures carry no effector_vector_name",
+            "Supplementary Data 4 (MOESM7) -- DEPOSITED 2026-12-19; the DBTL1-6 CRISPRi "
+            "array list, READ for the Vector cell of every built array. Measured on the "
+            f"pinned bytes: {EXPECTED_BUILT_ARRAYS} arrays, "
+            f"{EXPECTED_ARRAYS_PER_CYCLE} in EACH of DBTL1-6 (an earlier note in this "
+            "field said it covered cycles 1 and 3-6 only; that was wrong, DBTL2's 60 "
+            "arrays are there), every row with its own JBEI accession, and the Vector "
+            "cell constant within a cycle. It does not cover DBTL0, and 11 measured "
+            "(construct, cycle) pairs of Figure 4b have no row in it, so the Source "
+            "Data's own cycle column stays the authority for WHICH cultures exist",
+            "Supplementary Data 2 (MOESM5) -- oligonucleotides. NOT deposited: no "
+            "loader reads it. It carries the Linker7_F / Linker7_R oligos of the vector "
+            "repair and the Cpf1 knockout guides",
             "the CRISPRi sgRNA SPACER sequences were never released; Supplementary "
             "Data 2's PP_*_gRNA entries are the Cpf1 knockout guides",
             f"Dryad {DRYAD_DOI} {DRYAD_VERSION} -- the processed campaign proteomics "
@@ -2335,15 +2539,25 @@ def placement_gap() -> ProvenanceGap:
 
 
 def crispri_perturbation(
-    locus_tag: str, gene_name: str
+    locus_tag: str, gene_name: str, vector: Dcas9Vector | None = None
 ) -> CrisprInterferencePerturbation:
-    """One dCas9 knockdown of a KT2440 gene; the spacer was never released."""
+    """One dCas9 knockdown of a KT2440 gene; the spacer was never released.
+
+    ``vector`` is the released dCas9 vector this culture's array was built in, from
+    Supplementary Table 4's own ``Vector`` cell (:func:`dcas9_vectors_by_cycle`). It is
+    ``None`` for a culture no released cell covers, and that absence is ledgered with
+    :func:`dcas9_vector_gap` rather than filled from a part string.
+    """
     return CrisprInterferencePerturbation(
         systematic_gene_name=locus_tag,
         perturbed_gene_name=gene_name,
         gene_namespace=KT2440_NAMESPACE,
         crispr=CrisprConstruct(
-            effector=str(DCAS9_SOURCE.value), guide_sequence=None, n_guides=1
+            effector=str(DCAS9_SOURCE.value),
+            guide_sequence=None,
+            n_guides=1,
+            effector_vector_name=None if vector is None else vector.name,
+            effector_vector_accession=None if vector is None else vector.accession,
         ),
     )
 
@@ -2726,6 +2940,254 @@ def read_si_target_means(path: str) -> dict[str, float]:
         }
     finally:
         book.close()
+
+
+# --------------------------------------------------------------------------- #
+# The dCas9 VECTOR each CRISPRi culture carries (#1216)
+#
+# The campaign did not run on one plasmid. "Following DBTL2, we repaired the dCas9
+# vector to eliminate a redundant linker and reduce spurious recombination during
+# adaptation", and Supplementary Table 4 releases, per built array, WHICH of the two
+# vectors it was built in. The vector is a property of the material in the flask, so it
+# belongs on the CrisprConstruct of every culture whose vector a released cell states,
+# and nowhere else: the DBTL cycle is NOT a substitute for it, because DBTL3 re-measured
+# DBTL2's own arrays in the repaired vector.
+#
+# Both tables are READ here rather than quoted from a constant, so a repinned workbook
+# that changed a Vector cell fails the build instead of agreeing with a frozen dict.
+# --------------------------------------------------------------------------- #
+#: The title cell and the header row of Supplementary Table 4, asserted before any row
+#: is read; the released header carries stray whitespace, which is stripped.
+ARRAY_TABLE_TITLE = (
+    "Supplementary Table 4: List of CRISPRi arrays built during cycles DBTL1-6"
+)
+ARRAY_TABLE_HEADER: tuple[str, ...] = (
+    "Plasmid Name",
+    "JBEI Accession No.",
+    "DBTL Cycle",
+    "Construct",
+    "# sgRNAs",
+    "Vector",
+)
+#: The same for Supplementary Table 3.
+PLASMID_TABLE_TITLE = (
+    "Supplementary Table 3: List of plasmids used in this study outside of cycles "
+    "DBTL1-6"
+)
+PLASMID_TABLE_HEADER: tuple[str, ...] = (
+    "Plasmid",
+    "JBEI Accession No.",
+    "Plasmid Description",
+    "Supplementary Reference",
+)
+#: Measured on the pinned MOESM7: 360 arrays, 60 in each of DBTL1-6, every one with its
+#: own JBEI accession, and the ``Vector`` cell constant within a cycle.
+EXPECTED_BUILT_ARRAYS = 360
+EXPECTED_ARRAYS_PER_CYCLE = 60
+ARRAY_CYCLES: tuple[int, ...] = (1, 2, 3, 4, 5, 6)
+#: The DBTL cycle the released array table does not cover. Supplementary Table 3 lists
+#: the DBTL0 single-guide plasmids under their own names with no ``Vector`` column.
+DBTL0_CYCLE = 0
+#: Every dCas9 vector's description must name its effector, so a renamed column or a
+#: non-dCas9 plasmid in the ``Vector`` cell stops the build.
+DCAS9_PART_TOKEN = "dCas9"
+
+
+class ArrayRow(BaseModel):
+    """One built CRISPRi array of Supplementary Table 4, verbatim."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    plasmid_name: str
+    accession: str
+    cycle: int
+    construct_index: int
+    n_sgrnas: int
+    vector: str
+
+
+class PlasmidRow(BaseModel):
+    """One plasmid of Supplementary Table 3, verbatim."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    name: str
+    accession: str
+    description: str
+    reference: str
+
+
+class Dcas9Vector(BaseModel):
+    """One released dCas9 vector: its ``Vector`` cell joined to its plasmid row.
+
+    ``name`` is Supplementary Table 4's own cell, stored verbatim on the record, and
+    ``plasmid_table_name`` is how Supplementary Table 3 spells the same plasmid. The two
+    differ for the repaired vector (``DBTL3-6_Vector`` against ``pDBTL3-6_Vector``), so
+    the accession is what identifies it.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    name: str
+    accession: str
+    plasmid_table_name: str
+    description: str
+
+
+def _supplementary_table_rows(
+    path: str, *, title: str, header: tuple[str, ...], label: str
+) -> list[tuple[Any, ...]]:
+    """Body rows of a one-sheet supplementary table, title and header asserted first."""
+    book = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    try:
+        rows = [row for row in book.worksheets[0].iter_rows(values_only=True)]
+    finally:
+        book.close()
+    if not rows or str(rows[0][0]).strip() != title:
+        raise RuntimeError(f"{label} title cell is {rows[0][0]!r}, not {title!r}")
+    found = tuple(str(cell).strip() for cell in rows[2][: len(header)])
+    if found != header:
+        raise RuntimeError(f"{label} header changed: {found!r} is not {header!r}")
+    return [row for row in rows[3:] if any(cell is not None for cell in row)]
+
+
+def read_array_rows(path: str) -> list[ArrayRow]:
+    """Supplementary Table 4's 360 built CRISPRi arrays, verbatim."""
+    rows = _supplementary_table_rows(
+        path,
+        title=ARRAY_TABLE_TITLE,
+        header=ARRAY_TABLE_HEADER,
+        label="Supplementary Table 4",
+    )
+    return [
+        ArrayRow(
+            plasmid_name=str(name).strip(),
+            accession=str(accession).strip(),
+            cycle=int(cycle),
+            construct_index=int(construct),
+            n_sgrnas=int(n_sgrnas),
+            vector=str(vector).strip(),
+        )
+        for name, accession, cycle, construct, n_sgrnas, vector in (
+            row[:6] for row in rows
+        )
+    ]
+
+
+def read_plasmid_rows(path: str) -> list[PlasmidRow]:
+    """Supplementary Table 3's plasmids, verbatim."""
+    rows = _supplementary_table_rows(
+        path,
+        title=PLASMID_TABLE_TITLE,
+        header=PLASMID_TABLE_HEADER,
+        label="Supplementary Table 3",
+    )
+    return [
+        PlasmidRow(
+            name=str(name).strip(),
+            accession=str(accession).strip(),
+            description=str(description).strip(),
+            reference=str(reference).strip(),
+        )
+        for name, accession, description, reference in (row[:4] for row in rows)
+    ]
+
+
+def dcas9_vectors_by_cycle(
+    arrays: Sequence[ArrayRow], plasmids: Sequence[PlasmidRow]
+) -> dict[int, Dcas9Vector]:
+    """The dCas9 vector each DBTL1-6 cycle's arrays were built in, from the two tables.
+
+    The table decides, not this function: it groups Supplementary Table 4's rows by
+    cycle and refuses a cycle whose ``Vector`` cells are not all one value, so a release
+    that mixed two vectors inside a cycle could not be flattened to one. Each cell is
+    then resolved to its Supplementary Table 3 row -- by the cell verbatim, or by the
+    cell with Table 3's leading ``p`` -- and the row's description must name dCas9.
+    """
+    by_cycle: dict[int, set[str]] = defaultdict(set)
+    counts: Counter[int] = Counter()
+    for row in arrays:
+        by_cycle[row.cycle].add(row.vector)
+        counts[row.cycle] += 1
+    if tuple(sorted(by_cycle)) != ARRAY_CYCLES:
+        raise RuntimeError(
+            f"Supplementary Table 4 covers cycles {sorted(by_cycle)}, not "
+            f"{list(ARRAY_CYCLES)}"
+        )
+    if len(arrays) != EXPECTED_BUILT_ARRAYS or set(counts.values()) != {
+        EXPECTED_ARRAYS_PER_CYCLE
+    }:
+        raise RuntimeError(
+            f"Supplementary Table 4 releases {len(arrays)} arrays "
+            f"{dict(sorted(counts.items()))}; the pinned workbook holds "
+            f"{EXPECTED_BUILT_ARRAYS}, {EXPECTED_ARRAYS_PER_CYCLE} per cycle"
+        )
+    accessions = {row.accession for row in arrays}
+    if len(accessions) != len(arrays):
+        raise RuntimeError(
+            f"Supplementary Table 4's {len(arrays)} arrays carry {len(accessions)} "
+            "distinct JBEI accessions; each built array has its own"
+        )
+    mixed = {
+        cycle: sorted(cells) for cycle, cells in by_cycle.items() if len(cells) > 1
+    }
+    if mixed:
+        raise RuntimeError(
+            f"Supplementary Table 4 releases more than one Vector per cycle: {mixed}. "
+            "A per-cycle vector is then wrong and the join must be per array"
+        )
+    by_name: dict[str, list[PlasmidRow]] = defaultdict(list)
+    for plasmid in plasmids:
+        by_name[plasmid.name].append(plasmid)
+    resolved: dict[int, Dcas9Vector] = {}
+    for cycle, cells in sorted(by_cycle.items()):
+        cell = cells.pop()
+        candidates = by_name.get(cell) or by_name.get(f"p{cell}") or []
+        if len(candidates) != 1:
+            raise RuntimeError(
+                f"Supplementary Table 4's Vector {cell!r} matches {len(candidates)} "
+                "Supplementary Table 3 plasmids by name or by a leading 'p'; exactly "
+                "one row must carry its accession"
+            )
+        plasmid = candidates[0]
+        if DCAS9_PART_TOKEN not in plasmid.description:
+            raise RuntimeError(
+                f"Supplementary Table 3 describes vector {cell!r} as "
+                f"{plasmid.description!r}, which does not name {DCAS9_PART_TOKEN}"
+            )
+        resolved[cycle] = Dcas9Vector(
+            name=cell,
+            accession=plasmid.accession,
+            plasmid_table_name=plasmid.name,
+            description=plasmid.description,
+        )
+    return resolved
+
+
+def dcas9_vector_gap() -> ProvenanceGap:
+    """The typed absence of a released vector cell, for a culture outside Table 4.
+
+    Supplementary Table 4 is the only released table with a ``Vector`` column and it
+    covers DBTL1-6 only. The DBTL0 cultures, the four Source Data panels and the
+    off-target proteome panel therefore have no released statement of which dCas9 vector
+    they carry, and the loader states that absence rather than reading one off a part
+    string: the DBTL0 plasmid descriptions and the off-target ``OTS_Screen_*``
+    descriptions ARE the pre- and post-repair part strings respectively, but a part
+    string is not a vector cell and inferring the name from it would be this loader
+    asserting what the release does not.
+    """
+    return ProvenanceGap(
+        field="effector_vector_name",
+        reason=ProvenanceGapReason.not_reported_by_primary,
+        looked_in=Provenance(
+            source_uri=ARRAYS_XLSX,
+            citation_key=CITATION_KEY,
+            sha256=ARRAYS_SHA256,
+            method="published Supplementary Data 4 workbook (mirror), every row",
+            page=ARRAY_TABLE_TITLE,
+        ),
+        note=str(DCAS9_VECTOR_PRE_REPAIR_CYCLES.note),
+    )
 
 
 class ProteomeRow(BaseModel):
@@ -4489,16 +4951,24 @@ class IsoprenolTiterCarruthers2025Dataset(ExperimentDataset):
 
     @property
     def raw_file_names(self) -> list[str]:
-        """The Source Data workbook, Supplementary Data 1 and the unit's source files."""
-        return [SOURCE_DATA_FILENAME, TARGETS_FILENAME, *UNIT_SOURCE_FILENAMES]
+        """Source Data, Supplementary Data 1, 3 and 4, and the unit's source files."""
+        return [
+            SOURCE_DATA_FILENAME,
+            TARGETS_FILENAME,
+            PLASMIDS_FILENAME,
+            ARRAYS_FILENAME,
+            *UNIT_SOURCE_FILENAMES,
+        ]
 
     def download(self) -> None:
-        """Link both mirror files into ``raw/`` after verifying each against its pin."""
+        """Link every mirror file into ``raw/`` after verifying each against its pin."""
         _link_mirror_files(
             self.raw_dir,
             (
                 (SOURCE_DATA_REL, SOURCE_DATA_FILENAME, SOURCE_DATA_SHA256),
                 (TARGETS_REL, TARGETS_FILENAME, TARGETS_SHA256),
+                (PLASMIDS_REL, PLASMIDS_FILENAME, PLASMIDS_SHA256),
+                (ARRAYS_REL, ARRAYS_FILENAME, ARRAYS_SHA256),
                 *UNIT_SOURCE_PINS,
             ),
         )
@@ -4518,12 +4988,23 @@ class IsoprenolTiterCarruthers2025Dataset(ExperimentDataset):
             {
                 SOURCE_DATA_FILENAME: SOURCE_DATA_SHA256,
                 TARGETS_FILENAME: TARGETS_SHA256,
+                PLASMIDS_FILENAME: PLASMIDS_SHA256,
+                ARRAYS_FILENAME: ARRAYS_SHA256,
                 **{name: sha256 for _, name, sha256 in UNIT_SOURCE_PINS},
             },
         )
         unit_proofs = assert_overexpression_unit_source(self.raw_dir)
         source_path = osp.join(self.raw_dir, SOURCE_DATA_FILENAME)
         rows = read_titer_rows(source_path)
+        arrays = read_array_rows(osp.join(self.raw_dir, ARRAYS_FILENAME))
+        plasmids = read_plasmid_rows(osp.join(self.raw_dir, PLASMIDS_FILENAME))
+        vectors = dcas9_vectors_by_cycle(arrays, plasmids)
+        # The ARRAY plasmid's own accession, for preprocess/ only: Supplementary Table 4
+        # releases one accession per built array, and 11 measured (construct, cycle)
+        # pairs have no row in it at all, so it identifies a build and not a record.
+        array_accessions = {
+            (row.plasmid_name, row.cycle): row.accession for row in arrays
+        }
         genome = self._genome()
 
         strains: dict[tuple[str, int], list[TiterRow]] = defaultdict(list)
@@ -4652,8 +5133,11 @@ class IsoprenolTiterCarruthers2025Dataset(ExperimentDataset):
                 sorted(strains.items()), desc="carruthers2025-titer"
             ):
                 tag_list, extras = parse_construct(construct)
+                vector = vectors.get(cycle)
                 perturbations = [
-                    crispri_perturbation(stored_by_tag[tag], common[stored_by_tag[tag]])
+                    crispri_perturbation(
+                        stored_by_tag[tag], common[stored_by_tag[tag]], vector
+                    )
                     for tag in tag_list
                 ]
                 genotype = Genotype(perturbations=[*pathway, *perturbations])
@@ -4680,9 +5164,22 @@ class IsoprenolTiterCarruthers2025Dataset(ExperimentDataset):
                             "n_targets": len(tag_list),
                             "non_targeting_tokens": ";".join(extras),
                             "passed_crispri_filter": row.passed_filter,
+                            "dcas9_vector_name": (
+                                "" if vector is None else vector.name
+                            ),
+                            "dcas9_vector_accession": (
+                                "" if vector is None else vector.accession
+                            ),
+                            "array_plasmid_accession": array_accessions.get(
+                                (construct, cycle), ""
+                            ),
                         }
                     )
                     idx += 1
+            # The panels' knockdowns carry NO effector_vector_name: Supplementary Table
+            # 4 releases a Vector cell for the DBTL1-6 arrays only, and no mirrored
+            # statement names the vector of a KO-background guide, a KO array or an
+            # off-target guide. The absence is ledgered in dcas9_vector_gaps.json.
             for record in tqdm(plan.records, desc="carruthers2025-titer-panels"):
                 genotype = Genotype(
                     perturbations=[
@@ -4772,6 +5269,56 @@ class IsoprenolTiterCarruthers2025Dataset(ExperimentDataset):
         Path(osp.join(self.preprocess_dir, "panel_proofs.json")).write_text(
             json.dumps([*unit_proofs, *plan.proofs], indent=2)
         )
+        # The dCas9-vector ledger: which cycles' cultures carry which released vector,
+        # and how many stored records have none because no released cell covers them.
+        stored_by_vector: Counter[str] = Counter(
+            str(row["dcas9_vector_name"]) for row in filter_rows
+        )
+        panel_knockdown_cultures = sum(
+            len(record.titers_mg_per_l) for record in plan.records if record.knockdowns
+        )
+        stored_by_vector[""] += panel_knockdown_cultures
+        arrays_per_cycle = Counter(row.cycle for row in arrays)
+        pd.DataFrame(
+            [
+                {
+                    "cycle": cycle,
+                    "dcas9_vector_name": vector.name,
+                    "dcas9_vector_accession": vector.accession,
+                    "plasmid_table_name": vector.plasmid_table_name,
+                    "plasmid_description": vector.description,
+                    "n_arrays_released": arrays_per_cycle[cycle],
+                    "n_cultures_stored": sum(
+                        1 for row in filter_rows if row["cycle"] == cycle
+                    ),
+                }
+                for cycle, vector in sorted(vectors.items())
+            ]
+        ).to_csv(osp.join(self.preprocess_dir, "dcas9_vector.csv"), index=False)
+        vector_gap = dcas9_vector_gap()
+        Path(osp.join(self.preprocess_dir, "dcas9_vector_gaps.json")).write_text(
+            json.dumps(
+                [
+                    {
+                        "group": "DBTL0 campaign cultures",
+                        "n_records": sum(
+                            1 for row in filter_rows if row["cycle"] == DBTL0_CYCLE
+                        ),
+                        "gap": vector_gap.model_dump(mode="json"),
+                    },
+                    {
+                        "group": (
+                            "the Source Data panels' CRISPRi cultures "
+                            f"({SHEET_KO_PANEL}, {SHEET_KO_ARRAYS}, "
+                            f"{SHEET_OFFTARGET_TITER})"
+                        ),
+                        "n_records": panel_knockdown_cultures,
+                        "gap": vector_gap.model_dump(mode="json"),
+                    },
+                ],
+                indent=2,
+            )
+        )
         panel_control_cultures = sum(
             len(reference.titers_mg_per_l) for reference in plan.references
         )
@@ -4821,6 +5368,29 @@ class IsoprenolTiterCarruthers2025Dataset(ExperimentDataset):
                     "column is the only thing that keeps the repeated cultures of one "
                     f"genotype apart) and the released row position for {SHEET_KO_PANEL}, "
                     "which prints no replicate column",
+                    "WHICH dCas9 VECTOR each culture carries is now on the record. "
+                    f"'{DCAS9_VECTOR_REPAIR.quote}' The Methods name both vectors and "
+                    f"no third ('{DCAS9_VECTORS_NAMED.quote}'), and the SI states what "
+                    f"the repair did ('{DCAS9_VECTOR_LINKER.quote}'). "
+                    "Supplementary Table 4 releases the Vector "
+                    f"cell of all {EXPECTED_BUILT_ARRAYS} built arrays, "
+                    f"{EXPECTED_ARRAYS_PER_CYCLE} per cycle, and it is constant within "
+                    "every cycle: "
+                    + ", ".join(
+                        f"DBTL{cycle} {vector.name} ({vector.accession})"
+                        for cycle, vector in sorted(vectors.items())
+                    )
+                    + ". Each culture's CrisprConstruct carries its cycle's cell "
+                    "verbatim plus that vector's Supplementary Table 3 accession; the "
+                    f"per-record counts are {dict(sorted(stored_by_vector.items()))} "
+                    "(the empty key is the typed absence, preprocess/"
+                    "dcas9_vector_gaps.json) and the per-cycle join is in "
+                    "preprocess/dcas9_vector.csv with each array's own accession in "
+                    "preprocess/pass_filter.csv",
+                    "the vector is NOT recoverable from the DBTL cycle alone by a "
+                    f"consumer: '{_Q_DBTL3_REPEAT}', so one array is two materials "
+                    "across DBTL2 and DBTL3, and the authors split their own training "
+                    f"set by vector rather than by cycle ('{_Q_TRAINED_ON_IMPROVED}')",
                     f"the {SHEET_OVEREXPRESSION_TITER} records carry the released "
                     f"inducer dose in {INDUCER_UNIT.value}, from "
                     f"{INDUCER_UNIT.provenance.page} of the code release; the 36 "
@@ -5064,6 +5634,12 @@ class ProteomeCarruthers2025Dataset(ExperimentDataset):
         knockout; the off-target samples add that sample's CRISPRi target, and the
         positive control adds the ``PP_0815`` guide itself. The non-targeting control is
         the reference and never reaches this method.
+
+        No ``effector_vector_name``: Supplementary Table 4's ``Vector`` column covers the
+        DBTL1-6 arrays only, and this panel's own ``OTS_Screen_*`` plasmids are listed in
+        Supplementary Table 3 with no vector column. Their descriptions carry the
+        repaired vector's ``L7`` part, which says the backbone LINEAGE and not a released
+        vector cell, so the field stays absent (:func:`dcas9_vector_gap`).
         """
         perturbations: list[Any] = [*pathway, background_deletion]
         if sample == PROTEOME_TARGET_SAMPLE:
@@ -5830,12 +6406,15 @@ class CampaignProteomeCarruthers2025Dataset(ExperimentDataset):
         The Source Data is here because two of this build's cross-source assertions
         read it: the titer column of the Dryad matrix is checked against ``Figure 4b``
         and the accession crosswalk against ``Supplementary Figure 13abc``.
+        Supplementary Data 3 and 4 give each culture's dCas9 vector.
         """
         return [
             DRYAD_TOP3_FILENAME,
             DRYAD_METADATA_FILENAME,
             DRYAD_README_FILENAME,
             SOURCE_DATA_FILENAME,
+            PLASMIDS_FILENAME,
+            ARRAYS_FILENAME,
         ]
 
     def download(self) -> None:
@@ -5847,6 +6426,8 @@ class CampaignProteomeCarruthers2025Dataset(ExperimentDataset):
                 (DRYAD_METADATA_REL, DRYAD_METADATA_FILENAME, DRYAD_METADATA_SHA256),
                 (DRYAD_README_REL, DRYAD_README_FILENAME, DRYAD_README_SHA256),
                 (SOURCE_DATA_REL, SOURCE_DATA_FILENAME, SOURCE_DATA_SHA256),
+                (PLASMIDS_REL, PLASMIDS_FILENAME, PLASMIDS_SHA256),
+                (ARRAYS_REL, ARRAYS_FILENAME, ARRAYS_SHA256),
             ),
         )
         log.info(
@@ -5871,7 +6452,13 @@ class CampaignProteomeCarruthers2025Dataset(ExperimentDataset):
                 DRYAD_METADATA_FILENAME: DRYAD_METADATA_SHA256,
                 DRYAD_README_FILENAME: DRYAD_README_SHA256,
                 SOURCE_DATA_FILENAME: SOURCE_DATA_SHA256,
+                PLASMIDS_FILENAME: PLASMIDS_SHA256,
+                ARRAYS_FILENAME: ARRAYS_SHA256,
             },
+        )
+        vectors = dcas9_vectors_by_cycle(
+            read_array_rows(osp.join(self.raw_dir, ARRAYS_FILENAME)),
+            read_plasmid_rows(osp.join(self.raw_dir, PLASMIDS_FILENAME)),
         )
         source_path = osp.join(self.raw_dir, SOURCE_DATA_FILENAME)
         proteome = read_campaign_proteome(osp.join(self.raw_dir, DRYAD_TOP3_FILENAME))
@@ -6020,12 +6607,13 @@ class CampaignProteomeCarruthers2025Dataset(ExperimentDataset):
                 sorted(by_strain.items()), desc="carruthers2025-campaign-proteome"
             ):
                 tag_list, extras = parse_construct(construct)
+                vector = vectors.get(cycle)
                 genotype = Genotype(
                     perturbations=[
                         *pathway,
                         *(
                             crispri_perturbation(
-                                stored_by_tag[tag], common[stored_by_tag[tag]]
+                                stored_by_tag[tag], common[stored_by_tag[tag]], vector
                             )
                             for tag in tag_list
                         ),
@@ -6088,6 +6676,12 @@ class CampaignProteomeCarruthers2025Dataset(ExperimentDataset):
                             "n_targets": len(tag_list),
                             "non_targeting_tokens": ";".join(extras),
                             "n_proteins": len(levels),
+                            "dcas9_vector_name": (
+                                "" if vector is None else vector.name
+                            ),
+                            "dcas9_vector_accession": (
+                                "" if vector is None else vector.accession
+                            ),
                         }
                     )
                     idx += 1
@@ -6177,6 +6771,18 @@ class CampaignProteomeCarruthers2025Dataset(ExperimentDataset):
                     "the nine Source Data cultures with no proteome row are R4-R6 of "
                     "PP_0814_PP_4192, PP_0814_PP_4862 and PP_2137_PP_4189 in DBTL1; "
                     "all three strain-cycles still have records, from their R1-R3",
+                    "each culture's CrisprConstruct carries the dCas9 VECTOR its array "
+                    "was built in, from Supplementary Table 4's own Vector cell joined "
+                    "on the DBTL cycle ("
+                    + ", ".join(
+                        f"DBTL{cycle} {vector.name} ({vector.accession})"
+                        for cycle, vector in sorted(vectors.items())
+                    )
+                    + f"); '{_Q_VECTOR_REPAIR}' The DBTL0 cultures carry none, because "
+                    "that table does not cover DBTL0 and no other released cell states "
+                    "a vector for them. The per-record counts are in "
+                    "preprocess/strain_cycles.csv. The same join runs in the titer "
+                    "family, so one strain-cycle is the same genotype in both stores",
                     f"{len(locus_of)} of {len(proteome.accessions)} accessions are "
                     f"stored ({len(locus_of) / len(proteome.accessions):.4f}); "
                     f"{len(resolution.unmapped)} carry no locus tag in "
@@ -6426,6 +7032,10 @@ class ProteomeFoldChangeCarruthers2025Dataset(ExperimentDataset):
         common = _standard_names(genome, [*single_contrasts, *KO_FOLD_CHANGE_CONTRASTS])
         pub = publication()
 
+        # No effector_vector_name on either contrast family: Figure 5b's columns are
+        # named by target and carry no DBTL cycle, and Supplementary Table 4's Vector
+        # cells are keyed by (array, cycle), so nothing released joins a contrast to a
+        # vector. The absence is the typed one of dcas9_vector_gap().
         plan: list[tuple[str, str, str, Genotype]] = []
         for contrast in single_contrasts:
             name = common.get(contrast, contrast)
@@ -7019,6 +7629,144 @@ def _l1_titer_replicate_ids_are_distinct(
             "expected_duplicated": expected,
             "worst": max(duplicated.values(), default=1),
         },
+    )
+
+
+def _record_vector_pairs(
+    record: Mapping[str, Any],
+) -> set[tuple[str | None, str | None]]:
+    """The ``(vector name, accession)`` pairs this record's CRISPRi constructs carry."""
+    return {
+        (
+            perturbation["crispr"]["effector_vector_name"],
+            perturbation["crispr"]["effector_vector_accession"],
+        )
+        for perturbation in record["experiment"]["genotype"]["perturbations"]
+        if perturbation["perturbation_type"] == "crispr_interference"
+    }
+
+
+def _dcas9_vector_check(
+    records: Sequence[dict[str, Any]],
+    *,
+    data_root: str | None,
+    released_cultures_per_cycle: Mapping[int, int],
+    name: str,
+    campaign_only: bool,
+) -> LevelResult:
+    """L4: every stored vector is the one Supplementary Table 4 releases for its cycle.
+
+    Three statements in one rule, all joined to a DIFFERENT released file from the one
+    the records' values came from:
+
+    1. Every CRISPRi construct of one record carries ONE vector. A record is one
+       culture, which carries one plasmid, so two vectors inside a genotype would mean
+       the join ran per guide instead of per culture.
+    2. Every stored ``(name, accession)`` is a pair the two supplementary tables
+       actually release, so neither a renamed cell nor a mismatched accession passes.
+    3. The per-vector RECORD HISTOGRAM equals the released per-cycle culture counts
+       mapped through the table's own per-cycle vector, with the DBTL0 cultures counted
+       under the typed absence. This is what makes the rule a per-culture check: a build
+       that gave one cycle the wrong vector moves two of these counts.
+    """
+    root = raw_mirror_dir(data_root)
+    vectors = dcas9_vectors_by_cycle(
+        read_array_rows(str(root / ARRAYS_REL)),
+        read_plasmid_rows(str(root / PLASMIDS_REL)),
+    )
+    absent: tuple[str | None, str | None] = (None, None)
+    releasable = {(vector.name, vector.accession) for vector in vectors.values()} | {
+        absent
+    }
+    released: Counter[tuple[str | None, str | None]] = Counter()
+    for cycle, n_cultures in released_cultures_per_cycle.items():
+        vector = vectors.get(cycle)
+        key = absent if vector is None else (vector.name, vector.accession)
+        released[key] += n_cultures
+    stored: Counter[tuple[str | None, str | None]] = Counter()
+    mixed: list[str] = []
+    unreleased: list[str] = []
+    panel_with_vector: list[str] = []
+    for record in records:
+        pairs = _record_vector_pairs(record)
+        if not pairs:
+            continue
+        label = str(record["experiment"]["phenotype"]["replicate_id"])
+        if len(pairs) != 1:
+            mixed.append(label)
+            continue
+        pair = pairs.pop()
+        if pair not in releasable:
+            unreleased.append(label)
+            continue
+        if campaign_only and not _is_campaign_record(record):
+            if pair != absent:
+                panel_with_vector.append(label)
+            continue
+        stored[pair] += 1
+    passed = (
+        not mixed and not unreleased and not panel_with_vector and stored == released
+    )
+    return LevelResult(
+        level=Level.L4,
+        name=name,
+        passed=passed,
+        message=(
+            f"{sum(stored.values())} CRISPRi cultures over vectors "
+            f"{ {str(key): n for key, n in sorted(stored.items(), key=str)} }; the "
+            "released per-cycle Vector cells give "
+            f"{ {str(key): n for key, n in sorted(released.items(), key=str)} }"
+            + (f"; {len(mixed)} records mix two vectors" if mixed else "")
+            + (f"; {len(unreleased)} carry an unreleased pair" if unreleased else "")
+            + (
+                f"; {len(panel_with_vector)} panel records carry a vector"
+                if panel_with_vector
+                else ""
+            )
+        ),
+        details={
+            "per_cycle_vector": {
+                str(cycle): [vector.name, vector.accession]
+                for cycle, vector in sorted(vectors.items())
+            },
+            "stored": {str(key): n for key, n in sorted(stored.items(), key=str)},
+            "released": {str(key): n for key, n in sorted(released.items(), key=str)},
+            "records_mixing_vectors": mixed[:10],
+            "records_with_unreleased_vector": unreleased[:10],
+            "panel_records_with_a_vector": panel_with_vector[:10],
+        },
+    )
+
+
+def _l4_titer_dcas9_vector_vs_released_table(
+    records: Sequence[dict[str, Any]], data_root: str | None
+) -> LevelResult:
+    """L4: the titer store's vectors against Supplementary Table 4, culture by culture."""
+    rows = read_titer_rows(str(raw_mirror_dir(data_root) / SOURCE_DATA_REL))
+    per_cycle: Counter[int] = Counter(row.cycle for row in rows if not row.is_control)
+    return _dcas9_vector_check(
+        records,
+        data_root=data_root,
+        released_cultures_per_cycle=per_cycle,
+        name="dcas9_vector_vs_released_array_table",
+        campaign_only=True,
+    )
+
+
+def _l4_campaign_proteome_dcas9_vector_vs_released_table(
+    records: Sequence[dict[str, Any]], data_root: str | None
+) -> LevelResult:
+    """L4: the campaign proteome's vectors against Supplementary Table 4, per culture."""
+    proteome = read_campaign_proteome(str(raw_mirror_dir(data_root) / DRYAD_TOP3_REL))
+    per_cycle: Counter[int] = Counter(
+        culture.cycle for culture in proteome.cultures if not culture.is_control
+    )
+    return _dcas9_vector_check(
+        records,
+        data_root=data_root,
+        released_cultures_per_cycle=per_cycle,
+        name="dcas9_vector_vs_released_array_table",
+        campaign_only=False,
     )
 
 
@@ -7661,6 +8409,7 @@ def campaign_proteome_report(
     report.add(_l3_campaign_records_are_cultures(records))
     report.add(_l3_campaign_percent_of_proteome(records))
     report.add(_l4_campaign_profile_vs_deposited_matrix(records, data_root))
+    report.add(_l4_campaign_proteome_dcas9_vector_vs_released_table(records, data_root))
     return report
 
 
@@ -7889,6 +8638,7 @@ def titer_report(
     report.add(_l3_panel_reference_is_stored_once(records))
     report.add(_l4_campaign_titers_vs_released_sheet(records, data_root))
     report.add(_l4_titer_vs_supplementary_data_1(records, data_root))
+    report.add(_l4_titer_dcas9_vector_vs_released_table(records, data_root))
     report.add(_l4_ko_array_titer_vs_results_text(records))
     report.add(_l4_panel_titers_vs_released_sheets(records, data_root))
     return report

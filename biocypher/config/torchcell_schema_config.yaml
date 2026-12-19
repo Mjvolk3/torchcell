@@ -207,7 +207,9 @@ perturbed segregant genotype:
         perturbation_types: list
 
 # The engineered CRISPR machinery a perturbation was made with (CrisprConstruct): the
-# guide spacer + the Cas effector fusion + the library sub-pool it was screened in. It
+# guide spacer + the Cas effector fusion + the library sub-pool it was screened in + the
+# released identity of the effector VECTOR it was built in (`effector_vector_name` /
+# `effector_vector_accession`, Carruthers 2025's repaired dCas9 plasmid). It
 # is its OWN node class rather than extra properties on `perturbation`, because
 # `perturbation` is in the served graph and adding properties to it would force a full
 # rebuild; a new class is additive. Without it the effector, spacer and pool of every
@@ -224,6 +226,8 @@ crispr construct:
         guide_sequence: str
         n_guides: int
         library_pool: str
+        effector_vector_name: str
+        effector_vector_accession: str
         effector_plasmid_ref: str
         effector_plasmid_sha256: str
 

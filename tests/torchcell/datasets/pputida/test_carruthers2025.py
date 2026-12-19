@@ -255,12 +255,249 @@ def test_a_crispri_perturbation_carries_dcas9_one_guide_and_no_released_spacer()
     assert pert.crispr.guide_sequence is None
     assert pert.crispr.n_guides == 1
     assert pert.expression_direction == "decreased"
+    assert pert.crispr.effector_vector_name is None
+    assert pert.crispr.effector_vector_accession is None
 
 
 def test_a_crispri_perturbation_refuses_a_yeast_systematic_name() -> None:
     """The bacterial leaf keeps the identifier families apart."""
     with pytest.raises(ValidationError):
         c25.crispri_perturbation("YAL001C", "TFC3")
+
+
+# --------------------------------------------------------------------------- #
+# Synthetic: the dCas9 vector each culture carries (#1216)
+# --------------------------------------------------------------------------- #
+def _write_array_workbook(
+    path: Path, rows: list[tuple[str, str, int, int, int, str]]
+) -> None:
+    """Supplementary Table 4 in the released shape: title, blank row, header, rows."""
+    book = openpyxl.Workbook()
+    sheet = book.active
+    sheet.append([c25.ARRAY_TABLE_TITLE])
+    sheet.append([None])
+    # The released header carries stray whitespace, which the reader strips.
+    sheet.append(
+        [
+            "Plasmid Name",
+            "  JBEI Accession No.",
+            "DBTL Cycle",
+            "Construct ",
+            "# sgRNAs",
+            "Vector",
+        ]
+    )
+    for row in rows:
+        sheet.append(list(row))
+    book.save(path)
+
+
+def _write_plasmid_workbook(path: Path, rows: list[tuple[str, str, str, str]]) -> None:
+    """Supplementary Table 3 in the released shape."""
+    book = openpyxl.Workbook()
+    sheet = book.active
+    sheet.append([c25.PLASMID_TABLE_TITLE])
+    sheet.append([None])
+    sheet.append(
+        [
+            "Plasmid",
+            "JBEI Accession No.",
+            "Plasmid Description",
+            "Supplementary Reference ",
+        ]
+    )
+    for row in rows:
+        sheet.append(list(row))
+    book.save(path)
+
+
+_SYNTHETIC_PLASMIDS = [
+    ("pIY989", "JBx_249165", "pRSF1010-Gm-NagR-pNagAa-dCas9-thrLABC-sfGFP", "1"),
+    (
+        "pDBTL3-6_Vector",
+        "JBx_273384",
+        "pRSF1010-Gm-L7-NagR-pNagAa-dCas9-thrLABC-sfGFP",
+        "This study",
+    ),
+]
+
+
+def _synthetic_arrays(
+    vector_by_cycle: dict[int, str],
+) -> list[tuple[str, str, int, int, int, str]]:
+    """``EXPECTED_ARRAYS_PER_CYCLE`` arrays in each of the six cycles."""
+    rows = []
+    for cycle in c25.ARRAY_CYCLES:
+        for index in range(1, c25.EXPECTED_ARRAYS_PER_CYCLE + 1):
+            rows.append(
+                (
+                    f"PP_{cycle:04d}_{index:04d}",
+                    f"JBx_{cycle}{index:05d}",
+                    cycle,
+                    index,
+                    2,
+                    vector_by_cycle[cycle],
+                )
+            )
+    return rows
+
+
+def test_the_vector_of_each_cycle_comes_from_the_released_vector_column(
+    tmp_path: Path,
+) -> None:
+    """The ``Vector`` cell is read per cycle and joined to its plasmid row.
+
+    The repaired vector is the case the join has to handle: Supplementary Table 4 spells
+    it ``DBTL3-6_Vector`` and Supplementary Table 3 spells the same plasmid
+    ``pDBTL3-6_Vector``, so the accession is resolved through the leading ``p``.
+    """
+    arrays_path = tmp_path / "arrays.xlsx"
+    plasmids_path = tmp_path / "plasmids.xlsx"
+    _write_array_workbook(
+        arrays_path,
+        _synthetic_arrays(
+            {1: "pIY989", 2: "pIY989", **dict.fromkeys((3, 4, 5, 6), "DBTL3-6_Vector")}
+        ),
+    )
+    _write_plasmid_workbook(plasmids_path, _SYNTHETIC_PLASMIDS)
+    arrays = c25.read_array_rows(str(arrays_path))
+    plasmids = c25.read_plasmid_rows(str(plasmids_path))
+    assert len(arrays) == c25.EXPECTED_BUILT_ARRAYS
+    vectors = c25.dcas9_vectors_by_cycle(arrays, plasmids)
+    assert {cycle: vector.name for cycle, vector in vectors.items()} == {
+        1: "pIY989",
+        2: "pIY989",
+        3: "DBTL3-6_Vector",
+        4: "DBTL3-6_Vector",
+        5: "DBTL3-6_Vector",
+        6: "DBTL3-6_Vector",
+    }
+    assert vectors[2].accession == "JBx_249165"
+    assert vectors[2].plasmid_table_name == "pIY989"
+    assert vectors[3].accession == "JBx_273384"
+    assert vectors[3].plasmid_table_name == "pDBTL3-6_Vector"
+    assert "L7" in vectors[3].description and "L7" not in vectors[2].description
+
+
+def test_a_crispri_perturbation_carries_the_released_vector_name_and_accession(
+    tmp_path: Path,
+) -> None:
+    """The vector reaches the record's ``CrisprConstruct``, verbatim."""
+    arrays_path = tmp_path / "arrays.xlsx"
+    plasmids_path = tmp_path / "plasmids.xlsx"
+    _write_array_workbook(
+        arrays_path,
+        _synthetic_arrays(
+            {1: "pIY989", 2: "pIY989", **dict.fromkeys((3, 4, 5, 6), "DBTL3-6_Vector")}
+        ),
+    )
+    _write_plasmid_workbook(plasmids_path, _SYNTHETIC_PLASMIDS)
+    vectors = c25.dcas9_vectors_by_cycle(
+        c25.read_array_rows(str(arrays_path)), c25.read_plasmid_rows(str(plasmids_path))
+    )
+    pert = c25.crispri_perturbation("PP_0815", "PP_0815", vectors[4])
+    assert pert.crispr is not None
+    assert pert.crispr.effector_vector_name == "DBTL3-6_Vector"
+    assert pert.crispr.effector_vector_accession == "JBx_273384"
+    # The cycles the table does not cover carry no vector, never a guessed one.
+    assert (
+        c25.dcas9_vectors_by_cycle(
+            c25.read_array_rows(str(arrays_path)),
+            c25.read_plasmid_rows(str(plasmids_path)),
+        ).get(c25.DBTL0_CYCLE)
+        is None
+    )
+
+
+def test_a_cycle_whose_arrays_name_two_vectors_refuses_a_per_cycle_join(
+    tmp_path: Path,
+) -> None:
+    """A mixed cycle means the join is not per cycle, so flattening it is refused."""
+    arrays_path = tmp_path / "arrays.xlsx"
+    plasmids_path = tmp_path / "plasmids.xlsx"
+    rows = _synthetic_arrays(
+        {1: "pIY989", 2: "pIY989", **dict.fromkeys((3, 4, 5, 6), "DBTL3-6_Vector")}
+    )
+    name, accession, cycle, index, n_guides, _ = rows[0]
+    rows[0] = (name, accession, cycle, index, n_guides, "DBTL3-6_Vector")
+    _write_array_workbook(arrays_path, rows)
+    _write_plasmid_workbook(plasmids_path, _SYNTHETIC_PLASMIDS)
+    with pytest.raises(RuntimeError, match="more than one Vector per cycle"):
+        c25.dcas9_vectors_by_cycle(
+            c25.read_array_rows(str(arrays_path)),
+            c25.read_plasmid_rows(str(plasmids_path)),
+        )
+
+
+def test_a_vector_with_no_plasmid_row_has_no_accession_and_is_refused(
+    tmp_path: Path,
+) -> None:
+    """Without its Supplementary Table 3 row a vector has no released accession."""
+    arrays_path = tmp_path / "arrays.xlsx"
+    plasmids_path = tmp_path / "plasmids.xlsx"
+    _write_array_workbook(
+        arrays_path,
+        _synthetic_arrays(
+            {1: "pIY989", 2: "pIY989", **dict.fromkeys((3, 4, 5, 6), "DBTL3-6_Vector")}
+        ),
+    )
+    _write_plasmid_workbook(plasmids_path, _SYNTHETIC_PLASMIDS[:1])
+    with pytest.raises(RuntimeError, match="matches 0 Supplementary Table 3 plasmids"):
+        c25.dcas9_vectors_by_cycle(
+            c25.read_array_rows(str(arrays_path)),
+            c25.read_plasmid_rows(str(plasmids_path)),
+        )
+
+
+def test_a_vector_whose_description_names_no_dcas9_is_refused(tmp_path: Path) -> None:
+    """The Vector cell must name a dCas9-harboring plasmid, not any plasmid."""
+    arrays_path = tmp_path / "arrays.xlsx"
+    plasmids_path = tmp_path / "plasmids.xlsx"
+    _write_array_workbook(
+        arrays_path, _synthetic_arrays(dict.fromkeys(c25.ARRAY_CYCLES, "pIY989"))
+    )
+    _write_plasmid_workbook(
+        plasmids_path, [("pIY989", "JBx_249165", "pRSF1010-Gm-mCherry", "1")]
+    )
+    with pytest.raises(RuntimeError, match="does not name dCas9"):
+        c25.dcas9_vectors_by_cycle(
+            c25.read_array_rows(str(arrays_path)),
+            c25.read_plasmid_rows(str(plasmids_path)),
+        )
+
+
+def test_the_array_table_header_is_asserted_before_a_row_is_read(
+    tmp_path: Path,
+) -> None:
+    """A renamed column means the pinned workbook is not the one this loader reads."""
+    path = tmp_path / "arrays.xlsx"
+    book = openpyxl.Workbook()
+    sheet = book.active
+    sheet.append([c25.ARRAY_TABLE_TITLE])
+    sheet.append([None])
+    sheet.append(
+        [
+            "Plasmid Name",
+            "JBEI Accession No.",
+            "DBTL Cycle",
+            "Construct",
+            "# sgRNAs",
+            "Backbone",
+        ]
+    )
+    book.save(path)
+    with pytest.raises(RuntimeError, match="Supplementary Table 4 header changed"):
+        c25.read_array_rows(str(path))
+
+
+def test_the_vector_gap_is_typed_and_points_at_the_table_it_looked_in() -> None:
+    """The absence of a released vector cell is a typed gap, never a silent None."""
+    gap = c25.dcas9_vector_gap()
+    assert gap.field == "effector_vector_name"
+    assert gap.reason == ProvenanceGapReason.not_reported_by_primary
+    assert gap.looked_in is not None
+    assert gap.looked_in.source_uri == c25.ARRAYS_XLSX
+    assert gap.looked_in.sha256 == c25.ARRAYS_SHA256
 
 
 # --------------------------------------------------------------------------- #
@@ -559,6 +796,8 @@ def test_the_mirror_manifest_records_the_digests_the_module_pins() -> None:
     assert manifest.doi == c25.DOI
     assert c25.manifest_sha256(manifest, c25.SOURCE_DATA_REL) == c25.SOURCE_DATA_SHA256
     assert c25.manifest_sha256(manifest, c25.TARGETS_REL) == c25.TARGETS_SHA256
+    assert c25.manifest_sha256(manifest, c25.PLASMIDS_REL) == c25.PLASMIDS_SHA256
+    assert c25.manifest_sha256(manifest, c25.ARRAYS_REL) == c25.ARRAYS_SHA256
     manual = {relpath for relpath, _role, _sha in c25.dryad_deposits()}
     for record in manifest.files:
         assert record.retrieval is not None
@@ -577,7 +816,7 @@ def test_the_mirror_manifest_records_the_digests_the_module_pins() -> None:
 @pytest.mark.data
 @requires_mirror
 def test_the_mirror_enumerates_every_external_data_location() -> None:
-    """Two deposited PMC objects, the Dryad deposit, and all seven PRIDE projects."""
+    """Four deposited PMC objects, the Dryad deposit, and all seven PRIDE projects."""
     manifest = c25.load_manifest()
     sources = manifest.si_data_sources
     assert (
@@ -588,8 +827,10 @@ def test_the_mirror_enumerates_every_external_data_location() -> None:
         == 7
     )
     assert any(c25.DRYAD_DOI in source for source in sources)
-    assert len(sources) == 10
+    assert len(sources) == 14
     assert any("Anubis" in item for item in manifest.si_expected)
+    assert any(c25.ARRAYS_FILENAME in source for source in sources)
+    assert any(c25.PLASMIDS_FILENAME in source for source in sources)
 
 
 @pytest.mark.data
@@ -739,6 +980,79 @@ def test_the_released_cultures_match_the_papers_own_control_and_strain_counts() 
         strains[key] = strains.get(key, 0) + 1
     assert len(strains) == 465
     assert sorted(strains.values()) == [3] * 458 + [6] * 7
+
+
+@pytest.mark.data
+@requires_mirror
+def test_the_released_array_table_splits_the_two_dcas9_vectors_by_cycle() -> None:
+    """The real Supplementary Tables 3 and 4: 60 arrays per cycle, two vectors.
+
+    Measured on sha256 ``ddf4badd...``: 360 built arrays, 60 in EACH of DBTL1-6
+    (including DBTL2, which an earlier reading of this release said the table omitted),
+    every row with its own JBEI accession, and the ``Vector`` cell constant inside a
+    cycle -- ``pIY989`` / ``JBx_249165`` for DBTL1-2 and ``DBTL3-6_Vector`` /
+    ``JBx_273384`` for DBTL3-6.
+    """
+    root = c25.raw_mirror_dir(DATA_ROOT)
+    arrays = c25.read_array_rows(str(root / c25.ARRAYS_REL))
+    plasmids = c25.read_plasmid_rows(str(root / c25.PLASMIDS_REL))
+    assert len(arrays) == 360
+    assert Counter(row.cycle for row in arrays) == dict.fromkeys(range(1, 7), 60)
+    assert len({row.accession for row in arrays}) == 360
+    by_cycle_vector = Counter((row.cycle, row.vector) for row in arrays)
+    assert by_cycle_vector == {
+        (1, "pIY989"): 60,
+        (2, "pIY989"): 60,
+        (3, "DBTL3-6_Vector"): 60,
+        (4, "DBTL3-6_Vector"): 60,
+        (5, "DBTL3-6_Vector"): 60,
+        (6, "DBTL3-6_Vector"): 60,
+    }
+    vectors = c25.dcas9_vectors_by_cycle(arrays, plasmids)
+    assert {
+        cycle: (vector.name, vector.accession) for cycle, vector in vectors.items()
+    } == {
+        1: ("pIY989", "JBx_249165"),
+        2: ("pIY989", "JBx_249165"),
+        3: ("DBTL3-6_Vector", "JBx_273384"),
+        4: ("DBTL3-6_Vector", "JBx_273384"),
+        5: ("DBTL3-6_Vector", "JBx_273384"),
+        6: ("DBTL3-6_Vector", "JBx_273384"),
+    }
+    assert vectors[1].description == c25._Q_PIY989
+    assert vectors[6].description == c25._Q_DBTL3_6_VECTOR
+
+
+@pytest.mark.data
+@requires_built
+def test_the_built_titer_store_names_each_cultures_dcas9_vector() -> None:
+    """Every stored CRISPRi culture carries its cycle's released vector, or none.
+
+    The DBTL0 cultures and the four panels' knockdowns carry no vector, because no
+    released cell states one for them; the DBTL1-2 cultures carry pIY989 and the DBTL3-6
+    cultures the repaired vector. The counts are the released per-cycle culture counts.
+    """
+    from torchcell.verification.runners import load_records
+
+    records = load_records(TITER_ROOT)
+    pairs: Counter[tuple[str | None, str | None]] = Counter()
+    for record in records:
+        for perturbation in record["experiment"]["genotype"]["perturbations"]:
+            if perturbation["perturbation_type"] != "crispr_interference":
+                continue
+            pairs[
+                (
+                    perturbation["crispr"]["effector_vector_name"],
+                    perturbation["crispr"]["effector_vector_accession"],
+                )
+            ] += 1
+    assert set(pairs) == {
+        (None, None),
+        ("pIY989", "JBx_249165"),
+        ("DBTL3-6_Vector", "JBx_273384"),
+    }
+    result = c25._l4_titer_dcas9_vector_vs_released_table(records, DATA_ROOT)
+    assert result.passed, result.message
 
 
 @pytest.mark.data
@@ -1104,6 +1418,35 @@ def _titer_rows() -> list[tuple[str, int, str, float, str]]:
                 rows.append(
                     (f"{construct}-R{replicate}", cycle, "False", value, "True")
                 )
+    return rows
+
+
+#: How many built arrays the miniature Supplementary Table 4 carries per cycle. Two,
+#: because the synthetic campaign measures one or two constructs per cycle and the
+#: released table also lists arrays that were built and never measured.
+SYNTHETIC_ARRAYS_PER_CYCLE = 2
+
+
+def _synthetic_mirror_arrays() -> list[tuple[str, str, int, int, int, str]]:
+    """A miniature Supplementary Table 4 over the synthetic campaign's own constructs."""
+    rows: list[tuple[str, str, int, int, int, str]] = []
+    for cycle in c25.ARRAY_CYCLES:
+        constructs = [
+            *COMBINATION_CONSTRUCTS[cycle],
+            *(f"PP_9{cycle}{index:02d}" for index in range(SYNTHETIC_ARRAYS_PER_CYCLE)),
+        ][:SYNTHETIC_ARRAYS_PER_CYCLE]
+        vector = "pIY989" if cycle <= 2 else "DBTL3-6_Vector"
+        for index, construct in enumerate(constructs, start=1):
+            rows.append(
+                (
+                    construct,
+                    f"JBx_26{cycle}{index:03d}",
+                    cycle,
+                    index,
+                    len(construct.split("_PP_")),
+                    vector,
+                )
+            )
     return rows
 
 
@@ -1825,10 +2168,21 @@ def synthetic_mirror(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     staging.mkdir()
     source_data = staging / c25.SOURCE_DATA_FILENAME
     targets = staging / c25.TARGETS_FILENAME
+    plasmids = staging / c25.PLASMIDS_FILENAME
+    arrays = staging / c25.ARRAYS_FILENAME
     _write_source_data(source_data)
     _write_targets(targets, _target_means(_titer_rows()))
+    _write_plasmid_workbook(plasmids, _SYNTHETIC_PLASMIDS)
+    _write_array_workbook(arrays, _synthetic_mirror_arrays())
     monkeypatch.setattr(c25, "SOURCE_DATA_SHA256", _sha256_bytes(source_data))
     monkeypatch.setattr(c25, "TARGETS_SHA256", _sha256_bytes(targets))
+    monkeypatch.setattr(c25, "PLASMIDS_SHA256", _sha256_bytes(plasmids))
+    monkeypatch.setattr(c25, "ARRAYS_SHA256", _sha256_bytes(arrays))
+    # The miniature array table holds two arrays per cycle, not the released 60.
+    monkeypatch.setattr(c25, "EXPECTED_ARRAYS_PER_CYCLE", SYNTHETIC_ARRAYS_PER_CYCLE)
+    monkeypatch.setattr(
+        c25, "EXPECTED_BUILT_ARRAYS", SYNTHETIC_ARRAYS_PER_CYCLE * len(c25.ARRAY_CYCLES)
+    )
     # The two counts the module pins to the REAL workbook. The fixture is a miniature
     # of the released shape, not of its size, so the pins are re-pointed at what it
     # holds; the released numbers are asserted by the dev-tree build and its report.
@@ -1892,7 +2246,11 @@ def synthetic_mirror(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         ),
     )
     root = c25.deposit_raw_mirror(
-        source_data_path=source_data, targets_path=targets, data_root=str(data_root)
+        source_data_path=source_data,
+        targets_path=targets,
+        plasmids_path=plasmids,
+        arrays_path=arrays,
+        data_root=str(data_root),
     )
     assert root == c25.raw_mirror_dir(str(data_root))
     return data_root
@@ -1902,7 +2260,7 @@ def synthetic_mirror(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_the_deposit_writes_both_files_and_a_manifest_that_pins_them(
     synthetic_mirror: Path,
 ) -> None:
-    """Two scripted `pmc_cloud` records, the four manual Dryad ones, then the code
+    """Four scripted `pmc_cloud` records, the four manual Dryad ones, then the code
     release's nine.
     """
     manifest = c25.load_manifest(str(synthetic_mirror))
@@ -1912,13 +2270,15 @@ def test_the_deposit_writes_both_files_and_a_manifest_that_pins_them(
     assert [record.path for record in manifest.files] == [
         c25.SOURCE_DATA_REL,
         c25.TARGETS_REL,
+        c25.PLASMIDS_REL,
+        c25.ARRAYS_REL,
         c25.DRYAD_ZIP_REL,
         c25.DRYAD_TOP3_REL,
         c25.DRYAD_METADATA_REL,
         c25.DRYAD_README_REL,
         *(relpath for relpath, _, _ in c25.CODE_RELEASE_FILES.values()),
     ]
-    for record in manifest.files[:2]:
+    for record in manifest.files[:4]:
         assert record.role == ROLE_SI_DATA
         assert record.retrieval is not None
         assert record.retrieval.method is RetrievalMethod.pmc_cloud
@@ -1928,7 +2288,7 @@ def test_the_deposit_writes_both_files_and_a_manifest_that_pins_them(
         assert record.retrieval.params["key"].startswith("PMC12748988.1/")
         assert record.retrieval.sha256 == record.sha256
     assert c25.manifest_sha256(manifest, c25.SOURCE_DATA_REL) == c25.SOURCE_DATA_SHA256
-    assert len(manifest.si_data_sources) == 12
+    assert len(manifest.si_data_sources) == 14
     assert manifest.provenance_complete is True
 
 
@@ -1941,7 +2301,7 @@ def test_the_four_dryad_files_are_manual_browser_records_carrying_the_recipe(
     members a loader reads, so a rebuild re-runs one recipe and verifies four digests.
     """
     manifest = c25.load_manifest(str(synthetic_mirror))
-    dryad = {record.path: record for record in manifest.files[2:6]}
+    dryad = {record.path: record for record in manifest.files[4:8]}
     assert set(dryad) == {
         c25.DRYAD_ZIP_REL,
         c25.DRYAD_TOP3_REL,
@@ -1996,6 +2356,8 @@ def test_the_deposit_is_idempotent_by_sha256(
     c25.deposit_raw_mirror(
         source_data_path=tmp_path / "staging" / c25.SOURCE_DATA_FILENAME,
         targets_path=tmp_path / "staging" / c25.TARGETS_FILENAME,
+        plasmids_path=tmp_path / "staging" / c25.PLASMIDS_FILENAME,
+        arrays_path=tmp_path / "staging" / c25.ARRAYS_FILENAME,
         data_root=str(synthetic_mirror),
     )
     assert deposited.stat().st_mtime_ns == before
@@ -2011,6 +2373,8 @@ def test_the_deposit_refuses_a_mirror_file_whose_bytes_differ(
         c25.deposit_raw_mirror(
             source_data_path=tmp_path / "staging" / c25.SOURCE_DATA_FILENAME,
             targets_path=tmp_path / "staging" / c25.TARGETS_FILENAME,
+            plasmids_path=tmp_path / "staging" / c25.PLASMIDS_FILENAME,
+            arrays_path=tmp_path / "staging" / c25.ARRAYS_FILENAME,
             data_root=str(synthetic_mirror),
         )
 
@@ -2018,19 +2382,29 @@ def test_the_deposit_refuses_a_mirror_file_whose_bytes_differ(
 def test_the_deposit_refuses_a_source_file_off_its_pin(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Both files are verified BEFORE anything is written, so nothing is deposited."""
+    """Every file is verified BEFORE anything is written, so nothing is deposited."""
     staging = tmp_path / "staging"
     staging.mkdir()
     source_data = staging / c25.SOURCE_DATA_FILENAME
     targets = staging / c25.TARGETS_FILENAME
+    plasmids = staging / c25.PLASMIDS_FILENAME
+    arrays = staging / c25.ARRAYS_FILENAME
     _write_source_data(source_data)
     _write_targets(targets, _target_means(_titer_rows()))
+    _write_plasmid_workbook(plasmids, _SYNTHETIC_PLASMIDS)
+    _write_array_workbook(arrays, _synthetic_mirror_arrays())
     monkeypatch.setattr(c25, "SOURCE_DATA_SHA256", "0" * 64)
     monkeypatch.setattr(c25, "TARGETS_SHA256", _sha256_bytes(targets))
+    monkeypatch.setattr(c25, "PLASMIDS_SHA256", _sha256_bytes(plasmids))
+    monkeypatch.setattr(c25, "ARRAYS_SHA256", _sha256_bytes(arrays))
     data_root = tmp_path / "data_root"
     with pytest.raises(Exception, match="sha256"):
         c25.deposit_raw_mirror(
-            source_data_path=source_data, targets_path=targets, data_root=str(data_root)
+            source_data_path=source_data,
+            targets_path=targets,
+            plasmids_path=plasmids,
+            arrays_path=arrays,
+            data_root=str(data_root),
         )
     assert not (data_root / c25.RAW_DIR_REL / c25.SOURCE_DATA_REL).exists()
 
@@ -2269,6 +2643,8 @@ def test_the_titer_loader_writes_one_record_per_released_culture(
     assert built_titer.raw_file_names == [
         c25.SOURCE_DATA_FILENAME,
         c25.TARGETS_FILENAME,
+        c25.PLASMIDS_FILENAME,
+        c25.ARRAYS_FILENAME,
         *c25.UNIT_SOURCE_FILENAMES,
     ]
     record = built_titer[0]
@@ -2301,7 +2677,7 @@ def test_the_titer_loader_writes_its_accounting_the_controls_and_the_filter(
     assert accounting.kept_records == len(built_titer)
     assert accounting.reconciliation is not None
     assert accounting.reconciliation.resolved_fraction == 1.0
-    assert len(accounting.notes) == 7 + len(
+    assert len(accounting.notes) == 9 + len(
         json.loads(
             Path(osp.join(built_titer.root, "preprocess/panel_proofs.json")).read_text()
         )
@@ -3892,6 +4268,8 @@ def test_the_campaign_loader_writes_one_record_per_released_culture(
         c25.DRYAD_METADATA_FILENAME,
         c25.DRYAD_README_FILENAME,
         c25.SOURCE_DATA_FILENAME,
+        c25.PLASMIDS_FILENAME,
+        c25.ARRAYS_FILENAME,
     ]
     strains = pd.read_csv(osp.join(built_campaign.root, "preprocess/strain_cycles.csv"))
     assert len(strains) == _synthetic_campaign_cultures()

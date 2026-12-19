@@ -473,7 +473,7 @@ YEAST_PERTURBATION_NODES = [
     ],
     [
         "node",
-        "fc2d8c98d81112f9386edb636aee9fc6d558c1f2be10c4a24fa11eeeab73e211",
+        "ea89e336a70e2a894c6a82672b027d6e61224a56d6f8c31516fbcb3b8da9cc0d",
         "perturbation",
         "crispr_interference",
         {
@@ -483,7 +483,7 @@ YEAST_PERTURBATION_NODES = [
             "description": "CRISPR interference (decreased expression of a present gene)",
             "host_genome": "sgd_S288C_R64-4-1_20230830",
             "strain_id": None,
-            "id": "fc2d8c98d81112f9386edb636aee9fc6d558c1f2be10c4a24fa11eeeab73e211",
+            "id": "ea89e336a70e2a894c6a82672b027d6e61224a56d6f8c31516fbcb3b8da9cc0d",
             "preferred_id": "crispr_interference",
         },
     ],
@@ -515,30 +515,38 @@ YEAST_PERTURBATION_NODES = [
 # it and its id is the sha256 of a dump that now carries it, so the fitness phenotype
 # digest moved, and with it the two experiment edges, whose experiment id inlines the
 # phenotype. Genotype, perturbation and construct digests did not move.
+# Under #1216 (2026-12-19) ``CrisprConstruct`` gained the optional
+# ``effector_vector_name`` / ``effector_vector_accession`` (Carruthers 2025's dCas9
+# vector was repaired between DBTL2 and DBTL3, and Supplementary Table 4 releases
+# which vector each array was built in). The construct node projects both, so its
+# digest moved, and so did every digest the construct is inlined in: the CRISPRi
+# perturbation's dump carries the construct, so the perturbation node, the genotype
+# node, the experiment id and the four edges that inline one of them all moved. The
+# fitness phenotype digest did not: the change does not reach it.
 YEAST_GOLDEN_DIGESTS = {
     "genotype (chunked)": (
-        "14f3db4e3d35ee9ccf0204ddc24d38e01ddfe19b60f421b112442de187d00a26"
+        "d0f0f42ac1dd6902eceea5666c2a7648299141fb3f0ae973f88be97b5b8f71e4"
     ),
     "perturbation (chunked)": (
-        "bd673c3870bc9d3ae8dd61da1476778f7b91dc5a9b3efb59bf5eb294f30d972b"
+        "64ffcde753204f80382cb67445b8aa4080f37ec6bb4d16be31961d8a1df06bfa"
     ),
     "crispr construct (chunked)": (
-        "0bc236c34fd3a054f8022092236388026ec9e772b555fbfb7ab9b32173f12727"
+        "1eb6e511e86dd340d71c69beedf5402b95c132974ee049c1fa1a1b24a8816347"
     ),
     "fitness phenotype (chunked)": (
         "af3318b11c1999c2d372291948c364e1629429ca14c8e09f91bf96d2f41064d5"
     ),
     "genotype to experiment (chunked)": (
-        "acaeb024faf999237049b98b510d50f9d99f4c0cba192ab05d2acb4a430947e2"
+        "17de3eeba67eb0e0309b0f8980795787a944bd1129e9a7b2953c705ad87f5337"
     ),
     "perturbation to genotype (chunked)": (
-        "b4192a4f90fa2b69ffa95bb95f66d02374082eb3ec16a352cc4f315a1615e94d"
+        "21d1eb5005447acad4083cfce83781339ca162b0b568b9ae5aa2fd49d008120e"
     ),
     "crispr construct to perturbation (chunked)": (
-        "b058455ac3fe53b595301dcfeb37495982c239d6f7959fffa291021992aa0a21"
+        "0816d5f964b23784213f8816d467e150e2a8fc838442b3ad731b2359511a31fa"
     ),
     "phenotype to experiment (chunked)": (
-        "9ccc156a9ede40856b71f24c4493d9f3e42c5f336e20afc622d81c8b7bea8bb8"
+        "e5d5c20ae5f030a347b0a4819bd9131ce80559d19a55f7f6ed27b7aed534e05a"
     ),
 }
 

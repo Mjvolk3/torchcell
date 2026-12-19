@@ -1628,6 +1628,8 @@ class CellAdapter:
                 "guide_sequence": construct.guide_sequence,
                 "n_guides": construct.n_guides,
                 "library_pool": construct.library_pool,
+                "effector_vector_name": construct.effector_vector_name,
+                "effector_vector_accession": construct.effector_vector_accession,
                 "effector_plasmid_ref": None if plasmid is None else str(plasmid),
                 "effector_plasmid_sha256": None if plasmid is None else plasmid.sha256,
             },

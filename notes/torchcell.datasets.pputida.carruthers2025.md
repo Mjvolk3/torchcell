@@ -1495,3 +1495,91 @@ The percent column of `DBTL0.csv` and `DBTL1.csv` is the same quantity the campa
 - **`Fig6_Targets.csv` and `Fig6_Nontargets.csv`: 60 sample-replicates** (10 samples x 3 replicates each) over 2,112 proteins, keyed `Counts_sum`. They are the inputs to Figure 6b, whose released log2 fold changes the fold-change family already stores. The 30 `Fig6_Nontargets.csv` cultures carry a non-targeting sgRNA, so they hit the same blocker as every other control (`CONTROL_AS_RECORD`); the 30 `Fig6_Targets.csv` cultures would need a new dataset class and a `Counts_sum` measurement type whose basis no mirrored statement defines.
 
 `Off-Target_Proteomics.csv` of the code release holds the same zero cells as `Supplementary Figure 13abc`, which is #1201's finding and is left alone by owner instruction: the censoring field is a schema decision.
+
+## 2026.12.19 - Which dCas9 vector each culture carries (#1216)
+
+The owner, 2026-12-19:
+
+> does the paper report the plasmid update? if so we want this as part of the source and would need to update this dataset for the database.
+
+It does, in four places, and the store now carries it per culture. Before this change the loader asserted ONE vector identity for all seven cycles (`DCAS9_SOURCE`, quoting pIY989's part string), so the 1,012 DBTL3-6 titer cultures were stored under a plasmid the release says they do not carry, and the same sgRNA array measured in DBTL2 and again in DBTL3 was stored as one material when the authors re-measured it precisely because the material had changed.
+
+### What the source releases
+
+The Results, `paper.md` (sha256 `ca9a8a2593d2ae3ab3bacfb767e797ece2bdaa0228a4f798f1c38e1af73ef88d`):
+
+> Notably, we suffered $40 \%$ failure in DBTL2 strains owing to low dCas9 expression (Supplementary Fig. 6). Following DBTL2, we repaired the dCas9 vector to eliminate a redundant linker and reduce spurious recombination during adaptation, thereby increasing dCas9 fidelity. DBTL3 was then repeated with the same sgRNA arrays from DBTL2, with a noted $2 5 \%$ improvement in dCas9 fidelity.
+
+and, in the same paragraph, the reason the vector is a modeling fact rather than a footnote: "models after DBTL3 were trained only on data from the improved dCas9 plasmid". The Methods name both vectors and no third: "The dCas9-harboring vectors pIY989 or pDBTL3-Template also expressed sfGFP flanked by BsaI recognition sites, enabling fluorescent screening of successful transformants."
+
+**Supplementary Data 4 (MOESM7, `si/si7.xlsx`, sha256 `ddf4badd0cfa60147a6db186bf81ab19eb78683ff9fc8342bbc4de305532d63d`)** is "Supplementary Table 4: List of CRISPRi arrays built during cycles DBTL1-6": a title row, a blank row, then the header `Plasmid Name`, `JBEI Accession No.`, `DBTL Cycle`, `Construct`, `# sgRNAs`, `Vector`. Measured on those bytes: **360 arrays, 60 in each of DBTL1-6**, every row carrying its own JBEI accession (360 distinct), and the `Vector` cell constant inside every cycle, `pIY989` for DBTL1-2 and `DBTL3-6_Vector` for DBTL3-6, with no mixing. A `si_expected` line written in an earlier pass said this table "covers cycles 1 and 3-6 only (no DBTL2)"; that was wrong and is corrected here, DBTL2's 60 arrays are in it.
+
+**Supplementary Data 3 (MOESM6, `si/si6.xlsx`, sha256 `e6704d6176d61c76f12243e8248bcff0767d7d57c6a0737da07d5574072c4759`)** carries each vector's accession and description:
+
+| plasmid | JBEI accession | description | reference |
+|---|---|---|---|
+| `pIY989` | `JBx_249165` | `pRSF1010-Gm-NagR-pNagAa-dCas9-thrLABC-sfGFP` | 1 (a prior study) |
+| `pDBTL3-6_Vector` | `JBx_273384` | `pRSF1010-Gm-L7-NagR-pNagAa-dCas9-thrLABC-sfGFP` | This study |
+
+The same table holds the 125 single-locus DBTL0 plasmids, every one described as `pRSF1010-Gm-NagR-pNagAa-dCas9-thrLABC-<PP locus>` under reference 1, the non-target `pIY1006`, the 14 `OTS_Screen_*` off-target plasmids described as `pRSF1010-Gm-L7-NagR-pNagAa-dCas9-thrLABC-<PP locus>` ("This study"), the 16 Cpf1 knockout plasmids, the two Stabl overexpression plasmids and the RFP control. **None of those rows has a vector column.**
+
+### How it is modeled, and why there
+
+`CrisprConstruct` gains two optional fields, `effector_vector_name` and `effector_vector_accession`, beside the `effector_plasmid_ref` that was already there for the same plasmid at sequence fidelity. The construct is where the guide plus effector material already lives, which is where constitution principle 4 puts a present plasmid and principle 9 puts a property of one. Two fields rather than one because this release spells the repaired vector three ways, `DBTL3-6_Vector` in Supplementary Table 4, `pDBTL3-6_Vector` in Supplementary Table 3 and `pDBTL3-Template` in the Methods: the stored name is Supplementary Table 4's own cell verbatim, because that is the cell that says which vector an array was built in, and the accession is what ties the spellings together. The schema-change record is `database/schema_changes/2026-12-19-crispr-construct-effector-vector.json`, kind `additive_field`, no sign-off needed; the impact report is 81 impacted datasets and 0 breaking, and `rebuild_scope` is `full_kg_rebuild`.
+
+The alternative of adding `ProvenanceGapMixin` to `CrisprConstruct` is recorded as rejected: an optional-by-construction field's absence already means "the release does not carry it" under the schema policy's Rule 3, the graph's `crispr construct` node carries no `serialized_data` so a gap would be invisible to a graph consumer, and it would put `provenance_gaps` on every CRISPR record in the repository to document one dataset's silence. The silence is instead a typed `ProvenanceGap` per group in `preprocess/dcas9_vector_gaps.json`, with its reason (`not_reported_by_primary`), its `looked_in` (Supplementary Table 4 with its sha256) and its quote.
+
+### The join, measured
+
+`dcas9_vectors_by_cycle()` reads both workbooks out of the raw mirror and refuses a cycle whose `Vector` cells are not all one value, so a release that mixed two vectors inside a cycle could not be flattened; each cell is then resolved to its Supplementary Table 3 row by the cell verbatim or by the cell with a leading `p`, and that row's description must name dCas9.
+
+| DBTL cycle | released `Vector` cell | accession | arrays released | titer cultures stored | campaign-proteome cultures stored |
+|---|---|---|---|---|---|
+| 0 | none (table starts at DBTL1) | - | - | 375 | 375 |
+| 1 | `pIY989` | `JBx_249165` | 60 | 180 | 171 |
+| 2 | `pIY989` | `JBx_249165` | 60 | 177 | 177 |
+| 3 | `DBTL3-6_Vector` | `JBx_273384` | 60 | 162 | 162 |
+| 4 | `DBTL3-6_Vector` | `JBx_273384` | 60 | 171 | 171 |
+| 5 | `DBTL3-6_Vector` | `JBx_273384` | 60 | 174 | 174 |
+| 6 | `DBTL3-6_Vector` | `JBx_273384` | 60 | 177 | 177 |
+
+Two things the join does NOT do. It is per cycle, not per array, because 11 measured `(construct, cycle)` pairs of `Figure 4b` have no row in Supplementary Table 4 at their cycle (`PP_0815_PP_1317` in DBTL2 and DBTL3, `PP_0812_PP_0815`, `PP_0813_PP_4191`, `PP_0815`, `PP_1317` in DBTL3, `PP_0368_PP_0812_PP_0815`, `PP_0528_PP_4192`, `PP_0751_PP_0815_PP_4191`, `PP_0815_PP_1506_PP_4191`, `PP_0815_PP_4191` in DBTL6; four of them appear in the table under an earlier cycle), and 27 rows of the table were built and never measured. The table lists what was BUILT, the Source Data lists what was MEASURED, and the `Vector` cell is a per-cycle fact in it. The array plasmid's own accession is in `preprocess/pass_filter.csv` per culture, not on the record, for that reason.
+
+### Which groups carry no vector, and why that is not a guess
+
+| group | records | why |
+|---|---|---|
+| DBTL0 campaign cultures (titer) | 375 | Supplementary Table 4 does not cover DBTL0 |
+| DBTL0 campaign cultures (campaign proteome) | 375 | the same |
+| the four Source Data panels' CRISPRi cultures | 97 | no released cell names a vector for a KO-background guide, a KO array or an off-target guide |
+| the off-target proteome panel | every CRISPRi record | the `OTS_Screen_*` plasmids have no vector column |
+| the fold-change contrasts | all 16 | `Figure 5b`'s columns are keyed by target with no DBTL cycle, so nothing joins them to a `Vector` cell |
+
+The lineage IS readable from the part strings, and that is exactly why the name is not written from them. DBTL0's plasmid descriptions are pIY989's part string with the guide in the sfGFP slot and no `L7`; the `OTS_Screen_*` descriptions carry `L7`; and `si1.md` says "DBTL0-2 occurred across homologous linkers that flanked dCas9, resulting in a plasmid that lacked dCas9 altogether" beside "The dCas9 plasmid was re-engineered after DBTL2 to improve fidelity." Together those make DBTL0's backbone the pre-repair one beyond much doubt. A part string and a cycle range are still not a released `Vector` cell, so the field stays absent and the inference is recorded in `DCAS9_VECTOR_PRE_REPAIR_CYCLES.note` and in the gap ledger rather than in a field.
+
+### The L7 question, and how it is resolved
+
+The Results say the repair "eliminate[d] a redundant linker" while the repaired plasmid's released description ADDS a part, `pRSF1010-Gm-NagR-pNagAa-dCas9-thrLABC-sfGFP` becoming `pRSF1010-Gm-L7-NagR-pNagAa-dCas9-thrLABC-sfGFP`, and Supplementary Table 2 lists `Linker7_F` / `Linker7_R`. The Supplementary Fig. 6 discussion settles it, `si/si1.md` (sha256 `2f83cfecc539e6607e33c51c420fb0be95c335a494cba6ef485eb5cb627ea0a5`):
+
+> DBTL0-2 occurred across homologous linkers that flanked dCas9, resulting in a plasmid that lacked dCas9 altogether. This failure mode was repaired in DBTL3 onwards by replacing the flexible linker, “L1”, with a different linker, “L7”, which tended to improve dCas9 fidelity.
+
+So the repair is a REPLACEMENT, L1 to L7, and the two statements are not in conflict: pIY989's own description names no linker at all, so what the repaired name adds is a part the old name never spelled. What stays unstated, and is recorded as a typed uncertainty on `DCAS9_VECTOR_LINKER` rather than reconstructed, is **where L1 sat in pIY989's part string**: no mirrored file gives pIY989's linker position, and no released sequence of either plasmid exists (the data statement defers plasmid sequences to the JBEI registry, which answers 403 to an anonymous request). The stored facts are therefore the two released vector names and their accessions, never a part order this loader worked out.
+
+### Verification and counts
+
+`_l4_titer_dcas9_vector_vs_released_table` and `_l4_campaign_proteome_dcas9_vector_vs_released_table` join each built store back to Supplementary Table 4, re-read from the raw mirror, and assert three things per culture: every CRISPRi construct of one record carries ONE vector (a record is one culture, which carries one plasmid); every stored `(name, accession)` pair is one the two tables release; and the per-vector record histogram equals the released per-cycle culture counts mapped through the table's own per-cycle vector, with the absent group counted. A build that gave one cycle the wrong vector moves two of those counts.
+
+All four dev stores were rebuilt with `--retire-existing --verify` on 2026-12-19 and every record count is unchanged:
+
+| store | records before | records after | `verify_build` |
+|---|---|---|---|
+| titer | 1,561 | 1,561 | PASS, 21 rules |
+| panel proteome | 99 | 99 | PASS |
+| campaign proteome | 1,407 | 1,407 | PASS |
+| fold change | 16 | 16 | PASS |
+
+The titer store's new L4 row reads: 1,416 CRISPRi cultures over `('DBTL3-6_Vector', 'JBx_273384')` 684, `('pIY989', 'JBx_249165')` 357 and `(None, None)` 375, which is exactly what the released per-cycle `Vector` cells give. The campaign-proteome store's reads 684 / 348 / 375 over its own 1,407 cultures.
+
+### The served graph
+
+Supplementary Data 3 and 4 are now in the raw mirror with a `pmc_cloud` retrieval record each (both are directly scriptable from the PMC Article Datasets bucket), linked into `raw/` of the two families that read them and verified against their pins at build time. The `crispr construct` graph node class gains the two properties, so the served graph needs a **full rebuild** to carry this: an incremental admission cannot add a property to an existing node class, and every served dataset's schema closure reaches `CrisprConstruct` through the `GenePerturbationType` union, so all of them read stale. The PR carries the `schema-breaking` label and the record's `rebuild_scope` is `full_kg_rebuild`.

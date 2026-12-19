@@ -182,6 +182,8 @@ def test_graph_schema_declares_the_construct_class_and_its_edge() -> None:
         "guide_sequence",
         "n_guides",
         "library_pool",
+        "effector_vector_name",
+        "effector_vector_accession",
         "effector_plasmid_ref",
         "effector_plasmid_sha256",
     }

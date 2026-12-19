@@ -69,6 +69,7 @@ import os.path as osp
 import random
 import sys
 import time
+from itertools import chain
 from typing import Any
 
 import numpy as np
@@ -600,13 +601,17 @@ def train_loop(
     run: Any,
     prefix: str,
     step_offset: int,
+    train_on_val: bool = False,
 ) -> tuple[dict[str, Any] | None, dict[str, float], list[dict[str, float]], float]:
     """Train for up to ``epochs``, returning the selected state and the history.
 
-    ``patience`` ``None`` runs the full budget with no early stopping, which is
-    the refit phase: its epoch count was already chosen on the validation part,
-    and that part is inside its training set now, so stopping on it again would
-    be stopping on training data.
+    ``patience`` ``None`` runs the full budget with no early stopping, and
+    ``train_on_val`` takes gradient steps on the validation pass too. The two
+    together are the refit phase: the epoch count was already chosen on the
+    validation part, which is now inside the training set, so stopping on it
+    again would be stopping on training data. The refit therefore has NO held-out
+    curve, and the pass over those records is logged as ``train_recent`` rather
+    than as a validation loss, because that is what it has become.
 
     ``prefix`` namespaces the W&B keys, so the two phases of one run are two
     curve families on one axis rather than one curve that jumps.
@@ -629,7 +634,10 @@ def train_loop(
         grad_total = 0.0
         steps = 0
         seen = 0
-        for batch in module.train_dataloader():
+        passes = [module.train_dataloader()]
+        if train_on_val:
+            passes.append(module.val_dataloader())
+        for batch in chain(*passes):
             batch = batch.to(device)
             raw, mask = titer_targets(batch)
             if not bool(mask.all()):
@@ -668,13 +676,14 @@ def train_loop(
             model, cell_graph, module.train_dataloader(), device, mean, std
         )
         val = evaluate(model, cell_graph, module.val_dataloader(), device, mean, std)
+        val_role = "train_recent" if train_on_val else "val"
         history.append(
             {
                 "epoch": epoch,
                 "train_mse": train_mse,
                 "graph_reg_loss": train_reg,
                 **{f"train_{k}": v for k, v in train.items()},
-                **{f"val_{k}": v for k, v in val.items()},
+                **{f"{val_role}_{k}": v for k, v in val.items()},
             }
         )
         if run is not None:
@@ -683,12 +692,12 @@ def train_loop(
             logged = {
                 "epoch": epoch,
                 f"{prefix}train/loss": train_mse,
-                f"{prefix}val/loss": val["mse"],
+                f"{prefix}{val_role}/loss": val["mse"],
                 f"{prefix}train/graph_reg_loss": train_reg,
                 f"{prefix}train/grad_norm": grad_norm,
                 f"{prefix}train/lr": float(optimizer.param_groups[0]["lr"]),
             }
-            for split_name, scores in (("train", train), ("val", val)):
+            for split_name, scores in (("train", train), (val_role, val)):
                 for metric, value in scores.items():
                     if metric != "n":
                         logged[f"{prefix}{split_name}/{metric}"] = value
@@ -1031,19 +1040,25 @@ def main() -> None:
             len(refit_indices or []),
             refit_epochs,
         )
+        if set(refit_indices or []) != set(splits["train"]) | set(splits["val"]):
+            raise ValueError(
+                "the refit set is not train plus validation, so the second phase "
+                "would not fit on everything measured before the test cycle. A "
+                "flag that shrinks train, --fidelity-tier for one, cannot be "
+                "combined with --refit"
+            )
+        if args.no_decay_bias:
+            raise ValueError(
+                "--no-decay-bias and --refit together would score a refit built "
+                "with a different optimizer than phase 1's; give the refit its "
+                "own parameter groups before combining them"
+            )
         set_seed(args.seed)
-        refit_module = build_datamodule(
-            dataset,
-            {
-                "train": list(refit_indices or []),
-                "val": splits["val"],
-                "test": splits["test"],
-            },
-            batch_size=args.batch_size,
-            num_workers=args.num_workers,
-            seed=args.seed,
-            cache_tag=f"{split_label}_{args.tag}_refit",
-        )
+        # The SAME data module as phase 1, not a second one with train = refit:
+        # CellDataModule refuses a record pinned to two splits, and the refit set
+        # is train plus validation by construction. train_on_val makes the pass
+        # over the validation records a training pass instead.
+        refit_module = module
         refit_model = build_model(
             dataset,
             args.hidden,
@@ -1074,6 +1089,7 @@ def main() -> None:
             run,
             prefix="refit/",
             step_offset=len(history),
+            train_on_val=True,
         )
         test = evaluate(
             refit_model, cell_graph, refit_module.test_dataloader(), device, mean, std

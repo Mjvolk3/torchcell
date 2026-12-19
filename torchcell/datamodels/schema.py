@@ -1451,6 +1451,15 @@ class CrisprConstruct(ModelStrict):
     ``None`` today ("field now, plasmid later") so upgrading to full-plasmid / SBOL capture
     is a NON-breaking extension -- the record shape does not change when fidelity is upgraded.
     Design: ``[[plan.torchcell-crispr-expression-perturbation.2026.07.12]]``.
+
+    ``effector_vector_name`` / ``effector_vector_accession`` name the effector VECTOR the
+    guide construct was built in, when the source releases it per construct. They are the
+    released identity of the backbone, not of the assembled guide plasmid: Carruthers 2025
+    repaired its dCas9 vector between DBTL2 and DBTL3 and releases, per array, which of the
+    two the array was built in, so without them a record cannot say which material was in
+    the flask and a consumer cannot reproduce the authors' own split ("models after DBTL3
+    were trained only on data from the improved dCas9 plasmid"). The vector is therefore a
+    strain discriminator exactly as ``library_pool`` is a pool discriminator.
     """
 
     effector: str = Field(
@@ -1474,6 +1483,22 @@ class CrisprConstruct(ModelStrict):
         "in two pools is two independent pooled measurements (pool-relative median-centred "
         "fitness), not one, so the pool joins the strain identity. None when a study has a "
         "single library (Lian, Mormino) -- a NON-breaking default.",
+    )
+    effector_vector_name: str | None = Field(
+        default=None,
+        description="released NAME of the effector VECTOR this guide construct was built "
+        "in, verbatim from the source's own cell (Carruthers 2025 Supplementary Table 4 "
+        "'Vector': 'pIY989' for DBTL1-2, 'DBTL3-6_Vector' for DBTL3-6). None when the "
+        "source names no vector for this construct -- a NON-breaking default, read as "
+        "'the release does not carry it', never as 'unknown'.",
+    )
+    effector_vector_accession: str | None = Field(
+        default=None,
+        description="released registry accession of that vector, verbatim (Carruthers "
+        "2025 Supplementary Table 3 'JBEI Accession No.': 'JBx_249165' for pIY989, "
+        "'JBx_273384' for pDBTL3-6_Vector). Its own field because a release can spell one "
+        "plasmid several ways while its accession is one token; None when the source "
+        "gives no accession.",
     )
     effector_plasmid_ref: ArtifactRef | None = Field(
         default=None,

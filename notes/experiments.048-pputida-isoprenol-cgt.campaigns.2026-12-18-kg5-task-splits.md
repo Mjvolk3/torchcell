@@ -368,6 +368,62 @@ W&B project `torchcell_048-pputida-isoprenol-task`, one group per split. The
 low-data trial's project `torchcell_048-pputida-isoprenol-low-data-trial` is a
 different series and its runs are not comparable with these.
 
+### 2026-12-19 00:55 CST - the smoke passed the gate, and the queue is running
+
+The three-epoch smoke on `dbtl_r6_temporal` ran as job **10773**, 3 min 14 s wall,
+and completed. Its W&B run:
+
+https://wandb.ai/zhao-group/torchcell_048-pputida-isoprenol-task/runs/u3v5ykvi
+
+The gate's output, verbatim:
+
+```text
+epoch             rows      6  ok
+train/loss        rows      3  ok
+val/loss          rows      3  ok
+train/lr          rows      3  ok
+train/grad_norm   rows      3  ok
+train/spearman    rows      3  ok
+val/spearman      rows      3  ok
+refit/train/loss  rows      3  ok
+
+OK zhao-group/torchcell_048-pputida-isoprenol-task/u3v5ykvi: every required key
+is logged on >= 2 rows
+```
+
+**The smoke is three epochs and is NOT a result.** What it does establish: the
+pinned split resolved to 1,065 train, 174 validation and 177 test cultures, the
+refit fit 1,239 records for the 3 epochs phase 1 selected, and the whole
+protocol, the design-mean metric and the OLS floor all come out of one run. Its
+numbers (design-mean Spearman +0.522 against the OLS floor's +0.466 on the same
+split) are a three-epoch model's and will be replaced by the 250-epoch run of
+job 10814.
+
+**Measured cost, for the next session's planning:** 26.9 s per epoch at 1,416
+records, where the KG 4.0 trial measured 4.6 s per epoch at 465. Phase 1 and the
+refit each pay it, so a run that stops near epoch 90 costs about 70 min and the
+worst case at the 250-epoch cap is 3.7 h. The launcher's `--time 06:00:00` holds.
+
+**The queue, submitted 00:53 CST**, one job per split, each `afterany` the one
+before it so only one 048 job ever runs:
+
+| job | split | state at 00:55 |
+|---|---|---|
+| 10808 | `design_random_s0` | RUNNING |
+| 10809 | `dbtl_r1_temporal` | PENDING (Dependency) |
+| 10810 | `dbtl_r2_temporal` | PENDING (Dependency) |
+| 10811 | `dbtl_r3_temporal` | PENDING (Dependency) |
+| 10812 | `dbtl_r4_temporal` | PENDING (Dependency) |
+| 10813 | `dbtl_r5_temporal` | PENDING (Dependency) |
+| 10814 | `dbtl_r6_temporal` | PENDING (Dependency) |
+| 10815 | `screen_gene_similarity_s0` | PENDING (Dependency) |
+| 10816 | `combo_lgo_PP_0815` | PENDING (Dependency) |
+
+Every one of them is the pooled readout at lambda 1e-05, seed 42, selection on
+validation MSE, with `--refit`. The `_grouped` variants, further seeds and the
+`--flux` arm are not queued; they are the next decisions, and the first results
+of this chain should inform them.
+
 ### Status at 2026-12-19 01:00 CST
 
 Done and committed:
@@ -386,36 +442,30 @@ joins to the KG 5.0 build index for index, and every split's sizes equal
 train disjoint from test. Checked on `design_random_s0`, `dbtl_r4_temporal`,
 `dbtl_r4_grouped`, `screen_gene_similarity_s0` and `combo_lgo_PP_0815`.
 
-**BLOCKED on a card, not on code.** Job **10773** (`048-task`, the three-epoch
-smoke on `dbtl_r6_temporal`) is `PENDING (Resources)`. All four GilaHyper cards
-are allocated: `031-r23-screen-e120` holds three (10745, 10747, 10765) and
-`030-smoke-crps-greg-ro` (10772, a two-hour limit) took the one free card at
-00:40. The smoke starts by itself when a card frees; nothing was cancelled and no
-048 job will run beside another.
+The card situation went from one free card to none and back: at 00:40
+`030-smoke-crps-greg-ro` took the free card and the 048 smoke waited 7 minutes on
+`PENDING (Resources)` rather than displacing it. Nothing of anybody else's was
+cancelled and no two 048 jobs ever run together.
 
 **What the next session does, in order.**
 
-1. Read the smoke's output and run the gate, pasting its output here verbatim:
-
-   ```bash
-   tail -60 /scratch/projects/torchcell-scratch/experiments/048-pputida-isoprenol-cgt/slurm/output/048-task_10773.out
-   python scripts/check_wandb_run_keys.py zhao-group/torchcell_048-pputida-isoprenol-task/<run_id> \
-       --require refit/train/loss --require train/spearman --require val/spearman
-   ```
-
-   The trainer logs `train/loss`, `val/loss`, `train/lr`, `train/grad_norm` and
-   every metric under `train/` and `val/`, with the refit phase under `refit/`
-   where the validation pass is logged as `train_recent` because it IS training
-   data there. A smoke that lacks one of those is a trainer fix and a resubmit,
-   not a chain.
-2. Submit the queue in the order above, one job per split, each
-   `--dependency=afterany:<previous>`.
-3. Keep this note current: job id, split, seed and outcome per row.
+1. `python experiments/048-pputida-isoprenol-cgt/scripts/summarize_task_splits.py`
+   once 10808 has finished, which puts each run beside the OLS floor of its own
+   split.
+2. Read the forward rounds in order and decide what to replicate. A round whose
+   gap over OLS is inside the run-to-run spread is not a result: the KG 4.0 trial
+   measured that runs are NOT reproducible at a fixed seed here, two groups of
+   the same settings at the same three seeds differing by 0.040 mean Spearman,
+   because the forward pass uses `index_add_` and scatter reductions whose CUDA
+   accumulation order is not fixed. Seeds 43 and 44 on the rounds worth keeping
+   are the cheapest way to size that.
+3. Then the `_grouped` variants of whichever rounds matter, and the `--flux` arm
+   (`EXTRA="--flux"`), which the trial left with negative R-squared on every
+   configuration it measured.
 
 ### What is owed
 
-- The gate output for the smoke, pasted here.
-- The queue itself, and seeds beyond 42 on whatever the first results make worth
-  replicating.
+- Seeds beyond 42 on whatever the first results make worth replicating, and the
+  `_grouped` variants.
 - A figure over `results/task_splits/summary.csv` once more than one split has a
   run; the OLS floor is the line it is read against.

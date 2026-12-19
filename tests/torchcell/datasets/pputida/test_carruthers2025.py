@@ -788,8 +788,10 @@ def kt2440() -> Any:
 def test_the_mirror_manifest_records_the_digests_the_module_pins() -> None:
     """The retrieval record and the loader's pins are the same bytes.
 
-    The two PMC objects were retrieved by a re-runnable command; the four Dryad files
-    were not, so each records ``manual_browser`` and the recipe instead.
+    Three retrieval methods, one per how the bytes arrived: the four PMC objects by a
+    re-runnable bucket command, the nine code-release files by a clone of a pinned
+    commit, and the four Dryad files by hand, so those record ``manual_browser`` and
+    the recipe instead.
     """
     manifest = c25.load_manifest()
     assert manifest.citation_key == c25.CITATION_KEY
@@ -799,6 +801,7 @@ def test_the_mirror_manifest_records_the_digests_the_module_pins() -> None:
     assert c25.manifest_sha256(manifest, c25.PLASMIDS_REL) == c25.PLASMIDS_SHA256
     assert c25.manifest_sha256(manifest, c25.ARRAYS_REL) == c25.ARRAYS_SHA256
     manual = {relpath for relpath, _role, _sha in c25.dryad_deposits()}
+    cloned = {relpath for relpath, _role, _sha in c25.CODE_RELEASE_FILES.values()}
     for record in manifest.files:
         assert record.retrieval is not None
         assert record.retrieval.sha256 == record.sha256
@@ -807,6 +810,9 @@ def test_the_mirror_manifest_records_the_digests_the_module_pins() -> None:
             assert record.retrieval.params["retrieval_command"] == (
                 c25.DRYAD_MANUAL_RECIPE
             )
+        elif record.path in cloned:
+            assert record.retrieval.method.value == "git_repository"
+            assert record.retrieval.params["commit"] == c25.CODE_COMMIT
         else:
             assert record.retrieval.method.value == "pmc_cloud"
     for relpath, _role, expected in c25.dryad_deposits():

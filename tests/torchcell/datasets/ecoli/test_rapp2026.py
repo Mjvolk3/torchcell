@@ -802,6 +802,9 @@ def test_crispri_genotype_is_one_knockdown_on_the_b_number_namespace() -> None:
         "guide_sequence": "TTTTCCCCGGGGAAAATTTT",
         "n_guides": 1,
         "library_pool": None,
+        # This release names no effector vector, so both fields stay None.
+        "effector_vector_name": None,
+        "effector_vector_accession": None,
         "effector_plasmid_ref": None,
     }
 

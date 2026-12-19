@@ -20,6 +20,14 @@ TRAIN, VAL, TEST = "train", "val", "test"
 PARTS = (TRAIN, VAL, TEST)
 FRACTIONS = (0.8, 0.1, 0.1)
 
+#: A sample that this split does not place in any of its three parts. A forward
+#: design-build-test-learn round is defined over the data a lab held at one point
+#: in time, so the cycles after the round's test cycle belong to none of its
+#: parts, and neither do samples outside the campaign the task is about. They are
+#: marked rather than deleted, so every split file has one row per sample of the
+#: task and the reason a sample is absent is readable from the file.
+UNUSED = "unused"
+
 StrArray = npt.NDArray[np.str_]
 
 
@@ -68,6 +76,61 @@ def random_split(
 ) -> StrArray:
     """Random split in which members that share a key stay together."""
     return assign_groups(keys, seed, fractions)
+
+
+def holdout_groups(
+    groups: Sequence[str], strata: Sequence[str], fraction: float, seed: int
+) -> npt.NDArray[np.bool_]:
+    """Hold out whole groups, dealing ``fraction`` of the members of every stratum.
+
+    Used where a split needs a validation part carved out of a pool that is
+    already fixed by something else, so :func:`assign_groups` three-way dealing
+    does not apply: a design-build-test-learn round's test part is a whole cycle,
+    and its validation part is a fraction of the designs of the earlier cycles.
+    Dealing inside each stratum is what keeps a round's validation part spanning
+    every earlier cycle instead of landing in one of them.
+
+    The distinct groups of a stratum are sorted, shuffled with ``seed`` and taken
+    in that order until the held-out members reach ``fraction`` of the stratum's
+    members. A group that crosses the boundary is held out whole, so a stratum
+    can exceed its fraction by at most one group. A group that appears in two
+    strata is dealt by its first stratum in sorted order, and held out
+    everywhere, since a group is never divided.
+
+    Args:
+        groups: The group of each member, one entry per member.
+        strata: The stratum of each member, aligned with ``groups``.
+        fraction: Share of each stratum's members to hold out.
+        seed: Seed of the shuffle. The same seed gives the same groups.
+
+    Returns:
+        A boolean mask over the members, true where the member is held out.
+    """
+    if not 0.0 <= fraction <= 1.0:
+        raise ValueError(f"fraction must be in [0, 1], got {fraction}")
+    group_labels = np.asarray(groups, dtype=str)
+    stratum_labels = np.asarray(strata, dtype=str)
+    if len(group_labels) != len(stratum_labels):
+        raise ValueError(
+            f"{len(group_labels)} groups and {len(stratum_labels)} strata; they "
+            "describe the same members and must be the same length"
+        )
+    held: set[str] = set()
+    for stratum in sorted(set(stratum_labels.tolist())):
+        inside = group_labels[stratum_labels == stratum]
+        unique, counts = np.unique(inside, return_counts=True)
+        size_of = dict(zip(unique.tolist(), counts.tolist()))
+        order = np.random.default_rng(seed).permutation(len(unique))
+        target = fraction * int(counts.sum())
+        taken = 0
+        for index in order:
+            name = str(unique[index])
+            if taken >= target:
+                break
+            if name not in held:
+                held.add(name)
+            taken += size_of[name]
+    return np.isin(group_labels, sorted(held))
 
 
 def block_groups(positions: Sequence[int], n_blocks: int) -> StrArray:

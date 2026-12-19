@@ -14,7 +14,7 @@ import pandas as pd
 from pydantic import BaseModel
 from scipy.stats import rankdata
 
-from torchcell.tasks.splits import TEST, TRAIN, VAL
+from torchcell.tasks.splits import TEST, TRAIN, UNUSED, VAL
 
 IntArray = npt.NDArray[np.int64]
 FloatArray = npt.NDArray[np.float64]
@@ -42,7 +42,8 @@ class TaskSpec(BaseModel):
         dataset_module: Module that defines the dataset class.
         dataset_class: Name of the dataset class.
         assembly_set: Id of the genome assembly the records are written against.
-        kind: ``single_gene`` (a sample deletes one gene) or ``gene_pair`` (two).
+        kind: ``single_gene`` (a sample deletes one gene), ``gene_pair`` (two), or
+            ``gene_combination`` (one to several genes, perturbed together).
         label: Field of a record's phenotype that holds the label.
         n_targets_note: How many targets a sample has and what one target is.
         headline_metric: The metric results are reported by.
@@ -54,7 +55,7 @@ class TaskSpec(BaseModel):
     dataset_module: str
     dataset_class: str
     assembly_set: str
-    kind: Literal["single_gene", "gene_pair"]
+    kind: Literal["single_gene", "gene_pair", "gene_combination"]
     label: str
     n_targets_note: str
     headline_metric: Literal["pearson"] = "pearson"
@@ -123,6 +124,34 @@ class Split:
             stacklevel=2,
         )
         return np.flatnonzero(self._parts == TEST)
+
+    @property
+    def refit(self) -> IntArray:
+        """Row indices of train and validation together, the refit set.
+
+        A forward design-build-test-learn round is scored under a protocol with
+        two fits: hyperparameters and the stopping epoch are chosen on ``val``,
+        and the model that predicts the test cycle is then refit on everything a
+        lab held before that cycle, which is ``train`` and ``val`` together. The
+        indices are returned sorted, so a refit reads the same rows in the same
+        order whichever variant of a round produced them.
+
+        On a split with no such protocol the set is still train plus validation,
+        and fitting on it instead of on ``train`` alone is then a choice the
+        script makes rather than the one the task asks for.
+        """
+        return np.flatnonzero((self._parts == TRAIN) | (self._parts == VAL))
+
+    @property
+    def unused(self) -> IntArray:
+        """Row indices this split places in no part.
+
+        Not an error and not a dropped sample: a forward round is defined over
+        the data a lab held at one point in time, so the cycles after its test
+        cycle are outside the round, and samples outside the campaign the split
+        is about are outside every round.
+        """
+        return np.flatnonzero(self._parts == UNUSED)
 
     def sizes(self) -> dict[str, int]:
         """Number of samples in train, validation and test."""

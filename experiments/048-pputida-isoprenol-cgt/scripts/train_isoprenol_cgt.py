@@ -9,8 +9,27 @@ splits it trains on and the table it reports. Run it with ``--print-data`` to se
 the cell graph, one record and one batch before any training starts, which is the
 quickest way to check what the model is actually being handed.
 
-Two split regimes, both named in the MVP contract
-([[experiments.048-pputida-isoprenol-cgt.p-putida-cgt-mvp-goal]]):
+``--task-split <name>`` is the regime to use from 2026-12-18 on: one of the 43
+PINNED splits of the benchmark task, read from
+``torchcell/tasks/data/pputida-isoprenol-titer-carruthers2025.splits.csv.gz`` and
+joined to this build on each culture's ``<replicate_id>@<cycle>`` key. With it,
+``--refit`` runs the task's own forward protocol, which is the protocol a result
+on a ``dbtl_r<k>`` split is reported under:
+
+1. train on ``train`` and choose the stopping epoch on ``val``,
+2. reinitialize at the same seed and train on ``refit``, which is train and
+   validation together, for exactly that many epochs,
+3. score ``test`` once with the refit model.
+
+The phase-1 model's test score is reported beside it, labeled as the no-refit
+variant, so the refit's effect is measured rather than assumed. Both phases log
+train and validation loss on one axis to W&B at every epoch.
+
+The two older regimes below predate the task and are kept because every number in
+[[experiments.048-pputida-isoprenol-cgt.low-data-feasibility-goal]] was measured
+under them. They split the 1,416 per-culture records of the KG 5.0 build, not the
+465 per-design records the trial ran on, so their numbers are NOT comparable with
+that note's.
 
 ``--split design``
     Random 0.8/0.1/0.1 over CRISPRi **designs**, never over records. A design
@@ -53,6 +72,7 @@ import time
 from typing import Any
 
 import numpy as np
+import pandas as pd
 import torch
 import torch.nn as nn
 from dotenv import load_dotenv
@@ -66,6 +86,7 @@ from pputida_cgt_data import (  # noqa: E402
     campaign_table,
     cycle_splits,
     design_splits,
+    task_splits,
 )
 
 from torchcell.metabolism.bigg_gem import BiggGEM  # noqa: E402
@@ -532,10 +553,185 @@ def evaluate(
     return regression_metrics(np.asarray(observed), predicted_raw, mean, std)
 
 
+def design_mean_metrics(
+    table: Any,
+    indices: list[int],
+    observed: np.ndarray,
+    predicted: np.ndarray,
+    mean: float,
+    std: float,
+) -> dict[str, float]:
+    """Score the test set over DESIGN MEANS, which is the task's headline.
+
+    Three cultures of one construct in one cycle are three readings of one
+    quantity, so scoring cultures weights a design by how many times it was
+    plated and lets replicate noise into the rank correlation. The per-culture
+    score is reported beside this one, never instead of it.
+    """
+    frame = pd.DataFrame(
+        {
+            "design": [
+                f"{table.loc[table['index'] == i, 'construct'].iloc[0]}@"
+                f"{int(table.loc[table['index'] == i, 'cycle'].iloc[0])}"
+                for i in indices
+            ],
+            "observed": observed,
+            "predicted": predicted,
+        }
+    )
+    grouped = frame.groupby("design").mean().sort_index()
+    return regression_metrics(
+        grouped["observed"].to_numpy(), grouped["predicted"].to_numpy(), mean, std
+    )
+
+
+def train_loop(
+    model: nn.Module,
+    cell_graph: Any,
+    module: Any,
+    device: torch.device,
+    optimizer: torch.optim.Optimizer,
+    mean: float,
+    std: float,
+    epochs: int,
+    patience: int | None,
+    select_key: str,
+    select_sign: float,
+    run: Any,
+    prefix: str,
+    step_offset: int,
+) -> tuple[dict[str, Any] | None, dict[str, float], list[dict[str, float]], float]:
+    """Train for up to ``epochs``, returning the selected state and the history.
+
+    ``patience`` ``None`` runs the full budget with no early stopping, which is
+    the refit phase: its epoch count was already chosen on the validation part,
+    and that part is inside its training set now, so stopping on it again would
+    be stopping on training data.
+
+    ``prefix`` namespaces the W&B keys, so the two phases of one run are two
+    curve families on one axis rather than one curve that jumps.
+
+    The logged names are the ones the ``prepare-experiment`` gate requires:
+    ``train/loss`` and ``val/loss`` are the SAME objective over the two passes, on
+    one axis, plus ``train/lr`` and ``train/grad_norm``. The low-data trial's runs
+    logged ``loss/train`` instead, so a W&B view over both series reads two names
+    for one curve.
+    """
+    loss_fn = nn.MSELoss()
+    best = {"score": float("inf"), "epoch": -1}
+    best_state: dict[str, Any] | None = None
+    history: list[dict[str, float]] = []
+    graph_reg_seen = 0.0
+    for epoch in range(epochs):
+        model.train()
+        total = 0.0
+        reg_total = 0.0
+        grad_total = 0.0
+        steps = 0
+        seen = 0
+        for batch in module.train_dataloader():
+            batch = batch.to(device)
+            raw, mask = titer_targets(batch)
+            if not bool(mask.all()):
+                raise ValueError(
+                    "a training batch carried a sample with no titer; every "
+                    "record of this build has one"
+                )
+            target = (raw - mean) / std
+            _, reps = model(cell_graph, batch)
+            prediction = reps["head_outputs"][HEAD_NAME]
+            mse = loss_fn(prediction, target)
+            reg = reps["graph_reg_loss"]
+            loss = mse + reg
+            optimizer.zero_grad()
+            loss.backward()
+            grad_total += float(
+                torch.sqrt(
+                    sum(
+                        (p.grad.detach() ** 2).sum()
+                        for p in model.parameters()
+                        if p.grad is not None
+                    )
+                )
+            )
+            steps += 1
+            optimizer.step()
+            total += float(mse.detach()) * int(batch.num_graphs)
+            reg_total += float(reg.detach()) * int(batch.num_graphs)
+            seen += int(batch.num_graphs)
+
+        train_mse = total / max(seen, 1)
+        train_reg = reg_total / max(seen, 1)
+        grad_norm = grad_total / max(steps, 1)
+        graph_reg_seen = max(graph_reg_seen, abs(train_reg))
+        train = evaluate(
+            model, cell_graph, module.train_dataloader(), device, mean, std
+        )
+        val = evaluate(model, cell_graph, module.val_dataloader(), device, mean, std)
+        history.append(
+            {
+                "epoch": epoch,
+                "train_mse": train_mse,
+                "graph_reg_loss": train_reg,
+                **{f"train_{k}": v for k, v in train.items()},
+                **{f"val_{k}": v for k, v in val.items()},
+            }
+        )
+        if run is not None:
+            # train and val on one axis for every metric, which is the only way
+            # a small fit shows its overfitting as it happens.
+            logged = {
+                "epoch": epoch,
+                f"{prefix}train/loss": train_mse,
+                f"{prefix}val/loss": val["mse"],
+                f"{prefix}train/graph_reg_loss": train_reg,
+                f"{prefix}train/grad_norm": grad_norm,
+                f"{prefix}train/lr": float(optimizer.param_groups[0]["lr"]),
+            }
+            for split_name, scores in (("train", train), ("val", val)):
+                for metric, value in scores.items():
+                    if metric != "n":
+                        logged[f"{prefix}{split_name}/{metric}"] = value
+            run.log(logged, step=step_offset + epoch)
+        score = select_sign * val[select_key]
+        if score < best["score"]:
+            best = {"score": score, "epoch": epoch, **val}
+            best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
+        if patience is not None and epoch - best["epoch"] >= patience:
+            log.info(f"stopping at epoch {epoch}, no val improvement for {patience}")
+            break
+        if epoch % 10 == 0:
+            log.info(
+                f"{prefix}epoch {epoch:>3}  train_mse {train_mse:.4f}  "
+                f"val_mse {val['mse']:.4f}  val_rho {val['spearman']:+.3f}  "
+                f"val_r {val['pearson']:+.3f}  reg {train_reg:.4f}"
+            )
+    return best_state, best, history, graph_reg_seen
+
+
 def main() -> None:
     """Build the data, train, and write the result table."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=("design", "cycle"), default="design")
+    parser.add_argument(
+        "--task-split",
+        default=None,
+        help=(
+            "a pinned split of the benchmark task, for example dbtl_r4_temporal "
+            "or design_random_s0; overrides --split and is what a result on the "
+            "task is reported under"
+        ),
+    )
+    parser.add_argument(
+        "--refit",
+        action="store_true",
+        help=(
+            "run the task's forward protocol: after the stopping epoch is chosen "
+            "on the validation part, reinitialize at the same seed, train on "
+            "train plus validation for exactly that many epochs, and score the "
+            "test part once with THAT model. Needs --task-split"
+        ),
+    )
     parser.add_argument("--fidelity-tier", action="store_true")
     parser.add_argument("--holdout-cycle", type=int, default=6)
     parser.add_argument("--val-cycle", type=int, default=5)
@@ -622,12 +818,23 @@ def main() -> None:
     )
     table = campaign_table(dataset)
 
-    if args.split == "design":
+    if args.task_split is not None:
+        splits = task_splits(table, args.task_split)
+        split_label = args.task_split
+    elif args.split == "design":
         splits = design_splits(table, seed=args.seed)
+        split_label = "design"
     else:
         splits = cycle_splits(
             table, holdout_cycle=args.holdout_cycle, val_cycle=args.val_cycle
         )
+        split_label = "cycle"
+    if args.refit and args.task_split is None:
+        raise SystemExit(
+            "--refit runs the benchmark task's forward protocol, so it needs "
+            "--task-split to name the split whose refit set it fits on"
+        )
+    refit_indices = splits.pop("refit", None)
 
     if args.fidelity_tier:
         tier = set(table.loc[table.cycle >= 3, "index"])
@@ -639,7 +846,7 @@ def main() -> None:
         batch_size=args.batch_size,
         num_workers=args.num_workers,
         seed=args.seed,
-        cache_tag=f"{args.split}_{args.tag}",
+        cache_tag=f"{split_label}_{args.tag}",
     )
 
     cell_graph = dataset.cell_graph.to(device)
@@ -727,7 +934,7 @@ def main() -> None:
         run = wandb.init(
             project=args.project,
             group=args.group,
-            name=f"{args.split}-{args.tag}-seed{args.seed}",
+            name=f"{split_label}-{args.tag}-seed{args.seed}",
             config=vars(args)
             | {"n_params": n_params, "splits": {k: len(v) for k, v in splits.items()}},
         )
@@ -754,91 +961,30 @@ def main() -> None:
         optimizer = torch.optim.AdamW(
             model.parameters(), lr=args.lr, weight_decay=args.weight_decay
         )
-    loss_fn = nn.MSELoss()
 
     # The selection rule, as a sign and a key, so the loop reads the same for
     # both. Spearman is maximized and MSE is minimized, and the trial's stated
     # objective is Spearman, so running it on MSE has to be an explicit choice.
     select_key = "spearman" if args.select_on == "val_spearman" else "mse"
     select_sign = -1.0 if args.select_on == "val_spearman" else 1.0
-
-    best = {"score": float("inf"), "epoch": -1}
-    best_state: dict[str, Any] | None = None
-    history: list[dict[str, float]] = []
-    graph_reg_seen = 0.0
     started = time.time()
 
-    for epoch in range(args.epochs):
-        model.train()
-        total = 0.0
-        reg_total = 0.0
-        seen = 0
-        for batch in module.train_dataloader():
-            batch = batch.to(device)
-            raw, mask = titer_targets(batch)
-            if not bool(mask.all()):
-                raise ValueError(
-                    "a training batch carried a sample with no titer; every "
-                    "record of this build has one"
-                )
-            target = (raw - mean) / std
-            _, reps = model(cell_graph, batch)
-            prediction = reps["head_outputs"][HEAD_NAME]
-            mse = loss_fn(prediction, target)
-            # The backbone already scaled the KL term by graph_reg_scale, so it
-            # is added as it comes back. It is reported separately from the MSE
-            # at every epoch because the two have no common unit and a
-            # regularizer that quietly dominates the objective looks, from the
-            # loss curve alone, exactly like a model that will not fit.
-            reg = reps["graph_reg_loss"]
-            loss = mse + reg
-            optimizer.zero_grad()
-            loss.backward()
-            optimizer.step()
-            total += float(mse.detach()) * int(batch.num_graphs)
-            reg_total += float(reg.detach()) * int(batch.num_graphs)
-            seen += int(batch.num_graphs)
-
-        train_mse = total / max(seen, 1)
-        train_reg = reg_total / max(seen, 1)
-        graph_reg_seen = max(graph_reg_seen, abs(train_reg))
-        train = evaluate(
-            model, cell_graph, module.train_dataloader(), device, mean, std
-        )
-        val = evaluate(model, cell_graph, module.val_dataloader(), device, mean, std)
-        row = {
-            "epoch": epoch,
-            "train_mse": train_mse,
-            "graph_reg_loss": train_reg,
-            **{f"train_{k}": v for k, v in train.items()},
-            **{f"val_{k}": v for k, v in val.items()},
-        }
-        history.append(row)
-        if run is not None:
-            # train and val on one axis for every metric, which is the only way
-            # a 375-record fit shows its overfitting as it happens.
-            logged = {"epoch": epoch, "loss/train": train_mse, "loss/val": val["mse"]}
-            logged["loss/graph_reg"] = train_reg
-            for split_name, scores in (("train", train), ("val", val)):
-                for metric, value in scores.items():
-                    if metric != "n":
-                        logged[f"{split_name}/{metric}"] = value
-            run.log(logged, step=epoch)
-        score = select_sign * val[select_key]
-        if score < best["score"]:
-            best = {"score": score, "epoch": epoch, **val}
-            best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
-        if epoch - best["epoch"] >= args.patience:
-            log.info(
-                f"stopping at epoch {epoch}, no val improvement for {args.patience}"
-            )
-            break
-        if epoch % 10 == 0:
-            log.info(
-                f"epoch {epoch:>3}  train_mse {train_mse:.4f}  "
-                f"val_mse {val['mse']:.4f}  val_rho {val['spearman']:+.3f}  "
-                f"val_r {val['pearson']:+.3f}  reg {train_reg:.4f}"
-            )
+    best_state, best, history, graph_reg_seen = train_loop(
+        model,
+        cell_graph,
+        module,
+        device,
+        optimizer,
+        mean,
+        std,
+        args.epochs,
+        args.patience,
+        select_key,
+        select_sign,
+        run,
+        prefix="",
+        step_offset=0,
+    )
 
     if args.graph_reg_lambda > 0.0 and graph_reg_seen == 0.0:
         raise ValueError(
@@ -852,8 +998,11 @@ def main() -> None:
 
     if best_state is not None:
         model.load_state_dict(best_state)
-    test = evaluate(model, cell_graph, module.test_dataloader(), device, mean, std)
+    selected_test = evaluate(
+        model, cell_graph, module.test_dataloader(), device, mean, std
+    )
     val = evaluate(model, cell_graph, module.val_dataloader(), device, mean, std)
+    test = selected_test
     test_observed, test_predicted = predict(
         model, cell_graph, module.test_dataloader(), device, mean, std
     )
@@ -868,6 +1017,92 @@ def main() -> None:
             f"bootstrap over them would be comparing different records"
         )
 
+    refit: dict[str, Any] | None = None
+    if args.refit:
+        # Phase 2 of the task's forward protocol. The epoch count is the one
+        # phase 1 chose on the validation part; it is not re-chosen here, because
+        # the validation part is inside this phase's training set and stopping on
+        # it again would be stopping on training data. The model is rebuilt from
+        # scratch at the same seed rather than fine-tuned from phase 1, so the
+        # scored model saw each of its training records the same number of times.
+        refit_epochs = best["epoch"] + 1
+        log.info(
+            "refit: %d records, %d epochs, the epoch chosen on validation",
+            len(refit_indices or []),
+            refit_epochs,
+        )
+        set_seed(args.seed)
+        refit_module = build_datamodule(
+            dataset,
+            {
+                "train": list(refit_indices or []),
+                "val": splits["val"],
+                "test": splits["test"],
+            },
+            batch_size=args.batch_size,
+            num_workers=args.num_workers,
+            seed=args.seed,
+            cache_tag=f"{split_label}_{args.tag}_refit",
+        )
+        refit_model = build_model(
+            dataset,
+            args.hidden,
+            args.layers,
+            args.heads,
+            args.dropout,
+            device,
+            flux_layer=flux_layer,
+            precursor_indices=precursors,
+            graph_reg_config=graph_reg_config,
+            graph_reg_lambda=args.graph_reg_lambda,
+        )
+        refit_optimizer = torch.optim.AdamW(
+            refit_model.parameters(), lr=args.lr, weight_decay=args.weight_decay
+        )
+        _, _, refit_history, _ = train_loop(
+            refit_model,
+            cell_graph,
+            refit_module,
+            device,
+            refit_optimizer,
+            mean,
+            std,
+            refit_epochs,
+            None,
+            select_key,
+            select_sign,
+            run,
+            prefix="refit/",
+            step_offset=len(history),
+        )
+        test = evaluate(
+            refit_model, cell_graph, refit_module.test_dataloader(), device, mean, std
+        )
+        test_observed, test_predicted = predict(
+            refit_model, cell_graph, refit_module.test_dataloader(), device, mean, std
+        )
+        refit = {
+            "epochs": refit_epochs,
+            "refit_records": len(refit_indices or []),
+            "test": test,
+            "history": refit_history,
+        }
+
+    design_test = design_mean_metrics(
+        table, list(splits["test"]), test_observed, test_predicted, mean, std
+    )
+    passing = np.array(
+        [
+            bool(table.loc[table["index"] == i, "passed_crispri_filter"].iloc[0])
+            for i in splits["test"]
+        ]
+    )
+    passing_test = (
+        regression_metrics(test_observed[passing], test_predicted[passing], mean, std)
+        if int(passing.sum()) >= 3
+        else None
+    )
+
     report = {
         "args": vars(args),
         "device": str(device),
@@ -875,6 +1110,12 @@ def main() -> None:
         "model_label": model_label,
         "metabolism_role": metabolism_role,
         "selection_rule": args.select_on,
+        "split_label": split_label,
+        "protocol": (
+            "select on val, refit on train plus val, score test once"
+            if args.refit
+            else "select on val, score test with the selected checkpoint"
+        ),
         "graph_reg": (
             None
             if graph_reg_config is None
@@ -895,20 +1136,25 @@ def main() -> None:
         "epochs_run": len(history),
         "seconds": time.time() - started,
         "cgt": {"val": val, "test": test},
+        "cgt_test_no_refit": selected_test,
+        "cgt_test_design_means": design_test,
+        "cgt_test_passing_filter": passing_test,
+        "refit": refit,
         "test_indices": [int(i) for i in splits["test"]],
         "test_observed": [float(x) for x in test_observed],
         "test_predicted": [float(x) for x in test_predicted],
         "lower_order_nulls": nulls,
         "history": history,
     }
-    out = osp.join(results_dir, f"train_{args.split}_{args.tag}_seed{args.seed}.json")
+    out = osp.join(results_dir, f"train_{split_label}_{args.tag}_seed{args.seed}.json")
     with open(out, "w") as handle:
         json.dump(report, handle, indent=2)
 
     print("\n=== result table ===")
     print(
-        f"selection: {args.select_on}. MSE standardized; rho is Spearman, r is "
-        f"Pearson, RMSE and MAE in ug/mL. val is the SELECTION set, not held out."
+        f"split {split_label}. selection: {args.select_on}. MSE standardized; rho "
+        f"is Spearman, r is Pearson, RMSE and MAE in ug/mL. val is the SELECTION "
+        f"set, not held out."
     )
     header = (
         f"{'model':<22}{'val rho':>9}{'val r':>8}{'val MSE':>9}"
@@ -928,11 +1174,24 @@ def main() -> None:
     table_row(model_label, val, test)
     for name, scores in nulls.items():
         table_row(name, scores["val_metrics"], scores["test_metrics"])
+    print(
+        f"\ntest on DESIGN MEANS, the task headline: rho "
+        f"{design_test['spearman']:+.3f}, r {design_test['pearson']:+.3f}, R2 "
+        f"{design_test['r2']:+.3f} over {int(design_test['n'])} designs"
+    )
+    if args.refit:
+        print(
+            f"refit {refit_epochs} epochs on {len(refit_indices or [])} records: "
+            f"test rho {test['spearman']:+.3f} against "
+            f"{selected_test['spearman']:+.3f} without the refit"
+        )
     print(f"\nbest epoch {best['epoch']} of {len(history)} run")
     if run is not None:
         for split_name, scores in (("val", val), ("test", test)):
             for metric, value in scores.items():
                 run.summary[f"{split_name}/{metric}"] = value
+        for metric, value in design_test.items():
+            run.summary[f"test_design/{metric}"] = value
         run.summary["best_epoch"] = best["epoch"]
         run.finish()
     print(f"report -> {out}")

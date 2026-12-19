@@ -14,7 +14,7 @@ A knowledge-graph release and a package version are used as a pair. The client r
 | 2026.10.02-833970cd | 2.0 | v1.6.1 | v1.2.1, v1.3.0, v1.4.0, v1.4.1, v1.5.0, v1.6.0, v1.6.1 |
 | 2026.10.06-4b293d34 | 3.0 | v1.6.2 | v1.6.2 |
 | 2026.10.17-4295f7ca | 4.0 | v1.8.3 | v1.8.0, v1.8.1, v1.8.2, v1.8.3, v1.8.4, v1.8.5, v1.8.6, v1.8.7, v1.8.8 |
-| 2026.12.18-b3a3745c | 5.0 | v1.8.13 | v1.8.10, v1.8.11, v1.8.12, v1.8.13 |
+| 2026.12.18-b3a3745c | 5.0 | v1.8.13 | v1.8.10, v1.8.11, v1.8.12, v1.8.13, v1.8.14 |
 
 ## Releases
 
@@ -59,6 +59,7 @@ A knowledge-graph release and a package version are used as a pair. The client r
 | v1.8.11 | incompatible (all 51 datasets drift) | incompatible (all 51 datasets drift) | incompatible (all 51 datasets drift) | incompatible (all 170 datasets drift) | compatible |
 | v1.8.12 | incompatible (all 51 datasets drift) | incompatible (all 51 datasets drift) | incompatible (all 51 datasets drift) | incompatible (all 170 datasets drift) | compatible |
 | v1.8.13 | incompatible (all 51 datasets drift) | incompatible (all 51 datasets drift) | incompatible (all 51 datasets drift) | incompatible (all 170 datasets drift) | compatible |
+| v1.8.14 | incompatible (all 51 datasets drift) | incompatible (all 51 datasets drift) | incompatible (all 51 datasets drift) | incompatible (all 170 datasets drift) | compatible |
 
 ## How compatibility is decided
 

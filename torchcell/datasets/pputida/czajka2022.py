@@ -32,7 +32,8 @@ RECORD = one strain's released flux map, 3 in all, each a ``FluxExperiment``:
 - ENVIRONMENT: M9 production medium with 10 g/L glucose at 30 C, aerobic (shaking
   flask, 200 rpm). Arabinose (3 g/L) and IPTG (0.5 mM) are in the production medium, and
   the PSP culture additionally carries 50 ug/L kanamycin for plasmid selection, each a
-  ``SmallMoleculePerturbation``. The glucose was 13C-labeled (parallel tracers); the
+  ``SmallMoleculePerturbation`` (kanamycin on its released ug/L basis, a new
+  ``ConcentrationUnit`` member). The glucose was 13C-labeled (parallel tracers); the
   compound table has no isotopologue entry, so the label is stated in a note.
   ``duration_hours`` is a typed gap: the fit represents the growth phase (<= 6 h), not a
   single harvest time.
@@ -41,8 +42,11 @@ RECORD = one strain's released flux map, 3 in all, each a ``FluxExperiment``:
   is normalized to the strain's specific glucose uptake = 100, the same scale and the
   same measurement-type string Ishii 2007 uses). ``net_flux`` is the best-fit column,
   ``net_flux_lower`` / ``net_flux_upper`` the released LB / UB at the stated 95%
-  confidence level. Keys are the reaction strings verbatim (so WT's two
-  ``Glc.ex -> Glc.pp`` rows, one annotated with its absolute rate, do not collide).
+  confidence level, and ``net_flux_se`` the released ``Std Err`` column (a per-reaction
+  standard error distinct from, and not derivable from, the chi-square interval; stored
+  verbatim, never validated against the bounds). Keys are the reaction strings verbatim
+  (so WT's two ``Glc.ex -> Glc.pp`` rows, one annotated with its absolute rate, do not
+  collide).
 - REFERENCE: KT2440 on the same medium with a gapped flux map. No separate reference
   (parent-strain) flux map is released; the three strains ARE the measurements.
 
@@ -58,18 +62,13 @@ text layer of the sha256-pinned ``si/si4.pdf`` by :func:`extract_co2_text_layer_
 (``pdftotext -layout``, joining the two lines of each cell), recorded in the raw
 mirror's ``derived/`` with their own provenance, and read back at build. The upper
 bound ``-124`` is stored as that reaction's ``net_flux_upper`` (the OCR printed only
-``-``). The two standard errors are part of the standard-error column, which this
-dataset documents as NOT stored (see below), so they are recorded with the rest of that
-column in the not-stored ledger rather than in a record field. Every other value comes
+``-``); the two standard errors (``220190``, ``186820``) are stored on
+``net_flux_se`` with the rest of that column. Every other value comes
 from the MinerU text. Plausibility against the row's other columns: Eng
 -168 <= -148 <= -124 and PSP -134 <= -106 <= -71.
 
 NOT STORED, each with its count, in ``preprocess/not_stored.json``:
 
-- the standard-error column (3 maps; FluxPhenotype stores a flux fit's uncertainty as
-  the released confidence interval, ``net_flux_lower`` / ``net_flux_upper``, not as a
-  scalar statistic, by the served class's explicit design; the interval IS stored). The
-  three text-layer-recovered cells are recorded here with their pdftotext provenance.
 - the absolute-flux column (3 maps), which is the derived rescaling of the stored
   best-fit column by the strain's absolute glucose uptake (best fit / 100 x uptake).
 - the ``SSR`` goodness-of-fit rows (3), a whole-fit chi-square diagnostic, not a
@@ -652,15 +651,13 @@ def production_medium() -> Media:
     )
 
 
-def environment() -> Environment:
+def environment(strain: str = "WT") -> Environment:
     """The production culture: M9 + 10 g/L glucose at 30 C, aerobic, with its inducers.
 
     All three strains were subcultured into the same M9 production medium, which carries
-    3 g/L arabinose and 0.5 mM IPTG, so the environment is shared. Kanamycin (released
-    as 50 ug/L, for pTE327 selection in PSP) is NOT a typed perturbation here: the
-    ConcentrationUnit vocabulary has no ug/L member and converting the released value is
-    forbidden, so the selection is recorded in the PSP genotype string (``neo``) instead
-    of being converted.
+    3 g/L arabinose and 0.5 mM IPTG. The PSP strain's medium additionally carries 50
+    ug/L kanamycin (pTE327 selection), released in the same sentence as the two inducers
+    and stored verbatim on its ug/L basis, so no released additive is dropped.
     """
     inducers = SOURCED_VALUES["inducers"]
     perturbations: list[EnvironmentPerturbationType] = [
@@ -679,6 +676,16 @@ def environment() -> Environment:
             ),
         ),
     ]
+    if strain == "PSP":
+        perturbations.append(
+            SmallMoleculePerturbation(
+                compound=resolved_compound("kanamycin"),
+                concentration=Concentration(
+                    value=float(inducers.value["kanamycin_ug_per_l"]),
+                    unit=ConcentrationUnit.ug_per_l,
+                ),
+            )
+        )
     return Environment(
         media=production_medium(),
         temperature=Temperature(
@@ -788,11 +795,18 @@ def strain_background(strain: str) -> StrainBackground:
 
 
 def flux_phenotype(strain_map: StrainMap) -> FluxPhenotype:
-    """One strain's released best-fit map and its 95% confidence bounds."""
+    """One strain's released best-fit map, its 95% bounds and its standard errors.
+
+    ``net_flux_se`` is the released ``Std Err`` column, verbatim (the two Eng/PSP
+    ``CO2_unlabeled`` cells the MinerU text lost are the text-layer-recovered values).
+    It is a per-reaction quantity distinct from the chi-square interval and is not
+    derivable from the bounds, so it is stored rather than dropped.
+    """
     return FluxPhenotype(
         net_flux=dict(strain_map.net_flux),
         net_flux_lower=dict(strain_map.net_flux_lower),
         net_flux_upper=dict(strain_map.net_flux_upper),
+        net_flux_se={r: float(v) for r, v in strain_map.std_err.items()},
         confidence_level=CONFIDENCE_LEVEL,
         measurement_type=MEASUREMENT_TYPE,
         n_samples=None,
@@ -1046,7 +1060,7 @@ class FluxCzajka2022Dataset(ExperimentDataset):
                 experiment = FluxExperiment(
                     dataset_name=self.name,
                     genotype=genotype(strain),
-                    environment=environment(),
+                    environment=environment(strain),
                     phenotype=flux_phenotype(maps[strain]),
                 )
                 txn.put(
@@ -1070,23 +1084,6 @@ class FluxCzajka2022Dataset(ExperimentDataset):
         out = Path(self.processed_dir).parent / "preprocess"
         out.mkdir(parents=True, exist_ok=True)
         payload = {
-            "standard_error_column": {
-                "why": (
-                    "FluxPhenotype stores a flux fit's uncertainty as the released "
-                    "confidence interval (net_flux_lower/upper), not as a scalar "
-                    "statistic, by the served class's design; the interval is stored"
-                ),
-                "n_values": {s: len(m.std_err) for s, m in maps.items()},
-                "text_layer_recovered_cells": {
-                    "Eng CO2_unlabeled <-> CO2 std_err": maps["Eng"].std_err[
-                        "CO2_unlabeled <-> CO2"
-                    ],
-                    "PSP CO2_unlabeled <-> CO2 std_err": maps["PSP"].std_err[
-                        "CO2_unlabeled <-> CO2"
-                    ],
-                },
-                "values": {s: m.std_err for s, m in maps.items()},
-            },
             "absolute_flux_column": {
                 "why": (
                     "the derived rescaling of the stored best-fit column by the "
@@ -1151,6 +1148,10 @@ def _l2_values_equal_tables(
             n_values += len(released)
             if phenotype[field] != released:
                 mismatched.append(f"{strain}.{field}")
+        released_se = {r: float(v) for r, v in maps[strain].std_err.items()}
+        n_values += len(released_se)
+        if phenotype["net_flux_se"] != released_se:
+            mismatched.append(f"{strain}.net_flux_se")
     return LevelResult(
         level=Level.L2,
         name="value_fidelity_to_released_tables",

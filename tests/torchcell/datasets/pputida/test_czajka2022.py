@@ -25,6 +25,7 @@ from torchcell.datamodels.schema import (
     FluxExperimentReference,
     FluxPhenotype,
     HeterologousPathwayPerturbation,
+    SmallMoleculePerturbation,
     StrainReferenceGenome,
 )
 from torchcell.datasets.pputida import czajka2022 as m
@@ -189,6 +190,7 @@ def test_flux_phenotype_carries_the_released_interval_and_gaps_n_samples() -> No
     assert ph.measurement_type == m.MEASUREMENT_TYPE
     assert ph.confidence_level == 0.95
     assert ph.net_flux == {"A -> B": 10.0}
+    assert ph.net_flux_se == {"A -> B": 2.0}
     assert ph.n_samples is None
     assert "n_samples" in ph.gapped_fields()
 
@@ -205,8 +207,22 @@ def test_environment_is_m9_glucose_with_the_two_inducers() -> None:
     assert env.aerobicity == "aerobic"
     compounds = {c.compound.name for c in env.media.components}
     assert "D-glucose" in compounds
-    assert len(env.perturbations) == 2  # arabinose and IPTG; kanamycin is not typed
+    assert len(env.perturbations) == 2  # arabinose and IPTG; kanamycin only on PSP
     assert "duration_hours" in env.gapped_fields()
+
+
+def test_psp_environment_adds_kanamycin_at_its_released_ug_per_l() -> None:
+    env = m.environment("PSP")
+    kan = [
+        p
+        for p in env.perturbations
+        if isinstance(p, SmallMoleculePerturbation) and p.compound.name == "kanamycin"
+    ]
+    assert len(kan) == 1
+    concentration = kan[0].concentration
+    assert concentration is not None
+    assert concentration.value == 50.0
+    assert concentration.unit is not None and concentration.unit.value == "ug/L"
 
 
 def test_strain_background_keeps_the_verbatim_table1_string() -> None:
@@ -254,10 +270,18 @@ def test_hermetic_build_writes_three_records(mirror: Path) -> None:
     assert len(dataset) == m.EXPECTED_RECORDS
     types = {dataset[i]["experiment"]["experiment_type"] for i in range(len(dataset))}
     assert types == {"flux"}
+    # The released Std Err column is stored on each record's net_flux_se, including the
+    # two CO2_unlabeled cells recovered from the PDF text layer (the fixture labels every
+    # record's reference WT, so assert over the maps themselves).
+    se_maps = [
+        dataset[i]["experiment"]["phenotype"]["net_flux_se"]
+        for i in range(len(dataset))
+    ]
+    co2 = sorted(s["CO2_unlabeled <-> CO2"] for s in se_maps)
+    assert co2 == [7418.0, 186820.0, 220190.0]  # WT OCR; PSP, Eng text-layer cells
+    assert all(s["G6P -> 6PG + NADPH"] == 4.0 for s in se_maps)
     not_stored = json.loads((root / "preprocess" / "not_stored.json").read_text())
-    recovered = not_stored["standard_error_column"]["text_layer_recovered_cells"]
-    assert recovered["Eng CO2_unlabeled <-> CO2 std_err"] == "220190"
-    assert recovered["PSP CO2_unlabeled <-> CO2 std_err"] == "186820"
+    assert "standard_error_column" not in not_stored
     assert not_stored["ssr_rows"]["values"]["WT"]["best"] == 180
 
 
@@ -289,7 +313,7 @@ def test_hermetic_build_verifies_and_the_cli_reports_it(
     report = m.verify_build(str(root), str(mirror))
     assert report.passed, report.summary()
     by_name = {level.name: level for level in report.results}
-    assert by_name["value_fidelity_to_released_tables"].details["n_values"] == 30
+    assert by_name["value_fidelity_to_released_tables"].details["n_values"] == 40
     locus = by_name["perturbed_locus_in_kt2440_annotation"]
     assert locus.passed and len(locus.details["missing"]) == 12
     assert (root / "preprocess" / "verification_report.json").exists()
@@ -305,6 +329,7 @@ def _stored(strain: str, best: float, low: float, high: float) -> dict[str, obje
                 "net_flux": {"A -> B": best},
                 "net_flux_lower": {"A -> B": low},
                 "net_flux_upper": {"A -> B": high},
+                "net_flux_se": {},
             },
             "genotype": {"perturbations": []},
         },
@@ -453,6 +478,12 @@ def test_real_tables_have_the_released_reaction_counts_and_values() -> None:
     assert wt.ssr["best"] == 180 and eng.ssr["best"] == 157 and psp.ssr["best"] == 148
     assert eng.net_flux_upper["CO2_unlabeled <-> CO2"] == -124
     assert "Suc -> Suc.ex" in psp.net_flux  # the PSP succinate overflow reaction
+    # The released Std Err column is present for every reaction, with the two
+    # text-layer-recovered CO2_unlabeled cells.
+    assert (len(wt.std_err), len(eng.std_err), len(psp.std_err)) == (76, 76, 77)
+    assert eng.std_err["CO2_unlabeled <-> CO2"] == "220190"
+    assert psp.std_err["CO2_unlabeled <-> CO2"] == "186820"
+    assert wt.std_err["G6P -> 6PG + NADPH"] == "4"
 
 
 @pytest.mark.data

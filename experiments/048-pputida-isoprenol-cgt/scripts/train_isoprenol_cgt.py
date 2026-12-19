@@ -1059,6 +1059,17 @@ def main() -> None:
         # is train plus validation by construction. train_on_val makes the pass
         # over the validation records a training pass instead.
         refit_module = module
+        # A FRESH flux layer, not phase 1's. ``build_model`` takes an
+        # already-built FluxLayer and keeps the object, so passing the one phase 1
+        # trained would hand the refit a partly trained metabolic layer inside an
+        # otherwise reinitialized model, and "reinitialize at the same seed" would
+        # be false for exactly the arm the flux runs are for.
+        refit_flux_layer = None
+        refit_precursors = None
+        if args.flux:
+            refit_flux_layer, refit_precursors, _ = build_flux_layer(
+                dataset, args.hidden, args.gem_model, device
+            )
         refit_model = build_model(
             dataset,
             args.hidden,
@@ -1066,8 +1077,8 @@ def main() -> None:
             args.heads,
             args.dropout,
             device,
-            flux_layer=flux_layer,
-            precursor_indices=precursors,
+            flux_layer=refit_flux_layer,
+            precursor_indices=refit_precursors,
             graph_reg_config=graph_reg_config,
             graph_reg_lambda=args.graph_reg_lambda,
         )

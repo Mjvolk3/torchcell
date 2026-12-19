@@ -315,6 +315,59 @@ measured on that older store and is NOT comparable with anything measured here.
    `val/loss`, `train/lr`, `train/grad_norm`), where the low-data trial logged
    `loss/train`. A view over both series reads two names for one curve.
 
+### The CGT queue: how to submit, how to check, what is queued
+
+**The card situation.** The owner granted ONE free card; the other three are held
+by `031-r23-screen-e120`. At 2026-12-19 00:40 CST a fourth job,
+`030-smoke-crps-greg-ro` (10772), took the free card, so the 048 jobs sit
+`PENDING (Resources)` until a card frees. That is the correct behavior: never
+more than one 048 GPU job runs, and nothing of anybody else's is displaced.
+
+One split per job, chained so only one runs at a time:
+
+```bash
+cd ~/Documents/projects/torchcell.worktrees/exp/048-pputida-isoprenol-cgt
+
+# the smoke, three epochs, to pass the prepare-experiment gate
+sbatch --export=ALL,TASK_SPLIT=dbtl_r6_temporal,EPOCHS=3,PATIENCE=3,TAG=smoke \
+    experiments/048-pputida-isoprenol-cgt/scripts/gh_task_split_048.slurm
+
+# then the queue, each job depending on the one before it
+sbatch --dependency=afterany:<previous> --export=ALL,TASK_SPLIT=<split> \
+    experiments/048-pputida-isoprenol-cgt/scripts/gh_task_split_048.slurm
+```
+
+`SEED`, `EPOCHS`, `PATIENCE`, `GRAPH_REG`, `TAG`, `REFIT` and `EXTRA` override the
+defaults. The configuration the launcher pins is the one the low-data trial ended
+on: pooled readout, lambda 1e-05 on block 1, dropout 0.1, weight decay 1e-4,
+one-hot features, hidden 96, two blocks, six heads, batch 16, lr 1e-3, 250 epochs
+with patience 30, and `--refit`.
+
+**The order, most informative first**, as the owner asked:
+
+1. `design_random_s0` -- the in-distribution ceiling.
+2. `dbtl_r1_temporal` through `dbtl_r6_temporal` -- the forward rounds.
+3. `screen_gene_similarity_s0` -- where the indicator baseline cannot score at
+   all.
+4. `combo_lgo_PP_0815` -- the widest leave-gene-out fold, 124 test designs.
+5. then the `_grouped` variants and further seeds.
+
+**How to check status.**
+
+```bash
+squeue -u $USER -o "%.10i %.22j %.9T %.10M %R"
+tail -40 /scratch/projects/torchcell-scratch/experiments/048-pputida-isoprenol-cgt/slurm/output/048-task_<jobid>.out
+python experiments/048-pputida-isoprenol-cgt/scripts/summarize_task_splits.py
+```
+
+Reports land in `experiments/048-pputida-isoprenol-cgt/results/task_splits/` as
+`train_<split>_<tag>_seed<seed>.json`, and `summarize_task_splits.py` puts every
+run beside the OLS floor of its own split.
+
+W&B project `torchcell_048-pputida-isoprenol-task`, one group per split. The
+low-data trial's project `torchcell_048-pputida-isoprenol-low-data-trial` is a
+different series and its runs are not comparable with these.
+
 ### What is owed
 
 - The task card as a docs page beside the E. coli ones, generated from

@@ -2,7 +2,7 @@
   "record_version": 1,
   "slug": "flux-net-flux-se-and-ug-per-l",
   "date": "2026-12-18",
-  "pr": null,
+  "pr": 1684,
   "author_kind": "agent",
   "base_commit": "2adb348b8d3e1e44d95295459cb00be9723171fe",
   "python_version": "3.13.0",

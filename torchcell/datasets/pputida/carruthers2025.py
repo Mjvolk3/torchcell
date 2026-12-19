@@ -11,11 +11,11 @@ This module serves every released readout, as three dataset classes because
 ``ExperimentDataset.transform_item`` validates against ONE ``experiment_class``:
 
 - :class:`IsoprenolTiterCarruthers2025Dataset` -- ``ProductTiterExperiment``, one record
-  per released CULTURE (1,525 of them), each storing that culture's own titer in
+  per released CULTURE (1,561 of them), each storing that culture's own titer in
   ``ug/mL``.
 - :class:`ProteomeCarruthers2025Dataset` -- ``ProteinAbundanceExperiment``, one
-  record per released off-target-study ``(sample, replicate)`` (63 of them; Top3 DIA-NN
-  abundances).
+  record per released off-target-study or overexpression ``(sample, replicate)``
+  (99 of them; Top3 DIA-NN abundances).
 - :class:`CampaignProteomeCarruthers2025Dataset` -- ``ProteinAbundanceExperiment``, one
   record per released culture of the deposited campaign matrix (1,407 of them;
   percent-of-proteome Top3).

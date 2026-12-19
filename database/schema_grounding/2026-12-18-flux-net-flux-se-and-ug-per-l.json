@@ -1,0 +1,868 @@
+{
+  "record_version": 1,
+  "branch": "feat/pputida-czajka2022",
+  "schema_change_records": [
+    "2026-12-18-flux-net-flux-se-and-ug-per-l.json"
+  ],
+  "base_commit": "2adb348b8d3e1e44d95295459cb00be9723171fe",
+  "main_commit": "e7e383a042763606307b2ba74bdeb91ca35537de",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "6819733b-2fd0-4fc6-a38a-b48afeb9023a"
+  ],
+  "written_at": "2026-12-19T06:22:17+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "AminoAcidCooper2010Dataset",
+    "AminoAcidMulleder2016Dataset",
+    "BetaxanthinCachera2023Dataset",
+    "BiofuelTiterBrunk2016Dataset",
+    "Bloom2019Dataset",
+    "Boocock2025Dataset",
+    "CampaignProteomeCarruthers2025Dataset",
+    "CarbonSourceTong2020Dataset",
+    "CarotenoidOzaydin2013Dataset",
+    "CaudalPanTranscriptome2024Dataset",
+    "CellYieldDeChiara2022Dataset",
+    "CrisprMagicLian2019Dataset",
+    "CrisprPineneToleranceNiu2019Dataset",
+    "CrispriArrayYunus2026Dataset",
+    "CrispriChemgenChoe2025Dataset",
+    "CrispriChemgenSmith2016Dataset",
+    "CrispriCrossRachwalski2024Dataset",
+    "CrispriDifferentialProteomeYunus2026Dataset",
+    "CrispriGeneFitnessWang2018Dataset",
+    "CrispriGuideFfaEnrichmentFang2025Dataset",
+    "CrispriGuideFitnessWang2018Dataset",
+    "CrispriKnockdownCui2018Dataset",
+    "CrispriKnockdownYunus2026Dataset",
+    "CrispriMormino2022Dataset",
+    "CrispriPanelProteomeYunus2026Dataset",
+    "CrispriScreenRousset2018Dataset",
+    "CrispriSegregantHale2024Dataset",
+    "DmMicroarraySameith2015Dataset",
+    "DmfCostanzo2016Dataset",
+    "DmfKuzmin2018Dataset",
+    "DmfKuzmin2020Dataset",
+    "DmiCostanzo2016Dataset",
+    "DmiKuzmin2018Dataset",
+    "DmiKuzmin2020Dataset",
+    "DoublingTimeCaglar2017Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenAuesukaree2009Dataset",
+    "EnvChemgenCostanzo2021Dataset",
+    "EnvChemgenGirgis2009Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenMota2024Dataset",
+    "EnvChemgenNichols2011Dataset",
+    "EnvChemgenParsons2006Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "EnvChemgenShiver2016Dataset",
+    "EnvChemgenVanacloig2022Dataset",
+    "EnvChemgenWang2015Dataset",
+    "EnvChemgenWang2024Dataset",
+    "EnvChemgenWildenhain2015Dataset",
+    "EnvChemgenYoshikawa2009Dataset",
+    "EnvMetalTnseqRoyet2025Dataset",
+    "ExometaboliteBrunk2016Dataset",
+    "FattyAcidSmith2006Dataset",
+    "FattyAcidXue2025Dataset",
+    "FitnessBrowserEcoliDataset",
+    "FitnessBrowserPutidaDataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "GeneEssentialityBaba2006Dataset",
+    "GeneEssentialityGerdes2003Dataset",
+    "GeneEssentialityGoodall2018Dataset",
+    "GeneEssentialityPrice2018EcoliDataset",
+    "GeneEssentialitySgdDataset",
+    "GeneInteractionBabu2014Dataset",
+    "GeneInteractionButland2008Dataset",
+    "GenomeArchitecturePuddu2019Dataset",
+    "GradedGeneEssentialityGoodall2018Dataset",
+    "GradedGeneEssentialityRoyet2025Dataset",
+    "GrowthAucRapp2026Dataset",
+    "GrowthRateCampos2018Dataset",
+    "GrowthRateChoe2019Dataset",
+    "GrowthRateLamoureux2023Dataset",
+    "GrowthRateS23Schmidt2016Dataset",
+    "GrowthRateSchmidt2016Dataset",
+    "GrowthWang2015Dataset",
+    "GrowthYieldBaba2006Dataset",
+    "HetHillenmeyer2008Dataset",
+    "HomHillenmeyer2008Dataset",
+    "InductionTimecourseHackett2020Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsobutanolScreenLopez2024Dataset",
+    "IsobutanolValidatedLopez2024Dataset",
+    "IsolateGrowthPeter2018Dataset",
+    "IsopentenolTiterFoo2014Dataset",
+    "IsoprenolSelectionMenasalvas2025Dataset",
+    "IsoprenolTiterBanerjee2024Dataset",
+    "IsoprenolTiterCarruthers2025Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "IsoprenolTiterYunus2026Dataset",
+    "IsoprenolToleranceLim2025Dataset",
+    "IsoprenylAcetateTiterKang2026Dataset",
+    "LactamGrowthRateThompson2019Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetaboliteDaSilveira2014Dataset",
+    "MetaboliteGrowthPhaseMenasalvas2025Dataset",
+    "MetaboliteIntensityRapp2026Dataset",
+    "MetaboliteProductionPhaseMenasalvas2025Dataset",
+    "MetaboliteZelezniak2018Dataset",
+    "MetabolomeBrunk2016Dataset",
+    "MetabolomeFuhrer2017Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeRapp2026Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "MicroarrayKemmeren2014Dataset",
+    "MicroarrayScoreHu2007Dataset",
+    "MismatchCrispriFitnessHawkins2020Dataset",
+    "MorphologyCampos2018Dataset",
+    "MrnaFractionBalakrishnan2022Dataset",
+    "NadalRibellesPerturbSeq2025Dataset",
+    "Nguessan2025Dataset",
+    "OrganicAcidYoshida2012Dataset",
+    "PhageRbTnseqMutalik2020Dataset",
+    "PhosphositeIntensityPotel2018Dataset",
+    "PineneFoldChangeNiu2019Dataset",
+    "PooledPromoterExpressionVaishnav2022Dataset",
+    "PromoterReporterMohiuddin2022Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteinTurnoverMuenzner2024Dataset",
+    "ProteomeBanerjee2025Dataset",
+    "ProteomeBrunk2016Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeCarruthers2025Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeFoldChangeCarruthers2025Dataset",
+    "ProteomeFoldChangeLim2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLim2025Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomeMenasalvas2025Dataset",
+    "ProteomeMessner2021Dataset",
+    "ProteomeMessner2023Dataset",
+    "ProteomeMori2021Dataset",
+    "ProteomeMuenzner2024Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "ProteomeSchmidt2016Dataset",
+    "ProteomeSrmSet1Schmidt2016Dataset",
+    "ProteomeSrmSet2Schmidt2016Dataset",
+    "ProteomeZelezniak2018Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RbTnseqBorchert2023Dataset",
+    "RbTnseqBorchert2024Dataset",
+    "RbTnseqPrice2018EcoliDataset",
+    "RbTnseqTeteneva2024Dataset",
+    "RbTnseqWetmore2015Dataset",
+    "RnaseqCaglar2017Dataset",
+    "RnaseqGuzman2018Dataset",
+    "RnaseqLamoureux2023Dataset",
+    "RnaseqPublicK12Lamoureux2023Dataset",
+    "ScmdOhnuki2018Dataset",
+    "ScmdOhnuki2022Dataset",
+    "ScmdOhya2005Dataset",
+    "SmMicroarraySameith2015Dataset",
+    "SmfBaryshnikova2010Dataset",
+    "SmfCostanzo2016Dataset",
+    "SmfKuzmin2018Dataset",
+    "SmfKuzmin2020Dataset",
+    "SmfODuibhir2014Dataset",
+    "SynthLethalityYeastSynthLethDbDataset",
+    "SynthRescueYeastSynthLethDbDataset",
+    "TargetedMetabolomeRapp2026Dataset",
+    "TfDeletionPseudobulkJackson2020Dataset",
+    "TmfKuzmin2018Dataset",
+    "TmfKuzmin2020Dataset",
+    "TmiKuzmin2018Dataset",
+    "TmiKuzmin2020Dataset",
+    "TranscriptionFactorKnockoutChoe2019Dataset",
+    "ValerolactamTiterThompson2019Dataset"
+  ],
+  "other_changes": [],
+  "symbols": [
+    {
+      "symbol": "ConcentrationUnit.ug_per_l",
+      "kind": "enum_member",
+      "definition_sha256": "c12d6c61e4838cbd4d0382d65268218da8ce4923b3ca7b9aceff42392133b02f",
+      "present": true,
+      "family": [
+        "ConcentrationUnit"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "ConcentrationUnit",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": true,
+          "score": {
+            "total": 1.0,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 1.0,
+            "doc": 1.0
+          },
+          "rows": [
+            {
+              "id": "ConcentrationUnit.ug_per_l|ConcentrationUnit|member|molar",
+              "category": "member",
+              "name": "molar",
+              "new": "",
+              "neighbor": "'M'",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|ConcentrationUnit|member|millimolar",
+              "category": "member",
+              "name": "millimolar",
+              "new": "",
+              "neighbor": "'mM'",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|ConcentrationUnit|member|micromolar",
+              "category": "member",
+              "name": "micromolar",
+              "new": "",
+              "neighbor": "'uM'",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|ConcentrationUnit|member|nanomolar",
+              "category": "member",
+              "name": "nanomolar",
+              "new": "",
+              "neighbor": "'nM'",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|ConcentrationUnit|member|percent_v_v",
+              "category": "member",
+              "name": "percent_v_v",
+              "new": "",
+              "neighbor": "'percent_v/v'",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|ConcentrationUnit|member|percent_w_v",
+              "category": "member",
+              "name": "percent_w_v",
+              "new": "",
+              "neighbor": "'percent_w/v'",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|ConcentrationUnit|member|percent",
+              "category": "member",
+              "name": "percent",
+              "new": "",
+              "neighbor": "'percent'",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|ConcentrationUnit|member|ug_per_ml",
+              "category": "member",
+              "name": "ug_per_ml",
+              "new": "",
+              "neighbor": "'ug/mL'",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|ConcentrationUnit|only_new|ug_per_l",
+              "category": "only_new",
+              "name": "ug_per_l",
+              "new": "'ug/L'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|ConcentrationUnit|member|g_per_l",
+              "category": "member",
+              "name": "g_per_l",
+              "new": "",
+              "neighbor": "'g/L'",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|ConcentrationUnit|member|ph",
+              "category": "member",
+              "name": "ph",
+              "new": "",
+              "neighbor": "'pH'",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|ConcentrationUnit|member|mg_nitrogen_per_l",
+              "category": "member",
+              "name": "mg_nitrogen_per_l",
+              "new": "",
+              "neighbor": "'mg_N/L'",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|ConcentrationUnit|member|fold_change",
+              "category": "member",
+              "name": "fold_change",
+              "new": "",
+              "neighbor": "'fold_change'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ConcentrationUnit.ug_per_ml",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.348,
+            "fields": 0.2327,
+            "names": 0.466,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "ConcentrationUnit.ug_per_l|ConcentrationUnit.ug_per_ml|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ConcentrationUnit.ug_per_l",
+              "neighbor": "ConcentrationUnit.ug_per_ml",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|ConcentrationUnit.ug_per_ml|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ug_per_l = 'ug/L'",
+              "neighbor": "ug_per_ml = 'ug/mL'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ConcentrationUnit.g_per_l",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.3449,
+            "fields": 0.2321,
+            "names": 0.4546,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "ConcentrationUnit.ug_per_l|ConcentrationUnit.g_per_l|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ConcentrationUnit.ug_per_l",
+              "neighbor": "ConcentrationUnit.g_per_l",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|ConcentrationUnit.g_per_l|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ug_per_l = 'ug/L'",
+              "neighbor": "g_per_l = 'g/L'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProductivityUnit.mg_per_l_per_h",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1588,
+            "fields": 0.1895,
+            "names": 0.3699,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "ConcentrationUnit.ug_per_l|ProductivityUnit.mg_per_l_per_h|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ConcentrationUnit.ug_per_l",
+              "neighbor": "ProductivityUnit.mg_per_l_per_h",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|ProductivityUnit.mg_per_l_per_h|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ug_per_l = 'ug/L'",
+              "neighbor": "mg_per_l_per_h = 'mg/L/h'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SpecificProductivityUnit.ug_per_gdcw_per_h",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1572,
+            "fields": 0.185,
+            "names": 0.3698,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "ConcentrationUnit.ug_per_l|SpecificProductivityUnit.ug_per_gdcw_per_h|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ConcentrationUnit.ug_per_l",
+              "neighbor": "SpecificProductivityUnit.ug_per_gdcw_per_h",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|SpecificProductivityUnit.ug_per_gdcw_per_h|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ug_per_l = 'ug/L'",
+              "neighbor": "ug_per_gdcw_per_h = 'ug/gDCW/h'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProductivityUnit.g_per_l_per_h",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1542,
+            "fields": 0.1836,
+            "names": 0.3598,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "ConcentrationUnit.ug_per_l|ProductivityUnit.g_per_l_per_h|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ConcentrationUnit.ug_per_l",
+              "neighbor": "ProductivityUnit.g_per_l_per_h",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|ProductivityUnit.g_per_l_per_h|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ug_per_l = 'ug/L'",
+              "neighbor": "g_per_l_per_h = 'g/L/h'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProductYieldUnit.g_per_g_substrate",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0666,
+            "fields": 0.0798,
+            "names": 0.1549,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "ConcentrationUnit.ug_per_l|ProductYieldUnit.g_per_g_substrate|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ConcentrationUnit.ug_per_l",
+              "neighbor": "ProductYieldUnit.g_per_g_substrate",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|ProductYieldUnit.g_per_g_substrate|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ug_per_l = 'ug/L'",
+              "neighbor": "g_per_g_substrate = 'g/g_substrate'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SynthesisRateUnit.molecules_per_hour",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0665,
+            "fields": 0.0794,
+            "names": 0.1549,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "ConcentrationUnit.ug_per_l|SynthesisRateUnit.molecules_per_hour|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ConcentrationUnit.ug_per_l",
+              "neighbor": "SynthesisRateUnit.molecules_per_hour",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|SynthesisRateUnit.molecules_per_hour|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ug_per_l = 'ug/L'",
+              "neighbor": "molecules_per_hour = 'molecules_per_hour'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SynthesisRateUnit.molecules_per_generation",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0657,
+            "fields": 0.0783,
+            "names": 0.1534,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "ConcentrationUnit.ug_per_l|SynthesisRateUnit.molecules_per_generation|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ConcentrationUnit.ug_per_l",
+              "neighbor": "SynthesisRateUnit.molecules_per_generation",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|SynthesisRateUnit.molecules_per_generation|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ug_per_l = 'ug/L'",
+              "neighbor": "molecules_per_generation = 'molecules_per_generation'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProductYieldUnit.mol_per_mol_substrate",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.065,
+            "fields": 0.0775,
+            "names": 0.1514,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "ConcentrationUnit.ug_per_l|ProductYieldUnit.mol_per_mol_substrate|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ConcentrationUnit.ug_per_l",
+              "neighbor": "ProductYieldUnit.mol_per_mol_substrate",
+              "note": ""
+            },
+            {
+              "id": "ConcentrationUnit.ug_per_l|ProductYieldUnit.mol_per_mol_substrate|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "ug_per_l = 'ug/L'",
+              "neighbor": "mol_per_mol_substrate = 'mol/mol_substrate'",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "ConcentrationUnit.ug_per_l",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Micrograms per liter is a distinct released dose scale that no existing member states: ug_per_ml is 1e3 larger and g_per_l is 1e6 larger, and the vocabulary holds one member per released scale (M/mM/uM/nM), so reusing either would require restating the source's '50 ug/L'. It is the same fact type (mass per volume dose) in the same closed vocabulary, so a member, not a new class or field, is the correct shape.",
+        "difference_rows": [
+          "ConcentrationUnit.ug_per_l|ConcentrationUnit|only_new|ug_per_l",
+          "ConcentrationUnit.ug_per_l|ConcentrationUnit.ug_per_ml|different|definition",
+          "ConcentrationUnit.ug_per_l|ConcentrationUnit.g_per_l|different|definition"
+        ],
+        "also_read": [
+          "Concentration",
+          "ProductYieldUnit",
+          "ProductivityUnit",
+          "SynthesisRateUnit",
+          "TemperatureUnit"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "FluxPhenotype.net_flux_se",
+      "kind": "field",
+      "definition_sha256": "910b4e06a68056332f14ff75a71d2402d23a18713f6bacce1df6f6ddf0cc7428",
+      "present": true,
+      "family": [
+        "Phenotype"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "FluxPhenotype.net_flux_upper",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.5737,
+            "fields": 0.6127,
+            "names": 0.5267,
+            "bases": 1.0,
+            "doc": 0.3104
+          },
+          "rows": [
+            {
+              "id": "FluxPhenotype.net_flux_se|FluxPhenotype.net_flux_upper|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "FluxPhenotype.net_flux_se",
+              "neighbor": "FluxPhenotype.net_flux_upper",
+              "note": ""
+            },
+            {
+              "id": "FluxPhenotype.net_flux_se|FluxPhenotype.net_flux_upper|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "net_flux_se: dict[str, float] | None = None -- reaction id -> released standard error of the fitted flux, verbatim on the source's scale; None when the release carries no SE column",
+              "neighbor": "net_flux_upper: dict[str, float] | None = None -- reaction id -> upper confidence bound of the fitted flux",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FluxPhenotype.net_flux_lower",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.5735,
+            "fields": 0.6127,
+            "names": 0.5242,
+            "bases": 1.0,
+            "doc": 0.3119
+          },
+          "rows": [
+            {
+              "id": "FluxPhenotype.net_flux_se|FluxPhenotype.net_flux_lower|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "FluxPhenotype.net_flux_se",
+              "neighbor": "FluxPhenotype.net_flux_lower",
+              "note": ""
+            },
+            {
+              "id": "FluxPhenotype.net_flux_se|FluxPhenotype.net_flux_lower|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "net_flux_se: dict[str, float] | None = None -- reaction id -> released standard error of the fitted flux, verbatim on the source's scale; None when the release carries no SE column",
+              "neighbor": "net_flux_lower: dict[str, float] | None = None -- reaction id -> lower confidence bound of the fitted flux",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FluxPhenotype.net_flux",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.5727,
+            "fields": 0.6127,
+            "names": 0.7021,
+            "bases": 1.0,
+            "doc": 0.1307
+          },
+          "rows": [
+            {
+              "id": "FluxPhenotype.net_flux_se|FluxPhenotype.net_flux|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "FluxPhenotype.net_flux_se",
+              "neighbor": "FluxPhenotype.net_flux",
+              "note": ""
+            },
+            {
+              "id": "FluxPhenotype.net_flux_se|FluxPhenotype.net_flux|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "net_flux_se: dict[str, float] | None = None -- reaction id -> released standard error of the fitted flux, verbatim on the source's scale; None when the release carries no SE column",
+              "neighbor": "net_flux: dict[str, float] | None -- reaction id -> signed net flux in measurement_type's unit. None ONLY with a ProvenanceGap on 'net_flux' (a map the source names but does not release, e.g. a con...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FluxPhenotype.exchange_flux",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.5279,
+            "fields": 0.6127,
+            "names": 0.2359,
+            "bases": 1.0,
+            "doc": 0.4179
+          },
+          "rows": [
+            {
+              "id": "FluxPhenotype.net_flux_se|FluxPhenotype.exchange_flux|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "FluxPhenotype.net_flux_se",
+              "neighbor": "FluxPhenotype.exchange_flux",
+              "note": ""
+            },
+            {
+              "id": "FluxPhenotype.net_flux_se|FluxPhenotype.exchange_flux|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "net_flux_se: dict[str, float] | None = None -- reaction id -> released standard error of the fitted flux, verbatim on the source's scale; None when the release carries no SE column",
+              "neighbor": "exchange_flux: dict[str, float] | None = None -- exchange id -> the fitted exchange flux of a reversible reaction, verbatim on the scale the source releases it; None when the source releases none",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FluxPhenotype.exchange_flux_upper",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.4428,
+            "fields": 0.6127,
+            "names": 0.1902,
+            "bases": 1.0,
+            "doc": 0.1231
+          },
+          "rows": [
+            {
+              "id": "FluxPhenotype.net_flux_se|FluxPhenotype.exchange_flux_upper|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "FluxPhenotype.net_flux_se",
+              "neighbor": "FluxPhenotype.exchange_flux_upper",
+              "note": ""
+            },
+            {
+              "id": "FluxPhenotype.net_flux_se|FluxPhenotype.exchange_flux_upper|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "net_flux_se: dict[str, float] | None = None -- reaction id -> released standard error of the fitted flux, verbatim on the source's scale; None when the release carries no SE column",
+              "neighbor": "exchange_flux_upper: dict[str, float] | None = None -- exchange id -> upper confidence bound of the exchange flux, at confidence_level, verbatim",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MRNAContrastStatistics.fold_change",
+          "origin": "main",
+          "kind": "field",
+          "same_family": false,
+          "score": {
+            "total": 0.1572,
+            "fields": 0.4075,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0583
+          },
+          "rows": [
+            {
+              "id": "FluxPhenotype.net_flux_se|MRNAContrastStatistics.fold_change|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "FluxPhenotype.net_flux_se",
+              "neighbor": "MRNAContrastStatistics.fold_change",
+              "note": ""
+            },
+            {
+              "id": "FluxPhenotype.net_flux_se|MRNAContrastStatistics.fold_change|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "net_flux_se: dict[str, float] | None = None -- reaction id -> released standard error of the fitted flux, verbatim on the source's scale; None when the release carries no SE column",
+              "neighbor": "fold_change: dict[str, float] -- gene -> sample/reference fold on the released absolute scale (Sun 2013 'fold (real)')",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MRNAContrastStatistics.fold_change_normalized",
+          "origin": "main",
+          "kind": "field",
+          "same_family": false,
+          "score": {
+            "total": 0.1426,
+            "fields": 0.4075,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "FluxPhenotype.net_flux_se|MRNAContrastStatistics.fold_change_normalized|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "FluxPhenotype.net_flux_se",
+              "neighbor": "MRNAContrastStatistics.fold_change_normalized",
+              "note": ""
+            },
+            {
+              "id": "FluxPhenotype.net_flux_se|MRNAContrastStatistics.fold_change_normalized|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "net_flux_se: dict[str, float] | None = None -- reaction id -> released standard error of the fitted flux, verbatim on the source's scale; None when the release carries no SE column",
+              "neighbor": "fold_change_normalized: dict[str, float] -- gene -> the fold after the source's between-sample normalization (Sun 2013 'fold (normalized)')",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "FluxPhenotype.net_flux_se",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "The per-reaction linearized standard error of a 13C-MFA fit is a different statistic from the confidence bounds in net_flux_lower/net_flux_upper (it is unbounded for an unidentifiable flux while the interval stays finite), so neither is derivable from the other and no existing FluxPhenotype field can hold it without changing that field's meaning. It is an optional-by-construction field on the existing leaf (same technology, same released quantity), following the per-key <label>_se pattern of the other dict-valued phenotypes.",
+        "difference_rows": [
+          "FluxPhenotype.net_flux_se|FluxPhenotype.net_flux_upper|different|definition",
+          "FluxPhenotype.net_flux_se|FluxPhenotype.net_flux_lower|different|definition",
+          "FluxPhenotype.net_flux_se|FluxPhenotype.net_flux|different|definition",
+          "FluxPhenotype.net_flux_se|FluxPhenotype.exchange_flux|different|definition"
+        ],
+        "also_read": [
+          "FluxPhenotype",
+          "MetabolitePhenotype.metabolite_level_se",
+          "UncertaintyType",
+          "MRNAContrastStatistics"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

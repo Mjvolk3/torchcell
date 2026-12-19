@@ -807,6 +807,8 @@ flux phenotype:
         net_flux: str
         net_flux_lower: str
         net_flux_upper: str
+        # Czajka 2022: the per-reaction standard error a 13C-MFA fit releases.
+        net_flux_se: str
         confidence_level: float
         measurement_type: str
         n_samples: int

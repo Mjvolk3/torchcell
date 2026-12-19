@@ -3727,6 +3727,11 @@ class CellAdapter:
             ),
             "net_flux_lower": json.dumps(lower) if lower is not None else None,
             "net_flux_upper": json.dumps(upper) if upper is not None else None,
+            "net_flux_se": (
+                json.dumps(phenotype.net_flux_se)
+                if phenotype.net_flux_se is not None
+                else None
+            ),
             "exchange_flux": (
                 json.dumps(phenotype.exchange_flux)
                 if phenotype.exchange_flux is not None

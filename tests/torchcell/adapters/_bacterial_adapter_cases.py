@@ -87,6 +87,7 @@ from torchcell.adapters import (
     ExometaboliteBrunk2016Adapter,
     FfaTiterFang2025Adapter,
     FitnessContrastBorchert2023Adapter,
+    FluxCzajka2022Adapter,
     FluxIshii2007Adapter,
     FluxLi2021Adapter,
     FreeFattyAcidDegradationValencia2022Adapter,
@@ -335,6 +336,7 @@ from torchcell.datasets.pputida.carruthers2025 import (
     ProteomeCarruthers2025Dataset,
     ProteomeFoldChangeCarruthers2025Dataset,
 )
+from torchcell.datasets.pputida.czajka2022 import FluxCzajka2022Dataset
 from torchcell.datasets.pputida.desiqueira2025 import (
     IsoprenolTiterDeSiqueira2025Dataset,
     ProteomeDeSiqueira2025Dataset,
@@ -1368,6 +1370,16 @@ BACTERIAL: list[Bacterial] = [
         MetaboliteRelativeKochanowski2017Dataset,
         METABOLITE,
         perturbation=False,
+    ),
+    # Czajka 2022 13C-MFA: the PSP record carries the dCpf1 CRISPRi array; arabinose
+    # and IPTG are environment perturbations of every record.
+    _case(
+        FluxCzajka2022Adapter,
+        "czajka2022_flux",
+        "flux_czajka2022",
+        FluxCzajka2022Dataset,
+        FLUX,
+        crispr=True,
     ),
     # Potel 2018 (#921): twelve wild-type W3110 records, one per released sample; the
     # two media differ by their carbon-source component, so no environment

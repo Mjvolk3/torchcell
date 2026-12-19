@@ -19,6 +19,12 @@
 # "<split>|<seed>|<extra flags>|<tag>"; the lanes are dealt round robin, so the
 # top of the list starts first. An entry whose report already exists is skipped,
 # which makes the script safe to re-run after a lane dies.
+#
+# THE SKIP TEST READS THE REPORT, NOT THE QUEUE, so running this twice before the
+# first deal finishes submits the same work twice. Measured 2026-12-19: a second
+# call 3 seconds after the first duplicated one job (10883 against 10874) before
+# the submit limit stopped it, and the duplicate was cancelled by hand. Check
+# `squeue -u $USER` for a 048-task backlog before re-running.
 set -euo pipefail
 
 LANES="${1:-3}"
@@ -45,7 +51,13 @@ WORK=(
     "dbtl_r6_grouped|42||pooled"
     "dbtl_r4_grouped|42||pooled"
     "dbtl_r2_grouped|42||pooled"
-    # the ceiling's seed scatter, which every gap is read against
+    # the INITIALIZATION scatter on this store, which the verdict column borrows
+    # from the KG 4.0 trial until these land: one split, three seeds
+    "design_random_s0|43||pooled"
+    "design_random_s0|44||pooled"
+    "dbtl_r6_temporal|43||pooled"
+    "dbtl_r6_temporal|44||pooled"
+    # the ceiling's split-to-split spread, a different partition each time
     "design_random_s1|42||pooled"
     "design_random_s2|42||pooled"
     "design_random_s3|42||pooled"

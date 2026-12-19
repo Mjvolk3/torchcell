@@ -1,0 +1,9 @@
+{
+  "n_splits": 5.0,
+  "cgt_design_r2_sd": 0.24518055428946692,
+  "cgt_design_r2_mean": 0.5226726540411206,
+  "cgt_design_spearman_sd": 0.16150775689525373,
+  "cgt_design_spearman_mean": 0.7165466220512104,
+  "ridge_design_r2_sd": 0.07612643148639262,
+  "ridge_design_r2_mean": 0.41405493785042247
+}

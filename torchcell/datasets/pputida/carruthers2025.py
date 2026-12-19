@@ -5369,7 +5369,10 @@ class IsoprenolTiterCarruthers2025Dataset(ExperimentDataset):
                     f"genotype apart) and the released row position for {SHEET_KO_PANEL}, "
                     "which prints no replicate column",
                     "WHICH dCas9 VECTOR each culture carries is now on the record. "
-                    f"'{_Q_VECTOR_REPAIR}' Supplementary Table 4 releases the Vector "
+                    f"'{DCAS9_VECTOR_REPAIR.quote}' The Methods name both vectors and "
+                    f"no third ('{DCAS9_VECTORS_NAMED.quote}'), and the SI states what "
+                    f"the repair did ('{DCAS9_VECTOR_LINKER.quote}'). "
+                    "Supplementary Table 4 releases the Vector "
                     f"cell of all {EXPECTED_BUILT_ARRAYS} built arrays, "
                     f"{EXPECTED_ARRAYS_PER_CYCLE} per cycle, and it is constant within "
                     "every cycle: "

@@ -15,7 +15,7 @@ gene nodes           5,729 KT2440 loci from the pinned GCA_000007565.2
 gene-gene edges      the six STRING v12.5 evidence channels, taxon 160488
 reaction/metabolite  the isoprenol-augmented iJN1463, pinned by sha256
 gene features        one-hot, codon frequency, random, or GenSLM
-phenotype            isoprenol titer, ug/mL, 502 served records
+phenotype            isoprenol titer, ug/mL, 1,561 served records
 perturbation         the CRISPRi guides, 1 to 4 per strain, on PP_ tags
 ===================  ======================================================
 
@@ -28,20 +28,37 @@ KT2440 loci. ``Perturbation`` indexes a perturbed gene only when it is in the
 cell graph, so they drop out of ``perturbation_indices`` without any filtering
 here.
 
-**The DBTL cycle.** The cycle is the campaign's time axis and the fidelity tier,
-and it is not a field on a served record. It is recovered here from the per-cycle
-control titer that each record's own ``ExperimentReference`` carries: the
-campaign normalized every cycle to its no-gRNA controls, so the reference titer
-takes exactly seven distinct values over the 465 campaign records, one per cycle.
-:func:`campaign_table` does that join and then asserts the per-cycle counts
-against the published campaign, so a join that ever stops holding fails loudly
-instead of silently mislabeling a cycle. The counts are independently
-corroborated by ``preprocess/pass_filter.csv`` in the loader's own build
-directory, which carries a ``cycle`` column in LMDB index order.
+**THE RECORD UNIT IS THE CULTURE, from KG 5.0 on.** The served dataset holds
+1,561 records, one per released culture, where KG 4.0 held 502 per-design means.
+1,416 of them are campaign cultures over 465 (construct, DBTL cycle)
+strain-cycles and 401 distinct constructs; the remaining 145 are Source Data
+panel and induced cultures. The aggregator is therefore
+:class:`CultureKeyedGenotypeAggregator`, which adds the released
+``replicate_id`` to the genotype-and-reference key, so a sample is a culture and
+the three replicates of one strain-cycle are three samples rather than their
+mean.
 
-A record is a campaign record when its genotype carries no deletion and no
-native-copy addition. The 37 Source Data panel strains all carry one or the
-other, which is what separates them from the 465 campaign strains.
+**The DBTL cycle is JOINED, not inferred.** The cycle is the campaign's time axis
+and the fidelity tier, and it is not a field on a served record.
+:func:`campaign_table` joins it from the loader's own
+``preprocess/pass_filter.csv``, which keys (construct, cycle,
+``passed_crispri_filter``, ``n_targets``) by the released ``replicate_id`` that
+the served phenotype carries. The join is proved rather than trusted: every one
+of the 1,416 pass-filter rows must be matched exactly once, and the per-cycle
+culture counts must equal :data:`EXPECTED_CYCLE_CULTURES`.
+
+A replicate label is NOT unique on its own: 1,224 distinct labels cover the 1,416
+cultures, because a construct screened in two cycles repeats its own
+``<construct>-R<n>`` labels. For those 192 cultures the cycle is settled by the
+record's own ``ExperimentReference``, whose control mean is read against the
+loader's ``preprocess/cycle_controls.csv`` rather than against a number written
+into this file. That reference join is itself checked on the 1,224 unambiguous
+labels, where the label already names the cycle, so the disambiguation rests on a
+measurement and not on an assumption.
+
+A record is a campaign culture when its replicate label and its CRISPRi target
+set match a pass-filter row. The 145 panel and induced cultures match none, and
+they are kept in the table as ``is_campaign = False`` rather than dropped.
 """
 
 from __future__ import annotations
@@ -58,10 +75,11 @@ import lmdb
 import pandas as pd
 from dotenv import load_dotenv
 
-from torchcell.data import Neo4jCellDataset, ReferenceKeyedGenotypeAggregator
+from torchcell.data import CultureKeyedGenotypeAggregator, Neo4jCellDataset
 from torchcell.data.graph_processor import Perturbation
 from torchcell.datamodules import CellDataModule
 from torchcell.datasets.bacteria_common import bacterial_genome
+from torchcell.datasets.pputida.carruthers2025 import LOCUS_TAG_RE
 from torchcell.graph.string_db import (
     STRING_SCORE_CHANNELS,
     StringTaxonMirror,
@@ -90,27 +108,22 @@ ISOPRENOL_MODEL_ID = "pputida_isoprenol"
 #: The phenotype label, as the served ``ProductTiterPhenotype`` names it.
 TITER_LABEL = "titer"
 
-#: The per-cycle no-gRNA control titer, in ug/mL, read off the campaign records'
-#: own ExperimentReference. Seven cycles, seven values, measured 2026-11-17 from
-#: the served graph and independently from the loader's build directory.
-CYCLE_BY_CONTROL_TITER: dict[float, int] = {
-    169.7658: 0,
-    154.4024: 1,
-    156.7333: 2,
-    168.8314: 3,
-    152.8553: 4,
-    163.0200: 5,
-    155.1945: 6,
+#: The loader's build directory, whose ``preprocess/`` holds the cycle join.
+LOADER_ROOT = osp.join(DATA_ROOT, "data/torchcell/isoprenol_titer_carruthers2025")
+
+#: Cultures per DBTL cycle, asserted by :func:`campaign_table` against the join.
+EXPECTED_CYCLE_CULTURES: dict[int, int] = {
+    0: 375,
+    1: 180,
+    2: 177,
+    3: 162,
+    4: 171,
+    5: 174,
+    6: 177,
 }
 
-#: The published campaign shape, asserted by :func:`campaign_table`. The 465
-#: campaign measurements are 465 samples, one per (construct, cycle). The 37
-#: Source Data panel measurements become 32 samples, because five of them repeat
-#: a strain already measured in the same panel context: two strains appear three
-#: times and one twice, and those are replicates of one quantity rather than
-#: separate experiments, so they aggregate. The assertion is therefore on the 37
-#: records, not on a sample count.
-EXPECTED_CYCLE_COUNTS: dict[int, int] = {
+#: Strain-cycles (construct x cycle) per DBTL cycle.
+EXPECTED_CYCLE_STRAIN_CYCLES: dict[int, int] = {
     0: 121,
     1: 57,
     2: 59,
@@ -119,12 +132,12 @@ EXPECTED_CYCLE_COUNTS: dict[int, int] = {
     5: 58,
     6: 59,
 }
-EXPECTED_CAMPAIGN_RECORDS = 465
-EXPECTED_PANEL_RECORDS = 37
 
-#: Perturbation types that mark a Source Data panel strain rather than a
-#: campaign strain.
-PANEL_PERTURBATION_TYPES = frozenset({"deletion_strain", "gene_addition"})
+EXPECTED_CAMPAIGN_CULTURES = 1416
+EXPECTED_PANEL_CULTURES = 145
+EXPECTED_DISTINCT_CONSTRUCTS = 401
+EXPECTED_STRAIN_CYCLES = 465
+
 CRISPRI_PERTURBATION_TYPE = "crispr_interference"
 
 
@@ -240,33 +253,43 @@ def build_dataset(
 ) -> Neo4jCellDataset:
     """Build or open the isoprenol CGT dataset.
 
-    The aggregator is ``ReferenceKeyedGenotypeAggregator``, not the
-    genotype-keyed one the yeast builds use. 502 served records carry only 432
-    distinct genotypes, because the campaign re-measured 50 cycle-2 designs in
-    cycle 3 on the repaired dCas9 plasmid. A genotype-keyed aggregator would
-    average those pairs into one sample and erase the fidelity-tier contrast the
-    campaign was run to produce. Keying on the genotype together with the
-    record's own per-cycle control reference keeps them apart, so all 502
-    records survive as 502 samples. ``deduplicator`` stays ``None`` for the same
-    reason: ``MeanExperimentDeduplicator`` keys on the gene set and the
-    experiment type, which would merge the same pairs.
+    The aggregator is ``CultureKeyedGenotypeAggregator``, which keys on the
+    axis-aware perturbation set, the record's own reference AND the released
+    ``replicate_id``. Under KG 5.0 the store's record unit is the culture, so
+    every one of the 1,561 served records must stay its own sample: the parent
+    ``ReferenceKeyedGenotypeAggregator`` would merge each strain-cycle's three
+    replicates into their mean and give 497 samples, which discards released
+    measurements. ``deduplicator`` stays ``None`` for the same reason:
+    ``MeanExperimentDeduplicator`` keys on the gene set and the experiment type,
+    which merges harder still.
 
-    The result is **497 samples from 502 served records**. All 465 campaign
-    records survive as 465 distinct samples, which is what matters. The five
-    absorbed records are three Source Data panel groups whose members differ in
-    nothing the store carries except the titer and its uncertainty, so they are
-    replicates of one quantity.
+    An aggregator is required rather than optional. With ``aggregator=None`` the
+    processed store is a byte copy of the raw store, whose keys are ``data_<i>``,
+    while ``Neo4jCellDataset.get`` reads the key ``<i>``, so every item would come
+    back ``None``. The aggregation stage is what rekeys the store, and with this
+    key every group holds exactly one record.
 
-    Grouping by design happens at split time instead, in :func:`design_splits`,
-    which is where it belongs: the records stay distinct and the leak is closed
-    by keeping a design's records in one split.
+    The result is **1,561 samples from 1,561 served records**, asserted in
+    :func:`campaign_table`.
+
+    Grouping by design happens at split time instead, in
+    ``build_splits.py`` and :func:`design_splits`, which is where it belongs: the
+    records stay distinct and the leak is closed by keeping all cultures of one
+    construct in one cycle in one part.
     """
     genome = pputida_genome()
     with open(QUERY_PATH) as handle:
         query = handle.read()
 
     dataset_root = root or osp.join(
-        DATA_ROOT, "data/torchcell/experiments/048-pputida-isoprenol-cgt/isoprenol_cgt"
+        DATA_ROOT,
+        # A new directory, not the KG 4.0 one beside it. The record unit changed
+        # with the store and the aggregation key changed with it, so the old
+        # processed store and its data-module caches describe 497 per-design
+        # samples and cannot be reused for 1,561 per-culture ones. The old build
+        # stays on disk as the reference for every number the low-data trial
+        # reported.
+        "data/torchcell/experiments/048-pputida-isoprenol-cgt/isoprenol_cgt_kg5",
     )
     incidence = metabolism_incidence(gem_root=gem_root) if use_metabolism else None
     embeddings = (
@@ -284,7 +307,7 @@ def build_dataset(
         node_embeddings=embeddings,
         converter=None,
         deduplicator=None,
-        aggregator=ReferenceKeyedGenotypeAggregator,
+        aggregator=CultureKeyedGenotypeAggregator,
         graph_processor=Perturbation(),
         phenotype_labels=[TITER_LABEL],
     )
@@ -300,9 +323,9 @@ def _processed_groups(dataset_root: str) -> list[list[dict[str, Any]]]:
 
     The processed store is what ``dataset[i]`` indexes, so reading it is what
     makes a row of :func:`campaign_table` line up with sample ``i``. Reading the
-    raw store instead would be an index bug waiting to happen: aggregation
-    groups the 502 raw records into 497 samples, so raw index 500 is not sample
-    500.
+    raw store instead would be an index bug waiting to happen: the aggregation
+    stage rekeys and reorders the records, so raw index 500 is not sample 500
+    even when the two stores hold the same number of records.
 
     Each value is a list of the records in that group, carrying both the
     experiment and its reference. The cycle join needs the reference, which the
@@ -328,13 +351,61 @@ def _processed_groups(dataset_root: str) -> list[list[dict[str, Any]]]:
     return groups
 
 
+def pass_filter_table(loader_root: str = LOADER_ROOT) -> pd.DataFrame:
+    """The loader's own per-culture campaign table, read from its build directory.
+
+    ``preprocess/pass_filter.csv`` is written by
+    ``IsoprenolTiterCarruthers2025Dataset.process`` from the sha256-pinned Source
+    Data workbook, one row per released Figure 4b culture, and it carries the
+    columns no served record has: the construct name, the DBTL cycle, the number
+    of targets, the non-targeting filler tokens, and the authors' own
+    ``passed_crispri_filter`` flag. It is the join table for everything this
+    experiment needs about the campaign's time axis.
+    """
+    path = osp.join(loader_root, "preprocess", "pass_filter.csv")
+    table = pd.read_csv(path)
+    if len(table) != EXPECTED_CAMPAIGN_CULTURES:
+        raise ValueError(
+            f"{path} holds {len(table)} rows, the pinned workbook releases "
+            f"{EXPECTED_CAMPAIGN_CULTURES} campaign cultures"
+        )
+    return table
+
+
+def cycle_control_table(loader_root: str = LOADER_ROOT) -> dict[str, int]:
+    """Cycle of each per-cycle control mean titer, as a canonical string key.
+
+    ``preprocess/cycle_controls.csv`` is the loader's own statement of what each
+    cycle's no-gRNA control group measured, so reading it is how a record's
+    ``ExperimentReference`` is turned back into a cycle number. The key is the
+    mean rounded to four decimals, which is the precision the served reference
+    carries.
+    """
+    path = osp.join(loader_root, "preprocess", "cycle_controls.csv")
+    table = pd.read_csv(path)
+    return {
+        f"{round(float(mean), 4):.4f}": int(cycle)
+        for cycle, mean in zip(table["cycle"], table["mean_titer_ug_per_ml"])
+    }
+
+
 def campaign_table(dataset: Neo4jCellDataset) -> pd.DataFrame:
-    """One row per dataset record: cycle, design, guide count and titer.
+    """One row per dataset record: construct, cycle, targets, filter flag, titer.
+
+    The DBTL cycle, the construct and the authors' CRISPRi filter flag are joined
+    from the loader's ``preprocess/pass_filter.csv`` on the released
+    ``replicate_id`` the served phenotype carries, with the record's own CRISPRi
+    target set required to equal the row's construct targets. Where one label
+    names two cycles, because a construct was screened twice, the record's
+    ``ExperimentReference`` control mean settles which, read against the loader's
+    ``preprocess/cycle_controls.csv``.
 
     Raises:
-        ValueError: If the recovered per-cycle counts do not match the published
-            campaign. The cycle is reconstructed rather than stored, so it is
-            gated on reproducing a shape that is known independently.
+        ValueError: If the join is not a bijection onto the pass-filter rows, if
+            the reference-derived cycle disagrees with an unambiguous label's own
+            cycle, or if the resulting shape is not the published campaign. The
+            cycle is joined rather than stored, so it is gated on reproducing a
+            shape that is known independently.
     """
     groups = _processed_groups(dataset.root)
     if len(groups) != len(dataset):
@@ -342,74 +413,173 @@ def campaign_table(dataset: Neo4jCellDataset) -> pd.DataFrame:
             f"processed store holds {len(groups)} groups but the dataset reports "
             f"{len(dataset)} samples; the record table would not align"
         )
+    oversized = [i for i, group in enumerate(groups) if len(group) != 1]
+    if oversized:
+        raise ValueError(
+            f"{len(oversized)} samples aggregate more than one record under a "
+            f"culture-keyed aggregator, which would average released cultures: "
+            f"indices {oversized[:10]}"
+        )
+
+    filters = pass_filter_table()
+    cycle_by_control = cycle_control_table()
+    rows_by_label: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in filters.to_dict("records"):
+        rows_by_label[str(row["replicate_id"])].append(row)
+    used: Counter[tuple[str, int]] = Counter()
+
     rows = []
     for index, group in enumerate(groups):
-        first = group[0]
-        experiment = first["experiment"]
-        reference = first["experiment_reference"]
+        record = group[0]
+        experiment = record["experiment"]
+        reference = record["experiment_reference"]
         perturbations = experiment["genotype"]["perturbations"]
-        types = {p["perturbation_type"] for p in perturbations}
         guides = sorted(
             p["systematic_gene_name"]
             for p in perturbations
             if p["perturbation_type"] == CRISPRI_PERTURBATION_TYPE
         )
-        is_campaign = not (types & PANEL_PERTURBATION_TYPES)
-        control = round(float(reference["phenotype_reference"]["titer"]), 4)
-        cycle = CYCLE_BY_CONTROL_TITER.get(control) if is_campaign else None
-        titers = [float(member["experiment"]["phenotype"]["titer"]) for member in group]
+        phenotype = experiment["phenotype"]
+        label = str(phenotype["replicate_id"])
+        control = float(reference["phenotype_reference"]["titer"])
+        reference_cycle = cycle_by_control.get(f"{round(control, 4):.4f}")
+        candidates = [
+            row
+            for row in rows_by_label.get(label, [])
+            if sorted(LOCUS_TAG_RE.findall(str(row["construct"]))) == guides
+        ]
+        if len(candidates) > 1:
+            candidates = [row for row in candidates if row["cycle"] == reference_cycle]
+        matched = candidates[0] if len(candidates) == 1 else None
+        if matched is not None:
+            cycle = int(matched["cycle"])
+            if len(rows_by_label[label]) == 1 and reference_cycle != cycle:
+                raise ValueError(
+                    f"record {index} ({label}) is cycle {cycle} by its own "
+                    f"replicate label and cycle {reference_cycle} by its "
+                    f"reference control mean {control}; the two statements of "
+                    f"the cycle no longer agree"
+                )
+            used[(label, cycle)] += 1
         rows.append(
             {
                 "index": index,
-                "group_size": len(group),
-                "is_campaign": is_campaign,
-                "cycle": cycle,
-                "control_titer": control,
-                "design_key": "|".join(guides) if guides else "no_guide",
-                "n_guides": len(guides),
-                "titer": sum(titers) / len(titers),
-                "titer_unit": experiment["phenotype"]["titer_unit"],
-                # Summed over the group, not read off its first member, so this
-                # column describes the same thing the averaged titer does.
-                "n_samples": sum(
-                    int(member["experiment"]["phenotype"]["n_samples"])
-                    for member in group
+                "is_campaign": matched is not None,
+                "replicate_id": label,
+                "construct": None if matched is None else str(matched["construct"]),
+                "cycle": cycle if matched is not None else None,
+                "control_titer": round(control, 4),
+                "design_key": (
+                    str(matched["construct"])
+                    if matched is not None
+                    else ("|".join(guides) if guides else "no_guide")
                 ),
+                "n_guides": len(guides),
+                "n_targets": None if matched is None else int(matched["n_targets"]),
+                "passed_crispri_filter": (
+                    None if matched is None else bool(matched["passed_crispri_filter"])
+                ),
+                "titer": float(phenotype["titer"]),
+                "titer_unit": phenotype["titer_unit"],
+                "n_samples": int(phenotype["n_samples"]),
             }
         )
     table = pd.DataFrame(rows)
 
-    merged_campaign = table[table.is_campaign & (table.group_size > 1)]
-    if len(merged_campaign) != 0:
-        raise ValueError(
-            f"{len(merged_campaign)} campaign samples aggregate more than one "
-            f"record, which would average across DBTL cycles: indices "
-            f"{sorted(merged_campaign['index'])[:10]}"
-        )
-
     campaign = table[table.is_campaign]
-    counts = Counter(int(c) for c in campaign.cycle.dropna())
-    if len(campaign) != EXPECTED_CAMPAIGN_RECORDS:
+    if len(campaign) != EXPECTED_CAMPAIGN_CULTURES:
         raise ValueError(
-            f"expected {EXPECTED_CAMPAIGN_RECORDS} campaign records, "
-            f"found {len(campaign)}"
+            f"{len(campaign)} records joined a pass-filter row, the workbook "
+            f"releases {EXPECTED_CAMPAIGN_CULTURES} campaign cultures"
         )
-    if int(campaign.cycle.isna().sum()) != 0:
+    if len(used) != EXPECTED_CAMPAIGN_CULTURES or max(used.values()) != 1:
         raise ValueError(
-            f"{int(campaign.cycle.isna().sum())} campaign records did not match "
-            f"a per-cycle control titer; the cycle join no longer holds"
+            f"the join used {len(used)} of the {EXPECTED_CAMPAIGN_CULTURES} "
+            f"pass-filter rows, the most used one {max(used.values())} times; it "
+            "is not a one-to-one match onto the released cultures"
         )
-    if dict(sorted(counts.items())) != EXPECTED_CYCLE_COUNTS:
+    cultures = {int(c): int(n) for c, n in campaign.groupby("cycle").size().items()}
+    if cultures != EXPECTED_CYCLE_CULTURES:
         raise ValueError(
-            f"recovered per-cycle counts {dict(sorted(counts.items()))} do not "
-            f"match the published campaign {EXPECTED_CYCLE_COUNTS}"
+            f"joined per-cycle culture counts {cultures} do not match the "
+            f"published campaign {EXPECTED_CYCLE_CULTURES}"
         )
-    panel_records = int(table.loc[~table.is_campaign, "group_size"].sum())
-    if panel_records != EXPECTED_PANEL_RECORDS:
+    strain_cycles = {
+        int(c): int(n)
+        for c, n in campaign.drop_duplicates(["construct", "cycle"])
+        .groupby("cycle")
+        .size()
+        .items()
+    }
+    if strain_cycles != EXPECTED_CYCLE_STRAIN_CYCLES:
         raise ValueError(
-            f"expected {EXPECTED_PANEL_RECORDS} panel records, found {panel_records}"
+            f"joined per-cycle strain-cycle counts {strain_cycles} do not match "
+            f"the published campaign {EXPECTED_CYCLE_STRAIN_CYCLES}"
+        )
+    if campaign.construct.nunique() != EXPECTED_DISTINCT_CONSTRUCTS:
+        raise ValueError(
+            f"{campaign.construct.nunique()} distinct constructs, the campaign "
+            f"screened {EXPECTED_DISTINCT_CONSTRUCTS}"
+        )
+    panel = int((~table.is_campaign).sum())
+    if panel != EXPECTED_PANEL_CULTURES:
+        raise ValueError(
+            f"expected {EXPECTED_PANEL_CULTURES} panel and induced cultures, "
+            f"found {panel}"
         )
     return table
+
+
+def task_splits(table: pd.DataFrame, split_name: str) -> dict[str, list[int]]:
+    """One PINNED split of the benchmark task, as dataset indices.
+
+    The task's split file is written against the loader's own store, whose index
+    is the LMDB write order, while this dataset's index is whatever order the
+    graph query returned. The two are joined on the culture's content key,
+    ``<replicate_id>@<cycle>``, which identifies a culture in either store.
+
+    Returns ``train``, ``val`` and ``test`` index lists plus ``refit``, which is
+    train and validation together and is what the forward protocol fits the
+    scored model on. The samples a split marks ``unused``, which for a forward
+    round are the cycles after its test cycle, are in none of them.
+
+    Raises:
+        ValueError: A key of the split file names no record of this dataset, or
+            the split leaves every culture unused. Both mean the split file and
+            this build disagree about what a culture is.
+    """
+    from torchcell.tasks.pputida import TASK_NAME, read_splits
+
+    pinned = read_splits(TASK_NAME)
+    if split_name not in pinned.columns:
+        raise ValueError(
+            f"no split {split_name!r} in the pinned file; it holds "
+            f"{sorted(c for c in pinned.columns if c not in ('record_index', 'key'))}"
+        )
+    campaign = table[table.is_campaign]
+    index_by_key = {
+        f"{label}@{int(cycle)}": int(index)
+        for label, cycle, index in zip(
+            campaign["replicate_id"], campaign["cycle"], campaign["index"], strict=True
+        )
+    }
+    splits: dict[str, list[int]] = {"train": [], "val": [], "test": []}
+    for key, part in zip(pinned["key"], pinned[split_name], strict=True):
+        if key not in index_by_key:
+            raise ValueError(
+                f"the pinned split file names culture {key!r}, which this build "
+                "does not hold; the split file and the store disagree"
+            )
+        if part in splits:
+            splits[part].append(index_by_key[str(key)])
+    if not splits["test"] or not splits["train"]:
+        raise ValueError(
+            f"split {split_name!r} resolved to {len(splits['train'])} train and "
+            f"{len(splits['test'])} test records"
+        )
+    splits = {name: sorted(values) for name, values in splits.items()}
+    splits["refit"] = sorted(splits["train"] + splits["val"])
+    return splits
 
 
 def design_splits(

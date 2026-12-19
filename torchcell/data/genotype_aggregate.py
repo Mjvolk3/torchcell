@@ -239,3 +239,72 @@ class ReferenceKeyedGenotypeAggregator(GenotypeAggregator):
             ),
             _reference_label_value(reference),
         )
+
+
+def _replicate_label(phenotype: Any) -> str:
+    """The phenotype's own ``replicate_id``, as a string, or ``"None"``.
+
+    A phenotype that names no replicate returns ``"None"``, which keys every such
+    record of one genotype and reference together. That is the behavior of
+    :class:`ReferenceKeyedGenotypeAggregator`, so a store without replicate labels
+    aggregates exactly as it did before.
+    """
+    if isinstance(phenotype, dict):
+        value = phenotype.get("replicate_id")
+    else:
+        value = getattr(phenotype, "replicate_id", None)
+    return "None" if value is None else str(value)
+
+
+class CultureKeyedGenotypeAggregator(ReferenceKeyedGenotypeAggregator):
+    """Aggregator keyed on the genotype, the reference AND the released replicate label.
+
+    This is the aggregator for a store whose record unit is the CULTURE. The
+    parent keys on the perturbation axes and the reference value, so the three
+    biological replicates of one strain in one screen merge into one sample
+    carrying their mean. That is the right unit when a source releases a group
+    mean and a sample SD, and the wrong one when the source releases each culture
+    separately: averaging them here discards released measurements and hands the
+    model one row where the release gives three, which is the collapse principle
+    2 of the database constitution forbids.
+
+    ``replicate_id`` is the source's own label for a culture, so adding it to the
+    key makes the sample unit the culture. Measured on
+    ``IsoprenolTiterCarruthers2025Dataset`` under KG 5.0: 1,561 served records
+    key to 1,561 groups of one, where the parent gives 497. A record whose
+    phenotype names no replicate keys as the parent's does, so this class is a
+    strict refinement rather than a different grouping.
+
+    The replicate label alone is NOT an identity. 1,224 distinct labels cover the
+    1,416 campaign cultures, because a construct screened in two DBTL cycles
+    repeats its own ``<construct>-R<n>`` labels, so the label is unique only
+    together with the genotype and the per-screen reference the parent already
+    keys on.
+    """
+
+    def aggregate_check(
+        self, data: dict[str, ExperimentType | ExperimentReferenceType]
+    ) -> str:
+        """Return a hash of the axis-aware perturbations, reference and replicate."""
+        experiment = cast(Any, data["experiment"])
+        reference = cast(Any, data["experiment_reference"]).phenotype_reference
+        return _hash_axis_keyed(
+            (
+                (pert.perturbation_type, pert.systematic_gene_name)
+                for pert in _perturbations(data)
+            ),
+            f"{_reference_label_value(reference)}|"
+            f"{_replicate_label(experiment.phenotype)}",
+        )
+
+    def aggregate_key_raw(self, record: dict[str, Any]) -> str:
+        """Return the same key, read off one raw record dict."""
+        reference = record["experiment_reference"]["phenotype_reference"]
+        return _hash_axis_keyed(
+            (
+                (pert["perturbation_type"], pert["systematic_gene_name"])
+                for pert in record["experiment"]["genotype"]["perturbations"]
+            ),
+            f"{_reference_label_value(reference)}|"
+            f"{_replicate_label(record['experiment']['phenotype'])}",
+        )

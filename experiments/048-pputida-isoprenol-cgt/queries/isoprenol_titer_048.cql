@@ -2,7 +2,8 @@
 // [[experiments.048-pputida-isoprenol-cgt]]
 //
 // Experiment 048 query: the Carruthers 2025 isoprenol titer campaign on
-// P. putida KT2440, from KG 4.0. Every served record of the dataset is admitted.
+// P. putida KT2440, from KG 5.0 (release 2026.12.18-b3a3745c). Every served
+// record of the dataset is admitted.
 //
 // Block shape follows experiments/043-expression-proteome-morphology/queries/
 // expression_proteome_morphology_043.cql: a property-shaped RETURN of the
@@ -15,10 +16,14 @@
 // five constant pIY670 heterologous pathway genes, and for the Source Data
 // panel strains a deletion or a native-copy addition.
 //
-// 502 experiments: 465 campaign (construct x DBTL cycle) and 37 panel. The DBTL
-// cycle is not a field on a served record; it is recovered in the experiment
-// from the per-cycle control titer carried by the record's own
-// ExperimentReference. See pputida_cgt_data.py.
+// 1,561 experiments, ONE PER RELEASED CULTURE: 1,416 campaign cultures over 465
+// (construct x DBTL cycle) strain-cycles and 401 distinct constructs, plus 145
+// Source Data panel and induced cultures. Before KG 5.0 this dataset served 502
+// per-design records, so the record unit of this query changed with the store.
+//
+// The DBTL cycle is not a field on a served record. It is joined in the
+// experiment from the loader's own preprocess/pass_filter.csv on the culture's
+// released replicate_id, which the phenotype carries. See pputida_cgt_data.py.
 
 MATCH (dataset:Dataset)<-[:ExperimentMemberOf]-(e:Experiment)
 WHERE dataset.id = 'IsoprenolTiterCarruthers2025Dataset'

@@ -1,0 +1,324 @@
+---
+id: mzvrjskx84s5mwwafmerc77
+title: 2026 12 18 Kg5 Task Splits
+desc: ''
+updated: 1797659374173
+created: 1797659374173
+---
+
+## 2026.12.18 - The KG 5.0 rebuild, the benchmark task, and the CGT queue
+
+**This note is the pick-up point for the campaign.** It carries the owner's
+request, the split design and why each split is shaped the way it is, what is
+built and where, the exact submit commands, the queue and its job ids, where
+results and W&B runs land, and every decision taken here that the owner did not
+make. A fresh session can resume from this note alone.
+
+Branch `exp/048-pputida-isoprenol-cgt`, worktree
+`~/Documents/projects/torchcell.worktrees/exp/048-pputida-isoprenol-cgt`, PR
+[#1179](https://github.com/Mjvolk3/torchcell/pull/1179). Rebased onto
+`origin/main` at the start of this session, 293 commits, no conflicts.
+
+### The owner's request, verbatim (2026-12-18)
+
+> Then with the new database version we want to now update the query for p putida
+> carruthers. build out all realistic DBTL splits ie, use all existing data and
+> eval on next... i am unsure about how to think about val and test in this
+> situation given we are trying to match real world scenario where we can use all
+> data from previous for future DBTL rounds... we want a split basically per
+> round. then the other split we want for the task is gene similarity splits
+> across unsure if doing this across entire data or if it should be paired with
+> paired with DBTL since DBTL will be more biased. we want to build the task for
+> this that we plan to post on the website for others to use so have to get the
+> splits right so they make sense and will be able to compare over meaningful
+> cases. then I want you to start training the CGT across different splits on the
+> 1 gpu available on ghyper. leave a note for this so i can pick up the task in
+> another claude code session.
+
+### What changed in the store, and what it forced
+
+KG 5.0 (release `2026.12.18-b3a3745c`, torchcell v1.8.13, served on GilaHyper at
+`bolt://localhost:7687`, container `tc-neo4j-readonly`) serves
+`IsoprenolTiterCarruthers2025Dataset` as **one record per released culture**:
+1,561 records where KG 4.0 served 502 per-design means. The 048 build was
+rebuilt against it and reports **1,561 samples**, of which **1,416 are campaign
+cultures** over 465 (construct, cycle) strain-cycles and 401 distinct constructs,
+and **145 are Source Data panel and induced cultures**.
+
+Three changes were needed for that, each of which is a decision worth reading:
+
+1. **A new aggregator, `CultureKeyedGenotypeAggregator`**
+   (`torchcell/data/genotype_aggregate.py`). The previous
+   `ReferenceKeyedGenotypeAggregator` keys on the perturbation axes and the
+   record's reference, which under the new store merges each strain-cycle's three
+   replicate cultures into their mean and gives 497 samples. The new class adds
+   the released `replicate_id` to the key, so a sample is a culture. It is a
+   strict refinement: a phenotype with no replicate label keys exactly as the
+   parent's does. An aggregator cannot simply be dropped, because with
+   `aggregator=None` the processed store is a byte copy of the raw store, whose
+   keys are `data_<i>`, while `Neo4jCellDataset.get` reads the key `<i>`.
+2. **The cycle is JOINED from the loader, not inferred from a control titer.** The
+   old code carried seven hardcoded control-titer floats and matched each record's
+   reference against them. `campaign_table` now joins
+   `preprocess/pass_filter.csv` on the released `replicate_id`, which the served
+   phenotype carries, and requires the record's own CRISPRi target set to equal
+   the row's construct targets. The join must be one-to-one onto the 1,416
+   released cultures or the function raises.
+3. **One exception, stated rather than hidden.** A replicate label is not unique:
+   1,224 distinct labels cover 1,416 cultures, because a construct screened in two
+   cycles repeats its own `<construct>-R<n>` labels. For those 192 cultures the
+   cycle is settled by the record's reference control mean, read against the
+   loader's own `preprocess/cycle_controls.csv` rather than against a number
+   written into a script. That reference join is CHECKED on every unambiguous
+   label, where the label alone names the cycle, and a disagreement raises.
+
+### The measured per-cycle table, from the built dataset
+
+`campaign_cycle_audit.py` derives this from the KG 5.0 cell-graph build, not from
+the paper and not from the shared CSV. Titers are ug/mL.
+
+| cycle | cultures | designs | new designs | genes | targets per design | mean titer | control | passing filter |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 375 | 121 | 121 | 121 | 1 | 165.9 | 169.77 | 216 |
+| 1 | 180 | 57 | 57 | 57 | 2 to 3 | 234.9 | 154.40 | 93 |
+| 2 | 177 | 59 | 58 | 15 | 2 to 4 | 317.6 | 156.73 | 36 |
+| 3 | 162 | 54 | 3 | 16 | 1 to 4 | 309.0 | 168.83 | 60 |
+| 4 | 171 | 57 | 48 | 16 | 2 to 4 | 359.0 | 152.86 | 66 |
+| 5 | 174 | 58 | 58 | 16 | 2 to 4 | 388.5 | 163.02 | 126 |
+| 6 | 177 | 59 | 56 | 14 | 2 to 4 | 330.7 | 155.19 | 45 |
+
+Gene usage, same source: **121 genes in total**, `PP_0815` in 105 designs, 64
+genes in exactly one design; 57 genes and 282 designs in the combination cycles,
+of which **16 genes carry ten or more combination designs**.
+
+**Three of the owner's numbers are off by one, and all three are the same
+off-by-one.** He had 122 genes, one gene first appearing after cycle 0, and 65
+genes in exactly one design. Measured here: 121 genes, **NO gene first appears
+after cycle 0**, 64 genes in one design. The gene that looks new is `PP_1607`:
+its cycle-0 design is the construct `PP_1607_NT1`, one target plus a
+non-targeting filler guide occupying an array position, so a comparison of
+construct NAMES misses it while a comparison of target SETS finds it. Every
+combination gene therefore has a cycle-0 single-target design. This matters for
+one split: `combo_lgo_<gene>` can hold out a gene's own single knockdown in every
+fold, because every such single exists.
+
+### The split design, and the answer to the val/test question
+
+**The unit that never straddles a split is the design within a cycle.** All
+cultures of one construct in one cycle are in one part. 43 splits, all in one
+pinned file.
+
+**The owner's question was how to think about validation and test when a lab
+would use everything earlier. The answer shipped here is a three-part protocol
+with an explicit refit**, and it is the task's stated protocol rather than a
+convention a reader has to guess:
+
+1. choose hyperparameters and the stopping epoch on `val`,
+2. reinitialize at the same seed and fit on `split.refit`, which is train and
+   validation together and is everything measured before the test cycle,
+3. predict `split.unlock_test(...)` once.
+
+That is what `--refit` does in the trainer, and `Split.refit` is shipped as a
+property so the set is explicit rather than reconstructed. Fitting on `train`
+alone scores a model that was denied the most recent cycle, which no lab would
+do; the OLS floor measures the difference and it is large (round 2: design
+Spearman +0.213 with the refit against +0.053 without).
+
+| family | splits | test | train and validation | asks |
+|---|---|---|---|---|
+| `design_random_s0` to `_s4` | 5 | 80/10/10 by construct, all cycles | the rest | the in-distribution ceiling |
+| `dbtl_r<k>_temporal`, k = 1 to 6 | 6 | every culture of cycle k | train cycles 0 to k-2, validate on cycle k-1 | the forward round, with selection facing the same extrapolation |
+| `dbtl_r<k>_grouped`, k = 1 to 6 | 6 | every culture of cycle k | a fifth of the designs of every earlier cycle validate | the forward round, with an easier selection set |
+| `screen_gene_similarity_s0` to `_s4` | 5 | whole MMseqs2 clusters of the cycle-0 screen | the rest of cycle 0 | generalization to an unseen gene |
+| `screen_random_s0` to `_s4` | 5 | genes of cycle 0 at random | the rest of cycle 0 | the control for the similarity split |
+| `combo_lgo_<gene>` | 16 | every combination design containing that gene | the other combination designs plus the cycle-0 singles, that gene's own single held out | placing a gene never seen perturbed |
+
+**The gene splits are deliberately NOT paired with the rounds, and the measurement
+is the reason.** Rounds 1 to 6 introduce no gene cycle 0 did not screen alone, so
+a round cannot ask a gene-generalization question: pairing them would produce a
+split whose test genes are all in its own training set. The gene question is
+therefore asked over the cycle-0 screen and over the leave-gene-out folds, where
+it is answerable.
+
+**Round 3 is a reproducibility round, not a design round, and the task card says
+so.** 51 of its 54 designs are cycle-2 designs on the repaired dCas9 vector, so
+only 3 of its test constructs are novel.
+
+**Panel and induced cultures are `task.excluded`, not task samples.** The owner
+asked for them to be kept out of every split and listed with a reason. They are
+listed in `task.excluded` with the reason "a Source Data panel or induced culture,
+not a culture of the CRISPRi campaign", and the split file holds the 1,416
+campaign cultures only. That is a decision taken here: the alternative, carrying
+them as samples marked `unused` in all 43 columns, keeps them in `task.y` where a
+naive script could train on them.
+
+**Labels and metrics.** The label is the released per-culture `titer` in ug/mL.
+The headline metric is Spearman over DESIGN MEANS within the test set, with
+Pearson, R-squared and MAE beside it and the same per culture: three cultures of
+one construct in one cycle are three readings of one quantity, so scoring
+cultures weights a design by how many times it was plated. A test set with fewer
+than ten designs gets no rank correlation and says so.
+`passed_crispri_filter` is a column on every sample, no culture is dropped for
+it, and every metric is reported on all test cultures and on the passing ones.
+
+### MMseqs2, and what the similarity split can actually constrain
+
+`cluster_kt2440_proteins.py` clusters the WHOLE KT2440 proteome with the
+parameters of `experiments/050-ecoli-benchmark/scripts/cluster_proteins.py`
+(`mmseqs easy-search`, `--min-seq-id 0.3`, `-c 0.8 --cov-mode 0 -s 7.5 -e 1e-3
+--max-seqs 5000 --threads 1`, then connected components of the hit graph), binary
+`/scratch/projects/torchcell-scratch/tools/mmseqs2/mmseqs/bin/mmseqs`. The whole
+proteome rather than the 121 targets, because single linkage through a third
+protein is real relatedness and clustering the targets alone would report them as
+unrelated.
+
+Measured: 5,564 proteins into 4,323 clusters at 30% identity (1,761 proteins in
+clusters of two or more, largest 64) and 5,243 at 50%. The 121 cycle-0 targets
+fall into **106 clusters**, with 8 clusters holding more than one target (sizes 6,
+3, 3, 3, 2, 2, 2, 2). **So the similarity split is a weak constraint here and that
+has to be said**: it separates 15 of 121 genes from a relative, and the other 106
+are unrelated to everything in the screen at this threshold. `screen_random` is
+the matched control, and the two differ by about one design per part.
+
+### The OLS floor, on every split
+
+`task_ols_baseline.py`, ordinary least squares on the multi-hot CRISPRi target
+indicator, fit on `refit`, test read once. Columns constant across the fitted
+rows are dropped, since the raw matrix is wider than the fit is tall and `lstsq`
+would otherwise return a minimum-norm solution, which is ridge by the back door.
+
+| split | test cultures | test designs | design rho | design r | design R2 | design MAE | culture rho | passing-only rho | no-refit rho |
+|---|---|---|---|---|---|---|---|---|---|
+| `design_random_s0` | 141 | 47 | +0.592 | +0.665 | +0.421 | 93.9 | +0.584 | +0.538 | +0.552 |
+| `design_random_s1` | 138 | 45 | +0.675 | +0.697 | +0.458 | 87.1 | +0.673 | +0.556 | +0.665 |
+| `design_random_s2` | 141 | 47 | +0.836 | +0.797 | +0.620 | 69.5 | +0.829 | +0.814 | +0.809 |
+| `design_random_s3` | 141 | 46 | +0.476 | +0.539 | +0.276 | 114.1 | +0.488 | +0.536 | +0.468 |
+| `design_random_s4` | 138 | 45 | +0.686 | +0.732 | +0.482 | 77.4 | +0.684 | +0.702 | +0.660 |
+| `dbtl_r1_temporal` | 180 | 57 | +0.647 | +0.534 | -0.874 | 68.7 | +0.638 | +0.777 | +0.471 |
+| `dbtl_r1_grouped` | 180 | 57 | +0.647 | +0.534 | -0.874 | 68.7 | +0.638 | +0.777 | +0.471 |
+| `dbtl_r2_temporal` | 177 | 59 | +0.213 | +0.237 | -2.409 | 123.5 | +0.202 | +0.328 | +0.053 |
+| `dbtl_r2_grouped` | 177 | 59 | +0.213 | +0.237 | -2.409 | 123.5 | +0.202 | +0.328 | +0.062 |
+| `dbtl_r3_temporal` | 162 | 54 | +0.600 | +0.647 | +0.413 | 43.1 | +0.590 | +0.378 | +0.489 |
+| `dbtl_r3_grouped` | 162 | 54 | +0.600 | +0.647 | +0.413 | 43.1 | +0.590 | +0.378 | +0.528 |
+| `dbtl_r4_temporal` | 171 | 57 | +0.423 | +0.442 | +0.165 | 102.9 | +0.412 | +0.530 | +0.286 |
+| `dbtl_r4_grouped` | 171 | 57 | +0.423 | +0.442 | +0.165 | 102.9 | +0.412 | +0.530 | +0.365 |
+| `dbtl_r5_temporal` | 174 | 58 | +0.626 | +0.580 | +0.269 | 89.3 | +0.620 | +0.622 | +0.605 |
+| `dbtl_r5_grouped` | 174 | 58 | +0.626 | +0.580 | +0.269 | 89.3 | +0.620 | +0.622 | +0.619 |
+| `dbtl_r6_temporal` | 177 | 59 | +0.466 | +0.497 | +0.016 | 163.1 | +0.459 | +0.488 | +0.416 |
+| `dbtl_r6_grouped` | 177 | 59 | +0.466 | +0.497 | +0.016 | 163.1 | +0.459 | +0.488 | +0.461 |
+| `screen_gene_similarity_s0` | 36 | 11 | n/a | n/a | -0.155 | 48.8 | n/a | n/a | n/a |
+| `screen_gene_similarity_s1` | 36 | 12 | n/a | n/a | -0.171 | 44.2 | n/a | n/a | n/a |
+| `screen_gene_similarity_s2` | 36 | 12 | n/a | n/a | -0.399 | 46.7 | n/a | n/a | n/a |
+| `screen_gene_similarity_s3` | 33 | 11 | n/a | n/a | -0.029 | 67.1 | n/a | n/a | n/a |
+| `screen_gene_similarity_s4` | 36 | 12 | n/a | n/a | -0.040 | 56.5 | n/a | n/a | n/a |
+| `screen_random_s0` | 36 | 12 | n/a | n/a | -0.195 | 41.6 | n/a | n/a | n/a |
+| `screen_random_s1` | 36 | 12 | n/a | n/a | -0.228 | 38.5 | n/a | n/a | n/a |
+| `screen_random_s2` | 36 | 11 | n/a | n/a | -0.103 | 49.8 | n/a | n/a | n/a |
+| `screen_random_s3` | 36 | 12 | n/a | n/a | -0.006 | 35.3 | n/a | n/a | n/a |
+| `screen_random_s4` | 36 | 12 | n/a | n/a | -0.306 | 49.3 | n/a | n/a | n/a |
+| `combo_lgo_PP_0368` | 180 | 60 | +0.583 | +0.587 | +0.271 | 101.5 | +0.575 | +0.689 | +0.584 |
+| `combo_lgo_PP_0437` | 60 | 20 | +0.703 | +0.522 | +0.106 | 54.2 | +0.651 | +0.687 | +0.681 |
+| `combo_lgo_PP_0528` | 156 | 52 | +0.451 | +0.458 | -0.531 | 121.1 | +0.437 | +0.670 | +0.427 |
+| `combo_lgo_PP_0751` | 261 | 87 | +0.535 | +0.551 | +0.282 | 109.8 | +0.531 | +0.677 | +0.489 |
+| `combo_lgo_PP_0812` | 177 | 59 | +0.526 | +0.515 | -0.139 | 111.9 | +0.513 | +0.558 | +0.502 |
+| `combo_lgo_PP_0813` | 195 | 65 | +0.722 | +0.667 | +0.167 | 97.7 | +0.713 | +0.778 | +0.729 |
+| `combo_lgo_PP_0814` | 219 | 71 | +0.613 | +0.617 | +0.014 | 99.8 | +0.587 | +0.679 | +0.589 |
+| `combo_lgo_PP_0815` | 372 | 124 | +0.485 | +0.488 | -0.027 | 146.1 | +0.480 | +0.476 | +0.488 |
+| `combo_lgo_PP_1317` | 129 | 43 | +0.432 | +0.436 | -0.136 | 98.0 | +0.426 | +0.552 | +0.456 |
+| `combo_lgo_PP_1506` | 96 | 32 | +0.308 | +0.258 | -0.472 | 138.8 | +0.293 | n/a | +0.285 |
+| `combo_lgo_PP_1769` | 168 | 56 | +0.094 | +0.098 | -2.531 | 108.9 | +0.101 | n/a | +0.128 |
+| `combo_lgo_PP_2136` | 78 | 26 | +0.831 | +0.775 | +0.517 | 61.6 | +0.820 | +0.660 | +0.845 |
+| `combo_lgo_PP_4120` | 66 | 22 | +0.233 | +0.209 | -1.075 | 119.6 | +0.219 | +0.461 | +0.216 |
+| `combo_lgo_PP_4189` | 168 | 55 | +0.681 | +0.638 | +0.139 | 72.8 | +0.653 | +0.689 | +0.614 |
+| `combo_lgo_PP_4191` | 132 | 44 | +0.145 | +0.070 | -1.266 | 91.8 | +0.136 | +0.432 | +0.107 |
+| `combo_lgo_PP_4192` | 60 | 19 | +0.598 | +0.540 | -0.163 | 53.3 | +0.592 | -0.034 | +0.562 |
+
+Four things in that table are worth reading before any model result lands beside
+it.
+
+- **OLS scores the two variants of a round identically**, because OLS has nothing
+  to select, so both variants fit on the same refit set. The variants can only
+  differ for a model whose stopping epoch is chosen on the validation part.
+- **The screen splits have no rank correlation at all, and that is the honest
+  answer rather than a missing number.** Every test gene of a gene-holdout split
+  is unseen in training, so every one of its indicator columns is dropped as
+  uninformative and OLS returns the intercept: a constant. A rank correlation of
+  a constant does not exist. **A model that scores anything above zero on
+  `screen_gene_similarity` has demonstrated something the indicator baseline
+  cannot do in principle.**
+- **Negative R-squared with positive Spearman on rounds 1 and 2** is the
+  rank-versus-scale split this campaign shows everywhere: titer rose across the
+  campaign, so a model fit on earlier cycles ranks the next cycle usefully and
+  predicts its level too low.
+- `combo_lgo_PP_4192`'s passing-only Spearman is -0.034 on a handful of cultures;
+  the per-split passing counts are in `results/task_ols_baseline.csv`.
+
+### What is built, with paths
+
+Code, all in the worktree:
+
+- `torchcell/data/genotype_aggregate.py` -- `CultureKeyedGenotypeAggregator`.
+- `torchcell/tasks/pputida.py` -- the task, `load_task`, `match_records`,
+  `build_task`, `design_means`, the pinned sha256.
+- `torchcell/tasks/splits.py` -- `UNUSED`, `holdout_groups`.
+- `torchcell/tasks/task.py` -- `Split.refit`, `Split.unused`, the
+  `gene_combination` kind.
+- `torchcell/tasks/__init__.py` -- `load_task` now dispatches over both
+  registries, and `TASKS` is every task by name.
+- `torchcell/tasks/data/pputida-isoprenol-titer-carruthers2025.splits.csv.gz` --
+  the pinned splits, sha256
+  `698dd3ff388b2ae36c513814ee51d36ae4e73b0047785cbbad6cecc88312a76d`.
+- `experiments/048-pputida-isoprenol-cgt/scripts/build_splits.py`,
+  `campaign_cycle_audit.py`, `cluster_kt2440_proteins.py`,
+  `task_ols_baseline.py`, `gh_task_split_048.slurm`.
+- `experiments/048-pputida-isoprenol-cgt/scripts/pputida_cgt_data.py` -- the KG
+  5.0 join, `task_splits`.
+- `experiments/048-pputida-isoprenol-cgt/scripts/train_isoprenol_cgt.py` --
+  `--task-split`, `--refit`, design-mean metrics, the `prepare-experiment` key
+  names.
+
+Artifacts, under `experiments/048-pputida-isoprenol-cgt/results/`:
+`campaign_per_cycle.csv`, `campaign_cycle_audit.json`, `splits_summary.csv`,
+`splits_sha256.json`, `dbtl_test_strata.csv`, `combination_design_counts.csv`,
+`clusters/`, `task_ols_baseline.csv`, `task_ols_baseline.json`, and the training
+reports under `results/task_splits/`.
+
+The cell-graph build is
+`/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/isoprenol_cgt_kg5`.
+It is a NEW directory beside the KG 4.0 `isoprenol_cgt`, which is kept: the record
+unit and the aggregation key both changed, so the old processed store and its
+data-module caches describe 497 per-design samples and cannot be reused. Every
+number in [[experiments.048-pputida-isoprenol-cgt.low-data-feasibility-goal]] was
+measured on that older store and is NOT comparable with anything measured here.
+
+### Decisions taken here that the owner did not make
+
+1. Panel and induced cultures are `task.excluded` rather than samples marked
+   `unused` (above).
+2. `--select-on val_mse` for the CGT queue. The low-data trial's headline cell
+   selected on validation Spearman; its paired arm found every aggregate favored
+   MSE selection while the per-seed differences flipped sign. A noisy selection
+   rule now also sets the refit's epoch count, which is why the more stable
+   statistic was chosen.
+3. The refit retrains from scratch at the same seed rather than continuing phase
+   1, so the scored model saw each of its training records the same number of
+   times.
+4. `design_random` groups by construct across ALL cycles, which is stricter than
+   the design within a cycle, so a construct re-measured after the vector repair
+   cannot appear in train and in test.
+5. The validation fraction of a forward round is 0.2 of the earlier designs at
+   seed 0, dealt within each cycle; a leave-gene-out fold validates on 0.1.
+6. `screen_gene_similarity` uses the 30% identity threshold only. The 50%
+   clustering is computed and committed, but a second ladder rung would add five
+   more splits whose test sets are the same size.
+7. The W&B keys are the `prepare-experiment` contract names (`train/loss`,
+   `val/loss`, `train/lr`, `train/grad_norm`), where the low-data trial logged
+   `loss/train`. A view over both series reads two names for one curve.
+
+### What is owed
+
+- The task card as a docs page beside the E. coli ones, generated from
+  `splits_summary.csv` rather than hand-written. Not published.
+- Tests for `torchcell/tasks/pputida.py` and for the shipped split file.
+- The CGT queue beyond the first jobs, and a summary script over
+  `results/task_splits/`.

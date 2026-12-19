@@ -20,10 +20,15 @@ and that call warns. The modules:
 - :mod:`torchcell.tasks.leaderboard`: the public leaderboard of a task, as a table.
 - :mod:`torchcell.tasks.ecoli`: the four *E. coli* tasks and the helper functions that
   match a dataset's records to genes of its genome.
+- :mod:`torchcell.tasks.pputida`: the *P. putida* isoprenol production task, whose
+  splits are the campaign's own forward design-build-test-learn rounds.
 """
 
-from torchcell.tasks.ecoli import ECOLI_TASKS, load_task
+from torchcell.tasks.ecoli import ECOLI_TASKS
+from torchcell.tasks.ecoli import load_task as _load_ecoli_task
 from torchcell.tasks.leaderboard import leaderboard, leaderboard_tasks
+from torchcell.tasks.pputida import PPUTIDA_TASKS
+from torchcell.tasks.pputida import load_task as _load_pputida_task
 from torchcell.tasks.task import (
     BenchmarkTask,
     Split,
@@ -33,8 +38,38 @@ from torchcell.tasks.task import (
     regression_metrics,
 )
 
+#: Every task, by name. A task's own module holds how it is built.
+TASKS: dict[str, TaskSpec] = {**ECOLI_TASKS, **PPUTIDA_TASKS}
+
+
+def load_task(name: str, root: str | None = None) -> BenchmarkTask:
+    """The processed benchmark task ``name`` with its pinned splits.
+
+    One import for every task: the name picks the module that builds it, so a
+    benchmark script never has to know which organism a task is about.
+
+    Args:
+        name: A key of :data:`TASKS`.
+        root: Dataset root; default ``$DATA_ROOT/data/torchcell/<slug>``.
+
+    Returns:
+        The task; ``task.split(split_name)`` gives train and validation indices
+        and a locked test part.
+
+    Raises:
+        KeyError: ``name`` is not a task; the message lists the task names.
+    """
+    if name in ECOLI_TASKS:
+        return _load_ecoli_task(name, root)
+    if name in PPUTIDA_TASKS:
+        return _load_pputida_task(name, root)
+    raise KeyError(f"no task {name!r}; the tasks are {sorted(TASKS)}")
+
+
 __all__ = [
     "ECOLI_TASKS",
+    "PPUTIDA_TASKS",
+    "TASKS",
     "BenchmarkTask",
     "Split",
     "TaskSpec",

@@ -6,8 +6,13 @@
   "cgt_design_spearman_mean": 0.6819195351202588,
   "ridge_design_r2_sd": 0.06221822728481962,
   "ridge_design_r2_mean": 0.41567115133319404,
+  "measured_seed_scatter_cgt_design_spearman_sd": 0.07610077319573726,
   "measured_seed_scatter_cgt_design_r2_sd": 0.038045083992460337,
-  "measured_seed_scatter_groups": [
+  "measured_seed_scatter_groups_spearman": [
+    "dbtl_r6_temporal (pooled, 3 seeds) sd 0.023",
+    "design_random_s0 (pooled, 3 seeds) sd 0.076"
+  ],
+  "measured_seed_scatter_groups_r2": [
     "dbtl_r6_temporal (pooled, 3 seeds) sd 0.037",
     "design_random_s0 (pooled, 3 seeds) sd 0.038"
   ]

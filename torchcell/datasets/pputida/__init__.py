@@ -64,6 +64,7 @@ from .carruthers2025 import (
 from .carruthers2025 import (
     ProteomeFoldChangeCarruthers2025Dataset as ProteomeFoldChangeCarruthers2025Dataset,
 )
+from .czajka2022 import FluxCzajka2022Dataset as FluxCzajka2022Dataset
 from .desiqueira2025 import (
     IsoprenolTiterDeSiqueira2025Dataset as IsoprenolTiterDeSiqueira2025Dataset,
 )

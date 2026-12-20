@@ -108,6 +108,7 @@ from torchcell.adapters import (
     FitnessContrastBorchert2023Adapter,
     FitnessDeutschbauer2005Adapter,
     FluxBlank2005Adapter,
+    FluxCzajka2022Adapter,
     FluxIshii2007Adapter,
     FluxLi2021Adapter,
     FreeFattyAcidDegradationValencia2022Adapter,
@@ -491,6 +492,7 @@ from torchcell.datasets.pputida.carruthers2025 import (
     ProteomeCarruthers2025Dataset,
     ProteomeFoldChangeCarruthers2025Dataset,
 )
+from torchcell.datasets.pputida.czajka2022 import FluxCzajka2022Dataset
 from torchcell.datasets.pputida.desiqueira2025 import (
     IsoprenolTiterDeSiqueira2025Dataset,
     ProteomeDeSiqueira2025Dataset,
@@ -1190,6 +1192,7 @@ dataset_adapter_map: dict[type, type] = {
     FreeFattyAcidDegradationValencia2022Dataset: FreeFattyAcidDegradationValencia2022Adapter,
     FreeFattyAcidTiterValencia2022Dataset: FreeFattyAcidTiterValencia2022Adapter,
     MuconateTiterLing2022Dataset: MuconateTiterLing2022Adapter,
+    FluxCzajka2022Dataset: FluxCzajka2022Adapter,
 }
 
 #: The PRIVATE datasets' adapters (``torchcell/datasets/private_torchcell/``). A private

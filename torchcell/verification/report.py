@@ -176,12 +176,15 @@ GENOME_REFERENCE_RULES: Final[frozenset[str]] = frozenset(
         "released_name_containment_sgd",
         "promoter_gene_is_a_locus",
         # a stored or released identifier read against OUR annotation of the host. Each
-        # of these three says in its own message that it is "a finding, never a gate"
-        # and "the genome never gates storage", and each was classified ``gate`` until
-        # 2026-10-15 because its name was off this list: the measured instance of the
-        # defect the audit predicted (lane R, item 3). The exhaustiveness test over
-        # every rule name the fleet emits is what finds the next one.
+        # of these four says in its own message that it is "a finding, never a gate"
+        # and "the genome never gates storage", and the first three were classified
+        # ``gate`` until 2026-10-15 because the name was off this list: the measured
+        # instance of the defect the audit predicted (lane R, item 3). The
+        # exhaustiveness test over every rule name the fleet emits is what finds the
+        # next one, and on 2026-12-20 it found the fourth, Czajka 2022's KT2440 row,
+        # the P. putida sibling of the BW25113 one.
         "perturbed_locus_in_bw25113_annotation",
+        "perturbed_locus_in_kt2440_annotation",
         "released_b_numbers_on_mg1655_annotation",
         "released_tags_on_kt2440_annotation",
         # bacterial loaders' own gates: stored identifiers against the pinned assembly

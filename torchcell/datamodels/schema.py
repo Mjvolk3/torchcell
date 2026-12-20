@@ -5733,6 +5733,13 @@ class ConcentrationUnit(StrEnum):
     # not reported), so a consumer computing a log10 molar leaves it None
     percent = "percent"
     ug_per_ml = "ug/mL"
+    # --- begin Czajka 2022: a microgram-per-litre dose, stored on its released basis -- #
+    # Czajka 2022 releases the PSP selection antibiotic as "kanamycin (50 ug/L)".
+    # ug/L is a legitimate released basis; converting it to ug/mL would restate the
+    # number, so, as with mg_N/L (De Chiara 2022) and fold_change (Niu 2019), the
+    # released basis gets its own member rather than being converted or dropped.
+    ug_per_l = "ug/L"
+    # --- end Czajka 2022 ---------------------------------------------------------- #
     g_per_l = "g/L"
     ph = "pH"  # dimensionless -log10[H+]; magnitude unit for a PhysicalFactor.ph edit
     # --- begin De Chiara 2022: a nitrogen-equivalent dose ------------------------- #
@@ -13905,6 +13912,23 @@ class FluxPhenotype(Phenotype, ModelStrict):
         default=None,
         description="reaction id -> upper confidence bound of the fitted flux",
     )
+    # ----------------------------------------------------------------------- #
+    # ADDITIVE (Czajka 2022): the per-reaction STANDARD ERROR a 13C-MFA fit
+    # releases BESIDE its confidence interval. INCA (and 13CFLUX-family tools)
+    # report, per reaction, a linearized standard error alongside the chi-square
+    # scan bounds; the two are different quantities (the SE is unbounded where a
+    # flux is unidentifiable, e.g. Czajka's CO2_unlabeled SE of 220190 against a
+    # [-168, -124] interval), so neither is derivable from the other. Stored
+    # verbatim on the release's own scale, keyed on the stored net_flux ids, and
+    # NOT validated to agree with the bounds, so no released row is refused. None
+    # when the release carries no SE column (Li 2021, Ishii 2007) and on a gapped
+    # map.
+    # ----------------------------------------------------------------------- #
+    net_flux_se: dict[str, float] | None = Field(
+        default=None,
+        description="reaction id -> released standard error of the fitted flux, "
+        "verbatim on the source's scale; None when the release carries no SE column",
+    )
     confidence_level: float | None = Field(
         default=None,
         description="the level the bounds are stated at, as a fraction (e.g. 0.95); "
@@ -13977,6 +14001,7 @@ class FluxPhenotype(Phenotype, ModelStrict):
             for name in (
                 "net_flux_lower",
                 "net_flux_upper",
+                "net_flux_se",
                 "exchange_flux",
                 "exchange_flux_lower",
                 "exchange_flux_upper",
@@ -13991,7 +14016,7 @@ class FluxPhenotype(Phenotype, ModelStrict):
         for key, value in self.net_flux.items():
             if math.isnan(value) or math.isinf(value):
                 raise ValueError(f"net_flux for {key} must be finite")
-        for name in ("net_flux_lower", "net_flux_upper"):
+        for name in ("net_flux_lower", "net_flux_upper", "net_flux_se"):
             mapping = getattr(self, name)
             if mapping is None:
                 continue

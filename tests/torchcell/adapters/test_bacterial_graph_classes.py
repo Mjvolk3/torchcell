@@ -1108,6 +1108,7 @@ def test_flux_phenotype_node_keeps_the_sign_and_the_interval() -> None:
         "net_flux": '{"PGI": -1.2, "TPI": 0.4}',
         "net_flux_lower": '{"PGI": -1.5}',
         "net_flux_upper": '{"PGI": -0.9}',
+        "net_flux_se": None,
         "confidence_level": 0.95,
         "measurement_type": "c13_mfa_net_flux_mmol_per_gdcw_per_h",
         "n_samples": 2,
@@ -1124,6 +1125,7 @@ def test_flux_phenotype_node_keeps_the_sign_and_the_interval() -> None:
     optional = (
         "net_flux_lower",
         "net_flux_upper",
+        "net_flux_se",
         "confidence_level",
         "n_samples",
         "sample_unit",

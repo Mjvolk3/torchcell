@@ -42,16 +42,16 @@ def test_each_finding_kind_and_key(row: str, key: str, kind: str) -> None:
 def test_unrecorded_row_has_no_finding() -> None:
     """Oyetunde 2019 is an aggregation row with no finding yet (backfill).
 
-    Eleven findings: the five of the gate's landing plus Price 2018 and PRECISE-1K,
+    Thirteen findings: the five of the gate's landing plus Price 2018 and PRECISE-1K,
     added with plan decision 16 (2026-10-10), Goodall 2018's primary reading (#909),
-    Werner 2023's primary reading, Valencia 2022's primary reading
-    and Opgenorth 2019's primary reading.
+    Werner 2023's primary reading, Valencia 2022's primary reading, Opgenorth 2019's
+    and Taniguchi 2010's primary readings, and Czajka 2022's primary reading.
     """
     assert findings.finding_for("Oyetunde 2019") is None
     assert (
         len(findings.FINDINGS)
         == len(findings.FINDINGS_BY_ROW)
-        == 5 + 2 + 1 + 1 + 1 + 1 + 1
+        == 5 + 2 + 1 + 1 + 1 + 1 + 1 + 1
     )
 
 

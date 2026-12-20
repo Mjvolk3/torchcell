@@ -59,6 +59,11 @@ def test_the_registry_is_exactly_the_reclassified_rules() -> None:
     The three ``*_annotation`` rules joined the same day (lane R): each reads a stored or
     released identifier against OUR annotation of the host and says so in its own
     message, and each was a ``gate`` until then because its name was off this list.
+    ``perturbed_locus_in_kt2440_annotation`` joined on 2026-12-20 as the fourth, the
+    P. putida sibling of the BW25113 rule: Czajka 2022 reads each CRISPRi target tag
+    against our KT2440 annotation and reports it, because the genome never gates. It
+    was caught by ``test_the_registry_is_exhaustive_over_every_rule_name_the_fleet
+    _emits``, which is exactly the check that found the first three.
     """
     assert sorted(GENOME_REFERENCE_RULES) == [
         "canonical_gene_names",
@@ -75,6 +80,7 @@ def test_the_registry_is_exactly_the_reclassified_rules() -> None:
         "pangenome_orf_containment",
         "parents_pinned",
         "perturbed_locus_in_bw25113_annotation",
+        "perturbed_locus_in_kt2440_annotation",
         "promoter_gene_is_a_locus",
         "promoter_genes_in_the_host_gene_universe",
         "released_b_numbers_on_mg1655_annotation",

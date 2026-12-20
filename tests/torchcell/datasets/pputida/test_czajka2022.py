@@ -366,9 +366,14 @@ def test_deposit_writes_the_ocr_text_and_derived_cells(
 ) -> None:
     """Deposit copies the OCR text, writes the derived cells and the manifest.
 
-    ``pdftotext`` is stubbed: the text-layer extraction is monkeypatched so the test
-    never reads a PDF, and the two pinned inputs (OCR text, PDF) are synthetic files
-    whose shas are patched to match.
+    ``pdftotext`` is stubbed on BOTH paths that reach it: the extraction itself, and
+    ``_pdftotext_version``, which ``_co2_provenance`` calls to stamp the tool version.
+    Stubbing only the first still shelled out to the binary, so this test failed with
+    ``FileNotFoundError: 'pdftotext'`` on a runner that has no poppler (CI run
+    50462721672). The binary is deliberately NOT made optional: a missing-tool fallback
+    would let the provenance record a version it never read. The real extraction and
+    the real version are covered by the ``@pytest.mark.data`` tests below, which run
+    against the pinned PDF on a machine that has it.
     """
     data_root = tmp_path / "data_root"
     lib = data_root / m.LIBRARY_DIR_REL / Path(m.SI4_OCR_RELPATH).parent
@@ -384,6 +389,7 @@ def test_deposit_writes_the_ocr_text_and_derived_cells(
     monkeypatch.setattr(
         m, "extract_co2_text_layer_cells", lambda path: dict(_CO2_CELLS)
     )
+    monkeypatch.setattr(m, "_pdftotext_version", lambda: "stub-0.0.0")
     monkeypatch.setenv("DATA_ROOT", str(data_root))
 
     root = m.deposit_raw_mirror()
@@ -393,6 +399,9 @@ def test_deposit_writes_the_ocr_text_and_derived_cells(
     # idempotent: a second deposit with the pinned bytes present does not raise
     assert m.deposit_raw_mirror() == root
     provenance = json.loads((root / m.CO2_DERIVED_RELPATH).read_text())["provenance"]
+    # the stub reached the provenance record, so no pdftotext process was started
+    assert provenance["tool"] == "pdftotext"
+    assert provenance["tool_version"] == "stub-0.0.0"
     assert provenance["ruling"] == {
         "by": "owner",
         "date": "2026-12-18",

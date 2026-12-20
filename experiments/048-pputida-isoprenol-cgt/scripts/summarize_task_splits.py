@@ -29,7 +29,7 @@ one that refit: the two are different protocols and their test scores are not
 interchangeable.
 
 **TWO DIFFERENT SCATTERS, AND THEY ARE NOT INTERCHANGEABLE.** The verdict column
-compares the CGT-minus-ridge gap with :data:`CARRIED_SEED_SCATTER`, the
+compares the CGT-minus-ridge gap with :func:`measured_seed_scatter`, the
 INITIALIZATION scatter carried over from the KG 4.0 low-data trial, where two
 groups of identical settings at identical seeds differed by 0.040 in mean test
 Spearman and per-configuration seed standard deviations ran 0.056 to 0.107. That
@@ -65,8 +65,47 @@ RUNS = osp.join(RESULTS, "task_splits")
 #: The INITIALIZATION scatter carried over from the KG 4.0 low-data trial: the
 #: seed standard deviation of its headline configuration on the cycle split. A
 #: gap over a floor smaller than this is inside the noise of one run. Carried,
-#: not measured on the per-culture store.
+#: not measured on the per-culture store. Kept only to say what the verdict column
+#: USED to compare against; :func:`measured_seed_scatter` has replaced it.
 CARRIED_SEED_SCATTER = 0.062
+
+#: How many distinct seeds one configuration needs before its spread is a scatter.
+MIN_SEEDS_FOR_SCATTER = 3
+
+
+def measured_seed_scatter(table: pd.DataFrame) -> tuple[float, list[str]]:
+    """The initialization scatter, measured on THIS store.
+
+    One configuration is a ``(split, tag, refit, flux)`` group; its scatter is the
+    standard deviation of ``cgt_design_r2`` across its seeds. Groups with fewer than
+    :data:`MIN_SEEDS_FOR_SCATTER` seeds say nothing about initialization and are
+    dropped. The value returned is the LARGEST group standard deviation, not the
+    mean, so the verdict column is compared against the worst configuration measured
+    rather than an average that hides it.
+
+    Raises when no configuration has been run at enough seeds: the verdict column
+    then has nothing honest to compare against, and a carried-over number from
+    another store is not a substitute.
+    """
+    keys = ["split", "tag", "refit", "flux"]
+    scatters: dict[str, float] = {}
+    for key, group in table.groupby(keys, dropna=False):
+        scored = group.dropna(subset=["cgt_design_r2"]).drop_duplicates("seed")
+        if len(scored) < MIN_SEEDS_FOR_SCATTER:
+            continue
+        name = f"{key[0]} ({key[1]}, {len(scored)} seeds)"
+        scatters[name] = float(scored["cgt_design_r2"].std(ddof=1))
+    if not scatters:
+        raise SystemExit(
+            "no configuration has been run at "
+            f"{MIN_SEEDS_FOR_SCATTER} or more seeds, so the initialization scatter "
+            "is not measured on this store. Run one split at further seeds before "
+            "the verdict column can be written."
+        )
+    worst = max(scatters, key=lambda n: scatters[n])
+    detail = [f"{n} sd {scatters[n]:.3f}" for n in sorted(scatters)]
+    return scatters[worst], detail
+
 
 #: How a fit is named in the floors table, and what each one is.
 FITS = ("ridge", "ols", "ridge_lambda0")
@@ -146,10 +185,6 @@ def run_rows(table: pd.DataFrame) -> list[dict[str, object]]:
                     if model is None or base is None or base != base or model != model
                     else float(model) - float(base)
                 )
-        gap = row.get("gap_vs_ridge_design_spearman")
-        row["spearman_gap_inside_carried_scatter"] = (
-            None if gap is None else bool(abs(float(gap)) < CARRIED_SEED_SCATTER)
-        )
         row["report"] = osp.basename(path)
         rows.append(row)
     return rows
@@ -195,8 +230,8 @@ def markdown(table: pd.DataFrame, scatter: dict[str, float]) -> str:
             "no floor"
             if gap is None or gap != gap
             else (
-                "inside carried scatter"
-                if row.spearman_gap_inside_carried_scatter
+                "inside measured scatter"
+                if row.spearman_gap_inside_measured_scatter
                 else ("over ridge" if gap > 0 else "under ridge")
             )
         )
@@ -240,10 +275,18 @@ def markdown(table: pd.DataFrame, scatter: dict[str, float]) -> str:
             f"{scatter['ridge_design_r2_mean']:+.3f} with standard deviation "
             f"{scatter['ridge_design_r2_sd']:.3f}. That is split-to-split spread, "
             "a different random partition of the designs each time, NOT the "
-            "initialization scatter of one fit. The verdict column uses "
-            f"{CARRIED_SEED_SCATTER:.3f}, the initialization scatter CARRIED OVER "
-            "from the KG 4.0 trial and not measured on this store; the runs that "
-            "would measure it are the same split at seeds 43 and 44.",
+            "initialization scatter of one fit.",
+            "",
+            "**The initialization scatter is now MEASURED on this store**, and no "
+            "longer carried over from the KG 4.0 trial. One configuration run at "
+            "three or more seeds gives the standard deviation of its design "
+            "R-squared; the verdict column compares each gap against the LARGEST "
+            "such group, so it is judged against the worst configuration measured "
+            "rather than an average. That value is "
+            f"{scatter['measured_seed_scatter_cgt_design_r2_sd']:.3f} "
+            f"(was {CARRIED_SEED_SCATTER:.3f} carried over), from: "
+            + "; ".join(scatter["measured_seed_scatter_groups"])
+            + ".",
         ]
     return "\n".join(lines) + "\n"
 
@@ -254,8 +297,15 @@ def main() -> None:
     if not rows:
         raise SystemExit(f"no run reports under {RUNS}")
     table = pd.DataFrame(rows).sort_values(["split", "tag", "seed"])
+    seed_sd, seed_detail = measured_seed_scatter(table)
+    gaps = table["gap_vs_ridge_design_spearman"]
+    table["spearman_gap_inside_measured_scatter"] = [
+        None if g is None or g != g else bool(abs(float(g)) < seed_sd) for g in gaps
+    ]
     table.to_csv(osp.join(RUNS, "summary.csv"), index=False)
     scatter = split_scatter(table)
+    scatter["measured_seed_scatter_cgt_design_r2_sd"] = seed_sd
+    scatter["measured_seed_scatter_groups"] = seed_detail
     with open(osp.join(RUNS, "scatter.json"), "w", encoding="utf-8") as handle:
         json.dump(scatter, handle, indent=2)
         handle.write("\n")

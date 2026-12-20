@@ -4,7 +4,7 @@
 
 | split | tag | designs | cultures | CGT R2 | ridge R2 | OLS R2 | CGT rho | ridge rho | OLS rho | rho gap vs ridge | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `combo_lgo_PP_0368` | pooled | 60 | 180 | +0.102 | +0.238 | +0.271 | +0.498 | +0.569 | +0.583 | -0.071 | under ridge |
+| `combo_lgo_PP_0368` | pooled | 60 | 180 | +0.102 | +0.238 | +0.271 | +0.498 | +0.569 | +0.583 | -0.071 | inside measured scatter |
 | `combo_lgo_PP_0437` | pooled | 20 | 60 | +0.022 | +0.122 | +0.106 | +0.647 | +0.735 | +0.703 | -0.088 | under ridge |
 | `combo_lgo_PP_0528` | pooled | 52 | 156 | -1.801 | -0.540 | -0.531 | +0.265 | +0.443 | +0.451 | -0.177 | under ridge |
 | `combo_lgo_PP_0751` | pooled | 87 | 261 | -0.066 | +0.125 | +0.282 | +0.467 | +0.490 | +0.535 | -0.024 | inside measured scatter |
@@ -29,16 +29,16 @@
 | `dbtl_r4_grouped` | pooled | 57 | 171 | -0.092 | -0.155 | +0.165 | +0.252 | +0.271 | +0.423 | -0.018 | inside measured scatter |
 | `dbtl_r4_temporal` | pooled | 57 | 171 | +0.133 | +0.165 | +0.165 | +0.444 | +0.423 | +0.423 | +0.020 | inside measured scatter |
 | `dbtl_r5_grouped` | pooled | 58 | 174 | -0.034 | +0.334 | +0.269 | +0.753 | +0.631 | +0.626 | +0.122 | over ridge |
-| `dbtl_r5_temporal` | pooled | 58 | 174 | +0.207 | +0.269 | +0.269 | +0.554 | +0.626 | +0.626 | -0.072 | under ridge |
+| `dbtl_r5_temporal` | pooled | 58 | 174 | +0.207 | +0.269 | +0.269 | +0.554 | +0.626 | +0.626 | -0.072 | inside measured scatter |
 | `dbtl_r6_grouped` | pooled | 59 | 177 | -0.197 | +0.081 | +0.016 | +0.481 | +0.465 | +0.466 | +0.017 | inside measured scatter |
 | `dbtl_r6_temporal` | flux | 59 | 177 | +0.012 | +0.081 | +0.016 | +0.625 | +0.465 | +0.466 | +0.161 | over ridge |
 | `dbtl_r6_temporal` | pooled | 59 | 177 | +0.219 | +0.081 | +0.016 | +0.487 | +0.465 | +0.466 | +0.023 | inside measured scatter |
-| `dbtl_r6_temporal` | pooled | 59 | 177 | +0.259 | +0.081 | +0.016 | +0.505 | +0.465 | +0.466 | +0.040 | over ridge |
-| `dbtl_r6_temporal` | pooled | 59 | 177 | +0.185 | +0.081 | +0.016 | +0.533 | +0.465 | +0.466 | +0.068 | over ridge |
-| `dbtl_r6_temporal` | smoke | 59 | 177 | +0.213 | +0.081 | +0.016 | +0.522 | +0.465 | +0.466 | +0.057 | over ridge |
-| `design_random_s0` | flux | 47 | 141 | +0.401 | +0.420 | +0.421 | +0.761 | +0.696 | +0.592 | +0.065 | over ridge |
+| `dbtl_r6_temporal` | pooled | 59 | 177 | +0.259 | +0.081 | +0.016 | +0.505 | +0.465 | +0.466 | +0.040 | inside measured scatter |
+| `dbtl_r6_temporal` | pooled | 59 | 177 | +0.185 | +0.081 | +0.016 | +0.533 | +0.465 | +0.466 | +0.068 | inside measured scatter |
+| `dbtl_r6_temporal` | smoke | 59 | 177 | +0.213 | +0.081 | +0.016 | +0.522 | +0.465 | +0.466 | +0.057 | inside measured scatter |
+| `design_random_s0` | flux | 47 | 141 | +0.401 | +0.420 | +0.421 | +0.761 | +0.696 | +0.592 | +0.065 | inside measured scatter |
 | `design_random_s0` | pooled | 47 | 141 | +0.415 | +0.420 | +0.421 | +0.718 | +0.696 | +0.592 | +0.021 | inside measured scatter |
-| `design_random_s0` | pooled | 47 | 141 | +0.491 | +0.420 | +0.421 | +0.624 | +0.696 | +0.592 | -0.072 | under ridge |
+| `design_random_s0` | pooled | 47 | 141 | +0.491 | +0.420 | +0.421 | +0.624 | +0.696 | +0.592 | -0.072 | inside measured scatter |
 | `design_random_s0` | pooled | 47 | 141 | +0.452 | +0.420 | +0.421 | +0.567 | +0.696 | +0.592 | -0.129 | under ridge |
 | `design_random_s1` | pooled | 45 | 138 | +0.203 | +0.396 | +0.458 | +0.564 | +0.697 | +0.675 | -0.133 | under ridge |
 | `design_random_s2` | pooled | 47 | 141 | +0.802 | +0.456 | +0.620 | +0.918 | +0.837 | +0.836 | +0.081 | over ridge |
@@ -94,4 +94,4 @@
 
 **The two scatters.** Across the 7 `design_random` splits, measured HERE on this store: CGT design R-squared +0.508 with standard deviation 0.202, CGT design Spearman +0.682 with standard deviation 0.145, ridge design R-squared +0.416 with standard deviation 0.062. That is split-to-split spread, a different random partition of the designs each time, NOT the initialization scatter of one fit.
 
-**The initialization scatter is now MEASURED on this store**, and no longer carried over from the KG 4.0 trial. One configuration run at three or more seeds gives the standard deviation of its design R-squared; the verdict column compares each gap against the LARGEST such group, so it is judged against the worst configuration measured rather than an average. That value is 0.038 (was 0.062 carried over), from: dbtl_r6_temporal (pooled, 3 seeds) sd 0.037; design_random_s0 (pooled, 3 seeds) sd 0.038.
+**The initialization scatter is now MEASURED on this store**, and no longer carried over from the KG 4.0 trial. One configuration run at three or more seeds gives the standard deviation of its design score; each gap is compared against the LARGEST such group OF ITS OWN METRIC, so it is judged against the worst configuration measured rather than an average, and never against a standard deviation on another scale. Spearman 0.076 from dbtl_r6_temporal (pooled, 3 seeds) sd 0.023; design_random_s0 (pooled, 3 seeds) sd 0.076. R-squared 0.038 from dbtl_r6_temporal (pooled, 3 seeds) sd 0.037; design_random_s0 (pooled, 3 seeds) sd 0.038. The carried number was 0.062 on the Spearman scale, so the measured Spearman scatter is the WIDER of the two and fewer gaps are distinguishable than the carried number implied.

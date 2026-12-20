@@ -83,12 +83,63 @@ a part: ``pRSF1010-Gm-NagR-pNagAa-dCas9-thrLABC-sfGFP`` becomes
 ``pRSF1010-Gm-L7-NagR-pNagAa-dCas9-thrLABC-sfGFP``. The Supplementary Figure 5 caption
 reconciles the two: "This failure mode was repaired in DBTL3 onwards by replacing the
 flexible linker, "L1", with a different linker, "L7"". So it is a REPLACEMENT, and
-Supplementary Table 2 carries the ``Linker7_Insert_F`` / ``Linker7_Insert_R`` pair that
-built it, exact reverse complements of 70 bp each, so L7 itself is a defined 70 bp part
-inserted as an annealed duplex, plus the flanking ``Linker7_F`` / ``Linker7_R`` primers.
+the oligonucleotide workbook ``si/si5.xlsx`` (self-titled "Supplementary Table 2", the
+contents list's "Supplementary Data 2") carries the ``Linker7_Insert_F`` /
+``Linker7_Insert_R`` pair that built it, exact reverse complements of 70 bp each, plus the
+flanking ``Linker7_F`` / ``Linker7_R`` primers. The 70 bp is the INSERT oligo, not the
+linker: of its 70 bases, 53 are linker-7 sequence and 17 are the flanking primers' own
+annealing sites (see the next section). That the pair was annealed into a duplex is an
+inference from the names and the exact reverse complementarity, not a mirrored statement.
 What stays unstated is where L1 sat in pIY989's part string, since that description
 names no linker at all, so the stored facts are the two released vector names and their
 accessions, never a reconstructed part order (:data:`DCAS9_VECTOR_LINKER`).
+
+WHAT ``L7`` IS, FROM THE PAPER'S OWN DEFERRAL, AND WHAT ``L1`` STILL IS NOT. Carruthers
+releases no plasmid sequence, so the only route to the linker parts is Supplementary
+Reference 1, which pIY989's own Supplementary Table 3 row cites: "Yunus, I. S. et al.
+Predictive genome-wide CRISPR-mediated gene downregulation for enhanced bioproduction.
+bioRxiv (2025)." That paper is mirrored (``yunusPredictiveCRISPRmediatedGene2026``; note
+the mirror holds the PUBLISHED article, doi 10.1016/j.ymben.2025.11.007, while Carruthers
+cites the preprint), and its ``si/si1.docx`` carries the linker catalog: six pairs
+numbered 1, 2, 3, 5, 6, 7 (no 4), each a prefix and a suffix half, each half a 37 nt long
+oligo plus a 12 nt adapter that is the exact reverse complement of the long oligo's bases
+4 to 16, leaving a 4 nt 5' overhang. Measured on those bytes, Carruthers'
+``Linker7_Insert_F`` is ``CAATTGAGG`` + Yunus ``7S_L`` [9:46) + Yunus ``7P_A`` [46:58) +
+``GTCCGCTTATCG``, and ``Linker7_Insert_R`` is ``CGATAAGC`` + ``7P_L`` [8:45) + ``7S_A``
+[45:57) + ``CGAGCCTCAATTG``, each reassembling to the released oligo byte for byte. The
+union of all four linker-7 hits covers 53 of the 70 bases; the 17 flanking bases are the
+annealing sites of Carruthers' own ``Linker7_F`` / ``Linker7_R`` primers. The match is
+unique: all 24 Yunus linker oligos searched both ways against all 104 Carruthers oligos
+give 8 hits, every one of them linker 7 in the two ``Linker7_Insert`` oligos.
+L1 gets no such treatment. No ``Linker1_*`` oligo exists in Carruthers, the Yunus SI never
+uses the ``L<n>`` notation, and Storch 2015 (the BASIC standard Yunus cites) is in neither
+mirror nor Zotero and is not open access, while the readable BASIC papers name linkers
+``LMP`` / ``LMS`` / ``BSEVA_L1`` with no numbered series. That Carruthers' ``L1`` is
+Yunus' linker 1 is therefore a HYPOTHESIS resting on the numbering alone, stated as one
+wherever it is stated (:data:`DCAS9_VECTOR_L7_PARTS`), and the stored fields are
+unaffected.
+
+THE ONE CELL pIY989's TWO SOURCES DISAGREE ON, RECORDED RATHER THAN RESOLVED BY
+PREFERENCE. Parsed from the pinned bytes, Carruthers' Supplementary Table 3 (229 rows with
+an accession) and Yunus' Supplementary Table S6 (475) share 192 accessions and assign
+exactly ONE of them to a different plasmid, which is the one this loader stores:
+
+- Carruthers Supplementary Table 3: ``pIY989`` / ``JBx_249165`` /
+  ``pRSF1010-Gm-NagR-pNagAa-dCas9-thrLABC-sfGFP``.
+- Yunus Supplementary Table S6: ``pIY989`` / ``JBx_249567`` / the SAME part string, and
+  ``JBx_249165`` / ``pIY993`` / ``pJET-J23119-sfGFP-dCas9 handle and terminator``.
+- Yunus' Methods agrees with its own table: "ligated to PaqCI-digested pIY993 plasmid
+  (JBx_249165). The resulting plasmid was digested with BsaI and cloned into pIY989
+  plasmid (JBx_249567)."
+
+The two sources AGREE on the part string, so the disagreement is the accession and nothing
+else. ``effector_vector_accession`` stays Carruthers' released cell, because this store
+serves Carruthers' release and no retrievable sequence adjudicates it; both statements are
+recorded (:data:`DCAS9_VECTOR_ACCESSION_DISAGREEMENT`), as with the IY1449b genotype. The
+JBEI registry would settle it and cannot be read: every route measured 2026-12-19 is gated
+(``/rest/parts/{id}`` 403, ``/rest/config/version`` 401, and the one ungated GenBank route
+an identical HTTP 500 for all five accessions tried), so no plasmid sequence for
+``JBx_249165``, ``JBx_249567`` or ``JBx_273384`` is in either mirror.
 
 The released part strings cannot be read as topology, which is why the mechanism of the
 repair is not stored as one. Supplementary Figure 5 says the recombination ran across
@@ -422,6 +473,24 @@ SI1_MD_SHA256 = "2f83cfecc539e6607e33c51c420fb0be95c335a494cba6ef485eb5cb627ea0a
 #: :data:`FOLD_CHANGE_N_REPLICATES`).
 SI2_MD = "si/si2.md"
 SI2_MD_SHA256 = "5961601d89aece72e1f47e39dc1936e00d1fad029653cdbead4db671c5a3b505"
+#: The paper pIY989's own Supplementary Table 3 row defers to (Carruthers Supplementary
+#: Reference 1), mirrored under its own citation key. It is the ONLY source in either
+#: mirror that gives the linker parts ``L7`` is built from, and it is also the source that
+#: disagrees with Carruthers about pIY989's accession. Carruthers cites the preprint; the
+#: mirror holds the published article, and nothing here compares the two versions.
+YUNUS_CITATION_KEY = "yunusPredictiveCRISPRmediatedGene2026"
+YUNUS_DOI = "10.1016/j.ymben.2025.11.007"
+YUNUS_PAPER_MD = "paper.md"
+YUNUS_PAPER_MD_SHA256 = (
+    "32ab4cd3753a930c6ad983809e7083a06159b7b0feb6b5252ace180273bbe563"
+)
+#: The Yunus Supplementary Information, a Word document rather than a PDF, so it is NOT
+#: MinerU output: it is read by unzipping the OOXML container and stripping tags from
+#: ``word/document.xml``, which is a lossless read of the authored text.
+YUNUS_SI1_DOCX = "si/si1.docx"
+YUNUS_SI1_DOCX_SHA256 = (
+    "daa2c91d0ec7b4560e086517bbdbcbf845c060f0f201c294c5ddef2399b963a9"
+)
 #: Supplementary Data 3: the plasmid table that states pIY670's part composition, the
 #: dCas9 vectors' own descriptions and their JBEI accessions. ``PLASMIDS_XLSX`` is the
 #: path a :class:`SourcedValue` quotes (the library mirror); :data:`PLASMIDS_REL` is the
@@ -898,6 +967,41 @@ def _si2(value: Any, quote: str, *, page: str, note: str | None = None) -> Sourc
             citation_key=CITATION_KEY,
             sha256=SI2_MD_SHA256,
             method="MinerU OCR of the peer-review file PDF (mirror)",
+            page=page,
+        ),
+    )
+
+
+def _yunus_si(value: Any, quote: str, *, page: str, note: str) -> SourcedValue:
+    """Bind a value to a verbatim passage of the deferred-to Yunus SI (Word document)."""
+    return SourcedValue(
+        value=value,
+        quote=quote,
+        note=note,
+        provenance=Provenance(
+            source_uri=YUNUS_SI1_DOCX,
+            citation_key=YUNUS_CITATION_KEY,
+            sha256=YUNUS_SI1_DOCX_SHA256,
+            method=(
+                "OOXML read of word/document.xml (zipfile + tag strip), NOT OCR: the "
+                "artifact is a .docx, so MinerU does not apply"
+            ),
+            page=page,
+        ),
+    )
+
+
+def _yunus_paper(value: Any, quote: str, *, page: str, note: str) -> SourcedValue:
+    """Bind a value to a verbatim sentence of the deferred-to Yunus paper's OCR."""
+    return SourcedValue(
+        value=value,
+        quote=quote,
+        note=note,
+        provenance=Provenance(
+            source_uri=YUNUS_PAPER_MD,
+            citation_key=YUNUS_CITATION_KEY,
+            sha256=YUNUS_PAPER_MD_SHA256,
+            method="MinerU OCR of the publisher PDF (torchcell-library mirror)",
             page=page,
         ),
     )
@@ -1514,20 +1618,66 @@ DCAS9_VECTOR_REPAIR = _paper(
 DCAS9_VECTOR_LINKER = _si(
     "L1 replaced by L7",
     _Q_SI_L7_REPLACED_L1,
-    page="Supplementary Fig. 6 discussion",
+    page="Supplementary Figure 5 caption: Modes of CRISPRi failure across DBTL cycles",
     note="the main text says the repair 'eliminate[d] a redundant linker' while the "
     f"repaired plasmid's released description ADDS a part: '{_Q_PIY989}' becomes "
     f"'{_Q_DBTL3_6_VECTOR}'. This SI sentence settles it as a REPLACEMENT, L1 -> L7, "
-    "and Supplementary Table 2 carries the Linker7_F / Linker7_R oligos that built it. "
+    "and the oligonucleotide workbook si/si5.xlsx (self-titled 'Supplementary Table 2', "
+    "the contents list's 'Supplementary Data 2') carries the Linker7_Insert_F / "
+    "Linker7_Insert_R pair that built it plus the flanking Linker7_F / Linker7_R "
+    "primers; what the insert's bases ARE is settled against the deferred-to paper in "
+    "DCAS9_VECTOR_L7_PARTS. "
     "What no mirrored file states is where L1 sat in pIY989's part string, since that "
     "description names no linker at all, so the stored fact is the two released vector "
     "NAMES and their accessions, never a reconstructed part order",
+)
+#: WHAT ``L7`` is, from the paper Carruthers' own Supplementary Reference 1 defers to.
+#: This is the only statement in either mirror that gives the linker parts, and the
+#: Carruthers insert oligos decompose into them exactly (see the module docstring).
+DCAS9_VECTOR_L7_PARTS = _yunus_si(
+    ("7S_L", "7P_A", "7P_L", "7S_A"),
+    "Prefix and suffix linkers are synthesized as pairs of oligos, with six pairs of "
+    "linkers available (see the table below). Each prefix and suffix linker pair "
+    "features complementary overhang sequences.",
+    page="Supplementary Note 2, the prefix/suffix linker oligo table",
+    note="MEASURED on the pinned bytes of both papers: Carruthers' Linker7_Insert_F is "
+    "CAATTGAGG + 7S_L at [9:46) + 7P_A at [46:58) + GTCCGCTTATCG, and Linker7_Insert_R "
+    "is CGATAAGC + 7P_L at [8:45) + 7S_A at [45:57) + CGAGCCTCAATTG, each reassembling "
+    "to the released oligo byte for byte; the union of the four linker-7 hits covers 53 "
+    "of 70 bases and the 17 flanking bases are the annealing sites of Carruthers' own "
+    "Linker7_F / Linker7_R primers. The match is UNIQUE: 24 Yunus linker oligos searched "
+    "both ways against 104 Carruthers oligos give 8 hits, all linker 7. The table "
+    "numbers linkers 1, 2, 3, 5, 6, 7 with no 4, and every 12 nt adapter is the exact "
+    "reverse complement of its 37 nt long oligo's bases 4 to 16, leaving a 4 nt 5' "
+    "overhang. THAT CARRUTHERS' 'L1' IS THIS TABLE'S LINKER 1 IS A HYPOTHESIS and not a "
+    "measurement: no Linker1_* oligo exists in Carruthers, this document never uses the "
+    "L<n> notation, and Storch 2015 (the cited BASIC standard) is in neither mirror nor "
+    "Zotero and is not open access, so nothing in our files states the identity",
+)
+#: The cross-reference the two sources disagree on, recorded and not resolved.
+DCAS9_VECTOR_ACCESSION_DISAGREEMENT = _yunus_paper(
+    "JBx_249567",
+    "Hybridized oligo was digested with BsaI (New England Biolabs) and ligated to "
+    "PaqCI-digested pIY993 plasmid (JBx_249165). The resulting plasmid was digested with "
+    "BsaI and cloned into pIY989 plasmid (JBx_249567).",
+    page="Methods, 'CRISPRi-mediated gene downregulation'",
+    note="the stored effector_vector_accession for pIY989 is Carruthers Supplementary "
+    "Table 3's own cell, JBx_249165, and it STAYS that, because this store serves "
+    "Carruthers' release. Yunus disagrees in three places: its Supplementary Table S6 "
+    "gives pIY989 the accession JBx_249567 and gives JBx_249165 to pIY993 "
+    "('pJET-J23119-sfGFP-dCas9 handle and terminator'), and this Methods sentence "
+    "agrees with that table. Measured on the pinned bytes the two tables otherwise "
+    "agree: 229 Carruthers rows carry an accession, 475 Yunus rows do, 192 accessions "
+    "are shared and exactly ONE is assigned to a different plasmid, this one. The two "
+    "sources AGREE on pIY989's part string, so only the accession differs. Both "
+    "statements are recorded and neither is preferred, as with the IY1449b genotype; "
+    "the JBEI registry would adjudicate and answers 403/401/500 to every route",
 )
 #: Which cycles carried the UNrepaired vector, from the SI. DBTL0 is inside the span.
 DCAS9_VECTOR_PRE_REPAIR_CYCLES = _si(
     "DBTL0-2",
     _Q_SI_DBTL0_2_FAILURE,
-    page="Supplementary Fig. 6 discussion",
+    page="Supplementary Figure 5 caption: Modes of CRISPRi failure across DBTL cycles",
     note=f"grouped with '{_Q_SI_REENGINEERED}'. Supplementary Table 4 independently "
     "releases pIY989 for all 120 of its DBTL1 and DBTL2 arrays, so the two agree "
     "wherever they overlap. They do NOT agree on DBTL0 because Supplementary Table 4 "
@@ -5397,6 +5547,14 @@ class IsoprenolTiterCarruthers2025Dataset(ExperimentDataset):
                     "dcas9_vector_gaps.json) and the per-cycle join is in "
                     "preprocess/dcas9_vector.csv with each array's own accession in "
                     "preprocess/pass_filter.csv",
+                    "WHAT the repaired vector's L7 part IS comes from the paper "
+                    "Carruthers' own Supplementary Reference 1 defers to "
+                    f"({YUNUS_CITATION_KEY}, doi {YUNUS_DOI}), whose linker table "
+                    f"('{DCAS9_VECTOR_L7_PARTS.quote}') the Carruthers Linker7_Insert "
+                    f"oligos decompose into exactly. {DCAS9_VECTOR_L7_PARTS.note}",
+                    "pIY989's ACCESSION is the one cross-reference the two sources "
+                    f"disagree on ('{DCAS9_VECTOR_ACCESSION_DISAGREEMENT.quote}'). "
+                    f"{DCAS9_VECTOR_ACCESSION_DISAGREEMENT.note}",
                     "the vector is NOT recoverable from the DBTL cycle alone by a "
                     f"consumer: '{_Q_DBTL3_REPEAT}', so one array is two materials "
                     "across DBTL2 and DBTL3, and the authors split their own training "

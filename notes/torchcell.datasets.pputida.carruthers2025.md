@@ -1583,3 +1583,237 @@ The titer store's new L4 row reads: 1,416 CRISPRi cultures over `('DBTL3-6_Vecto
 ### The served graph
 
 Supplementary Data 3 and 4 are now in the raw mirror with a `pmc_cloud` retrieval record each (both are directly scriptable from the PMC Article Datasets bucket), linked into `raw/` of the two families that read them and verified against their pins at build time. The `crispr construct` graph node class gains the two properties, so the served graph needs a **full rebuild** to carry this: an incremental admission cannot add a property to an existing node class, and every served dataset's schema closure reaches `CrisprConstruct` through the `GenePerturbationType` union, so all of them read stale. The PR carries the `schema-breaking` label and the record's `rebuild_scope` is `full_kg_rebuild`.
+
+## 2026.12.20 - Where L7 comes from: the deferral to Yunus, and the one accession the two sources disagree on
+
+The previous section left two things open: where `L1` sat in pIY989, and whether anything
+in our own files says what `L1` and `L7` ARE. Carruthers releases no plasmid sequence, so
+the only route was the paper's own deferral. Supplementary Reference 1 of `si/si1.md`
+(sha256 `2f83cfecc539e6607e33c51c420fb0be95c335a494cba6ef485eb5cb627ea0a5`, line 175) is:
+
+> 1. Yunus, I. S. et al. Predictive genome-wide CRISPR-mediated gene downregulation for enhanced bioproduction. bioRxiv (2025).
+
+and Supplementary Table 3 (`si/si6.xlsx`, sha256
+`e6704d6176d61c76f12243e8248bcff0767d7d57c6a0737da07d5574072c4759`) lists pIY989 with
+Supplementary Reference `1` while pDBTL3-6_Vector reads `This study`. The `pIY` prefix is
+that first author's initials, and we already hold the paper in the mirror under
+`yunusPredictiveCRISPRmediatedGene2026`.
+
+**Version caveat, stated because the chain depends on it.** Carruthers cites the bioRxiv
+preprint. Our mirror holds the PUBLISHED article (Metab. Eng., doi
+`10.1016/j.ymben.2025.11.007`), so every quote below is from the published supplementary
+information, not from the preprint Carruthers read. We have not compared the two versions;
+no preprint copy is in the mirror.
+
+**How the Yunus SI was read, recorded because it is not the usual path.** `si/si1.docx`
+(sha256 `daa2c91d0ec7b4560e086517bbdbcbf845c060f0f201c294c5ddef2399b963a9`, 3,517,548
+bytes) is a Word document, not a PDF, so it was not run through MinerU. It was read by
+unzipping the OOXML container and stripping tags from `word/document.xml` (6,121,447
+bytes), breaking paragraphs on `</w:p>`, with `zipfile` and `re` only. That is a lossless
+read of the authored text; nothing was OCR'd and nothing was inferred from a rendering.
+
+**The artifact is already in the mirror manifest, so there is no provenance gap to close.**
+`$DATA_ROOT/torchcell-library/yunusPredictiveCRISPRmediatedGene2026/manifest.json` records
+it with a full retrieval record, and the key reads `provenance_complete: true`:
+
+```json
+{
+ "path": "si/si1.docx",
+ "role": "si_data",
+ "bytes": 3517548,
+ "sha256": "daa2c91d0ec7b4560e086517bbdbcbf845c060f0f201c294c5ddef2399b963a9",
+ "source": "https://ars.els-cdn.com/content/image/1-s2.0-S1096717625001740-mmc1.docx",
+ "original_filename": "mmc1.docx",
+ "retrieval": {
+  "method": "direct_url",
+  "source_url": "https://ars.els-cdn.com/content/image/1-s2.0-S1096717625001740-mmc1.docx",
+  "retriever": "torchcell.literature.retrieve.elsevier_mmc",
+  "params": {"pii": "S1096717625001740", "filename": "mmc1.docx"},
+  "sha256": "daa2c91d0ec7b4560e086517bbdbcbf845c060f0f201c294c5ddef2399b963a9",
+  "retrieved_at": "2026-10-07T11:44:21.268547+00:00",
+  "last_check": null
+ },
+ "processing": null
+}
+```
+
+The recorded digest equals the bytes read here, and `SHA256SUMS` beside it carries the
+same line. What the record does NOT carry is a `processing` block, because the file was
+deposited rather than OCR'd. The docx read above is a processing step whose recipe now
+lives in this note and in `_docx_paragraphs` of the test module rather than in the
+manifest, which is the honest state: the manifest pins the retrieved bytes, and the
+extraction recipe is in code that re-derives the same table on every run.
+
+### The linker table, and the measured decomposition of Carruthers' L7 insert
+
+The Yunus SI states the cloning method and the linker set:
+
+> The sgRNA is cloned into the destination vector pIY989 (pRSF1010-Gm-nagR-dCas9-sfGFP) using a linker-based cloning method (Storch et al., 2015).
+
+and, further down the same protocol:
+
+> Prefix and suffix linkers are synthesized as pairs of oligos, with six pairs of linkers available (see the table below). Each prefix and suffix linker pair features complementary overhang sequences.
+
+Its table gives 24 oligos: six linkers numbered 1, 2, 3, 5, 6 and 7 (there is no 4), each
+in a prefix (`P`) and a suffix (`S`) half, and each half as a 37 nt long oligo (`_L`) plus
+a 12 nt adapter oligo (`_A`). Measured on the parsed bytes, every `_A` is the exact reverse
+complement of its own `_L` positions 4 to 16, which leaves each half-linker a 4 nt 5'
+overhang: `CTCG` for every suffix half, `GGAC` for every prefix half. That is the
+half-linker architecture, not an interpretation.
+
+Carruthers' Supplementary Table 2 of oligonucleotides (`si/si5.xlsx`, sha256
+`cae6a4c0c452adcf49562b44734fbd3a6b7f2f85990df90cce1cf4e254096529`, 104 named oligos)
+holds `Linker7_Insert_F` and `Linker7_Insert_R`, exact reverse complements of 70 bp each.
+Both decompose exactly into Yunus' linker-7 oligos:
+
+| strand | interval | length | part | sequence |
+|---|---|---|---|---|
+| `Linker7_Insert_F` | `[0:9)` | 9 nt | flank, not in the linker table | `CAATTGAGG` |
+| | `[9:46)` | 37 nt | Yunus `7S_L`, exact | `CTCGAACTTTTACGGGTGCCGACTCACTATTACAGAC` |
+| | `[46:58)` | 12 nt | Yunus `7P_A`, exact | `TTACTACAATCT` |
+| | `[58:70)` | 12 nt | flank, not in the linker table | `GTCCGCTTATCG` |
+| `Linker7_Insert_R` | `[0:8)` | 8 nt | flank, not in the linker table | `CGATAAGC` |
+| | `[8:45)` | 37 nt | Yunus `7P_L`, exact | `GGACAGATTGTAGTAAGTCTGTAATAGTGAGTCGGCA` |
+| | `[45:57)` | 12 nt | Yunus `7S_A`, exact | `CCCGTAAAAGTT` |
+| | `[57:70)` | 13 nt | flank, not in the linker table | `CGAGCCTCAATTG` |
+
+Reassembling each strand from its four blocks reproduces the released oligo byte for byte.
+Because the two strands are reverse complements, the two tilings are offset readings of one
+duplex, so taking the UNION of all four linker-7 oligo hits on the forward strand is the
+honest coverage statement: positions `[9:62)`, which is **53 of 70 bases**. The remaining
+17 bases are the two flanks, `CAATTGAGG` at the 5' end and `GCTTATCG` at the 3' end, and
+they are NOT in the linker table.
+
+**This corrects the 2026.12.19 section**, which read "L7 is a defined 70 bp part inserted
+as an annealed duplex". The 70 bp is the INSERT OLIGO, not the linker: 53 of its 70 bases
+are linker-7 sequence and 17 are primer annealing sites. The annealing itself remains an
+inference from the oligo names and the exact reverse complementarity; no mirrored sentence
+states it.
+
+Those 17 bases are not unexplained, they are explained inside Carruthers' own table: the 3'
+16 nt of `Linker7_Insert_F` is the 5' 16 nt of the `Linker7_F` primer
+(`ATCTGTCCGCTTATCGATGAGCTC`), and the reverse complement of `Linker7_R`'s 5' 17 nt
+(`AGTTCGAGCCTCAATTGACATAAGC`) sits at `Linker7_Insert_F` position 0. The flanks are the
+annealing sites of the flanking primers that amplified the insert.
+
+**The match to linker 7 is unique.** Across all 24 Yunus linker oligos searched in both
+orientations against all 104 Carruthers oligos there are exactly 8 hits, all four
+linker-7 oligos in the two `Linker7_Insert` oligos and nothing else. Linkers 1, 2, 3, 5 and
+6 produce zero hits anywhere in the Carruthers oligo table, and no linker oligo sequence
+appears in `paper.md`, `si/si1.md`, `si/si2.md`, `si/si3.md` or `si/si8.md` either.
+
+So `L7` is now MEASURED against a second mirrored artifact rather than taken on the name:
+Carruthers' `Linker7_Insert_F` carries Yunus' linker-7 half-linker oligos at exact offsets,
+and no other linker's.
+
+### What can and cannot be said about `L1`
+
+Nothing in either paper states that Carruthers' `L1` is Yunus' linker 1.
+
+- Carruthers names `L1` and `L7` exactly once each, both in the Supplementary Figure 5
+  caption (`si/si1.md` lines 87 to 89). Neither appears in `paper.md`.
+- Carruthers' oligo table holds no `Linker1_*` oligo of any kind, and no L1 sequence
+  exists in any mirrored Carruthers byte.
+- The Yunus SI never uses the `L<n>` notation at all. Its linkers are `1S`/`1P` through
+  `7S`/`7P`; the only `L1` and `L7` strings in that document are the ribosomal proteins
+  "50S ribosomal protein L1" and "50S ribosomal protein L7/L12".
+- Storch et al. 2015, the BASIC standard Yunus cites, is in neither the torchcell mirror
+  nor the 2,351-item Zotero library, and its full text is not open access (ACS answers 403;
+  Europe PMC's record for it reads `isOpenAccess: N`, `inPMC: N`), so we cannot read what
+  it names its linkers. In the readable BASIC literature (Haines et al. 2022 PMC9664905,
+  Storch and Haines 2020 PMC7476404) the linker names are `LMP`, `LMS`, `UTR1-RBS3` and
+  `BSEVA_L1`; no numbered `L1` through `L7` series appears, and no sentence calls a linker
+  `L1` a "flexible linker". Nothing was added to Zotero to check this.
+
+**Hypothesis (untested): Carruthers' `L1` is Yunus' linker 1.** The support is the shared
+numbering scheme, which the measured L7 match proves is the right scheme to read `L7` by,
+plus the fact that pIY989 is Yunus' own destination vector. That is naming evidence, not
+sequence evidence. No sequence, no part position and no statement anywhere in our files
+confirms it, so it stays a hypothesis, and `DCAS9_VECTOR_LINKER` continues to store the
+released vector NAMES rather than a reconstructed part order.
+
+**Hypothesis (untested), kept separate from the measurement above:** the 70 bp insert is a
+double-stranded fusion of linker 7's suffix long oligo with its prefix adapter, rather than
+the two half-linkers the BASIC protocol anneals separately. The offsets support the
+composition; nothing mirrored states the assembly route, and no plasmid sequence exists to
+check it against.
+
+### The one cell the two sources disagree on: pIY989's accession
+
+Carruthers' Supplementary Table 3 and Yunus' Supplementary Table S6 overlap heavily, and
+the overlap agrees almost perfectly. Parsed from the pinned bytes: 229 Carruthers rows
+carry an accession, 475 Yunus rows do, 192 of the Carruthers accessions also appear in
+Yunus, and **exactly one accession is assigned to a different plasmid by the two sources**.
+It is the one this loader stores.
+
+| source | plasmid | accession | description |
+|---|---|---|---|
+| Carruthers Supplementary Table 3 | `pIY989` | `JBx_249165` | `pRSF1010-Gm-NagR-pNagAa-dCas9-thrLABC-sfGFP` |
+| Yunus Supplementary Table S6 | `pIY989` | `JBx_249567` | `pRSF1010-Gm-NagR-pNagAa-dCas9-thrLABC-sfGFP` |
+| Yunus Supplementary Table S6 | `pIY993` | `JBx_249165` | `pJET-J23119-sfGFP-dCas9 handle and terminator` |
+
+Yunus' main text agrees with its own table, `paper.md` of
+`yunusPredictiveCRISPRmediatedGene2026` (sha256
+`32ab4cd3753a930c6ad983809e7083a06159b7b0feb6b5252ace180273bbe563`, line 53):
+
+> Hybridized oligo was digested with BsaI (New England Biolabs) and ligated to PaqCI-digested pIY993 plasmid (JBx_249165). The resulting plasmid was digested with BsaI and cloned into pIY989 plasmid (JBx_249567).
+
+So three Yunus statements, the S6 row for pIY989, the S6 row for pIY993 and the Methods
+sentence, place `JBx_249165` on the pJET sgRNA storage plasmid and `JBx_249567` on the
+dCas9 destination vector, against the one Carruthers cell that places `JBx_249165` on
+pIY989. The two sources AGREE on pIY989's part string; the released description is
+identical in both tables.
+
+**Both are recorded and neither is preferred, as with the IY1449b genotype.** The stored
+`effector_vector_accession` stays `JBx_249165` for pIY989, because it is the cell the
+dataset's own release prints and this store serves that release, and because no sequence is
+retrievable from either side to adjudicate. The disagreement is a `report`-class finding
+about a cross-reference identifier, not a measurement, and it changes no record. Which
+accession the JBEI registry actually holds under either id would settle it, and that is
+exactly what we cannot read.
+
+A smaller discrepancy worth separating from it: Yunus' Supplementary Note 2 protocol prose
+writes the same plasmid as `pRSF1010-Gm-nagR-dCas9-sfGFP`, an abbreviated form of its own
+Table S6 string. That is prose shorthand within one document, not a second released
+description, so it is not a source disagreement.
+
+### Where the sequences are not
+
+Neither mirror holds a plasmid sequence for `JBx_249165`, `JBx_249567` or `JBx_273384`.
+Carruthers defers them to the JBEI public registry, and every route measured on 2026-12-19
+is gated: `/rest/parts/{id}` answers 403, `/rest/config/version` 401, and the one ungated
+route `/rest/file/{partId}/sequence/genbank` answers an identical HTTP 500 for all five
+accessions tried (`JBx_249165`, `JBx_273384`, `JBx_264945`, `JBx_249575`, `JBx_273328`). A
+free self-registration account appears to be required. No account was created and no
+personal detail was sent to the registry; whether to open one is the owner's call and is
+pending. Until then the chain in our own files ends at the oligo tables, which is enough to
+identify L7 and not enough to place L1.
+
+### A leftover from the 2026.12.19 figure correction
+
+That section's correction, that the L1-to-L7 sentence is the Supplementary Figure 5
+caption and not Figure 6, reached the module docstring and this note but not the two
+`SourcedValue.page` strings, which still read "Supplementary Fig. 6 discussion". Measured
+on the pinned bytes, the caption begins at `si/si1.md` line 87 and runs through line 89,
+and the Supplementary Figure 6 caption begins at line 91. `DCAS9_VECTOR_LINKER.page` and
+`DCAS9_VECTOR_PRE_REPAIR_CYCLES.page` now read "Supplementary Figure 5 caption: Modes of
+CRISPRi failure across DBTL cycles". Those are provenance pointers, not stored record
+values; no record changed.
+
+### A numbering collision in the release, so a reader knows which table is meant
+
+"Supplementary Table 2" names two different tables in this release. Inside `si/si1.md` it
+is "Supplementary Table 2: List of Pseudomonas putida strains constructed in this study"
+(line 155), which is what `CHASSIS_GENOTYPE_SI` quotes. The oligonucleotide workbook
+`si/si5.xlsx` (MOESM5) self-titles its first cell "Supplementary Table 2: List of
+oligonucleotides used in this study", while `si/si3.md`'s contents list calls that same
+file "Supplementary Data 2". Every reference to the `Linker7_*` oligos in this note and in
+the loader docstring means `si/si5.xlsx`.
+
+### Reproducing this
+
+The decomposition, the uniqueness sweep and the two-table accession cross-check were run as
+throwaway scripts against the pinned mirror bytes, which are what the sha256 values above
+pin. Nothing in the mirror was modified, no stored value changed, and all four dev store
+record counts (1,561 / 99 / 1,407 / 16) are untouched by this section, which adds
+documentation only.

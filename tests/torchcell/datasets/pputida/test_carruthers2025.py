@@ -31,6 +31,7 @@ import json
 import math
 import os
 import os.path as osp
+import re
 import shutil
 import zipfile
 from collections import Counter
@@ -773,6 +774,223 @@ requires_genome = pytest.mark.skipif(
 requires_built = pytest.mark.skipif(
     not BUILT, reason="requires both built Carruthers 2025 LMDBs under $DATA_ROOT"
 )
+#: The library mirror of this paper and of the paper its Supplementary Reference 1 defers
+#: to. The L7 provenance chain is the only thing that reads the second one.
+LIBRARY_DIR = osp.join(DATA_ROOT, "torchcell-library")
+CARRUTHERS_LIBRARY_DIR = osp.join(LIBRARY_DIR, c25.CITATION_KEY)
+YUNUS_LIBRARY_DIR = osp.join(LIBRARY_DIR, c25.YUNUS_CITATION_KEY)
+DEFERRAL_PRESENT = (
+    bool(DATA_ROOT)
+    and osp.isfile(osp.join(CARRUTHERS_LIBRARY_DIR, "si/si5.xlsx"))
+    and osp.isfile(osp.join(CARRUTHERS_LIBRARY_DIR, "si/si6.xlsx"))
+    and osp.isfile(osp.join(YUNUS_LIBRARY_DIR, c25.YUNUS_SI1_DOCX))
+    and osp.isfile(osp.join(YUNUS_LIBRARY_DIR, c25.YUNUS_PAPER_MD))
+)
+requires_deferral = pytest.mark.skipif(
+    not DEFERRAL_PRESENT,
+    reason=(
+        "requires the Carruthers and Yunus library mirrors under "
+        "$DATA_ROOT/torchcell-library"
+    ),
+)
+
+
+def _oligo_table(path: str) -> dict[str, str]:
+    """Name to sequence for every oligo row of a published workbook, verbatim."""
+    workbook = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    oligos: dict[str, str] = {}
+    for sheet in workbook.worksheets:
+        for row in sheet.iter_rows(values_only=True):
+            cells = [str(c).strip() for c in row if c is not None and str(c).strip()]
+            if not cells:
+                continue
+            for cell in cells[1:]:
+                text = "".join(cell.split())
+                if len(text) >= 10 and set(text.upper()) <= set("ACGT"):
+                    oligos[cells[0]] = text.upper()
+                    break
+    workbook.close()
+    return oligos
+
+
+def _docx_paragraphs(path: str) -> list[str]:
+    """Every paragraph of a .docx, in order.
+
+    The Yunus supplement is a Word document, so it is NOT MinerU output: the authored
+    text is read straight out of ``word/document.xml``, which loses nothing.
+    """
+    with zipfile.ZipFile(path) as archive:
+        xml = archive.read("word/document.xml").decode("utf-8")
+    text = re.sub(r"</w:p>", "\n", xml)
+    text = re.sub(r"<[^>]+>", "", text)
+    return [
+        re.sub(r"\s+", " ", line).strip() for line in text.split("\n") if line.strip()
+    ]
+
+
+def _yunus_linker_oligos(paragraphs: list[str]) -> dict[str, str]:
+    """The six prefix/suffix linker pairs: name paragraph then sequence paragraph."""
+    oligos: dict[str, str] = {}
+    for index, line in enumerate(paragraphs):
+        if not re.fullmatch(r"[1-9][PS]_[LA]", line):
+            continue
+        for candidate in paragraphs[index + 1 : index + 4]:
+            text = "".join(candidate.split())
+            if len(text) >= 8 and set(text) <= set("ACGT"):
+                oligos[line] = text
+                break
+    return oligos
+
+
+def _revcomp(sequence: str) -> str:
+    return sequence.translate(str.maketrans("ACGT", "TGCA"))[::-1]
+
+
+@pytest.mark.data
+@requires_deferral
+def test_the_l7_linker_decomposes_into_the_deferred_to_papers_linker_table() -> None:
+    """Carruthers' L7 insert IS Yunus' linker 7, measured, and no other linker.
+
+    Carruthers releases no plasmid sequence, so the only route to the linker parts is
+    its own Supplementary Reference 1. The oligo workbook's ``Linker7_Insert_F`` tiles
+    exactly as ``CAATTGAGG`` + ``7S_L`` + ``7P_A`` + ``GTCCGCTTATCG`` and its reverse
+    complement as ``CGATAAGC`` + ``7P_L`` + ``7S_A`` + ``CGAGCCTCAATTG``. The 17
+    flanking bases are the annealing sites of Carruthers' own flanking primers, so they
+    are explained inside one paper rather than left over.
+    """
+    carruthers = _oligo_table(osp.join(CARRUTHERS_LIBRARY_DIR, "si/si5.xlsx"))
+    yunus = _yunus_linker_oligos(
+        _docx_paragraphs(osp.join(YUNUS_LIBRARY_DIR, c25.YUNUS_SI1_DOCX))
+    )
+    assert sorted(yunus) == [
+        f"{number}{half}_{kind}"
+        for number in (1, 2, 3, 5, 6, 7)
+        for half in ("P", "S")
+        for kind in ("A", "L")
+    ]
+    # Six pairs numbered 1, 2, 3, 5, 6, 7: the release has no linker 4.
+    assert "4S_L" not in yunus and "4P_L" not in yunus
+    for name, sequence in yunus.items():
+        assert len(sequence) == (12 if name.endswith("_A") else 37)
+    # Every adapter is the reverse complement of its long oligo's bases 4 to 16, which
+    # is what leaves each half-linker its 4 nt 5' overhang.
+    for number in (1, 2, 3, 5, 6, 7):
+        for half, overhang in (("S", "CTCG"), ("P", "GGAC")):
+            long_oligo = yunus[f"{number}{half}_L"]
+            assert yunus[f"{number}{half}_A"] == _revcomp(long_oligo[4:16])
+            assert long_oligo[:4] == overhang
+
+    forward = carruthers["Linker7_Insert_F"]
+    reverse = carruthers["Linker7_Insert_R"]
+    assert len(forward) == len(reverse) == 70
+    assert forward == _revcomp(reverse)
+    assert forward[0:9] == "CAATTGAGG"
+    assert forward[9:46] == yunus["7S_L"]
+    assert forward[46:58] == yunus["7P_A"]
+    assert forward[58:70] == "GTCCGCTTATCG"
+    assert reverse[0:8] == "CGATAAGC"
+    assert reverse[8:45] == yunus["7P_L"]
+    assert reverse[45:57] == yunus["7S_A"]
+    assert reverse[57:70] == "CGAGCCTCAATTG"
+
+    # The union of all four linker-7 hits covers 53 of the 70 bases, span [9:62).
+    covered: set[int] = set()
+    for sequence in yunus.values():
+        for probe in (sequence, _revcomp(sequence)):
+            start = forward.find(probe)
+            if start >= 0:
+                covered |= set(range(start, start + len(probe)))
+    assert len(covered) == 53
+    assert min(covered) == 9 and max(covered) == 61
+
+    # The 17 uncovered bases are the flanking primers' own annealing sites.
+    assert carruthers["Linker7_F"].startswith(forward[54:70])
+    assert _revcomp(carruthers["Linker7_R"][:17]) == forward[0:17]
+
+    # The match is unique: only linker 7 is anywhere in the Carruthers oligo table.
+    hits = {
+        (yunus_name, carruthers_name)
+        for yunus_name, yunus_seq in yunus.items()
+        for carruthers_name, carruthers_seq in carruthers.items()
+        for probe in (yunus_seq, _revcomp(yunus_seq))
+        if probe in carruthers_seq
+    }
+    assert hits == {
+        (f"7{half}_{kind}", f"Linker7_Insert_{strand}")
+        for half, kind, strand in (
+            ("S", "L", "F"),
+            ("P", "A", "F"),
+            ("P", "L", "F"),
+            ("S", "A", "F"),
+            ("S", "L", "R"),
+            ("P", "A", "R"),
+            ("P", "L", "R"),
+            ("S", "A", "R"),
+        )
+    }
+    assert not [name for name in carruthers if re.match(r"Linker(?!7)", name)]
+
+
+@pytest.mark.data
+@requires_deferral
+def test_the_two_sources_disagree_on_exactly_one_plasmid_accession() -> None:
+    """pIY989's accession, and nothing else the two plasmid tables share.
+
+    229 Carruthers rows carry an accession, 475 Yunus rows do, 192 accessions are shared
+    and exactly ONE is assigned to a different plasmid. The stored value stays
+    Carruthers' own cell; both statements are recorded, neither is preferred.
+    """
+    workbook = openpyxl.load_workbook(
+        osp.join(CARRUTHERS_LIBRARY_DIR, "si/si6.xlsx"), read_only=True, data_only=True
+    )
+    carruthers: dict[str, tuple[str, str]] = {}
+    for sheet in workbook.worksheets:
+        for row in sheet.iter_rows(values_only=True):
+            cells = [("" if c is None else str(c).strip()) for c in row]
+            if len(cells) >= 3 and re.fullmatch(r"JBx_\d+", cells[1]):
+                carruthers[cells[0]] = (cells[1], cells[2])
+    workbook.close()
+
+    paragraphs = _docx_paragraphs(osp.join(YUNUS_LIBRARY_DIR, c25.YUNUS_SI1_DOCX))
+    start = next(
+        index
+        for index, line in enumerate(paragraphs)
+        if line.startswith("Supplementary Table S6")
+    )
+    yunus: dict[str, tuple[str, str]] = {}
+    index = start + 4  # the table title plus its three header cells
+    while index + 2 < len(paragraphs):
+        name, description, accession = paragraphs[index : index + 3]
+        if not re.fullmatch(r"JBx_\d+", accession):
+            break
+        yunus[name] = (accession, description)
+        index += 3
+
+    assert len(carruthers) == 229
+    assert len(yunus) == 475
+    yunus_by_accession = {acc: name for name, (acc, _) in yunus.items()}
+    assert len(yunus_by_accession) == 475
+    shared = [acc for acc, _ in carruthers.values() if acc in yunus_by_accession]
+    assert len(shared) == 192
+
+    clashes = {
+        accession: (name, yunus_by_accession[accession])
+        for name, (accession, _) in carruthers.items()
+        if accession in yunus_by_accession and yunus_by_accession[accession] != name
+    }
+    assert clashes == {"JBx_249165": ("pIY989", "pIY993")}
+    assert carruthers["pIY989"] == ("JBx_249165", c25._Q_PIY989)
+    assert yunus["pIY989"] == ("JBx_249567", c25._Q_PIY989)
+    assert yunus["pIY993"] == (
+        "JBx_249165",
+        "pJET-J23119-sfGFP-dCas9 handle and terminator",
+    )
+    # Both are recorded; the one the loader stores is Carruthers' own cell.
+    assert c25.DCAS9_VECTOR_ACCESSION_DISAGREEMENT.value == "JBx_249567"
+    assert "JBx_249165" in str(c25.DCAS9_VECTOR_ACCESSION_DISAGREEMENT.note)
+    paper = Path(osp.join(YUNUS_LIBRARY_DIR, c25.YUNUS_PAPER_MD)).read_text()
+    assert c25.DCAS9_VECTOR_ACCESSION_DISAGREEMENT.quote in re.sub(r"\s+", " ", paper)
+    assert c25.DCAS9_VECTOR_L7_PARTS.quote in re.sub(r"\s+", " ", "\n".join(paragraphs))
 
 
 @pytest.fixture(scope="module")
@@ -2683,7 +2901,9 @@ def test_the_titer_loader_writes_its_accounting_the_controls_and_the_filter(
     assert accounting.kept_records == len(built_titer)
     assert accounting.reconciliation is not None
     assert accounting.reconciliation.resolved_fraction == 1.0
-    assert len(accounting.notes) == 9 + len(
+    # 11 hand-written notes: the nine that predate the dCas9-vector work plus the two
+    # the Yunus deferral adds (what L7 IS, and the one accession the sources disagree on).
+    assert len(accounting.notes) == 11 + len(
         json.loads(
             Path(osp.join(built_titer.root, "preprocess/panel_proofs.json")).read_text()
         )

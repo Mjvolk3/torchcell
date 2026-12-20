@@ -1559,7 +1559,7 @@ The lineage IS readable from the part strings, and that is exactly why the name 
 
 ### The L7 question, and how it is resolved
 
-The Results say the repair "eliminate[d] a redundant linker" while the repaired plasmid's released description ADDS a part, `pRSF1010-Gm-NagR-pNagAa-dCas9-thrLABC-sfGFP` becoming `pRSF1010-Gm-L7-NagR-pNagAa-dCas9-thrLABC-sfGFP`, and Supplementary Table 2 lists `Linker7_F` / `Linker7_R`. The Supplementary Fig. 6 discussion settles it, `si/si1.md` (sha256 `2f83cfecc539e6607e33c51c420fb0be95c335a494cba6ef485eb5cb627ea0a5`):
+The Results say the repair "eliminate[d] a redundant linker" while the repaired plasmid's released description ADDS a part, `pRSF1010-Gm-NagR-pNagAa-dCas9-thrLABC-sfGFP` becoming `pRSF1010-Gm-L7-NagR-pNagAa-dCas9-thrLABC-sfGFP`, and Supplementary Table 2 lists `Linker7_F` / `Linker7_R` plus the `Linker7_Insert_F` / `Linker7_Insert_R` pair, exact reverse complements of 70 bp each, so L7 is a defined 70 bp part inserted as an annealed duplex. The Supplementary Figure 5 caption settles it, `si/si1.md` (sha256 `2f83cfecc539e6607e33c51c420fb0be95c335a494cba6ef485eb5cb627ea0a5`):
 
 > DBTL0-2 occurred across homologous linkers that flanked dCas9, resulting in a plasmid that lacked dCas9 altogether. This failure mode was repaired in DBTL3 onwards by replacing the flexible linker, “L1”, with a different linker, “L7”, which tended to improve dCas9 fidelity.
 

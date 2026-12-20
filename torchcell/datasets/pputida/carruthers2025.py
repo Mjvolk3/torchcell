@@ -80,13 +80,23 @@ vector cell, so the name is not written from them.
 THE ``L7`` QUESTION, SETTLED BY THE SI AND NOT BY THE NAME. The Results say the repair
 "eliminate[d] a redundant linker" while the repaired plasmid's released description ADDS
 a part: ``pRSF1010-Gm-NagR-pNagAa-dCas9-thrLABC-sfGFP`` becomes
-``pRSF1010-Gm-L7-NagR-pNagAa-dCas9-thrLABC-sfGFP``. The Supplementary Fig. 6 discussion
+``pRSF1010-Gm-L7-NagR-pNagAa-dCas9-thrLABC-sfGFP``. The Supplementary Figure 5 caption
 reconciles the two: "This failure mode was repaired in DBTL3 onwards by replacing the
 flexible linker, "L1", with a different linker, "L7"". So it is a REPLACEMENT, and
-Supplementary Table 2 carries the ``Linker7_F`` / ``Linker7_R`` oligos that built it.
+Supplementary Table 2 carries the ``Linker7_Insert_F`` / ``Linker7_Insert_R`` pair that
+built it, exact reverse complements of 70 bp each, so L7 itself is a defined 70 bp part
+inserted as an annealed duplex, plus the flanking ``Linker7_F`` / ``Linker7_R`` primers.
 What stays unstated is where L1 sat in pIY989's part string, since that description
 names no linker at all, so the stored facts are the two released vector names and their
 accessions, never a reconstructed part order (:data:`DCAS9_VECTOR_LINKER`).
+
+The released part strings cannot be read as topology, which is why the mechanism of the
+repair is not stored as one. Supplementary Figure 5 says the recombination ran across
+"homologous linkers that flanked dCas9" in DBTL0-2, yet pIY989's own description names
+no linker at all, so the descriptions demonstrably omit linker parts; and the repaired
+description prints ``L7`` between ``Gm`` and ``NagR``, which is not a position flanking
+``dCas9`` in the printed order. The two JBEI accessions hold the sequences that would
+settle it; the paper does not.
 
 THE CHASSIS, AND A SOURCE DISAGREEMENT KEPT RATHER THAN RESOLVED BY PREFERENCE. Two
 mirrored statements of IY1449b's genotype do not match. Methods: "The selected chassis

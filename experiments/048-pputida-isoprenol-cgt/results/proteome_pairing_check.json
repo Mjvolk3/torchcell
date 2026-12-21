@@ -1,0 +1,30 @@
+{
+ "titer_records": 1561,
+ "proteome_records": 1407,
+ "samples": 1561,
+ "group_sizes": {
+  "1": 154,
+  "2": 1407
+ },
+ "paired_samples": 1407,
+ "titer_only_samples": 154,
+ "overfull_groups": {},
+ "pinned_columns": 1016,
+ "proteome_records_missing_a_pinned_column": [],
+ "unpaired_campaign_cultures": [
+  "PP_0368/Target row 1@control177.24253333333331",
+  "PP_0368/Target row 2@control177.24253333333331",
+  "PP_0368/Target row 3@control177.24253333333331",
+  "PP_0368_PP_0812-15_KO with PP_0528_PP_0815/R1@6",
+  "PP_0368_PP_0812-15_KO with PP_0528_PP_0815/R2@6",
+  "PP_0368_PP_0812-15_KO with PP_0528_PP_0815/R3@6",
+  "PP_0368_PP_0812-15_KO/R1@6",
+  "PP_0368_PP_0812-15_KO/R2@6",
+  "PP_0368_PP_0812-15_KO/R3@6",
+  "PP_0378/R1@control300.49489999999997",
+  "PP_0378/R2@control300.49489999999997",
+  "PP_0379/R1@control300.49489999999997",
+  "PP_0379/R2@control300.49489999999997",
+  "PP_0379/R3@control300.49489999999997"
+ ]
+}

@@ -59,23 +59,33 @@ measurement and not on an assumption.
 A record is a campaign culture when its replicate label and its CRISPRi target
 set match a pass-filter row. The 145 panel and induced cultures match none, and
 they are kept in the table as ``is_campaign = False`` rather than dropped.
+
+**The proteome co-head arm (``with_proteome=True``) is a SECOND store.** It reads
+``queries/isoprenol_titer_proteome_048.cql``, which admits the campaign proteome
+beside the titer, and groups the titer record and the proteome record of ONE
+culture into one sample with :class:`CultureJoinAggregator`. With the flag off
+nothing below changes: the query, the dataset root, the aggregator, the graph
+processor and the asserted counts are the ones the titer-only arm has always had.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
 import os.path as osp
 import random
 from collections import Counter, defaultdict
+from functools import lru_cache
 from typing import Any
 
 import lmdb
 import pandas as pd
+import torch
 from dotenv import load_dotenv
 
-from torchcell.data import CultureKeyedGenotypeAggregator, Neo4jCellDataset
+from torchcell.data import Aggregator, CultureKeyedGenotypeAggregator, Neo4jCellDataset
 from torchcell.data.graph_processor import Perturbation
 from torchcell.datamodules import CellDataModule
 from torchcell.datasets.bacteria_common import bacterial_genome
@@ -97,6 +107,9 @@ EXPERIMENT_ROOT = os.environ["EXPERIMENT_ROOT"]
 
 EXPERIMENT_DIR = osp.join(EXPERIMENT_ROOT, "048-pputida-isoprenol-cgt")
 QUERY_PATH = osp.join(EXPERIMENT_DIR, "queries", "isoprenol_titer_048.cql")
+PROTEOME_QUERY_PATH = osp.join(
+    EXPERIMENT_DIR, "queries", "isoprenol_titer_proteome_048.cql"
+)
 RESULTS = osp.join(EXPERIMENT_DIR, "results")
 
 KT2440_TAXON = 160488
@@ -108,8 +121,17 @@ ISOPRENOL_MODEL_ID = "pputida_isoprenol"
 #: The phenotype label, as the served ``ProductTiterPhenotype`` names it.
 TITER_LABEL = "titer"
 
+#: The co-head's label, as the served ``ProteinAbundancePhenotype`` names it.
+PROTEOME_LABEL = "protein_abundance"
+
 #: The loader's build directory, whose ``preprocess/`` holds the cycle join.
 LOADER_ROOT = osp.join(DATA_ROOT, "data/torchcell/isoprenol_titer_carruthers2025")
+
+#: The campaign-proteome loader's build directory, whose ``preprocess/`` holds the
+#: proteome side of the same cycle join.
+PROTEOME_LOADER_ROOT = osp.join(
+    DATA_ROOT, "data/torchcell/campaign_proteome_carruthers2025"
+)
 
 #: Cultures per DBTL cycle, asserted by :func:`campaign_table` against the join.
 EXPECTED_CYCLE_CULTURES: dict[int, int] = {
@@ -137,6 +159,20 @@ EXPECTED_CAMPAIGN_CULTURES = 1416
 EXPECTED_PANEL_CULTURES = 145
 EXPECTED_DISTINCT_CONSTRUCTS = 401
 EXPECTED_STRAIN_CYCLES = 465
+
+#: Served records of ``CampaignProteomeCarruthers2025Dataset``, one per non-control
+#: culture of the Dryad deposit.
+EXPECTED_PROTEOME_CULTURES = 1407
+
+#: Campaign cultures that carry BOTH a titer and a proteome. Measured on the two
+#: loaders' own preprocess tables: all 1,407 proteome cultures pair, 9 of the 1,416
+#: campaign cultures do not (DBTL1 R4 to R6 of PP_0814_PP_4192, PP_0814_PP_4862 and
+#: PP_2137_PP_4189), and the 145 Source Data panel and induced cultures have no
+#: proteome by construction.
+EXPECTED_PAIRED_CULTURES = 1407
+
+#: The FIXED proteome column count: proteins quantified in ALL 1,407 cultures.
+EXPECTED_PROTEOME_COLUMNS = 1016
 
 CRISPRI_PERTURBATION_TYPE = "crispr_interference"
 
@@ -250,8 +286,19 @@ def build_dataset(
     use_metabolism: bool = True,
     string_root: str = DEFAULT_STRING_ROOT,
     gem_root: str = DEFAULT_GEM_ROOT,
+    with_proteome: bool = False,
 ) -> Neo4jCellDataset:
     """Build or open the isoprenol CGT dataset.
+
+    ``with_proteome`` is the proteome co-head arm, and it is a different store: a
+    different query (the sibling that also admits
+    ``CampaignProteomeCarruthers2025Dataset``), a different root, a different
+    aggregator (:class:`CultureJoinAggregator`, which pairs the two measurements of
+    one culture), a different graph processor
+    (:class:`ProteomeAlignedPerturbation`, which attaches the aligned target) and
+    two ``phenotype_labels`` instead of one. With the flag off every one of those is
+    the titer-only arm's, so the two arms differ in the model and the loss and
+    nothing else.
 
     The aggregator is ``CultureKeyedGenotypeAggregator``, which keys on the
     axis-aware perturbation set, the record's own reference AND the released
@@ -278,7 +325,7 @@ def build_dataset(
     construct in one cycle in one part.
     """
     genome = pputida_genome()
-    with open(QUERY_PATH) as handle:
+    with open(PROTEOME_QUERY_PATH if with_proteome else QUERY_PATH) as handle:
         query = handle.read()
 
     dataset_root = root or osp.join(
@@ -289,13 +336,15 @@ def build_dataset(
         # samples and cannot be reused for 1,561 per-culture ones. The old build
         # stays on disk as the reference for every number the low-data trial
         # reported.
-        "data/torchcell/experiments/048-pputida-isoprenol-cgt/isoprenol_cgt_kg5",
+        "data/torchcell/experiments/048-pputida-isoprenol-cgt/"
+        + ("isoprenol_cgt_kg5_proteome" if with_proteome else "isoprenol_cgt_kg5"),
     )
     incidence = metabolism_incidence(gem_root=gem_root) if use_metabolism else None
     embeddings = (
         build_node_embeddings(genome, embedding_names) if embedding_names else None
     )
 
+    columns = proteome_columns() if with_proteome else []
     dataset = Neo4jCellDataset(
         root=dataset_root,
         query=query,
@@ -307,14 +356,24 @@ def build_dataset(
         node_embeddings=embeddings,
         converter=None,
         deduplicator=None,
-        aggregator=CultureKeyedGenotypeAggregator,
-        graph_processor=Perturbation(),
-        phenotype_labels=[TITER_LABEL],
+        aggregator=(
+            CultureJoinAggregator if with_proteome else CultureKeyedGenotypeAggregator
+        ),
+        graph_processor=(
+            ProteomeAlignedPerturbation(columns) if with_proteome else Perturbation()
+        ),
+        phenotype_labels=(
+            [TITER_LABEL, PROTEOME_LABEL] if with_proteome else [TITER_LABEL]
+        ),
     )
     # Neo4jCellDataset consumes the embedding datasets into the cell graph's
     # gene.x and does not keep them, but the model needs the objects themselves
     # to infer its input width, so they are attached here rather than rebuilt.
     dataset.node_embedding_datasets = embeddings or {}
+    # The pinned column set travels with the dataset so the trainer never has to
+    # recompute it, and so the gather index is built against the same list the
+    # graph processor aligned every record to.
+    dataset.proteome_columns = columns
     return dataset
 
 
@@ -389,6 +448,278 @@ def cycle_control_table(loader_root: str = LOADER_ROOT) -> dict[str, int]:
     }
 
 
+@lru_cache(maxsize=1)
+def _cycle_by_control() -> dict[str, int]:
+    """:func:`cycle_control_table`, read once per process.
+
+    The aggregator reads it for every one of the 2,968 records of the co-head
+    build, and re-reading a CSV per record would make the aggregation stage's cost
+    the CSV rather than the records.
+    """
+    return cycle_control_table()
+
+
+@lru_cache(maxsize=1)
+def _proteome_cycle_by_culture() -> dict[tuple[str, int], int]:
+    """DBTL cycle of every proteome culture, keyed by what the RECORD itself holds.
+
+    The cycle is not a field on a served record, and the proteome record's
+    reference is its cycle's control PROFILE rather than a control mean, so the
+    titer side's reference join does not transfer. What the proteome record does
+    carry is its replicate label and its own key set, and the loader's
+    ``preprocess/strain_cycles.csv`` states both per culture. Measured on that
+    table: ``(replicate_id, n_proteins)`` is unique over all 1,407 rows, including
+    the 381 cultures whose replicate label alone names two cycles because their
+    construct was screened twice, so the pair names the culture's cycle exactly.
+    The uniqueness is asserted here rather than assumed.
+    """
+    table = proteome_strain_cycles()
+    mapping = {
+        (str(label), int(n_proteins)): int(cycle)
+        for label, n_proteins, cycle in zip(
+            table["replicate_id"], table["n_proteins"], table["cycle"], strict=True
+        )
+    }
+    if len(mapping) != len(table):
+        raise ValueError(
+            f"{len(table)} proteome cultures collapse to {len(mapping)} "
+            "(replicate_id, n_proteins) keys, so the key does not name a culture"
+        )
+    return mapping
+
+
+def proteome_strain_cycles(loader_root: str = PROTEOME_LOADER_ROOT) -> pd.DataFrame:
+    """The campaign-proteome loader's own per-culture table, from its build directory.
+
+    ``preprocess/strain_cycles.csv`` is written by
+    ``CampaignProteomeCarruthers2025Dataset.process`` from the sha256-pinned Dryad
+    deposit, one row per released non-control culture, and it carries the construct,
+    the DBTL cycle, the released replicate label and the number of proteins the
+    culture quantified.
+    """
+    path = osp.join(loader_root, "preprocess", "strain_cycles.csv")
+    table = pd.read_csv(path)
+    if len(table) != EXPECTED_PROTEOME_CULTURES:
+        raise ValueError(
+            f"{path} holds {len(table)} rows, the pinned deposit releases "
+            f"{EXPECTED_PROTEOME_CULTURES} non-control cultures"
+        )
+    return table
+
+
+def proteome_columns(cache_path: str | None = None) -> list[str]:
+    """The FIXED column set of the proteome co-head, as sorted KT2440 locus tags.
+
+    **The column identity has to be pinned, because the COO drops it.** A dict-valued
+    label flattens KEY-SORTED into ``phenotype_values`` and the keys are not stored
+    (``Perturbation._add_phenotype_data``), so position j of a culture's proteome
+    vector is only interpretable against that culture's own key set. Those key sets
+    are not equal: a culture quantifies 1,147 to 1,626 proteins, so position j is a
+    different protein in different cultures and a head trained on raw positions would
+    be fitting a different target per row.
+
+    The columns are therefore the DENSE CORE: the 1,016 proteins quantified in all
+    1,407 released cultures, which is a subset of every culture's key set, so every
+    paired sample observes every column. The 1,842-locus union is not used, and the
+    reason is not convenience: 826 of those loci are missing from at least one
+    culture, missing-at-random is not what a mass-spectrometry non-detection is (a
+    protein below the detection limit in a culture is a low-abundance protein, not an
+    unmeasured one), and a column observed in a minority of cultures would be
+    supervised mostly by the handful of cultures that happened to detect it. A
+    per-sample observed mask is carried anyway, so a column set that is not dense
+    stays expressible without changing the trainer.
+
+    The set is computed from the loader's own build and cached under ``results/`` so
+    the pinned list is readable beside the numbers it produced.
+    """
+    cache = cache_path or osp.join(RESULTS, "proteome_dense_core.json")
+    if osp.exists(cache):
+        with open(cache) as handle:
+            columns = list(json.load(handle)["columns"])
+    else:
+        from torchcell.datasets.pputida.carruthers2025 import (
+            CampaignProteomeCarruthers2025Dataset,
+        )
+
+        loader = CampaignProteomeCarruthers2025Dataset(root=PROTEOME_LOADER_ROOT)
+        if len(loader) != EXPECTED_PROTEOME_CULTURES:
+            raise ValueError(
+                f"the campaign proteome loader holds {len(loader)} records, the "
+                f"pinned deposit releases {EXPECTED_PROTEOME_CULTURES}"
+            )
+        detected: Counter[str] = Counter()
+        for index in range(len(loader)):
+            phenotype = loader[index]["experiment"]["phenotype"]
+            detected.update(phenotype[PROTEOME_LABEL].keys())
+        columns = sorted(
+            locus for locus, n in detected.items() if n == EXPECTED_PROTEOME_CULTURES
+        )
+        os.makedirs(osp.dirname(cache), exist_ok=True)
+        with open(cache, "w") as handle:
+            json.dump(
+                {
+                    "n_cultures": len(loader),
+                    "n_union": len(detected),
+                    "n_columns": len(columns),
+                    "columns": columns,
+                },
+                handle,
+                indent=1,
+            )
+    if len(columns) != EXPECTED_PROTEOME_COLUMNS:
+        raise ValueError(
+            f"{len(columns)} proteins are quantified in every culture, the pinned "
+            f"deposit gives {EXPECTED_PROTEOME_COLUMNS}"
+        )
+    return columns
+
+
+def _culture_token(record: dict[str, Any]) -> str:
+    """The identity of the CULTURE a raw record measured, across both datasets.
+
+    This is what makes a titer record and a proteome record of one culture group
+    into one sample. Both carry the released ``replicate_id``; the cycle comes from
+    the record's own evidence, read differently on the two sides because the two
+    references are different objects:
+
+    * a titer record states its cycle through its ``ExperimentReference`` control
+      mean, which :func:`cycle_control_table` maps to a cycle. A Source Data panel
+      or induced culture belongs to no DBTL cycle, so its control mean matches
+      none and the mean itself stands in, which keys those 145 records exactly as
+      ``CultureKeyedGenotypeAggregator`` already does;
+    * a proteome record states its cycle through its replicate label and its own
+      key-set size, by :func:`_proteome_cycle_by_culture`.
+
+    A proteome record that names no cycle is an error rather than a panel case: all
+    1,407 released cultures are in the loader's table, so a miss means the store and
+    the loader build disagree about what was released.
+    """
+    phenotype = record["experiment"]["phenotype"]
+    label = str(phenotype["label_name"])
+    replicate = phenotype.get("replicate_id")
+    if label == TITER_LABEL:
+        control = float(
+            record["experiment_reference"]["phenotype_reference"][TITER_LABEL]
+        )
+        cycle = _cycle_by_control().get(f"{round(control, 4):.4f}")
+        if cycle is None:
+            return f"{replicate}@control{format(control, '.17g')}"
+        return f"{replicate}@{cycle}"
+    if label == PROTEOME_LABEL:
+        key = (str(replicate), len(phenotype[PROTEOME_LABEL]))
+        cycle = _proteome_cycle_by_culture().get(key)
+        if cycle is None:
+            raise ValueError(
+                f"proteome culture {key} is in the served store and not in the "
+                f"loader's strain_cycles.csv; the two disagree about the deposit"
+            )
+        return f"{replicate}@{cycle}"
+    raise ValueError(
+        f"record carries label {label!r}; this build admits only {TITER_LABEL!r} "
+        f"and {PROTEOME_LABEL!r}"
+    )
+
+
+def _culture_key(record: dict[str, Any]) -> str:
+    """Hash the axis-aware perturbation set together with the culture token."""
+    pairs = sorted(
+        {
+            (pert["perturbation_type"], pert["systematic_gene_name"])
+            for pert in record["experiment"]["genotype"]["perturbations"]
+        }
+    )
+    return hashlib.sha256(f"{pairs}|{_culture_token(record)}".encode()).hexdigest()
+
+
+class CultureJoinAggregator(Aggregator):
+    """Group the titer record and the proteome record of ONE CULTURE into one sample.
+
+    The co-head arm's aggregator. ``CultureKeyedGenotypeAggregator`` cannot do this
+    job: it keys on the reference's own label value, and the two references of one
+    culture are a control titer and a control protein profile, so the two records
+    could never share a key. Worse, its key path calls ``float()`` on that value, and
+    ``protein_abundance`` is a dict, so a proteome record raises ``TypeError`` in
+    ``_reference_label_value`` (measured). That path is the served store's, shared by
+    every dataset, so this arm brings its own aggregator rather than changing it,
+    which is the pattern experiment 043 established with its ``RecordAggregator``.
+
+    The key is the axis-aware perturbation set together with the culture token, so a
+    group holds at most the two measurements of one culture. The perturbation half is
+    not redundant with the token: it is what makes a label collision between the two
+    datasets fail to merge rather than merge silently, and :func:`campaign_table`
+    then proves the grouping by counting the pairs.
+    """
+
+    def aggregate_check(self, data: dict[str, Any]) -> str:  # type: ignore[override]  # the base narrows to schema types; both halves are models here
+        """The same key, read off the validated pydantic pair."""
+        return _culture_key({k: v.model_dump() for k, v in data.items()})
+
+    def aggregate_key_raw(self, record: dict[str, Any]) -> str:
+        """The culture key, read off one raw record dict."""
+        return _culture_key(record)
+
+
+class ProteomeAlignedPerturbation(Perturbation):
+    """:class:`Perturbation` plus the proteome target, aligned to the pinned columns.
+
+    The alignment cannot be done from the collated batch, which is the one place the
+    survey's plan was wrong. ``phenotype_values`` is the key-sorted concatenation of a
+    record's dict-valued label with the KEYS DISCARDED, and the key set differs per
+    culture, so no function of the batch can say which protein a value belongs to.
+    The graph processor is the last place the keys still exist, so this subclass
+    writes the aligned target where the alignment is still possible:
+
+    ``gene.proteome_values``
+        ``[F]`` percent-of-proteome, in :func:`proteome_columns` order, 0 where the
+        culture did not quantify the column.
+    ``gene.proteome_mask``
+        ``[F]`` bool, True where the culture quantified the column.
+
+    Both collate along dim 0 exactly as ``phenotype_values`` does, so the trainer
+    reads them back as ``[B, F]`` with ``view``. A sample with no proteome record
+    (the 9 unpaired campaign cultures and the 145 panel cultures) carries an
+    all-False mask, which is what keeps the masked loss from training on a zero row.
+
+    The values are stored as released. The log1p and the per-protein standardization
+    the trainer applies are a MODELING choice made on the train split, not a property
+    of the store.
+    """
+
+    def __init__(self, columns: list[str]) -> None:
+        """Pin the column set this processor aligns every record to."""
+        super().__init__()
+        self.proteome_columns = list(columns)
+        self._column_index = {locus: i for i, locus in enumerate(self.proteome_columns)}
+
+    def process(
+        self, cell_graph: Any, phenotype_info: list[Any], data: list[dict[str, Any]]
+    ) -> Any:
+        """Run the parent, then attach the aligned proteome target and its mask."""
+        graph = super().process(cell_graph, phenotype_info, data)
+        width = len(self.proteome_columns)
+        values = torch.zeros(width, dtype=torch.float, device=self.device)
+        mask = torch.zeros(width, dtype=torch.bool, device=self.device)
+        measured = 0
+        for item in data:
+            abundance = getattr(item["experiment"].phenotype, PROTEOME_LABEL, None)
+            if abundance is None:
+                continue
+            measured += 1
+            for locus, level in abundance.items():
+                column = self._column_index.get(locus)
+                if column is not None:
+                    values[column] = float(level)
+                    mask[column] = True
+        if measured > 1:
+            raise ValueError(
+                f"a sample aggregates {measured} proteome records; the culture key "
+                "should admit one, so the aggregation key and the store disagree"
+            )
+        graph["gene"].proteome_values = values
+        graph["gene"].proteome_mask = mask
+        return graph
+
+
 def campaign_table(dataset: Neo4jCellDataset) -> pd.DataFrame:
     """One row per dataset record: construct, cycle, targets, filter flag, titer.
 
@@ -400,6 +731,12 @@ def campaign_table(dataset: Neo4jCellDataset) -> pd.DataFrame:
     ``ExperimentReference`` control mean settles which, read against the loader's
     ``preprocess/cycle_controls.csv``.
 
+    On the proteome co-head store a sample holds the titer record AND the paired
+    proteome record of one culture, so a group of two is the expected shape there
+    and the pairing is asserted: exactly one titer record per sample, at most one
+    proteome record, and :data:`EXPECTED_PAIRED_CULTURES` pairs in all. ``has_proteome``
+    says which rows carry one.
+
     Raises:
         ValueError: If the join is not a bijection onto the pass-filter rows, if
             the reference-derived cycle disagrees with an unambiguous label's own
@@ -407,19 +744,21 @@ def campaign_table(dataset: Neo4jCellDataset) -> pd.DataFrame:
             cycle is joined rather than stored, so it is gated on reproducing a
             shape that is known independently.
     """
+    with_proteome = PROTEOME_LABEL in (dataset.phenotype_labels or [])
     groups = _processed_groups(dataset.root)
     if len(groups) != len(dataset):
         raise ValueError(
             f"processed store holds {len(groups)} groups but the dataset reports "
             f"{len(dataset)} samples; the record table would not align"
         )
-    oversized = [i for i, group in enumerate(groups) if len(group) != 1]
-    if oversized:
-        raise ValueError(
-            f"{len(oversized)} samples aggregate more than one record under a "
-            f"culture-keyed aggregator, which would average released cultures: "
-            f"indices {oversized[:10]}"
-        )
+    if not with_proteome:
+        oversized = [i for i, group in enumerate(groups) if len(group) != 1]
+        if oversized:
+            raise ValueError(
+                f"{len(oversized)} samples aggregate more than one record under a "
+                f"culture-keyed aggregator, which would average released cultures: "
+                f"indices {oversized[:10]}"
+            )
 
     filters = pass_filter_table()
     cycle_by_control = cycle_control_table()
@@ -430,7 +769,23 @@ def campaign_table(dataset: Neo4jCellDataset) -> pd.DataFrame:
 
     rows = []
     for index, group in enumerate(groups):
-        record = group[0]
+        titers = [
+            item
+            for item in group
+            if item["experiment"]["phenotype"]["label_name"] == TITER_LABEL
+        ]
+        proteomes = [
+            item
+            for item in group
+            if item["experiment"]["phenotype"]["label_name"] == PROTEOME_LABEL
+        ]
+        if len(titers) != 1 or len(titers) + len(proteomes) != len(group):
+            raise ValueError(
+                f"sample {index} holds {len(titers)} titer and {len(proteomes)} "
+                f"proteome records of {len(group)}; a sample is one culture, which "
+                "is one titer and at most one proteome"
+            )
+        record = titers[0]
         experiment = record["experiment"]
         reference = record["experiment_reference"]
         perturbations = experiment["genotype"]["perturbations"]
@@ -482,6 +837,7 @@ def campaign_table(dataset: Neo4jCellDataset) -> pd.DataFrame:
                 "titer": float(phenotype["titer"]),
                 "titer_unit": phenotype["titer_unit"],
                 "n_samples": int(phenotype["n_samples"]),
+                "has_proteome": bool(proteomes),
             }
         )
     table = pd.DataFrame(rows)
@@ -526,6 +882,18 @@ def campaign_table(dataset: Neo4jCellDataset) -> pd.DataFrame:
         raise ValueError(
             f"expected {EXPECTED_PANEL_CULTURES} panel and induced cultures, "
             f"found {panel}"
+        )
+    paired = int(table.has_proteome.sum())
+    expected_pairs = EXPECTED_PAIRED_CULTURES if with_proteome else 0
+    if paired != expected_pairs:
+        raise ValueError(
+            f"{paired} samples carry a proteome record, the pairing on the culture "
+            f"key gives {expected_pairs}"
+        )
+    if with_proteome and int(table[table.has_proteome].is_campaign.sum()) != paired:
+        raise ValueError(
+            "a panel or induced culture paired with a proteome record; the deposit "
+            "releases proteomes for campaign cultures only"
         )
     return table
 
@@ -725,10 +1093,13 @@ def load_sample_data_batch(
     use_metabolism: bool = True,
     split: str = "design",
     seed: int = 42,
+    with_proteome: bool = False,
 ) -> tuple[Neo4jCellDataset, Any, pd.DataFrame, dict[str, list[int]]]:
     """Build everything and return one batch, for inspecting the data objects."""
     dataset = build_dataset(
-        embedding_names=embedding_names, use_metabolism=use_metabolism
+        embedding_names=embedding_names,
+        use_metabolism=use_metabolism,
+        with_proteome=with_proteome,
     )
     table = campaign_table(dataset)
     splits = (
@@ -747,11 +1118,22 @@ def load_sample_data_batch(
 
 
 def main() -> None:
-    """Print the cell graph, one record, one batch and the split sizes."""
+    """Print the cell graph, one record, one batch and the split sizes.
+
+    ``--with-proteome`` inspects the co-head arm's store instead of the titer-only
+    one, which is the quickest way to see what the second head is handed.
+    """
+    import argparse
+
+    parser = argparse.ArgumentParser(description="inspect the 048 data objects")
+    parser.add_argument("--with-proteome", action="store_true")
+    args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     os.makedirs(RESULTS, exist_ok=True)
 
-    dataset, batch, table, splits = load_sample_data_batch()
+    dataset, batch, table, splits = load_sample_data_batch(
+        with_proteome=args.with_proteome
+    )
 
     print("\n=== cell graph ===")
     print(dataset.cell_graph)
@@ -771,8 +1153,13 @@ def main() -> None:
     cycles = cycle_splits(table)
     print("cycle split sizes " + ", ".join(f"{k} {len(v)}" for k, v in cycles.items()))
 
-    table.to_csv(osp.join(RESULTS, "isoprenol_cgt_record_table.csv"), index=False)
-    with open(osp.join(RESULTS, "isoprenol_cgt_splits.json"), "w") as handle:
+    # The co-head store's table is a different shape, so it is written beside the
+    # titer-only one rather than over it.
+    suffix = "_proteome" if args.with_proteome else ""
+    table.to_csv(
+        osp.join(RESULTS, f"isoprenol_cgt_record_table{suffix}.csv"), index=False
+    )
+    with open(osp.join(RESULTS, f"isoprenol_cgt_splits{suffix}.json"), "w") as handle:
         json.dump({"design": splits, "cycle": cycles}, handle, indent=1)
     print(f"\nresults -> {RESULTS}")
 

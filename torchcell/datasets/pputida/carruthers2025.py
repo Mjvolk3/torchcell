@@ -134,12 +134,42 @@ exactly ONE of them to a different plasmid, which is the one this loader stores:
 
 The two sources AGREE on the part string, so the disagreement is the accession and nothing
 else. ``effector_vector_accession`` stays Carruthers' released cell, because this store
-serves Carruthers' release and no retrievable sequence adjudicates it; both statements are
-recorded (:data:`DCAS9_VECTOR_ACCESSION_DISAGREEMENT`), as with the IY1449b genotype. The
-JBEI registry would settle it and cannot be read: every route measured 2026-12-19 is gated
-(``/rest/parts/{id}`` 403, ``/rest/config/version`` 401, and the one ungated GenBank route
-an identical HTTP 500 for all five accessions tried), so no plasmid sequence for
-``JBx_249165``, ``JBx_249567`` or ``JBx_273384`` is in either mirror.
+serves Carruthers' release; both statements are recorded
+(:data:`DCAS9_VECTOR_ACCESSION_DISAGREEMENT`), as with the IY1449b genotype, and whether
+to correct the stored pointer is the owner's call, not this loader's.
+
+THE JBEI REGISTRY ADJUDICATES IT, AND AGREES WITH YUNUS (measured 2026-12-20). The
+accessions are not searchable as ``JBx_*`` on the instance the paper names: that instance
+numbers its parts ``JPUB_*`` and returns "0 matching entries" for ``JBx_249165``.
+Searching the plasmid NAME finds them, and the deposit stores each plasmid TWICE, once
+under its lab name and once under its accession, at adjacent part ids with the SAME
+summary, in the public folder "Yunus et al. 2024" (id 855, 138 entries, readable with no
+credential at ``public-registry.jbei.org/rest/folders/855/entries``)::
+
+    JPUB_024312  JBEI-249165  pJET-Carb-J23119-sfGFP-sgRNA
+    JPUB_024313  pIY993       pJET-Carb-J23119-sfGFP-sgRNA
+    JPUB_024314  JBEI-249567  pRSF1010-Gm-NagR-pNagAa-dCas9-thrLABC-sfGFP
+    JPUB_024315  pIY989       pRSF1010-Gm-NagR-pNagAa-dCas9-thrLABC-sfGFP
+
+The summaries alone decide it without the pairing argument: accession 249165's own
+registry entry describes a pJET-Carb sgRNA cloning vector, NOT the pRSF1010 dCas9
+destination vector, so it cannot be pIY989. The pairing corroborates it and is not an
+isolated reading: 67 of the 71 accession-named entries in that folder have a ``pIY*``
+twin at part id + 1 with a character-identical summary, and the 4 others are consecutive
+accession-named entries whose lab-named twin was not deposited, not counterexamples.
+
+So three independent statements agree that ``JBx_249165`` is pIY993 and that pIY989 is
+``JBx_249567``: Yunus Supplementary Table S6, the Yunus Methods, and the registry that
+the Carruthers data-availability statement itself names. One Carruthers cell says
+otherwise.
+
+No sequence is retrievable for any of it. Both deposits report ``hasSequence: false`` and
+the open GenBank route 500s for both, so the registry holds metadata only.
+``pDBTL3-6_Vector`` (``JBx_273384``) is not publicly deposited: the name finds nothing,
+and the "Carruthers et al. 2023" folder (id 785, 63 entries) is a different study with no
+dCas9 entry. The ``JBx_*`` scheme itself belongs to ``registry.jbei.org`` (ICE partner 8,
+listed by ``public-registry.jbei.org/rest/web``), which answers 403 to every route and
+reports ``NEW_REGISTRATION_ALLOWED: NO``, so it is closed to self-registration.
 
 The released part strings cannot be read as topology, which is why the mechanism of the
 repair is not stored as one. Supplementary Figure 5 says the recombination ran across
@@ -1670,8 +1700,17 @@ DCAS9_VECTOR_ACCESSION_DISAGREEMENT = _yunus_paper(
     "agree: 229 Carruthers rows carry an accession, 475 Yunus rows do, 192 accessions "
     "are shared and exactly ONE is assigned to a different plasmid, this one. The two "
     "sources AGREE on pIY989's part string, so only the accession differs. Both "
-    "statements are recorded and neither is preferred, as with the IY1449b genotype; "
-    "the JBEI registry would adjudicate and answers 403/401/500 to every route",
+    "statements are recorded and the stored pointer is unchanged, as with the IY1449b "
+    "genotype, but unlike that case the tie IS broken, by the registry the Carruthers "
+    "data-availability statement itself names. Its public folder 'Yunus et al. 2024' "
+    "(id 855) deposits each plasmid twice, under its lab name and its accession, at "
+    "adjacent part ids with the same summary: JPUB_024312 'JBEI-249165' and "
+    "JPUB_024313 'pIY993' both summarized 'pJET-Carb-J23119-sfGFP-sgRNA', while "
+    "JPUB_024314 'JBEI-249567' and JPUB_024315 'pIY989' both carry pIY989's part "
+    "string. Accession 249165's own entry therefore describes a pJET-Carb sgRNA "
+    "cloning vector and not the pRSF1010 dCas9 destination vector, which decides it "
+    "without the pairing argument; the pairing holds for 67 of the 71 "
+    "accession-named entries in that folder. Three statements against one cell",
 )
 #: Which cycles carried the UNrepaired vector, from the SI. DBTL0 is inside the span.
 DCAS9_VECTOR_PRE_REPAIR_CYCLES = _si(

@@ -1643,6 +1643,15 @@
 <span class="sd">    ``None`` today ("field now, plasmid later") so upgrading to full-plasmid / SBOL capture</span>
 <span class="sd">    is a NON-breaking extension -- the record shape does not change when fidelity is upgraded.</span>
 <span class="sd">    Design: ``[[plan.torchcell-crispr-expression-perturbation.2026.07.12]]``.</span>
+
+<span class="sd">    ``effector_vector_name`` / ``effector_vector_accession`` name the effector VECTOR the</span>
+<span class="sd">    guide construct was built in, when the source releases it per construct. They are the</span>
+<span class="sd">    released identity of the backbone, not of the assembled guide plasmid: Carruthers 2025</span>
+<span class="sd">    repaired its dCas9 vector between DBTL2 and DBTL3 and releases, per array, which of the</span>
+<span class="sd">    two the array was built in, so without them a record cannot say which material was in</span>
+<span class="sd">    the flask and a consumer cannot reproduce the authors' own split ("models after DBTL3</span>
+<span class="sd">    were trained only on data from the improved dCas9 plasmid"). The vector is therefore a</span>
+<span class="sd">    strain discriminator exactly as ``library_pool`` is a pool discriminator.</span>
 <span class="sd">    """</span>
 
     <span class="n">effector</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
@@ -1666,6 +1675,22 @@
         <span class="s2">"in two pools is two independent pooled measurements (pool-relative median-centred "</span>
         <span class="s2">"fitness), not one, so the pool joins the strain identity. None when a study has a "</span>
         <span class="s2">"single library (Lian, Mormino) -- a NON-breaking default."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">effector_vector_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"released NAME of the effector VECTOR this guide construct was built "</span>
+        <span class="s2">"in, verbatim from the source's own cell (Carruthers 2025 Supplementary Table 4 "</span>
+        <span class="s2">"'Vector': 'pIY989' for DBTL1-2, 'DBTL3-6_Vector' for DBTL3-6). None when the "</span>
+        <span class="s2">"source names no vector for this construct -- a NON-breaking default, read as "</span>
+        <span class="s2">"'the release does not carry it', never as 'unknown'."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">effector_vector_accession</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"released registry accession of that vector, verbatim (Carruthers "</span>
+        <span class="s2">"2025 Supplementary Table 3 'JBEI Accession No.': 'JBx_249165' for pIY989, "</span>
+        <span class="s2">"'JBx_273384' for pDBTL3-6_Vector). Its own field because a release can spell one "</span>
+        <span class="s2">"plasmid several ways while its accession is one token; None when the source "</span>
+        <span class="s2">"gives no accession."</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">effector_plasmid_ref</span><span class="p">:</span> <span class="n">ArtifactRef</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>

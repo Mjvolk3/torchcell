@@ -373,9 +373,14 @@ def test_the_vector_of_each_cycle_comes_from_the_released_vector_column(
         5: "DBTL3-6_Vector",
         6: "DBTL3-6_Vector",
     }
-    assert vectors[2].accession == "JBx_249165"
+    # pIY989's released cell is corrected; the repaired vector's is stored verbatim.
+    assert vectors[2].released_accession == "JBx_249165"
+    assert vectors[2].accession == "JBx_249567"
+    assert vectors[2].accession_was_corrected
     assert vectors[2].plasmid_table_name == "pIY989"
+    assert vectors[3].released_accession == "JBx_273384"
     assert vectors[3].accession == "JBx_273384"
+    assert not vectors[3].accession_was_corrected
     assert vectors[3].plasmid_table_name == "pDBTL3-6_Vector"
     assert "L7" in vectors[3].description and "L7" not in vectors[2].description
 
@@ -400,6 +405,11 @@ def test_a_crispri_perturbation_carries_the_released_vector_name_and_accession(
     assert pert.crispr is not None
     assert pert.crispr.effector_vector_name == "DBTL3-6_Vector"
     assert pert.crispr.effector_vector_accession == "JBx_273384"
+    # pIY989 keeps its released NAME and carries the corrected accession.
+    pre_repair = c25.crispri_perturbation("PP_0815", "PP_0815", vectors[1])
+    assert pre_repair.crispr is not None
+    assert pre_repair.crispr.effector_vector_name == "pIY989"
+    assert pre_repair.crispr.effector_vector_accession == "JBx_249567"
     # The cycles the table does not cover carry no vector, never a guessed one.
     assert (
         c25.dcas9_vectors_by_cycle(
@@ -985,9 +995,20 @@ def test_the_two_sources_disagree_on_exactly_one_plasmid_accession() -> None:
         "JBx_249165",
         "pJET-J23119-sfGFP-dCas9 handle and terminator",
     )
-    # Both are recorded; the one the loader stores is Carruthers' own cell.
+    # Both are recorded; the one the loader stores is Yunus', on the owner's
+    # authorization, and the superseded released cell stays in the record.
     assert c25.DCAS9_VECTOR_ACCESSION_DISAGREEMENT.value == "JBx_249567"
     assert "JBx_249165" in str(c25.DCAS9_VECTOR_ACCESSION_DISAGREEMENT.note)
+    assert c25.DCAS9_VECTOR_ACCESSION_CORRECTIONS == {
+        ("pIY989", "JBx_249165"): "JBx_249567"
+    }
+    assert c25.DCAS9_VECTOR_ACCESSION_CORRECTION_SIGNOFF == (
+        'owner, 2026-12-20: "anything proven wrong needs to be corrected. I do want to '
+        'update."'
+    )
+    assert c25.DCAS9_VECTOR_ACCESSION_CORRECTION_SIGNOFF in str(
+        c25.DCAS9_VECTOR_ACCESSION_DISAGREEMENT.note
+    )
     paper = Path(osp.join(YUNUS_LIBRARY_DIR, c25.YUNUS_PAPER_MD)).read_text()
     assert c25.DCAS9_VECTOR_ACCESSION_DISAGREEMENT.quote in re.sub(r"\s+", " ", paper)
     assert c25.DCAS9_VECTOR_L7_PARTS.quote in re.sub(r"\s+", " ", "\n".join(paragraphs))
@@ -1008,8 +1029,10 @@ def test_the_mirror_manifest_records_the_digests_the_module_pins() -> None:
 
     Three retrieval methods, one per how the bytes arrived: the four PMC objects by a
     re-runnable bucket command, the nine code-release files by a clone of a pinned
-    commit, and the four Dryad files by hand, so those record ``manual_browser`` and
-    the recipe instead.
+    commit, and the hand-retrieved files by hand, so those record ``manual_browser``
+    and their own recipe instead. Two sources are manual for different reasons: Dryad
+    serves scripts a proof-of-work challenge, and the JBEI registry answers an
+    anonymous client with 403 on every part and sequence route.
     """
     manifest = c25.load_manifest()
     assert manifest.citation_key == c25.CITATION_KEY
@@ -1028,6 +1051,12 @@ def test_the_mirror_manifest_records_the_digests_the_module_pins() -> None:
             assert record.retrieval.params["retrieval_command"] == (
                 c25.DRYAD_MANUAL_RECIPE
             )
+        elif record.path == c25.REGISTRY_PIY989_REL:
+            assert record.retrieval.method.value == "manual_browser"
+            assert record.retrieval.params["retrieval_command"] == (
+                c25.REGISTRY_MANUAL_RECIPE
+            )
+            assert record.retrieval.params["licensing"] == c25.REGISTRY_LICENSE_SIGNOFF
         elif record.path in cloned:
             assert record.retrieval.method.value == "git_repository"
             assert record.retrieval.params["commit"] == c25.CODE_COMMIT
@@ -1214,8 +1243,9 @@ def test_the_released_array_table_splits_the_two_dcas9_vectors_by_cycle() -> Non
     Measured on sha256 ``ddf4badd...``: 360 built arrays, 60 in EACH of DBTL1-6
     (including DBTL2, which an earlier reading of this release said the table omitted),
     every row with its own JBEI accession, and the ``Vector`` cell constant inside a
-    cycle -- ``pIY989`` / ``JBx_249165`` for DBTL1-2 and ``DBTL3-6_Vector`` /
-    ``JBx_273384`` for DBTL3-6.
+    cycle -- ``pIY989`` for DBTL1-2 and ``DBTL3-6_Vector`` / ``JBx_273384`` for
+    DBTL3-6. pIY989's released cell ``JBx_249165`` is the one accession this loader
+    corrects, to ``JBx_249567``, and both are carried.
     """
     root = c25.raw_mirror_dir(DATA_ROOT)
     arrays = c25.read_array_rows(str(root / c25.ARRAYS_REL))
@@ -1236,13 +1266,20 @@ def test_the_released_array_table_splits_the_two_dcas9_vectors_by_cycle() -> Non
     assert {
         cycle: (vector.name, vector.accession) for cycle, vector in vectors.items()
     } == {
-        1: ("pIY989", "JBx_249165"),
-        2: ("pIY989", "JBx_249165"),
+        1: ("pIY989", "JBx_249567"),
+        2: ("pIY989", "JBx_249567"),
         3: ("DBTL3-6_Vector", "JBx_273384"),
         4: ("DBTL3-6_Vector", "JBx_273384"),
         5: ("DBTL3-6_Vector", "JBx_273384"),
         6: ("DBTL3-6_Vector", "JBx_273384"),
     }
+    # What Supplementary Table 3 prints, read back from the pinned workbook.
+    assert {cycle: vector.released_accession for cycle, vector in vectors.items()} == {
+        1: "JBx_249165",
+        2: "JBx_249165",
+        **dict.fromkeys(range(3, 7), "JBx_273384"),
+    }
+    assert {row.accession for row in plasmids if row.name == "pIY989"} == {"JBx_249165"}
     assert vectors[1].description == c25._Q_PIY989
     assert vectors[6].description == c25._Q_DBTL3_6_VECTOR
 
@@ -1272,11 +1309,17 @@ def test_the_built_titer_store_names_each_cultures_dcas9_vector() -> None:
             ] += 1
     assert set(pairs) == {
         (None, None),
-        ("pIY989", "JBx_249165"),
+        ("pIY989", "JBx_249567"),
         ("DBTL3-6_Vector", "JBx_273384"),
     }
     result = c25._l4_titer_dcas9_vector_vs_released_table(records, DATA_ROOT)
     assert result.passed, result.message
+    # The verdict states the correction rather than hiding it.
+    assert result.details["accession_corrections_applied"] == [
+        ["pIY989", "JBx_249165", "JBx_249567"]
+    ]
+    assert "released JBx_249165 (superseded), stored JBx_249567" in result.message
+    assert c25.DCAS9_VECTOR_ACCESSION_CORRECTION_SIGNOFF in result.message
 
 
 @pytest.mark.data
@@ -2284,6 +2327,42 @@ def _write_dryad_deposit(root: Path) -> dict[str, str]:
     }
 
 
+def _write_registry_deposit(root: Path) -> str:
+    """Write a miniature of the deposited pIY989 map; return its sha256.
+
+    A GenBank carrying the two identical linker-1 copies with their real flanks, which
+    is the structure the repair acts on, at miniature coordinates. The released
+    coordinates and the derivation of the repaired vector are asserted against the REAL
+    deposit under ``-m data``, because they are facts about those bytes.
+    """
+    directory = root / c25.REGISTRY_DIR_REL
+    directory.mkdir(parents=True, exist_ok=True)
+    unit = (
+        c25.DCAS9_VECTOR_LINKER_SUFFIX
+        + c25.DCAS9_VECTOR_L1_SEQUENCE
+        + c25.DCAS9_VECTOR_LINKER_PREFIX
+    )
+    sequence = ("AAAA" + unit) * 2 + "TTTT"
+    lines = [
+        f"LOCUS       {c25.REGISTRY_PIY989_PART_ID[:10]}"
+        f"             {len(sequence)} bp    DNA     circular",
+        f"ACCESSION   {c25.REGISTRY_PIY989_FILENAME}",
+        "FEATURES             Location/Qualifiers",
+        f"     source          1..{len(sequence)}",
+        "                     /label=recombinant plasmid",
+        "ORIGIN",
+    ]
+    for offset in range(0, len(sequence), 60):
+        chunk = sequence[offset : offset + 60].lower()
+        groups = " ".join(chunk[i : i + 10] for i in range(0, len(chunk), 10))
+        lines.append(f"{offset + 1:>9} {groups}")
+    lines.append("//")
+    path = directory / c25.REGISTRY_PIY989_FILENAME
+    path.write_text("\n".join(lines) + "\n")
+    (directory / "DEPOSIT.md").write_text("# synthetic deposit record\n")
+    return _sha256_bytes(path)
+
+
 def _write_code_release(mirror_root: Path, source_data: Path) -> dict[str, str]:
     """Write a miniature of the authors' code release into ``mirror_root``.
 
@@ -2449,6 +2528,13 @@ def synthetic_mirror(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     # module's pins at them; `deposit_raw_mirror` then verifies and describes them.
     for relpath, digest in _write_dryad_deposit(data_root / c25.RAW_DIR_REL).items():
         monkeypatch.setattr(c25, _DRYAD_PIN_OF_REL[relpath], digest)
+    # The pre-repair vector's map is a manual deposit for a different reason: the JBEI
+    # registry answers an anonymous client with 403 on every sequence route.
+    monkeypatch.setattr(
+        c25,
+        "REGISTRY_PIY989_SHA256",
+        _write_registry_deposit(data_root / c25.RAW_DIR_REL),
+    )
     # The code release is FETCHED (a public repository at a pinned commit), so the
     # fixture writes a miniature of it in place and re-points every pin at those bytes:
     # the deposit then describes them without a clone, exactly as it does for Dryad.
@@ -2484,8 +2570,8 @@ def synthetic_mirror(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_the_deposit_writes_both_files_and_a_manifest_that_pins_them(
     synthetic_mirror: Path,
 ) -> None:
-    """Four scripted `pmc_cloud` records, the four manual Dryad ones, then the code
-    release's nine.
+    """Four scripted `pmc_cloud` records, the four manual Dryad ones, the vector map,
+    then the code release's nine.
     """
     manifest = c25.load_manifest(str(synthetic_mirror))
     assert manifest.citation_key == c25.CITATION_KEY
@@ -2500,6 +2586,7 @@ def test_the_deposit_writes_both_files_and_a_manifest_that_pins_them(
         c25.DRYAD_TOP3_REL,
         c25.DRYAD_METADATA_REL,
         c25.DRYAD_README_REL,
+        c25.REGISTRY_PIY989_REL,
         *(relpath for relpath, _, _ in c25.CODE_RELEASE_FILES.values()),
     ]
     for record in manifest.files[:4]:
@@ -2549,6 +2636,114 @@ def test_the_four_dryad_files_are_manual_browser_records_carrying_the_recipe(
         assert params["deposit_record"] == f"{c25.DRYAD_DIR_REL}/DEPOSIT.md"
         assert params["checksums"] == f"{c25.DRYAD_DIR_REL}/SHA256SUMS.txt"
         assert c25.manifest_sha256(manifest, relpath) == record.sha256
+
+
+def test_the_registry_map_is_a_manual_browser_record_carrying_its_clearance(
+    synthetic_mirror: Path,
+) -> None:
+    """The vector map records the recipe, the depositor and the licensing clearance.
+
+    Its own method is ``manual_browser`` like Dryad's but for an unrelated reason, so it
+    carries its own recipe rather than sharing Dryad's.
+    """
+    manifest = c25.load_manifest(str(synthetic_mirror))
+    record = next(r for r in manifest.files if r.path == c25.REGISTRY_PIY989_REL)
+    assert record.role == ROLE_RAW_DATA
+    assert record.source == c25.REGISTRY_PIY989_URL
+    assert record.retrieval is not None
+    assert record.retrieval.method is RetrievalMethod.manual_browser
+    assert record.retrieval.retriever == "manual"
+    assert record.retrieval.retrieved_at == c25.REGISTRY_RETRIEVED_AT
+    assert record.retrieval.sha256 == record.sha256
+    params = record.retrieval.params
+    assert params["retrieval_command"] == c25.REGISTRY_MANUAL_RECIPE
+    assert params["retrieved_by"] == c25.REGISTRY_RETRIEVED_BY
+    assert params["licensing"] == c25.REGISTRY_LICENSE_SIGNOFF
+    assert params["deposit_record"] == f"{c25.REGISTRY_DIR_REL}/DEPOSIT.md"
+    assert "JPUB_024315 carries NO sequence" in params["dataset"]
+
+
+def test_the_registry_record_refuses_an_absent_deposit_and_names_the_recipe(
+    tmp_path: Path,
+) -> None:
+    """An absent map raises WITH the only instructions that reproduce it."""
+    with pytest.raises(RuntimeError, match="public-registry.jbei.org"):
+        c25.registry_artifact_records(tmp_path)
+
+
+def test_the_linker_sequences_reconstruct_from_the_yunus_oligo_pairs() -> None:
+    """L1 and L7 are built the same way from the released oligo table.
+
+    Yunus' Supplementary Note 2 gives each linker as a pair: an ``_L`` oligo carrying a
+    4 nt ``CTCG`` overhang plus a 33 nt core, and an ``_A`` adapter of 12 nt. Dropping
+    the overhang and appending the partner's adapter gives the 45-mer that sits in the
+    plasmid, and the reverse complement of the prefix oligo must end with that adapter
+    followed by ``GTCC``. Both linkers satisfy it, which is what makes the L7
+    reconstruction a measurement rather than an analogy.
+    """
+    s1_l, p1_a = "CTCGTTACTTACGACACTCCGAGACAGTCAGAGGGTA", "TTTATTGAACTA"
+    s7_l, p7_a = "CTCGAACTTTTACGGGTGCCGACTCACTATTACAGAC", "TTACTACAATCT"
+    p1_l = "GGACTAGTTCAATAAATACCCTCTGACTGTCTCGGAG"
+    p7_l = "GGACAGATTGTAGTAAGTCTGTAATAGTGAGTCGGCA"
+    rc = lambda s: s[::-1].translate(str.maketrans("ACGT", "TGCA"))  # noqa: E731
+    assert s1_l[4:] + p1_a == c25.DCAS9_VECTOR_L1_SEQUENCE
+    assert s7_l[4:] + p7_a == c25.DCAS9_VECTOR_L7_SEQUENCE
+    assert len(c25.DCAS9_VECTOR_L1_SEQUENCE) == 45
+    assert len(c25.DCAS9_VECTOR_L7_SEQUENCE) == 45
+    assert rc(p1_l).endswith(p1_a + c25.DCAS9_VECTOR_LINKER_PREFIX)
+    assert rc(p7_l).endswith(p7_a + c25.DCAS9_VECTOR_LINKER_PREFIX)
+    assert c25.DCAS9_VECTOR_L1_SEQUENCE != c25.DCAS9_VECTOR_L7_SEQUENCE
+
+
+@pytest.mark.data
+@requires_mirror
+def test_the_deposited_map_carries_linker_1_twice_as_one_direct_repeat() -> None:
+    """pIY989's own bytes, 11,329 bp, with the repeat the repair removed.
+
+    Measured on sha256 ``835a5e28...``: the 55 bp unit suffix + L1 + prefix occurs
+    exactly twice and nowhere else, at the two sites the GenBank labels
+    ``Neutral Linker 1``. L7 is absent, as a replacement part must be.
+    """
+    sequence = c25.read_piy989_sequence()
+    assert len(sequence) == 11329
+    assert sequence.count(c25.DCAS9_VECTOR_L1_SEQUENCE) == 2
+    assert sequence.count(c25.DCAS9_VECTOR_L7_SEQUENCE) == 0
+    for start, end in c25.DCAS9_VECTOR_L1_SITES:
+        assert sequence[start - 1 : end] == c25.DCAS9_VECTOR_L1_SEQUENCE
+    starts = c25.dcas9_vector_repeat_sites()
+    assert starts == tuple(
+        start - len(c25.DCAS9_VECTOR_LINKER_SUFFIX)
+        for start, _end in c25.DCAS9_VECTOR_L1_SITES
+    )
+
+
+@pytest.mark.data
+@requires_mirror
+def test_the_repair_derives_as_one_linker_substitution_and_destroys_the_repeat() -> (
+    None
+):
+    """The repaired vector is DERIVED, 45 bases for 45, and is never released bytes.
+
+    pDBTL3-6_Vector was never publicly deposited, so this reconstruction is all we can
+    have. It must change nothing but the one site: same length, one L1 copy left, one
+    L7 gained, and every base outside the edit identical.
+    """
+    before = c25.read_piy989_sequence()
+    after = c25.derived_dbtl3_6_vector_sequence()
+    start, end = c25.DCAS9_VECTOR_REPAIRED_SITE
+    assert len(after) == len(before) == 11329
+    assert after.count(c25.DCAS9_VECTOR_L1_SEQUENCE) == 1
+    assert after.count(c25.DCAS9_VECTOR_L7_SEQUENCE) == 1
+    assert after[start - 1 : end] == c25.DCAS9_VECTOR_L7_SEQUENCE
+    assert before[: start - 1] == after[: start - 1]
+    assert before[end:] == after[end:]
+    # The repeat the failure mode needs is gone.
+    unit = (
+        c25.DCAS9_VECTOR_LINKER_SUFFIX
+        + c25.DCAS9_VECTOR_L1_SEQUENCE
+        + c25.DCAS9_VECTOR_LINKER_PREFIX
+    )
+    assert after.count(unit) == 1
 
 
 def test_the_dryad_records_refuse_an_absent_deposit_and_name_the_recipe(

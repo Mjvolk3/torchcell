@@ -1817,3 +1817,187 @@ throwaway scripts against the pinned mirror bytes, which are what the sha256 val
 pin. Nothing in the mirror was modified, no stored value changed, and all four dev store
 record counts (1,561 / 99 / 1,407 / 16) are untouched by this section, which adds
 documentation only.
+
+## 2026.12.20 - pIY989's accession is corrected in the store, on the owner's sign-off
+
+This supersedes the paragraph above that says the stored `effector_vector_accession`
+stays `JBx_249165`. It does not. One stored value changed, and nothing else.
+
+### The authorization
+
+The owner, 2026-12-20, verbatim:
+
+> anything proven wrong needs to be corrected. I do want to update.
+
+That sentence is the whole of the authorization, and the change it authorizes is the one
+below and no other. It is carried in the code as
+`DCAS9_VECTOR_ACCESSION_CORRECTION_SIGNOFF` and is quoted inside
+`DCAS9_VECTOR_ACCESSION_DISAGREEMENT.note`, so the reason the store departs from its
+release is readable from our own files.
+
+### What changed
+
+`effector_vector_accession` for the DBTL1 and DBTL2 CRISPRi cultures, the ones carrying
+`pIY989`, now reads `JBx_249567` instead of Carruthers Supplementary Table 3's
+`JBx_249165`. Nothing else moved: `effector_vector_name` is still `pIY989` verbatim (both
+sources agree on the name and on the part string), `DBTL3-6_Vector` / `JBx_273384` is
+untouched and undisputed (Carruthers is its originating study), the DBTL0 typed
+`ProvenanceGap` is unchanged, and the record counts stay 1,561 / 99 / 1,407 / 16.
+
+### Why it is proven wrong, re-measured
+
+Three independent statements put `JBx_249165` on `pIY993` and `JBx_249567` on `pIY989`:
+
+1. Yunus Supplementary Table S6 (`si/si1.docx` of
+   `yunusPredictiveCRISPRmediatedGene2026`): `pIY993` / `pJET-J23119-sfGFP-dCas9 handle
+   and terminator` / `JBx_249165`, and `pIY989` /
+   `pRSF1010-Gm-NagR-pNagAa-dCas9-thrLABC-sfGFP` / `JBx_249567`.
+2. The Yunus Methods, same key, `paper.md` sha256
+   `32ab4cd3753a930c6ad983809e7083a06159b7b0feb6b5252ace180273bbe563`:
+   "Hybridized oligo was digested with BsaI (New England Biolabs) and ligated to PaqCI-digested pIY993 plasmid (JBx_249165). The resulting plasmid was digested with BsaI and cloned into pIY989 plasmid (JBx_249567)."
+3. The JBEI public registry that the Carruthers data-availability statement itself names.
+   Its public folder "Yunus et al. 2024" (id 855) was read with no credential from
+   `https://public-registry.jbei.org/rest/folders/855/entries?limit=200` and the complete
+   listing was saved; re-measured on the saved JSON (sha256
+   `7e1bab001b29bca3fa90e0ce2b9795745ff2a250ac6d5e47f8fbb3c02473443e`): 138 entries, 138
+   distinct part ids, of which 71 are named `JBEI-<accession>`.
+
+   | part id | name | summary |
+   |---|---|---|
+   | `JPUB_024312` | `JBEI-249165` | `pJET-Carb-J23119-sfGFP-sgRNA` |
+   | `JPUB_024313` | `pIY993` | `pJET-Carb-J23119-sfGFP-sgRNA` |
+   | `JPUB_024314` | `JBEI-249567` | `pRSF1010-Gm-NagR-pNagAa-dCas9-thrLABC-sfGFP` |
+   | `JPUB_024315` | `pIY989` | `pRSF1010-Gm-NagR-pNagAa-dCas9-thrLABC-sfGFP` |
+
+   The summaries decide it without the pairing argument: accession 249165's own entry
+   describes a pJET-Carb sgRNA cloning vector, not the pRSF1010 dCas9 destination vector.
+   The twin-deposit pattern corroborates it, and re-measured on the same bytes 67 of the
+   71 accession-named entries have a `pIY*` twin at part id + 1 with a character-identical
+   summary; the 4 that do not (`JPUB_024326`, `JPUB_024333`, `JPUB_024402`, `JPUB_024437`)
+   are each followed by another accession-named entry with a different summary, so their
+   lab-named twin was not deposited rather than contradicting the pattern.
+
+Against that, one Carruthers cell. It is corrected, and it is kept.
+
+### The released cell is kept, not erased
+
+`Dcas9Vector` now carries `released_accession` beside `accession`: the first is
+Supplementary Table 3's cell verbatim, the second is what the record stores. They differ
+for `pIY989` alone. Both are printed in `preprocess/dcas9_vector.csv` (new column
+`dcas9_vector_released_accession`), in the per-culture `preprocess/pass_filter.csv` and
+`preprocess/strain_cycles.csv`, and in the two data cards. The substitution itself is one
+pinned entry, `DCAS9_VECTOR_ACCESSION_CORRECTIONS = {("pIY989", "JBx_249165"):
+"JBx_249567"}`, keyed on the plasmid name AND the released accession together, so it
+applies only to the exact cell it was proven against.
+
+### The verifier states the correction instead of tolerating it
+
+`_dcas9_vector_check` previously required every stored `(name, accession)` pair to be one
+the released tables carry, which the corrected pair is not. It was not loosened. It gained
+a fourth statement, which re-reads Supplementary Table 3 from the pinned workbook and:
+
+- pins each vector's `released_accession` to that plasmid's own released row (one row
+  exactly, same accession), so the "released" side of the comparison is the bytes and not
+  a value the loader carried in;
+- requires every stored accession to be either that released cell or the single pinned
+  substitution of it, so a store holding some third accession FAILS;
+- compares the substitutions actually applied with the pinned ones, so applying the
+  correction to a second plasmid, or dropping it, also fails;
+- states the result in the verdict message and in `details`
+  (`accession_corrections_applied`, `accession_corrections_expected`,
+  `accession_correction_signoff`): `1 released accession(s) corrected on 1 plasmid(s),
+  expected 1: pIY989 released JBx_249165 (superseded), stored JBx_249567 -- owner,
+  2026-12-20: "anything proven wrong needs to be corrected. I do want to update."`
+
+So a reader of the verdict sees which released cell was corrected, under what
+authorization, and that the correction is exactly one accession on exactly one plasmid.
+
+### Scope
+
+`torchcell/datamodels/schema.py` is untouched: no field is added, removed or loosened,
+and `effector_vector_accession`'s own description still quotes Supplementary Table 3's
+released cell, which is a true statement about the release. No new schema-change record
+was written either; the field addition's record
+(`database/schema_changes/2026-12-19-crispr-construct-effector-vector.json`) already
+carries `rebuild_scope: full_kg_rebuild` and the PR already carries `schema-breaking`, and
+that rebuild is what this value change needs.
+
+## 2026.12.21 - The pre-repair vector's map is deposited, and the repair is measured
+
+The repair had been two plasmid names and a sourced sentence. It is now a 45 base
+substitution at a stated coordinate, because the owner retrieved the vector's own map.
+
+### The deposit
+
+`data/registry/JPUB_024314.gb`, sha256
+`835a5e289ed25ac14fdd6410c30020744d5d6ac2a8185606169127de8fdaf618`, 26,805 bytes,
+recorded as `manual_browser` with its recipe, its depositor and the owner's licensing
+clearance, verbatim: "the urls do have source . licensing... these are open access just
+behind login so it is fine."
+
+**Which entry carries the sequence is the non-obvious part.** Searching the registry for
+`pIY989` returns only `JPUB_024315`, whose Data column reads "no sample, no sequence".
+Every plasmid in public folder 855 is deposited twice, under its lab name and under its
+accession, and the sequence sits on the accession-named twin. Measured on the saved
+folder listing, of the 71 accession-named entries exactly two report `hasSequence: true`,
+and they are `JPUB_024314` (pIY989) and `JPUB_024312` (pIY993). This retires the earlier
+statement in this note that both deposits report `hasSequence: false`.
+
+Access is metadata-only without a login: `/rest/folders/855/entries` answers 200, while
+`/rest/parts/24314`, its sequence routes and the GenBank variants all answer 403. A sweep
+of the 290 public folders also tripped a throttle, after which previously-readable
+folders answered 403; do not re-run such a sweep.
+
+### What the map says
+
+11,329 bp circular, 46 features, with RSF1010 RepA / RepB / oriV, GmR (aacC1), nagR,
+pnagAa, dCas9, the thrLABC terminator and sfGFP in the released part order, so it is
+`pRSF1010-Gm-NagR-pNagAa-dCas9-thrLABC-sfGFP` part for part.
+
+It carries **two identical copies of `Neutral Linker 1`**, at 3821..3865 and 4745..4789,
+each between the same `GGCTCG` suffix and `GTCC` prefix. The 55 bp unit occurs exactly
+twice and nowhere else, which is the redundancy the DBTL3 repair removed.
+
+### L1 is Yunus' linker 1, measured, and L7 with it
+
+Yunus' Supplementary Note 2 gives each linker as an oligo pair. Dropping `1S_L`'s 4 nt
+`CTCG` overhang and appending `1P_A`'s 12 nt adapter gives
+`TTACTTACGACACTCCGAGACAGTCAGAGGGTATTTATTGAACTA`, byte-identical to the map at both
+sites. **That retires the hypothesis** recorded above, which rested on the L-number
+alone. The same construction on `7S_L` / `7P_A` gives
+`AACTTTTACGGGTGCCGACTCACTATTACAGACTTACTACAATCT`, cross-checked against the reverse
+complement of `7P_L` and absent from pIY989, as a replacement part must be.
+
+The repaired vector therefore derives as 45 bases for 45 at one site: same 11,329 bp, one
+L1 copy left, the repeat destroyed, every base outside the edit identical.
+`derived_dbtl3_6_vector_sequence()` computes it and the docstring states what it is. It
+is a RECONSTRUCTION, and the reason is stated no more strongly than it was measured. A
+registry search for `273384` returns no exact match, only near-misses such as
+`JBEI-273084` (owner, 2026-12-21). That rules out an **accession-named** deposit and
+nothing more: four plasmids in folder 855 carry a lab-named deposit with no accession
+twin, exactly as pIY989 does, so `pDBTL3-6_Vector` may be deposited under a name. The
+by-name searches (`DBTL3`, `pDBTL3`, `DBTL3-6`, covering all three released spellings)
+are outstanding. Until released bytes are in our files the derived sequence is never
+stored as released nor given a pin standing for the authors' plasmid, and it is
+superseded the moment that map is found.
+
+### Two things labeled rather than asserted
+
+**Which copy was replaced is an inference.** The repaired name
+`pRSF1010-Gm-L7-NagR-pNagAa-dCas9-thrLABC-sfGFP` places L7 between Gm and NagR, which is
+the 4745..4789 copy, the one lying between GmR (complement 3984..4517) and nagR
+(complement 4943..5848). Neither released name enumerates linkers exhaustively, pIY989's
+naming none at all, so whether the first copy survived the repair is stated nowhere and
+is not assumed. Carried as `DCAS9_VECTOR_REPAIRED_SITE`.
+
+**The SI misplaces the repeat.** It calls the failure mode "homologous linkers that
+flanked dCas9", but the two identical copies bracket GmR, with dCas9 at 6022..10128. The
+repeat is real and unique; its position is not what that sentence says. Carried as
+`DCAS9_VECTOR_L1_POSITION_DISCREPANCY`.
+
+### Scope
+
+No stored value changed and no schema field was added. The deposit adds one file to the
+mirror manifest and the loader gains constants, three functions and five tests. The
+typed-lineage proposal that would put this on the record is
+[[plan.torchcell-effector-vector-lineage.2026.12.21]], which is not implemented.

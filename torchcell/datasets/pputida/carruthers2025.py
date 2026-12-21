@@ -58,7 +58,10 @@ with its own JBEI accession, and the ``Vector`` cell constant inside a cycle --
 ``pIY989`` for DBTL1-2 and ``DBTL3-6_Vector`` for DBTL3-6, with no mixing. Each
 culture's ``CrisprConstruct`` therefore carries ``effector_vector_name`` (that cell,
 verbatim) and ``effector_vector_accession`` (that vector's own row in Supplementary
-Table 3: ``JBx_249165`` for pIY989, ``JBx_273384`` for pDBTL3-6_Vector).
+Table 3: ``JBx_273384`` for pDBTL3-6_Vector, and for pIY989 the CORRECTED ``JBx_249567``
+rather than the released ``JBx_249165``, which three sources prove belongs to another
+plasmid -- :data:`DCAS9_VECTOR_ACCESSION_DISAGREEMENT` holds the released cell, the
+evidence and the owner's authorization).
 
 The cycle is NOT a substitute a consumer can reconstruct. The same array is two
 different materials across DBTL2 and DBTL3, and the authors split their own training set
@@ -119,8 +122,8 @@ Yunus' linker 1 is therefore a HYPOTHESIS resting on the numbering alone, stated
 wherever it is stated (:data:`DCAS9_VECTOR_L7_PARTS`), and the stored fields are
 unaffected.
 
-THE ONE CELL pIY989's TWO SOURCES DISAGREE ON, RECORDED RATHER THAN RESOLVED BY
-PREFERENCE. Parsed from the pinned bytes, Carruthers' Supplementary Table 3 (229 rows with
+THE ONE RELEASED CELL THIS LOADER CORRECTS, AND THE ONLY ONE. Parsed from the pinned
+bytes, Carruthers' Supplementary Table 3 (229 rows with
 an accession) and Yunus' Supplementary Table S6 (475) share 192 accessions and assign
 exactly ONE of them to a different plasmid, which is the one this loader stores:
 
@@ -133,10 +136,15 @@ exactly ONE of them to a different plasmid, which is the one this loader stores:
   plasmid (JBx_249567)."
 
 The two sources AGREE on the part string, so the disagreement is the accession and nothing
-else. ``effector_vector_accession`` stays Carruthers' released cell, because this store
-serves Carruthers' release; both statements are recorded
-(:data:`DCAS9_VECTOR_ACCESSION_DISAGREEMENT`), as with the IY1449b genotype, and whether
-to correct the stored pointer is the owner's call, not this loader's.
+else. ``effector_vector_accession`` stores ``JBx_249567`` for pIY989, which is NOT
+Carruthers' cell, on the owner's authorization of 2026-12-20: "anything proven wrong needs
+to be corrected. I do want to update." The released cell is not erased -- every
+:class:`Dcas9Vector` carries ``released_accession`` beside ``accession``,
+``preprocess/dcas9_vector.csv`` prints both, and
+:data:`DCAS9_VECTOR_ACCESSION_DISAGREEMENT` holds the whole account -- and the
+substitution is pinned to exactly one plasmid and one accession in
+:data:`DCAS9_VECTOR_ACCESSION_CORRECTIONS`, which the L4 vector rule re-proves against
+the released table on every verification.
 
 THE JBEI REGISTRY ADJUDICATES IT, AND AGREES WITH YUNUS (measured 2026-12-20). The
 accessions are not searchable as ``JBx_*`` on the instance the paper names: that instance
@@ -161,7 +169,7 @@ accession-named entries whose lab-named twin was not deposited, not counterexamp
 So three independent statements agree that ``JBx_249165`` is pIY993 and that pIY989 is
 ``JBx_249567``: Yunus Supplementary Table S6, the Yunus Methods, and the registry that
 the Carruthers data-availability statement itself names. One Carruthers cell says
-otherwise.
+otherwise, and that cell is the one this loader corrects.
 
 No sequence is retrievable for any of it. Both deposits report ``hasSequence: false`` and
 the open GenBank route 500s for both, so the registry holds metadata only.
@@ -567,6 +575,85 @@ DRYAD_METADATA_REL = f"{DRYAD_DIR_REL}/{DRYAD_METADATA_FILENAME}"
 DRYAD_README_REL = f"{DRYAD_DIR_REL}/{DRYAD_README_FILENAME}"
 DRYAD_ZIP_REL = f"{DRYAD_DIR_REL}/{DRYAD_ZIP_FILENAME}"
 DRYAD_RETRIEVED_AT = "2026-10-09"
+
+# --------------------------------------------------------------------------- #
+# The PRE-REPAIR dCas9 vector's own map, from the JBEI public registry
+# --------------------------------------------------------------------------- #
+#: The registry entry that actually carries pIY989's sequence. Each plasmid in the
+#: public folder "Yunus et al. 2024" (id 855) is deposited TWICE, under its lab name and
+#: under its accession, and only the accession-named twin carries a sequence: searching
+#: the registry for ``pIY989`` returns ``JPUB_024315`` alone, whose Data column reads
+#: "no sample, no sequence" (owner, 2026-12-21). Measured on the saved folder listing,
+#: of the folder's 71 accession-named entries exactly TWO report ``hasSequence: true``,
+#: and they are this one and ``JPUB_024312`` (pIY993).
+REGISTRY_DIR_REL = "data/registry"
+REGISTRY_PIY989_ENTRY_ID = 24314
+REGISTRY_PIY989_PART_ID = "JPUB_024314"
+REGISTRY_PIY989_ENTRY_NAME = "JBEI-249567"
+REGISTRY_PIY989_FILENAME = f"{REGISTRY_PIY989_PART_ID}.gb"
+REGISTRY_PIY989_REL = f"{REGISTRY_DIR_REL}/{REGISTRY_PIY989_FILENAME}"
+REGISTRY_PIY989_SHA256 = (
+    "835a5e289ed25ac14fdd6410c30020744d5d6ac2a8185606169127de8fdaf618"
+)
+REGISTRY_PIY989_URL = (
+    f"https://public-registry.jbei.org/entry/{REGISTRY_PIY989_ENTRY_ID}"
+)
+REGISTRY_RETRIEVED_AT = "2026-12-21"
+REGISTRY_RETRIEVED_BY = "the owner (mjvolk3), browser download, logged in"
+#: Why it is a manual deposit: the folder listing is anonymous, everything else is not.
+#: ``/rest/folders/855/entries`` returns 200 with no credential, while
+#: ``/rest/parts/24314``, ``/rest/parts/24314/sequence`` and the GenBank variants all
+#: returned HTTP 403 (measured 2026-12-21). A sweep of all 290 public folders also
+#: tripped a throttle, after which previously-readable folders returned 403.
+REGISTRY_MANUAL_RECIPE = (
+    "log in at https://public-registry.jbei.org, open "
+    f"{REGISTRY_PIY989_URL}, open its Sequence tab and download the GenBank file, "
+    f"saving the bytes unchanged as {REGISTRY_PIY989_FILENAME}"
+)
+#: The owner's clearance for depositing third-party registry bytes into our mirror.
+REGISTRY_LICENSE_SIGNOFF = (
+    'owner, 2026-12-21: "the urls do have source . licensing... these are open access '
+    'just behind login so it is fine."'
+)
+
+# --------------------------------------------------------------------------- #
+# The repair, at base resolution (measured 2026-12-21 on the deposited map)
+# --------------------------------------------------------------------------- #
+#: L1's identity, no longer a hypothesis. Yunus' Supplementary Note 2 linker table gives
+#: linker 1 as the oligo pair ``1S_L`` / ``1P_A``; dropping ``1S_L``'s 4 nt ``CTCG``
+#: overhang and appending ``1P_A``'s 12 nt adapter reconstructs a 45-mer that is
+#: byte-identical to the deposited pIY989 map at BOTH 3821..3865 and 4745..4789. That
+#: measurement retires the standing hypothesis that Carruthers' "L1" was Yunus' linker 1
+#: on the strength of the L-number alone.
+DCAS9_VECTOR_L1_SEQUENCE = "TTACTTACGACACTCCGAGACAGTCAGAGGGTATTTATTGAACTA"
+#: L7, reconstructed the same way from ``7S_L`` / ``7P_A``, and cross-checked: the
+#: reverse complement of ``7P_L`` ends with ``7P_A`` followed by the ``GTCC`` prefix,
+#: exactly as linker 1's oligos do. It does NOT occur in pIY989, as a replacement part
+#: must not.
+DCAS9_VECTOR_L7_SEQUENCE = "AACTTTTACGGGTGCCGACTCACTATTACAGACTTACTACAATCT"
+#: The flanks each linker sits between, which make the repeat 55 bp rather than 45.
+DCAS9_VECTOR_LINKER_SUFFIX = "GGCTCG"
+DCAS9_VECTOR_LINKER_PREFIX = "GTCC"
+#: Where the two identical L1 copies sit in the deposited map, 1-based inclusive, as the
+#: GenBank's own ``Neutral Linker 1`` features label them.
+DCAS9_VECTOR_L1_SITES = ((3821, 3865), (4745, 4789))
+#: WHICH copy the repair replaced. This is an INFERENCE, labeled as one: the repaired
+#: vector's released name is ``pRSF1010-Gm-L7-NagR-pNagAa-dCas9-thrLABC-sfGFP``, which
+#: places L7 between Gm and NagR, and the second copy (4745..4789) is the one lying
+#: between GmR (complement 3984..4517) and nagR (complement 4943..5848). Neither
+#: released name enumerates linkers exhaustively (pIY989's names none at all), so
+#: whether the FIRST copy survived the repair is not stated anywhere and is not assumed.
+DCAS9_VECTOR_REPAIRED_SITE = (4745, 4789)
+#: A measured discrepancy, recorded rather than smoothed over. The SI calls the failure
+#: mode "homologous linkers that flanked dCas9", but on the deposited map the two
+#: identical copies bracket GmR (complement 3984..4517), while dCas9 is at 6022..10128.
+#: The repeat is real and is the only one in the plasmid; its position is not what that
+#: sentence says.
+DCAS9_VECTOR_L1_POSITION_DISCREPANCY = (
+    "the SI says the homologous linkers flanked dCas9; measured on the deposited map "
+    f"{REGISTRY_PIY989_PART_ID} they flank GmR (complement 3984..4517), with dCas9 at "
+    "6022..10128"
+)
 
 # --------------------------------------------------------------------------- #
 # The authors' code release (Code availability, paper.md L224)
@@ -1684,24 +1771,43 @@ DCAS9_VECTOR_L7_PARTS = _yunus_si(
     "L<n> notation, and Storch 2015 (the cited BASIC standard) is in neither mirror nor "
     "Zotero and is not open access, so nothing in our files states the identity",
 )
-#: The cross-reference the two sources disagree on, recorded and not resolved.
+#: The owner's authorization for the one released cell this loader does not store,
+#: verbatim and dated. It is NOT a mirrored source and is never quoted as one.
+DCAS9_VECTOR_ACCESSION_CORRECTION_SIGNOFF = (
+    'owner, 2026-12-20: "anything proven wrong needs to be corrected. I do want to '
+    'update."'
+)
+#: The whole of that correction: ``(Supplementary Table 3 plasmid name, its released
+#: accession) -> the accession stored instead``. Exactly one entry, so a release whose
+#: cell is some third accession is not corrected silently, and the L4 vector rule
+#: re-derives the stored pairs from the released table through this mapping, so a stored
+#: accession that is neither the released one nor this one fails.
+DCAS9_VECTOR_ACCESSION_CORRECTIONS: dict[tuple[str, str], str] = {
+    ("pIY989", "JBx_249165"): "JBx_249567"
+}
+#: The cross-reference the two sources disagreed on, now RESOLVED: the full account of
+#: the correction, its three sources and the authorization it was made under.
 DCAS9_VECTOR_ACCESSION_DISAGREEMENT = _yunus_paper(
     "JBx_249567",
     "Hybridized oligo was digested with BsaI (New England Biolabs) and ligated to "
     "PaqCI-digested pIY993 plasmid (JBx_249165). The resulting plasmid was digested with "
     "BsaI and cloned into pIY989 plasmid (JBx_249567).",
     page="Methods, 'CRISPRi-mediated gene downregulation'",
-    note="the stored effector_vector_accession for pIY989 is Carruthers Supplementary "
-    "Table 3's own cell, JBx_249165, and it STAYS that, because this store serves "
-    "Carruthers' release. Yunus disagrees in three places: its Supplementary Table S6 "
+    note="the stored effector_vector_accession for pIY989 is JBx_249567 and NOT "
+    "Carruthers Supplementary Table 3's own cell, JBx_249165, which is proven wrong and "
+    f"is corrected on the owner's authorization -- {DCAS9_VECTOR_ACCESSION_CORRECTION_SIGNOFF} "
+    "The released cell is kept and not erased: it is Dcas9Vector.released_accession, it "
+    "is printed beside the stored accession in preprocess/dcas9_vector.csv, and the L4 "
+    "vector rule re-reads it from the pinned workbook and states the substitution in "
+    "its verdict. Yunus disagrees with it in three places: its Supplementary Table S6 "
     "gives pIY989 the accession JBx_249567 and gives JBx_249165 to pIY993 "
     "('pJET-J23119-sfGFP-dCas9 handle and terminator'), and this Methods sentence "
     "agrees with that table. Measured on the pinned bytes the two tables otherwise "
     "agree: 229 Carruthers rows carry an accession, 475 Yunus rows do, 192 accessions "
     "are shared and exactly ONE is assigned to a different plasmid, this one. The two "
     "sources AGREE on pIY989's part string, so only the accession differs. Both "
-    "statements are recorded and the stored pointer is unchanged, as with the IY1449b "
-    "genotype, but unlike that case the tie IS broken, by the registry the Carruthers "
+    "statements stay recorded, as with the IY1449b genotype, but unlike that case the "
+    "tie IS broken, by the registry the Carruthers "
     "data-availability statement itself names. Its public folder 'Yunus et al. 2024' "
     "(id 855) deposits each plasmid twice, under its lab name and its accession, at "
     "adjacent part ids with the same summary: JPUB_024312 'JBEI-249165' and "
@@ -2325,6 +2431,60 @@ def dryad_artifact_records(root: Path) -> list[ArtifactRecord]:
     return records
 
 
+def registry_artifact_records(root: Path) -> list[ArtifactRecord]:
+    """The pre-repair vector's map, verified in place under ``root``.
+
+    Like :func:`dryad_artifact_records` this never copies or fetches: the owner
+    retrieved the bytes in a logged-in browser because every part and sequence route of
+    the registry is 403 to an anonymous client, so this asserts the file is present with
+    its pinned sha256 and describes it. An absent or altered file raises WITH the manual
+    recipe, which is the only way to produce it again.
+
+    The repaired vector has no record here yet. What is measured is narrower than its
+    absence: a registry search for ``273384`` returns no exact match, only near-misses
+    such as ``JBEI-273084`` (owner, 2026-12-21), which rules out an ACCESSION-named
+    deposit and nothing more. Four plasmids in the same folder carry a lab-named deposit
+    with no accession twin, so ``pDBTL3-6_Vector`` may yet be there under a name; the
+    by-name searches (``DBTL3``, ``pDBTL3``, ``DBTL3-6``) have not been run.
+    """
+    path = root / REGISTRY_PIY989_REL
+    if not path.exists():
+        raise RuntimeError(
+            f"{path} is missing; the pre-repair dCas9 vector's map is a manual "
+            f"deposit. MANUAL RECIPE: {REGISTRY_MANUAL_RECIPE}"
+        )
+    verify_sha256(path, REGISTRY_PIY989_SHA256)
+    return [
+        ArtifactRecord(
+            path=REGISTRY_PIY989_REL,
+            role=ROLE_RAW_DATA,
+            bytes=path.stat().st_size,
+            sha256=REGISTRY_PIY989_SHA256,
+            source=REGISTRY_PIY989_URL,
+            retrieval=RetrievalRecord(
+                method=RetrievalMethod.manual_browser,
+                source_url=REGISTRY_PIY989_URL,
+                retriever="manual",
+                params={
+                    "retrieval_command": REGISTRY_MANUAL_RECIPE,
+                    "dataset": (
+                        f"JBEI public registry entry {REGISTRY_PIY989_PART_ID}, named "
+                        f"{REGISTRY_PIY989_ENTRY_NAME}, the accession-named deposit of "
+                        f"the plasmid the Yunus Methods call pIY989 ({_Q_PIY989}). The "
+                        f"lab-named twin JPUB_024315 carries NO sequence"
+                    ),
+                    "retrieved_by": REGISTRY_RETRIEVED_BY,
+                    "licensing": REGISTRY_LICENSE_SIGNOFF,
+                    "deposit_record": f"{REGISTRY_DIR_REL}/DEPOSIT.md",
+                    "checksums": f"{REGISTRY_DIR_REL}/SHA256SUMS.txt",
+                },
+                sha256=REGISTRY_PIY989_SHA256,
+                retrieved_at=REGISTRY_RETRIEVED_AT,
+            ),
+        )
+    ]
+
+
 def fetch_code_release(data_root: str | None = None) -> Path:
     """Fetch the authors' code release into the raw mirror under ``code/``.
 
@@ -2484,6 +2644,7 @@ def deposit_raw_mirror(
             )
         )
     files.extend(dryad_artifact_records(root))
+    files.extend(registry_artifact_records(root))
     # The code release is fetched by fetch_code_release(), as the Dryad files are
     # deposited by hand: the deposit DESCRIBES bytes already in the mirror and never
     # reaches the network itself.
@@ -2516,7 +2677,10 @@ def deposit_raw_mirror(
             "Supplementary Data 3 (MOESM6) -- DEPOSITED 2026-12-19; the plasmid table. "
             "Quoted for pIY670's part composition, and READ for the JBEI accession and "
             "description of each dCas9 vector (pIY989 / JBx_249165, pDBTL3-6_Vector / "
-            "JBx_273384). It also lists the 125 DBTL0 single-guide plasmids and the 14 "
+            "JBx_273384; pIY989's released accession is the one cell this loader "
+            "corrects, storing JBx_249567 instead, see "
+            "DCAS9_VECTOR_ACCESSION_DISAGREEMENT). It also lists the 125 DBTL0 "
+            "single-guide plasmids and the 14 "
             "OTS_Screen off-target plasmids under their own names, with NO vector "
             "column, which is why those cultures carry no effector_vector_name",
             "Supplementary Data 4 (MOESM7) -- DEPOSITED 2026-12-19; the DBTL1-6 CRISPRi "
@@ -3223,14 +3387,89 @@ class Dcas9Vector(BaseModel):
     ``plasmid_table_name`` is how Supplementary Table 3 spells the same plasmid. The two
     differ for the repaired vector (``DBTL3-6_Vector`` against ``pDBTL3-6_Vector``), so
     the accession is what identifies it.
+
+    ``released_accession`` is Supplementary Table 3's cell verbatim and ``accession`` is
+    what the record carries. They are the same for every vector but pIY989, whose
+    released cell is proven wrong by three sources and corrected through
+    :data:`DCAS9_VECTOR_ACCESSION_CORRECTIONS`; keeping both is what makes the released
+    cell readable from our own files beside the correction.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     name: str
     accession: str
+    released_accession: str
     plasmid_table_name: str
     description: str
+
+    @property
+    def accession_was_corrected(self) -> bool:
+        """Whether the stored accession is not the one Supplementary Table 3 printed."""
+        return self.accession != self.released_accession
+
+
+def read_piy989_sequence(data_root: str | None = None) -> str:
+    """The pre-repair vector's sequence, read from the pinned deposit.
+
+    Verifies the deposited GenBank's sha256 before parsing, then returns the ``ORIGIN``
+    sequence uppercased. 11,329 bp circular, as the LOCUS line states.
+    """
+    path = raw_mirror_dir(data_root) / REGISTRY_PIY989_REL
+    if not path.exists():
+        raise RuntimeError(
+            f"{path} is missing; MANUAL RECIPE: {REGISTRY_MANUAL_RECIPE}"
+        )
+    verify_sha256(path, REGISTRY_PIY989_SHA256)
+    text = path.read_text()
+    origin = text[text.index("ORIGIN") :].split("\n", 1)[1]
+    return "".join(re.findall(r"[acgtACGT]+", origin)).upper()
+
+
+def dcas9_vector_repeat_sites(data_root: str | None = None) -> tuple[int, ...]:
+    """Every 1-based start of the 55 bp linker-1 repeat in the deposited map.
+
+    Re-derived from the bytes rather than trusted from :data:`DCAS9_VECTOR_L1_SITES`, so
+    a re-deposit that changed the plasmid would move these and fail the test that pins
+    them. The unit searched is suffix + L1 + prefix, which is what makes it a repeat a
+    recombinase can act on.
+    """
+    sequence = read_piy989_sequence(data_root)
+    unit = (
+        DCAS9_VECTOR_LINKER_SUFFIX
+        + DCAS9_VECTOR_L1_SEQUENCE
+        + DCAS9_VECTOR_LINKER_PREFIX
+    )
+    starts: list[int] = []
+    at = sequence.find(unit)
+    while at != -1:
+        starts.append(at + 1)
+        at = sequence.find(unit, at + 1)
+    return tuple(starts)
+
+
+def derived_dbtl3_6_vector_sequence(data_root: str | None = None) -> str:
+    """The repaired vector, DERIVED and never released, as L1 -> L7 at one site.
+
+    No bytes for pDBTL3-6_Vector are in our files: a registry search for ``273384``
+    returns no exact match (owner, 2026-12-21), which rules out an accession-named
+    deposit, while a by-name search is still outstanding. This substitutes L7 for the L1 copy at
+    :data:`DCAS9_VECTOR_REPAIRED_SITE`, which is 45 bases for 45, so the derived plasmid
+    keeps pIY989's 11,329 bp and carries one L1 copy instead of two.
+
+    The result is a RECONSTRUCTION and is never stored as released bytes, never given a
+    sha256 pin standing for the authors' plasmid, and never pointed at by an
+    ``ArtifactRef`` that claims to be the repaired vector. It is superseded the moment
+    the released map is found or the authors confirm it.
+    """
+    sequence = read_piy989_sequence(data_root)
+    start, end = DCAS9_VECTOR_REPAIRED_SITE
+    if sequence[start - 1 : end] != DCAS9_VECTOR_L1_SEQUENCE:
+        raise RuntimeError(
+            f"the deposited map does not carry L1 at {start}..{end}; the repair cannot "
+            "be derived against bytes that moved"
+        )
+    return sequence[: start - 1] + DCAS9_VECTOR_L7_SEQUENCE + sequence[end:]
 
 
 def _supplementary_table_rows(
@@ -3302,6 +3541,14 @@ def dcas9_vectors_by_cycle(
     that mixed two vectors inside a cycle could not be flattened to one. Each cell is
     then resolved to its Supplementary Table 3 row -- by the cell verbatim, or by the
     cell with Table 3's leading ``p`` -- and the row's description must name dCas9.
+
+    The row's accession is carried as ``released_accession`` and is what the record
+    stores, with ONE pinned substitution: pIY989's released ``JBx_249165`` is a proven
+    mis-citation of another plasmid's accession and is stored as ``JBx_249567``
+    (:data:`DCAS9_VECTOR_ACCESSION_CORRECTIONS`, authorized by
+    :data:`DCAS9_VECTOR_ACCESSION_CORRECTION_SIGNOFF`). The substitution is keyed on the
+    plasmid name AND the released accession together, so it applies only to the exact
+    cell it was proven against.
     """
     by_cycle: dict[int, set[str]] = defaultdict(set)
     counts: Counter[int] = Counter()
@@ -3356,7 +3603,10 @@ def dcas9_vectors_by_cycle(
             )
         resolved[cycle] = Dcas9Vector(
             name=cell,
-            accession=plasmid.accession,
+            accession=DCAS9_VECTOR_ACCESSION_CORRECTIONS.get(
+                (plasmid.name, plasmid.accession), plasmid.accession
+            ),
+            released_accession=plasmid.accession,
             plasmid_table_name=plasmid.name,
             description=plasmid.description,
         )
@@ -5369,6 +5619,9 @@ class IsoprenolTiterCarruthers2025Dataset(ExperimentDataset):
                             "dcas9_vector_accession": (
                                 "" if vector is None else vector.accession
                             ),
+                            "dcas9_vector_released_accession": (
+                                "" if vector is None else vector.released_accession
+                            ),
                             "array_plasmid_accession": array_accessions.get(
                                 (construct, cycle), ""
                             ),
@@ -5484,6 +5737,7 @@ class IsoprenolTiterCarruthers2025Dataset(ExperimentDataset):
                     "cycle": cycle,
                     "dcas9_vector_name": vector.name,
                     "dcas9_vector_accession": vector.accession,
+                    "dcas9_vector_released_accession": vector.released_accession,
                     "plasmid_table_name": vector.plasmid_table_name,
                     "plasmid_description": vector.description,
                     "n_arrays_released": arrays_per_cycle[cycle],
@@ -5580,8 +5834,21 @@ class IsoprenolTiterCarruthers2025Dataset(ExperimentDataset):
                         for cycle, vector in sorted(vectors.items())
                     )
                     + ". Each culture's CrisprConstruct carries its cycle's cell "
-                    "verbatim plus that vector's Supplementary Table 3 accession; the "
-                    f"per-record counts are {dict(sorted(stored_by_vector.items()))} "
+                    "verbatim plus that vector's Supplementary Table 3 accession, with "
+                    "pIY989's corrected: "
+                    + ", ".join(
+                        f"{vector.plasmid_table_name} released "
+                        f"{vector.released_accession}, stored {vector.accession}"
+                        for vector in sorted(
+                            {
+                                vector.plasmid_table_name: vector
+                                for vector in vectors.values()
+                            }.values(),
+                            key=lambda vector: vector.plasmid_table_name,
+                        )
+                    )
+                    + ". The per-record counts are "
+                    + f"{dict(sorted(stored_by_vector.items()))} "
                     "(the empty key is the typed absence, preprocess/"
                     "dcas9_vector_gaps.json) and the per-cycle join is in "
                     "preprocess/dcas9_vector.csv with each array's own accession in "
@@ -5591,8 +5858,8 @@ class IsoprenolTiterCarruthers2025Dataset(ExperimentDataset):
                     f"({YUNUS_CITATION_KEY}, doi {YUNUS_DOI}), whose linker table "
                     f"('{DCAS9_VECTOR_L7_PARTS.quote}') the Carruthers Linker7_Insert "
                     f"oligos decompose into exactly. {DCAS9_VECTOR_L7_PARTS.note}",
-                    "pIY989's ACCESSION is the one cross-reference the two sources "
-                    f"disagree on ('{DCAS9_VECTOR_ACCESSION_DISAGREEMENT.quote}'). "
+                    "pIY989's ACCESSION is the one released cell this store corrects "
+                    f"('{DCAS9_VECTOR_ACCESSION_DISAGREEMENT.quote}'). "
                     f"{DCAS9_VECTOR_ACCESSION_DISAGREEMENT.note}",
                     "the vector is NOT recoverable from the DBTL cycle alone by a "
                     f"consumer: '{_Q_DBTL3_REPEAT}', so one array is two materials "
@@ -6889,6 +7156,9 @@ class CampaignProteomeCarruthers2025Dataset(ExperimentDataset):
                             "dcas9_vector_accession": (
                                 "" if vector is None else vector.accession
                             ),
+                            "dcas9_vector_released_accession": (
+                                "" if vector is None else vector.released_accession
+                            ),
                         }
                     )
                     idx += 1
@@ -6987,7 +7257,11 @@ class CampaignProteomeCarruthers2025Dataset(ExperimentDataset):
                     )
                     + f"); '{_Q_VECTOR_REPAIR}' The DBTL0 cultures carry none, because "
                     "that table does not cover DBTL0 and no other released cell states "
-                    "a vector for them. The per-record counts are in "
+                    "a vector for them. pIY989's accession is the one released cell "
+                    "this store corrects, from Supplementary Table 3's JBx_249165 to "
+                    "JBx_249567; both are in preprocess/strain_cycles.csv and the "
+                    "account is in DCAS9_VECTOR_ACCESSION_DISAGREEMENT. "
+                    "The per-record counts are in "
                     "preprocess/strain_cycles.csv. The same join runs in the titer "
                     "family, so one strain-cycle is the same genotype in both stores",
                     f"{len(locus_of)} of {len(proteome.accessions)} accessions are "
@@ -7863,23 +8137,66 @@ def _dcas9_vector_check(
 ) -> LevelResult:
     """L4: every stored vector is the one Supplementary Table 4 releases for its cycle.
 
-    Three statements in one rule, all joined to a DIFFERENT released file from the one
+    Four statements in one rule, all joined to a DIFFERENT released file from the one
     the records' values came from:
 
     1. Every CRISPRi construct of one record carries ONE vector. A record is one
        culture, which carries one plasmid, so two vectors inside a genotype would mean
        the join ran per guide instead of per culture.
     2. Every stored ``(name, accession)`` is a pair the two supplementary tables
-       actually release, so neither a renamed cell nor a mismatched accession passes.
+       release, after the ONE correction of statement 4 and no other, so neither a
+       renamed cell nor a mismatched accession passes.
     3. The per-vector RECORD HISTOGRAM equals the released per-cycle culture counts
        mapped through the table's own per-cycle vector, with the DBTL0 cultures counted
        under the typed absence. This is what makes the rule a per-culture check: a build
        that gave one cycle the wrong vector moves two of these counts.
+    4. THE CORRECTION IS STATED, NOT TOLERATED. pIY989's released accession is wrong and
+       the store carries ``JBx_249567`` instead, so the stored pair is deliberately
+       absent from Carruthers' table. The rule re-reads Supplementary Table 3 from the
+       pinned workbook, pins each vector's ``released_accession`` to that row's own
+       cell, and requires every stored accession to be either that released cell or the
+       single pinned substitution of it
+       (:data:`DCAS9_VECTOR_ACCESSION_CORRECTIONS`) -- so a store that carried some
+       third accession FAILS here, and so does a store that applied the substitution to
+       a second plasmid or dropped it. The substitutions actually applied are listed in
+       the verdict with the released cell they superseded, so a reader sees which cell
+       was corrected rather than a check that passed quietly.
     """
     root = raw_mirror_dir(data_root)
-    vectors = dcas9_vectors_by_cycle(
-        read_array_rows(str(root / ARRAYS_REL)),
-        read_plasmid_rows(str(root / PLASMIDS_REL)),
+    plasmids = read_plasmid_rows(str(root / PLASMIDS_REL))
+    vectors = dcas9_vectors_by_cycle(read_array_rows(str(root / ARRAYS_REL)), plasmids)
+    accession_faults: list[str] = []
+    for candidate in vectors.values():
+        rows = [row for row in plasmids if row.name == candidate.plasmid_table_name]
+        if len(rows) != 1 or rows[0].accession != candidate.released_accession:
+            accession_faults.append(
+                f"{candidate.plasmid_table_name}: {len(rows)} Supplementary Table 3 "
+                f"rows, carrying released_accession {candidate.released_accession!r}"
+            )
+            continue
+        permitted = DCAS9_VECTOR_ACCESSION_CORRECTIONS.get(
+            (candidate.plasmid_table_name, candidate.released_accession),
+            candidate.released_accession,
+        )
+        if candidate.accession != permitted:
+            accession_faults.append(
+                f"{candidate.plasmid_table_name}: stores {candidate.accession!r}, "
+                f"which is neither the released {candidate.released_accession!r} nor "
+                f"its one pinned correction {permitted!r}"
+            )
+    corrections = sorted(
+        (vector.plasmid_table_name, vector.released_accession, vector.accession)
+        for vector in {
+            vector.plasmid_table_name: vector for vector in vectors.values()
+        }.values()
+        if vector.accession_was_corrected
+    )
+    expected_corrections = sorted(
+        (plasmid_name, released, stored)
+        for (plasmid_name, released), stored in (
+            DCAS9_VECTOR_ACCESSION_CORRECTIONS.items()
+        )
+        if plasmid_name in {vector.plasmid_table_name for vector in vectors.values()}
     )
     absent: tuple[str | None, str | None] = (None, None)
     releasable = {(vector.name, vector.accession) for vector in vectors.values()} | {
@@ -7912,7 +8229,25 @@ def _dcas9_vector_check(
             continue
         stored[pair] += 1
     passed = (
-        not mixed and not unreleased and not panel_with_vector and stored == released
+        not mixed
+        and not unreleased
+        and not panel_with_vector
+        and stored == released
+        and not accession_faults
+        and corrections == expected_corrections
+    )
+    correction_statement = (
+        f"{len(corrections)} released accession(s) corrected on "
+        f"{len(corrections)} plasmid(s), expected {len(expected_corrections)}: "
+        + (
+            "; ".join(
+                f"{plasmid_name} released {released_accession} (superseded), stored "
+                f"{stored_accession}"
+                for plasmid_name, released_accession, stored_accession in corrections
+            )
+            or "none"
+        )
+        + f" -- {DCAS9_VECTOR_ACCESSION_CORRECTION_SIGNOFF}"
     )
     return LevelResult(
         level=Level.L4,
@@ -7922,12 +8257,19 @@ def _dcas9_vector_check(
             f"{sum(stored.values())} CRISPRi cultures over vectors "
             f"{ {str(key): n for key, n in sorted(stored.items(), key=str)} }; the "
             "released per-cycle Vector cells give "
-            f"{ {str(key): n for key, n in sorted(released.items(), key=str)} }"
+            f"{ {str(key): n for key, n in sorted(released.items(), key=str)} }; "
+            + correction_statement
             + (f"; {len(mixed)} records mix two vectors" if mixed else "")
             + (f"; {len(unreleased)} carry an unreleased pair" if unreleased else "")
             + (
                 f"; {len(panel_with_vector)} panel records carry a vector"
                 if panel_with_vector
+                else ""
+            )
+            + (
+                f"; {len(accession_faults)} vectors store an accession that is neither "
+                "released nor the pinned correction"
+                if accession_faults
                 else ""
             )
         ),
@@ -7936,6 +8278,16 @@ def _dcas9_vector_check(
                 str(cycle): [vector.name, vector.accession]
                 for cycle, vector in sorted(vectors.items())
             },
+            "per_cycle_released_accession": {
+                str(cycle): vector.released_accession
+                for cycle, vector in sorted(vectors.items())
+            },
+            "accession_corrections_applied": [list(row) for row in corrections],
+            "accession_corrections_expected": [
+                list(row) for row in expected_corrections
+            ],
+            "accession_correction_signoff": DCAS9_VECTOR_ACCESSION_CORRECTION_SIGNOFF,
+            "vectors_with_an_unpinned_accession": accession_faults[:10],
             "stored": {str(key): n for key, n in sorted(stored.items(), key=str)},
             "released": {str(key): n for key, n in sorted(released.items(), key=str)},
             "records_mixing_vectors": mixed[:10],

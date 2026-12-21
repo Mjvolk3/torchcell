@@ -16,6 +16,12 @@
 # torchcell/tasks/data/pputida-isoprenol-titer-carruthers2025.splits.csv.gz.
 # SEED, EPOCHS, PATIENCE, GRAPH_REG, REFIT and EXTRA override the defaults.
 #
+# The PROTEOME CO-HEAD arm is EXTRA=--proteome-cohead, with PROTEOME_WEIGHT giving
+# the weight on the second loss term. The weight is its own variable rather than
+# another word inside EXTRA because EXTRA travels inside a comma-separated
+# --export list, so a flag with its own argument is better passed as a variable
+# than as a value with a space in it.
+#
 # The configuration is the one the low-data trial ended on
 # ([[experiments.048-pputida-isoprenol-cgt.low-data-feasibility-goal]]): the
 # POOLED readout, graph-regularization lambda 1e-05 on block 1, dropout 0.1,
@@ -54,6 +60,7 @@ EPOCHS="${EPOCHS:-250}"
 PATIENCE="${PATIENCE:-30}"
 GRAPH_REG="${GRAPH_REG:-1e-05}"
 REFIT="${REFIT:---refit}"
+PROTEOME_WEIGHT="${PROTEOME_WEIGHT:-1.0}"
 
 echo "host $(hostname)  commit $(git rev-parse --short HEAD)  split ${SPLIT}  seed ${SEED}  $(date)"
 nvidia-smi --query-gpu=index,name,memory.used,memory.total --format=csv || true
@@ -75,6 +82,7 @@ python experiments/048-pputida-isoprenol-cgt/scripts/train_isoprenol_cgt.py \
     --lr 1e-3 \
     --embeddings one_hot \
     --select-on val_mse \
+    --proteome-weight "${PROTEOME_WEIGHT}" \
     --wandb \
     --project torchcell_048-pputida-isoprenol-task \
     --group "${SPLIT}" \

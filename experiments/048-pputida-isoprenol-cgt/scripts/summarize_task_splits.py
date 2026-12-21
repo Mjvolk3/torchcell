@@ -151,6 +151,16 @@ def run_rows(table: pd.DataFrame) -> list[dict[str, object]]:
             "split": split,
             "seed": args["seed"],
             "tag": args["tag"],
+            # The arm, so the with-co-head and without-co-head rows of one split
+            # and seed group explicitly rather than by reading the tag. Reports
+            # written before the co-head arm existed carry no field and are the
+            # titer-only arm by construction.
+            "arm": report.get("arm", "titer_only"),
+            "proteome_weight": (
+                None
+                if report.get("proteome") is None
+                else float(report["proteome"]["weight"])
+            ),
             "refit": bool(args["refit"]),
             "flux": bool(args["flux"]),
             "graph_reg_lambda": args["graph_reg_lambda"],

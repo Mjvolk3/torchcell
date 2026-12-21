@@ -16,9 +16,14 @@
 # submit time instead of inferring it.
 #
 # WORK is the backlog in priority order, most informative first. Each entry is
-# "<split>|<seed>|<extra flags>|<tag>"; the lanes are dealt round robin, so the
-# top of the list starts first. An entry whose report already exists is skipped,
-# which makes the script safe to re-run after a lane dies.
+# "<split>|<seed>|<extra flags>|<tag>|<extra env>"; the lanes are dealt round
+# robin, so the top of the list starts first. An entry whose report already exists
+# is skipped, which makes the script safe to re-run after a lane dies.
+#
+# The fifth field is comma-separated NAME=VALUE pairs appended to the job's
+# --export list, for an arm whose flag takes an argument: EXTRA rides inside that
+# same comma-separated list, so a flag and its value would have to share one field
+# with a space in it. PROTEOME_WEIGHT is the first such arm.
 #
 # THE SKIP TEST READS THE REPORT, NOT THE QUEUE, so running this twice before the
 # first deal finishes submits the same work twice. Measured 2026-12-19: a second
@@ -34,6 +39,26 @@ LAUNCHER=experiments/048-pputida-isoprenol-cgt/scripts/gh_task_split_048.slurm
 REPORTS=experiments/048-pputida-isoprenol-cgt/results/task_splits
 
 WORK=(
+    # THE PROTEOME CO-HEAD ARM, 2026-12-21, the current backlog. Every split here
+    # already has a seed-42 `pooled` report, so each run gives the review a paired
+    # row: same split, same seed, co-head on against co-head off. The two
+    # weight-0.1 entries sit mid-list so at least one of them lands overnight.
+    # Campaign note:
+    # [[experiments.048-pputida-isoprenol-cgt.campaigns.2026-12-21-proteome-cohead]]
+    "design_random_s0|42|--proteome-cohead|cohead"
+    "dbtl_r6_temporal|42|--proteome-cohead|cohead"
+    "dbtl_r4_temporal|42|--proteome-cohead|cohead"
+    "dbtl_r2_temporal|42|--proteome-cohead|cohead"
+    "design_random_s1|42|--proteome-cohead|cohead"
+    "dbtl_r5_temporal|42|--proteome-cohead|cohead"
+    "design_random_s0|42|--proteome-cohead|cohead_w01|PROTEOME_WEIGHT=0.1"
+    "dbtl_r6_temporal|42|--proteome-cohead|cohead_w01|PROTEOME_WEIGHT=0.1"
+    "dbtl_r3_temporal|42|--proteome-cohead|cohead"
+    "dbtl_r1_temporal|42|--proteome-cohead|cohead"
+    "design_random_s2|42|--proteome-cohead|cohead"
+    "design_random_s3|42|--proteome-cohead|cohead"
+    "design_random_s4|42|--proteome-cohead|cohead"
+    "screen_gene_similarity_s0|42|--proteome-cohead|cohead"
     # the six forward rounds, the question the campaign itself asked
     "dbtl_r1_temporal|42||pooled"
     "dbtl_r2_temporal|42||pooled"
@@ -92,7 +117,7 @@ done
 echo "queueing $((${#WORK[@]})) jobs across ${LANES} lanes at $(date '+%F %T %Z')"
 index=0
 for entry in "${WORK[@]}"; do
-    IFS='|' read -r split seed extra tag <<<"$entry"
+    IFS='|' read -r split seed extra tag env <<<"$entry"
     if [ -f "${REPORTS}/train_${split}_${tag}_seed${seed}.json" ]; then
         echo "  skip ${split} ${tag} seed ${seed}, its report exists"
         continue
@@ -102,6 +127,9 @@ for entry in "${WORK[@]}"; do
     if [ -n "${extra}" ]; then
         args="${args},EXTRA=${extra}"
     fi
+    if [ -n "${env:-}" ]; then
+        args="${args},${env}"
+    fi
     if [ -z "${LANE_TAIL[lane]}" ]; then
         job=$(sbatch --parsable --export="${args}" "${LAUNCHER}")
     else
@@ -109,7 +137,8 @@ for entry in "${WORK[@]}"; do
             --export="${args}" "${LAUNCHER}")
     fi
     LANE_TAIL[lane]=$job
-    printf '  %s  lane %d  %-28s %s %s\n' "$job" "$lane" "$split" "$tag" "$extra"
+    printf '  %s  lane %d  %-28s %s %s %s\n' \
+        "$job" "$lane" "$split" "$tag" "$extra" "${env:-}"
     index=$((index + 1))
 done
 echo "lane tails: ${LANE_TAIL[*]}"

@@ -156,8 +156,11 @@ three-epoch model's and are not comparable with anything.
 **Cost.** 15.3 s per epoch against 6.8 s for the titer-only arm on the same
 300-record split, so the co-head is about 2.2x per epoch, and 9,409 added
 parameters of 17.4 M. On the full splits (about 1,100 training records) the pooled
-arm ran 30 to 45 s per epoch including its refit, so expect roughly 60 to 100 s
-per epoch here and 1.5 to 3 h per run at 40 to 100 epochs.
+arm ran 30 to 45 s per epoch including its refit, so expect roughly a minute per
+epoch here. Measured on the first queued run (`design_random_s0`, job 11010, W&B
+`gs4fpinj`): 58.1, 58.3 and 52.6 s for its first three epoch intervals, so about
+55 s per epoch at 1,134 training records, and 1.2 to 1.8 h per run once the refit
+of the same length is counted.
 
 ### How it is queued
 

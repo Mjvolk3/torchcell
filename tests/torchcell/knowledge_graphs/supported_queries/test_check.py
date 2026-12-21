@@ -611,7 +611,9 @@ def test_cli_validate_writes_the_registry(
 
 
 def test_real_registry_holds_on_the_committed_snapshot() -> None:
-    release = "2026.10.17-4295f7ca"
+    # The release the registry is stamped against, which moves with every
+    # re-validation; the snapshot for it is committed under ``database/releases/``.
+    release = "2026.12.18-b3a3745c"
     registry = QueryRegistry.load(registry_path(REPO))
     report = check_repo(REPO, registry, release)
     # ``contract_changed`` is the designed state between a landed schema change and the

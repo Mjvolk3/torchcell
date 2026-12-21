@@ -98,7 +98,10 @@ record's own keys still exist.
 percent of proteome spanning 1e-05 to 8.94. The target is `log1p` then per-protein
 standardization computed on the TRAIN SPLIT ONLY; validation and test cultures
 never contribute to those statistics. A column with fewer than two training
-observations, or zero training variance, raises rather than being filled in.
+observations, or zero training variance, raises rather than being filled in. The
+refit phase keeps phase 1's statistics rather than recomputing them over train plus
+validation, so both phases minimize the same objective and the refit is a longer fit
+of one model rather than a fit of a differently scaled one.
 
 **The model needed no change.** The second head is the backbone's inherited
 `per_gene` readout (`PerGeneHead`), whose [B, 5729] output is gathered to the

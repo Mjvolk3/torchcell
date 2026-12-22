@@ -57,6 +57,27 @@ Four lanes, `queue_task_splits.sh 4`, dealt round robin:
 The `combo_lgo` folds with no report yet stay below the new work in the list and
 fill whatever time is left.
 
+### The results figure, which the prior round left owed
+
+`figure_task_results.py` draws every run of `summary.csv` over the pinned splits:
+panel **a** design-mean R-squared, panel **b** design-mean Spearman, one bar per
+arm, with the ridge floor of each split as the black tick its bars are read
+against and zero as the test-mean predictor. A bar below -1.0 in panel a is
+clipped to the axis and prints its value, so three badly calibrated leave-gene-out
+fits do not flatten the panel. An arm with three or more seeds on a split carries
+the seed range as an error bar; today only `design_random_s0` and
+`dbtl_r6_temporal` at `pooled` have one, which is exactly what this round extends.
+
+![](./assets/images/048-pputida-isoprenol-cgt/task_split_results.svg)
+
+**Figure 1. The CGT over the 34 pinned splits of the isoprenol task, against the
+ridge floor of each split.** **a**, Design-mean R-squared, the task headline, with
+zero marking the test-mean predictor and the black tick marking the ridge floor
+fit under the same protocol. Bars below -1.0 are clipped and labeled. **b**,
+Design-mean Spearman for the same runs. Error bars span the seeds of an arm that
+has three or more; a bar with no error bar is one fit. Regenerate with
+`python experiments/048-pputida-isoprenol-cgt/scripts/figure_task_results.py`.
+
 ### Decision rules, fixed before any result
 
 1. A co-head difference is read per split over its three paired seeds, against the

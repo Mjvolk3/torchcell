@@ -1,0 +1,46 @@
+%% notes-tex/metabolism/048-isoprenol-task/review-task-split-results.tex
+%% [[experiments.048-pputida-isoprenol-cgt.campaigns.2026-12-22-seeds-and-flux]]
+%% Review page: one figure with its caption, typeset as a notes-tex document sets it.
+%% SOURCE: experiments/048-pputida-isoprenol-cgt/scripts/figure_task_results.py
+%%         (runs: scripts/gh_task_split_048.slurm, rolled up by summarize_task_splits.py)
+\documentclass[10pt,a4paper]{article}
+\usepackage[draft]{tcdoc}
+\pagestyle{empty}
+\begin{document}
+\newgeometry{left=14mm,right=14mm,top=8mm,bottom=6mm}
+\noindent\textbf{The task.} Predict the isoprenol titer of a \emph{P. putida} KT2440 strain
+from the genes its CRISPRi array targets. 1,561 cultures of the Carruthers campaign, 34 pinned
+splits of three families: random over designs (the in-distribution ceiling), forward DBTL
+rounds (train on every earlier cycle, predict the next), and leave-gene-out folds. Every
+model and every floor is fit under one protocol: fit on train, select on validation,
+refit on train plus validation, read test once. The headline averages the three cultures of a
+design, because they are three readings of one quantity.
+\par\smallskip
+\noindent\begin{minipage}{179mm}\includegraphics{figures/task_split_results.pdf}\par\vspace{2pt}
+\captionof{figure}[]{%
+\textbf{The transformer beats the linear floor on rank more often than on level, and the
+proteome co-head helps the random-design splits while hurting the forward rounds. One seed
+per arm on most splits; the seed arms are still running.}
+Bars: the cell graph transformer, one color per arm. Black tick: the ridge floor of that
+split, fit under the same protocol. Every metric is over design means.
+\textbf{a}, Design-mean $R^2$, which is taken against the test part's own mean, so zero is
+the test-mean predictor and a bar below the axis does worse than that constant. Bars below
+$-1.0$ are clipped and print their value. Error bars span the seeds of an arm that has three
+or more; a bar without one is a single fit.
+\textbf{b}, Design-mean Spearman for the same runs against the same floors. The model clears
+the floor on rank far more often than on level: on the forward rounds its $R^2$ is $+0.067$,
+$-0.037$, $+0.475$, $+0.133$, $+0.207$ and $+0.219$ for rounds 1 to 6, against ridge at
+$-0.802$, $-2.413$, $+0.410$, $+0.165$, $+0.269$ and $+0.081$. Rounds 1 and 2 are where the
+campaign's titer was still climbing, so a fit made on earlier cycles predicts the next one
+too low, and $R^2$ punishes that while Spearman does not notice it.
+\textbf{c}, Each arm run minus the titer-only run of the same split and the same seed, on
+both metrics at once. Gray box: the initialization scatter measured on this store ($R^2$
+0.038, Spearman 0.076), inside which a difference is indistinguishable from re-seeding the
+same configuration. The proteome co-head raises $R^2$ by $+0.221$ and $+0.194$ on two
+random-design splits and lowers it by $-0.119$ to $-0.519$ on forward rounds 1 to 4, while
+the rank differences stay near the box.
+\textbf{d}, \textbf{e}, The model against its ridge floor, run by run, on $R^2$ and on
+Spearman; dotted, equality. Source:
+\texttt{experiments/048-pputida-isoprenol-cgt/scripts/figure\_task\_results.py}.
+}\label{fig:task-split-results}\end{minipage}
+\end{document}

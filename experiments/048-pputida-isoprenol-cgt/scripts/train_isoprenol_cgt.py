@@ -59,6 +59,21 @@ repair that removed a redundant linker, a 25% fidelity improvement, and that
 their own models after DBTL3 were trained only on post-repair data. Whether that
 restriction helps us is a measurement, not an assumption, so it is an arm.
 
+``--loss crps`` trains the titer head as a PREDICTIVE DISTRIBUTION instead of a
+point: the head emits ``--quantile-atoms`` (default 32) equally weighted atoms per
+record and the objective is their continuous ranked probability score against the
+standardized label, which is the mean pinball loss over the midpoint levels
+``q_k = (k - 1/2) / K`` applied to the sorted atoms. CRPS is a proper scoring
+rule, so the central 80 percent interval is read straight off the atoms with no
+post-hoc calibration step, and the point prediction is the MEDIAN of the atoms,
+which keeps design-mean R-squared and Spearman comparable with every MSE run in
+``results/task_splits/``. The empirical coverage of that interval is reported on
+train and validation at every epoch and on test in the saved report, because an
+interval whose coverage is unmeasured is an interval of unknown width: the 030
+campaign's intervals had gone to 0.68 and 0.48 coverage against a nominal 0.80 by
+epoch 200. ``--loss mse`` is the default and leaves the point head and every
+number it produces exactly as they were.
+
 Every run reports the lower-order nulls on the same table as the model: the
 train-mean constant and ORDINARY LEAST SQUARES on the multi-hot guide vector.
 OLS is the standard baseline across this program's experiments because it has no
@@ -151,6 +166,12 @@ ISOPRENOL_ROUTE_METABOLITES: tuple[str, ...] = (
 #: The isoprenol secretion reaction. Its flux is the GEM's own statement of
 #: product formation, and the dense term of the mechanistic head can read it.
 ISOPRENOL_EXCHANGE = "EX_ip_e"
+
+#: The central mass of the reported predictive interval. 0.80 is the nominal
+#: coverage every CRPS number in this experiment is reported against, so the
+#: interval's empirical share is read as calibrated or not rather than quoted on
+#: its own.
+NOMINAL_COVERAGE = 0.80
 
 
 def set_seed(seed: int) -> None:
@@ -425,6 +446,140 @@ def lower_order_nulls(
     return out
 
 
+def quantile_levels(
+    n_atoms: int, device: torch.device, dtype: torch.dtype
+) -> torch.Tensor:
+    """The midpoint levels ``q_k = (k - 1/2) / K`` for ``k = 1 .. K``.
+
+    Midpoints rather than ``k / (K + 1)`` or ``(k - 1) / (K - 1)`` because the
+    midpoint grid is what makes the pinball sum below EXACTLY the CRPS of the
+    equal-weight K-atom distribution rather than a quadrature approximation of it;
+    that identity is checked against the energy form in
+    ``crps_reference_check.py`` beside this file.
+    """
+    return (torch.arange(n_atoms, device=device, dtype=dtype) + 0.5) / n_atoms
+
+
+def crps_loss(prediction: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+    r"""Mean CRPS of a K-atom predictive distribution against a scalar label.
+
+    The head emits ``[B, 1, K]``: K equally weighted atoms per record, which is a
+    predictive distribution and not K separate predictions. Its continuous ranked
+    probability score against the observed scalar ``y`` is the mean pinball loss
+    over the midpoint levels, applied to the SORTED atoms:
+
+    .. math::
+        \mathrm{CRPS} = \frac{2}{K} \sum_k \big[ q_k (y - x_{(k)})_+
+        + (1 - q_k)(x_{(k)} - y)_+ \big], \qquad q_k = \frac{k - 1/2}{K}.
+
+    Sorting is what makes the levels mean anything: ``x_(k)`` is the k-th order
+    statistic, so the atom scored at level ``q_k`` is whichever output happens to
+    be k-th smallest, and the head is never asked to emit its atoms in order. The
+    gradient still reaches every atom, because sorting is a permutation.
+
+    CRPS is a PROPER scoring rule, which is the whole reason for the objective: a
+    model cannot lower it by shrinking its spread the way a squared error on a
+    point prediction rewards. It is computed on the STANDARDIZED target, the same
+    scale the MSE path trains on, so the two objectives are on one axis.
+    """
+    atoms = prediction.view(prediction.shape[0], -1)
+    n_atoms = atoms.shape[1]
+    ordered, _ = torch.sort(atoms, dim=1)
+    observed = target.view(-1, 1)
+    levels = quantile_levels(n_atoms, atoms.device, atoms.dtype).unsqueeze(0)
+    pinball = levels * (observed - ordered).clamp(min=0.0) + (1.0 - levels) * (
+        ordered - observed
+    ).clamp(min=0.0)
+    return (2.0 / n_atoms) * pinball.sum(dim=1).mean()
+
+
+def atom_quantile(ordered: torch.Tensor, level: float) -> torch.Tensor:
+    """Interpolate the predictive quantile at ``level`` off sorted atoms ``[B, K]``.
+
+    Atom ``i`` (zero-based) sits at level ``(i + 1/2) / K``, so the level asked for
+    lands at index ``level * K - 1/2``, between two atoms in general. The value is
+    linearly interpolated between them. Outside the grid, which happens when K is
+    small enough that the requested level is below the first atom's level or above
+    the last one's, the index clamps to the end, so the bound becomes the extreme
+    atom; with K = 32 and the central 80 percent the clamp never engages.
+    """
+    n_atoms = ordered.shape[1]
+    position = float(level) * n_atoms - 0.5
+    position = min(max(position, 0.0), float(n_atoms - 1))
+    low = int(position)
+    high = min(low + 1, n_atoms - 1)
+    weight = position - low
+    return ordered[:, low] * (1.0 - weight) + ordered[:, high] * weight
+
+
+def distribution_metrics(
+    atoms: torch.Tensor, standardized_observed: torch.Tensor, std: float
+) -> dict[str, float]:
+    """CRPS, interval coverage and atom spread over one split.
+
+    ``coverage`` is the share of labels inside the central
+    :data:`NOMINAL_COVERAGE` of the atoms, read off the predictive distribution
+    with no post-hoc rescaling, because CRPS is proper and the interval is
+    therefore the model's own. It is reported beside every CRPS number and never
+    omitted: the 030 campaign measured intervals that had gone too narrow by
+    epoch 200 (0.68 of validation labels inside a nominal 0.80), so an interval
+    quoted without its coverage is an interval of unknown width.
+
+    ``spread`` is the sample standard deviation of the K atoms, averaged over
+    records, in standardized units; ``spread_raw`` is the same number in ug/mL,
+    and ``interval_width_raw`` is the width of the central interval in ug/mL.
+    Computed in float64 because a coverage share and a mean of K-atom sds over a
+    few hundred records are cheap and the atoms differ in their last digits.
+    """
+    ordered, _ = torch.sort(atoms.double(), dim=1)
+    observed = standardized_observed.double().view(-1)
+    n_atoms = ordered.shape[1]
+    levels = quantile_levels(n_atoms, ordered.device, ordered.dtype).unsqueeze(0)
+    column = observed.view(-1, 1)
+    pinball = levels * (column - ordered).clamp(min=0.0) + (1.0 - levels) * (
+        ordered - column
+    ).clamp(min=0.0)
+    crps = (2.0 / n_atoms) * pinball.sum(dim=1)
+    low = atom_quantile(ordered, 0.5 - NOMINAL_COVERAGE / 2.0)
+    high = atom_quantile(ordered, 0.5 + NOMINAL_COVERAGE / 2.0)
+    inside = ((observed >= low) & (observed <= high)).double()
+    spread = ordered.std(dim=1)
+    return {
+        "crps": float(crps.mean()),
+        "coverage": float(inside.mean()),
+        "spread": float(spread.mean()),
+        "spread_raw": float(spread.mean()) * std,
+        "interval_width_raw": float((high - low).mean()) * std,
+    }
+
+
+def head_point(prediction: torch.Tensor) -> torch.Tensor:
+    """The single number every metric reads off a titer head output.
+
+    A point head emits ``[B, 1]`` and is returned untouched. A distributional head
+    emits ``[B, 1, K]`` and its point prediction is the MEDIAN of the atoms, the
+    mean of the two central order statistics when K is even. The median rather
+    than the mean so that the number flowing into Spearman, Pearson and the
+    design-mean R-squared is a quantile of the same predictive distribution the
+    interval is read off, and so every one of those metrics stays comparable with
+    the MSE runs already in ``results/task_splits/``.
+
+    The two shapes are the head's own documented contract
+    (``ProductScalarHead.forward`` returns ``[B, 1]`` at ``param_dim`` 1 and
+    ``[B, 1, param_dim]`` above it), so the rank is the selector and no flag has
+    to be threaded through the evaluation path.
+    """
+    if prediction.dim() == 2:
+        return prediction
+    atoms = prediction.view(prediction.shape[0], -1)
+    ordered, _ = torch.sort(atoms, dim=1)
+    n_atoms = ordered.shape[1]
+    half = n_atoms // 2
+    if n_atoms % 2 == 1:
+        return ordered[:, half].unsqueeze(1)
+    return (0.5 * (ordered[:, half - 1] + ordered[:, half])).unsqueeze(1)
+
+
 def build_flux_layer(
     dataset: Any, hidden: int, model_id: str, device: torch.device
 ) -> tuple[FluxLayer, list[int], dict[str, Any]]:
@@ -537,8 +692,15 @@ def build_model(
     graph_reg_config: dict[str, Any] | None = None,
     graph_reg_lambda: float = 0.0,
     with_proteome_head: bool = False,
+    param_dim: int = 1,
 ) -> CellGraphTransformerMetabolism:
     """Build the CGT with one scalar titer head.
+
+    ``param_dim`` is the number of distributional parameters the titer head emits
+    per record: 1 is the point head the MSE objective trains, and K above 1 makes
+    it the K-atom predictive distribution the CRPS objective trains. The head
+    class already supports both (``output_dim`` stays 1 either way, and the output
+    becomes ``[B, 1, K]``), so this is a width, not a second head.
 
     ``with_proteome_head`` adds the inherited ``per_gene`` readout beside it, which
     is the whole model change the co-head arm needs: ``PerGeneHead`` maps the
@@ -572,7 +734,7 @@ def build_model(
         head_spec: dict[str, Any] = {
             "kind": "flux_scalar",
             "output_dim": 1,
-            "param_dim": 1,
+            "param_dim": param_dim,
             "precursor_indices": precursor_indices,
             "use_dense_flux": True,
         }
@@ -580,7 +742,7 @@ def build_model(
         head_spec = {
             "kind": "scalar",
             "output_dim": 1,
-            "param_dim": 1,
+            "param_dim": param_dim,
             "use_gene_pool": True,
             "use_pert_pool": True,
             "dropout": dropout,
@@ -677,6 +839,9 @@ def predict(
     over initializations, which says nothing about the test set being 59
     records, and a seed standard deviation quietly standing in for a sampling
     error is how a 0.11 gap gets called significant.
+
+    On a distributional head the saved prediction is the median of the atoms, the
+    same number every metric reads.
     """
     model.eval()
     predictions: list[float] = []
@@ -691,7 +856,7 @@ def predict(
                     "this build has one, so this is a collation change"
                 )
             _, reps = model(cell_graph, batch)
-            prediction = reps["head_outputs"][HEAD_NAME]
+            prediction = head_point(reps["head_outputs"][HEAD_NAME])
             predictions.extend(prediction.view(-1).cpu().tolist())
             observed.extend(target.view(-1).cpu().tolist())
     return np.asarray(observed), np.asarray(predictions) * std + mean
@@ -705,10 +870,19 @@ def evaluate(
     mean: float,
     std: float,
 ) -> dict[str, float]:
-    """Run the model over a loader and score it with every metric."""
+    """Run the model over a loader and score it with every metric.
+
+    On a distributional head the returned dict carries ``crps``, ``coverage``,
+    ``spread``, ``spread_raw`` and ``interval_width_raw`` beside the point
+    metrics, all read off the same atoms the median came from. Those keys are
+    what the W&B logging loop and the history then pick up automatically, so the
+    train and validation coverage sit on the same axis as train and validation
+    loss rather than in a separate report.
+    """
     model.eval()
     predictions: list[float] = []
     observed: list[float] = []
+    atom_rows: list[torch.Tensor] = []
     with torch.no_grad():
         for batch in loader:
             batch = batch.to(device)
@@ -719,11 +893,24 @@ def evaluate(
                     "this build has one, so this is a collation change"
                 )
             _, reps = model(cell_graph, batch)
-            prediction = reps["head_outputs"][HEAD_NAME]
+            head_output = reps["head_outputs"][HEAD_NAME]
+            prediction = head_point(head_output)
             predictions.extend(prediction.view(-1).cpu().tolist())
             observed.extend(target.view(-1).cpu().tolist())
+            if head_output.dim() == 3:
+                atom_rows.append(
+                    head_output.view(head_output.shape[0], -1).detach().cpu()
+                )
     predicted_raw = np.asarray(predictions) * std + mean
-    return regression_metrics(np.asarray(observed), predicted_raw, mean, std)
+    metrics = regression_metrics(np.asarray(observed), predicted_raw, mean, std)
+    if len(atom_rows) > 0:
+        standardized_observed = (torch.tensor(observed) - mean) / std
+        metrics.update(
+            distribution_metrics(
+                torch.cat(atom_rows, dim=0), standardized_observed, std
+            )
+        )
+    return metrics
 
 
 def proteome_loss_over(
@@ -806,8 +993,14 @@ def train_loop(
     step_offset: int,
     train_on_val: bool = False,
     cohead: dict[str, Any] | None = None,
+    loss_name: str = "mse",
 ) -> tuple[dict[str, Any] | None, dict[str, float], list[dict[str, float]], float]:
     """Train for up to ``epochs``, returning the selected state and the history.
+
+    ``loss_name`` picks the titer objective: ``mse`` on the point head, or
+    ``crps`` on the K-atom distributional head. Both are computed on the
+    standardized target, and both are logged as ``train/loss`` and ``val/loss``,
+    so the name of the curve does not change with the objective.
 
     ``cohead`` turns the proteome co-head on. It carries the gather index, the
     per-protein train-split mean and sd, and the weight, and the step loss becomes
@@ -834,6 +1027,9 @@ def train_loop(
     for one curve.
     """
     loss_fn = nn.MSELoss()
+    # The key the epoch objective is reported under, in the history and in the
+    # periodic log line. ``mse`` reproduces the pre-CRPS names exactly.
+    objective_key = "crps" if loss_name == "crps" else "mse"
     best = {"score": float("inf"), "epoch": -1}
     best_state: dict[str, Any] | None = None
     history: list[dict[str, float]] = []
@@ -861,9 +1057,13 @@ def train_loop(
             target = (raw - mean) / std
             _, reps = model(cell_graph, batch)
             prediction = reps["head_outputs"][HEAD_NAME]
-            mse = loss_fn(prediction, target)
+            objective = (
+                crps_loss(prediction, target)
+                if loss_name == "crps"
+                else loss_fn(prediction, target)
+            )
             reg = reps["graph_reg_loss"]
-            loss = mse + reg
+            loss = objective + reg
             if cohead is not None:
                 proteome_target, proteome_mask = proteome_targets(
                     batch, cohead["mean"], cohead["std"]
@@ -892,11 +1092,11 @@ def train_loop(
             )
             steps += 1
             optimizer.step()
-            total += float(mse.detach()) * int(batch.num_graphs)
+            total += float(objective.detach()) * int(batch.num_graphs)
             reg_total += float(reg.detach()) * int(batch.num_graphs)
             seen += int(batch.num_graphs)
 
-        train_mse = total / max(seen, 1)
+        train_objective = total / max(seen, 1)
         train_reg = reg_total / max(seen, 1)
         grad_norm = grad_total / max(steps, 1)
         graph_reg_seen = max(graph_reg_seen, abs(train_reg))
@@ -920,7 +1120,7 @@ def train_loop(
         history.append(
             {
                 "epoch": epoch,
-                "train_mse": train_mse,
+                f"train_{objective_key}": train_objective,
                 "graph_reg_loss": train_reg,
                 **proteome_losses,
                 **{f"train_{k}": v for k, v in train.items()},
@@ -932,8 +1132,8 @@ def train_loop(
             # a small fit shows its overfitting as it happens.
             logged = {
                 "epoch": epoch,
-                f"{prefix}train/loss": train_mse,
-                f"{prefix}{val_role}/loss": val["mse"],
+                f"{prefix}train/loss": train_objective,
+                f"{prefix}{val_role}/loss": val[objective_key],
                 f"{prefix}train/graph_reg_loss": train_reg,
                 f"{prefix}train/grad_norm": grad_norm,
                 f"{prefix}train/lr": float(optimizer.param_groups[0]["lr"]),
@@ -969,10 +1169,20 @@ def train_loop(
                     f"val_prot {proteome_losses[f'{val_role}_proteome_loss']:.4f}"
                 )
             )
+            interval = (
+                ""
+                if "coverage" not in val
+                else (
+                    f"  val_cov {val['coverage']:.3f}  val_spread {val['spread']:.3f}"
+                )
+            )
             log.info(
-                f"{prefix}epoch {epoch:>3}  train_mse {train_mse:.4f}  "
-                f"val_mse {val['mse']:.4f}  val_rho {val['spearman']:+.3f}  "
-                f"val_r {val['pearson']:+.3f}  reg {train_reg:.4f}{extra}"
+                f"{prefix}epoch {epoch:>3}  train_{objective_key} "
+                f"{train_objective:.4f}  "
+                f"val_{objective_key} {val[objective_key]:.4f}  "
+                f"val_rho {val['spearman']:+.3f}  "
+                f"val_r {val['pearson']:+.3f}  reg {train_reg:.4f}"
+                f"{interval}{extra}"
             )
     return best_state, best, history, graph_reg_seen
 
@@ -1073,10 +1283,39 @@ def main() -> None:
         ),
     )
     parser.add_argument(
+        "--loss",
+        choices=("mse", "crps"),
+        default="mse",
+        help=(
+            "the titer objective. mse trains the point head. crps builds the head "
+            "with --quantile-atoms atoms per record and trains the continuous "
+            "ranked probability score of that predictive distribution, which is a "
+            "proper scoring rule, so the central interval it reports is the "
+            "model's own and needs no post-hoc calibration step. The point "
+            "prediction is then the median of the atoms, so every point metric "
+            "stays comparable with the mse runs"
+        ),
+    )
+    parser.add_argument(
+        "--quantile-atoms",
+        type=int,
+        default=32,
+        help=(
+            "K, the number of equally weighted atoms the distributional head "
+            "emits per record under --loss crps. Ignored under --loss mse, where "
+            "the head stays one value wide"
+        ),
+    )
+    parser.add_argument(
         "--select-on",
-        choices=("val_mse", "val_spearman"),
+        choices=("val_mse", "val_spearman", "val_crps"),
         default="val_mse",
-        help="the checkpoint selection rule; the trial's objective is Spearman",
+        help=(
+            "the checkpoint selection rule; the trial's objective is Spearman. "
+            "Under --loss crps the default resolves to val_crps, because "
+            "selecting a distributional model on the squared error of its median "
+            "would choose for the point and ignore the interval"
+        ),
     )
     parser.add_argument(
         "--project",
@@ -1090,6 +1329,23 @@ def main() -> None:
         help="write the report under results/<subdir>/ instead of results/",
     )
     args = parser.parse_args()
+    # The objective's width, and the rule that follows from it. --loss mse leaves
+    # param_dim 1, which is the head every run before 2026-12-22 was built with.
+    if args.loss == "crps" and args.quantile_atoms < 2:
+        raise SystemExit(
+            f"--loss crps needs at least 2 atoms to be a distribution, got "
+            f"{args.quantile_atoms}; at K = 1 the CRPS is the absolute error of a "
+            "point prediction and the interval has width 0"
+        )
+    if args.loss == "mse" and args.select_on == "val_crps":
+        raise SystemExit(
+            "--select-on val_crps needs --loss crps: the point head emits one "
+            "value per record, so no predictive distribution exists to score"
+        )
+    param_dim = args.quantile_atoms if args.loss == "crps" else 1
+    select_on = args.select_on
+    if args.loss == "crps" and select_on == "val_mse":
+        select_on = "val_crps"
     results_dir = (
         RESULTS
         if args.results_subdir is None
@@ -1181,6 +1437,7 @@ def main() -> None:
         graph_reg_config=graph_reg_config,
         graph_reg_lambda=args.graph_reg_lambda,
         with_proteome_head=args.proteome_cohead,
+        param_dim=param_dim,
     )
     n_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
 
@@ -1307,8 +1564,12 @@ def main() -> None:
     # The selection rule, as a sign and a key, so the loop reads the same for
     # both. Spearman is maximized and MSE is minimized, and the trial's stated
     # objective is Spearman, so running it on MSE has to be an explicit choice.
-    select_key = "spearman" if args.select_on == "val_spearman" else "mse"
-    select_sign = -1.0 if args.select_on == "val_spearman" else 1.0
+    # val_crps is the third rule: CRPS is minimized like the MSE, and it scores the
+    # whole predictive distribution rather than the median alone.
+    select_key = {"val_mse": "mse", "val_spearman": "spearman", "val_crps": "crps"}[
+        select_on
+    ]
+    select_sign = -1.0 if select_on == "val_spearman" else 1.0
     started = time.time()
 
     best_state, best, history, graph_reg_seen = train_loop(
@@ -1327,6 +1588,7 @@ def main() -> None:
         prefix="",
         step_offset=0,
         cohead=cohead,
+        loss_name=args.loss,
     )
 
     if args.graph_reg_lambda > 0.0 and graph_reg_seen == 0.0:
@@ -1420,6 +1682,7 @@ def main() -> None:
             graph_reg_config=graph_reg_config,
             graph_reg_lambda=args.graph_reg_lambda,
             with_proteome_head=args.proteome_cohead,
+            param_dim=param_dim,
         )
         refit_optimizer = torch.optim.AdamW(
             refit_model.parameters(), lr=args.lr, weight_decay=args.weight_decay
@@ -1441,6 +1704,7 @@ def main() -> None:
             step_offset=len(history),
             train_on_val=True,
             cohead=cohead,
+            loss_name=args.loss,
         )
         test = evaluate(
             refit_model, cell_graph, refit_module.test_dataloader(), device, mean, std
@@ -1485,7 +1749,40 @@ def main() -> None:
         "arm": "proteome_cohead" if args.proteome_cohead else "titer_only",
         "proteome": proteome_info,
         "metabolism_role": metabolism_role,
-        "selection_rule": args.select_on,
+        # The objective and, when it is distributional, the test-split interval
+        # read off the SCORED model: its CRPS, its empirical coverage of the
+        # nominal central 80 percent, and the mean spread of its atoms. These are
+        # the numbers an interval may be quoted with, and the coverage is what
+        # says whether it may be quoted at all.
+        "objective": args.loss,
+        # The three calibration numbers of the SCORED model, at the top level under
+        # the names the figure and table scripts read. They are null on an MSE run,
+        # which is a statement that the point head has no predictive distribution
+        # to calibrate rather than a coverage of zero.
+        "test_coverage_80": test.get("coverage"),
+        "test_atom_spread": test.get("spread"),
+        "test_crps": test.get("crps"),
+        "distribution": (
+            None
+            if args.loss != "crps"
+            else {
+                "quantile_atoms": args.quantile_atoms,
+                "nominal_coverage": NOMINAL_COVERAGE,
+                "test_crps": test["crps"],
+                "test_coverage": test["coverage"],
+                "test_spread": test["spread"],
+                "test_spread_raw": test["spread_raw"],
+                "test_interval_width_raw": test["interval_width_raw"],
+                "val_crps": val["crps"],
+                "val_coverage": val["coverage"],
+                "val_spread": val["spread"],
+                "point_prediction": "median of the K atoms",
+                "spread_units": (
+                    "sample sd of the K atoms, standardized; _raw in ug/mL"
+                ),
+            }
+        ),
+        "selection_rule": select_on,
         "split_label": split_label,
         "protocol": (
             "select on val, refit on train plus val, score test once"
@@ -1528,7 +1825,7 @@ def main() -> None:
 
     print("\n=== result table ===")
     print(
-        f"split {split_label}. selection: {args.select_on}. MSE standardized; rho "
+        f"split {split_label}. selection: {select_on}. MSE standardized; rho "
         f"is Spearman, r is Pearson, RMSE and MAE in ug/mL. val is the SELECTION "
         f"set, not held out."
     )
@@ -1555,6 +1852,16 @@ def main() -> None:
         f"{design_test['spearman']:+.3f}, r {design_test['pearson']:+.3f}, R2 "
         f"{design_test['r2']:+.3f} over {int(design_test['n'])} designs"
     )
+    if args.loss == "crps":
+        print(
+            f"\n{args.quantile_atoms}-atom predictive distribution, trained on CRPS. "
+            f"test CRPS {test['crps']:.4f}, val CRPS {val['crps']:.4f} "
+            f"(standardized). Central {NOMINAL_COVERAGE:.0%} interval: coverage "
+            f"{test['coverage']:.3f} on test and {val['coverage']:.3f} on val "
+            f"against a nominal {NOMINAL_COVERAGE:.2f}; mean atom spread "
+            f"{test['spread_raw']:.1f} ug/mL, mean interval width "
+            f"{test['interval_width_raw']:.1f} ug/mL on test."
+        )
     if args.refit:
         print(
             f"refit {refit_epochs} epochs on {len(refit_indices or [])} records: "

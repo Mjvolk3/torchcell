@@ -9,16 +9,51 @@ from torchcell.models.llm import NucleotideModel
 
 MODEL_NAME = "InstaDeepAI/nucleotide-transformer-2.5b-multi-species"
 
+#: The most input bases a checkpoint accepts. v1's 5,979 was found empirically
+#: (the paper lists 6 kb); the v2 checkpoints tokenize 6-mers over a 2,048 token
+#: context, so 2,048 * 6 = 12,288 bases.
+MODEL_MAX_BASES: dict[str, int] = {
+    "InstaDeepAI/nucleotide-transformer-2.5b-multi-species": 5979,
+    "InstaDeepAI/nucleotide-transformer-v2-50m-multi-species": 12288,
+    "InstaDeepAI/nucleotide-transformer-v2-500m-multi-species": 12288,
+}
+
+#: Checkpoints whose repository ships its own modeling code. InstaDeep publishes
+#: the v2 models as a custom ESM variant (rotary positions, no feed-forward bias)
+#: under ``auto_map``, so transformers refuses to load them without
+#: ``trust_remote_code``. v1 is plain ``EsmForMaskedLM`` and loads without it.
+TRUST_REMOTE_CODE: frozenset[str] = frozenset(
+    {
+        "InstaDeepAI/nucleotide-transformer-v2-50m-multi-species",
+        "InstaDeepAI/nucleotide-transformer-v2-500m-multi-species",
+    }
+)
+
 
 class NucleotideTransformer(NucleotideModel):
-    """InstaDeepAI Nucleotide Transformer for DNA sequence embeddings."""
+    """InstaDeepAI Nucleotide Transformer for DNA sequence embeddings.
 
-    def __init__(self) -> None:
-        """Select the device and load the tokenizer and model."""
+    ``model_name`` selects the checkpoint and defaults to the v1 2.5b
+    multi-species model, which is what every stored yeast window embedding was
+    computed with. The v2 checkpoints are the same architecture family at a
+    quarter and a twentieth of the parameters, with twice the token context.
+    """
+
+    def __init__(self, model_name: str = MODEL_NAME) -> None:
+        """Select the device and load the named checkpoint's tokenizer and model."""
+        if model_name not in MODEL_MAX_BASES:
+            valid = ", ".join(MODEL_MAX_BASES)
+            raise ValueError(f"unknown checkpoint {model_name!r}; valid: {valid}")
         self.tokenizer = None
         self.model = None
+        self.model_name = model_name
+        # v1 pads every batch out to the tokenizer's full context, which is what
+        # the stored yeast embeddings were computed under; the v2 checkpoints pad
+        # to the longest sequence of the batch instead, which the masked mean
+        # makes numerically identical and is an order of magnitude cheaper.
+        self.pads_to_max_length = model_name == MODEL_NAME
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        self.load_model()
+        self.load_model(model_name)
 
     @staticmethod
     def _check_and_download_model(model_name: str = MODEL_NAME) -> None:
@@ -43,14 +78,18 @@ class NucleotideTransformer(NucleotideModel):
             # tokenizer
             AutoTokenizer.from_pretrained(model_name, cache_dir=target_directory)  # type: ignore[no-untyped-call, unused-ignore]  # AutoTokenizer.from_pretrained is untyped in transformers 4.57 and typed in CI's newer transformers
             # model
-            AutoModelForMaskedLM.from_pretrained(model_name, cache_dir=target_directory)
+            AutoModelForMaskedLM.from_pretrained(
+                model_name,
+                cache_dir=target_directory,
+                trust_remote_code=model_name in TRUST_REMOTE_CODE,
+            )
             print("Download finished.")
 
     @property
     def max_sequence_size(self) -> int:
         """Return the maximum supported input sequence length in bases."""
-        # Found empirically... listed as 6kb in paper.
-        return 5979
+        # v1's 5,979 was found empirically... listed as 6kb in paper.
+        return MODEL_MAX_BASES[self.model_name]
 
     def load_model(self, model_name: str = MODEL_NAME) -> None:
         """Load the named Hub checkpoint's tokenizer and model onto the device."""
@@ -59,7 +98,9 @@ class NucleotideTransformer(NucleotideModel):
 
         # Load the tokenizer and the model
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)  # type: ignore[no-untyped-call, unused-ignore]  # AutoTokenizer.from_pretrained is untyped in transformers 4.57 and typed in CI's newer transformers
-        self.model = AutoModelForMaskedLM.from_pretrained(model_name)
+        self.model = AutoModelForMaskedLM.from_pretrained(
+            model_name, trust_remote_code=model_name in TRUST_REMOTE_CODE
+        )
 
         # Move the model to the selected device
         self.model.to(self.device)
@@ -78,8 +119,9 @@ class NucleotideTransformer(NucleotideModel):
         tokens_ids = self.tokenizer.batch_encode_plus(
             sequences,
             return_tensors="pt",
-            padding="max_length",
+            padding="max_length" if self.pads_to_max_length else "longest",
             max_length=self.tokenizer.model_max_length,
+            truncation=True,
         )["input_ids"]
 
         # Move the input data to the selected device
@@ -87,12 +129,13 @@ class NucleotideTransformer(NucleotideModel):
 
         # Compute the embeddings on the selected device
         attention_mask = tokens_ids != self.tokenizer.pad_token_id
-        torch_outs = self.model(
-            tokens_ids,
-            attention_mask=attention_mask,
-            encoder_attention_mask=attention_mask,
-            output_hidden_states=True,
-        )
+        with torch.no_grad():
+            torch_outs = self.model(
+                tokens_ids,
+                attention_mask=attention_mask,
+                encoder_attention_mask=attention_mask,
+                output_hidden_states=True,
+            )
 
         embeddings: torch.Tensor = torch_outs["hidden_states"][-1].detach()
 

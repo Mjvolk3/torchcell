@@ -1,4 +1,9 @@
-"""Dataset of Nucleotide Transformer embeddings for S. cerevisiae genes."""
+"""Dataset of Nucleotide Transformer embeddings, keyed by checkpoint and window.
+
+The window models read only ``genome.gene_set`` and a gene's own sequence, so the
+yeast annotations below are the origin of the class and not a restriction: the
+``gene_body`` models are computed over the P. putida KT2440 assembly.
+"""
 
 # torchcell/datasets/nucleotide_transformer.py
 # [[torchcell.datasets.nucleotide_transformer]]
@@ -14,7 +19,7 @@ from torch_geometric.data import Data
 from tqdm import tqdm
 
 from torchcell.data.embedding import BaseEmbeddingDataset
-from torchcell.models.nucleotide_transformer import NucleotideTransformer
+from torchcell.models.nucleotide_transformer import MODEL_NAME, NucleotideTransformer
 from torchcell.sequence import ParsedGenome
 from torchcell.sequence.genome.scerevisiae.s288c import SCerevisiaeGenome
 
@@ -29,6 +34,25 @@ class NucleotideTransformerDataset(BaseEmbeddingDataset):
         "nt_window_five_prime_5979": ("window_five_prime", 5979, True, True),
         "nt_window_three_prime_300": ("window_three_prime", 300, True, True),
         "nt_window_five_prime_1003": ("window_five_prime", 1003, True, True),
+        # The locus span itself, truncated to the checkpoint's context from the 5'
+        # end. This is the window for a compact bacterial genome: in P. putida
+        # KT2440 the median intergenic gap is 88 bp and only 0.7% of genes have
+        # 1,000 bp of clear upstream, so a promoter window reads the neighboring
+        # gene for ~99% of genes, while the gene body is the gene's own sequence
+        # and is defined for every locus, non-coding ones included.
+        "nt_v2_50m_gene_body_12288": ("gene_body", 12288),
+        "nt_v2_500m_gene_body_12288": ("gene_body", 12288),
+    }
+
+    #: The Hub checkpoint each model name is computed with. Every v1 name predates
+    #: the choice and keeps the 2.5b multi-species default it was computed under.
+    MODEL_TO_CHECKPOINT = {
+        "nt_v2_50m_gene_body_12288": (
+            "InstaDeepAI/nucleotide-transformer-v2-50m-multi-species"
+        ),
+        "nt_v2_500m_gene_body_12288": (
+            "InstaDeepAI/nucleotide-transformer-v2-500m-multi-species"
+        ),
     }
 
     def __init__(
@@ -38,6 +62,7 @@ class NucleotideTransformerDataset(BaseEmbeddingDataset):
         model_name: str | None = None,
         transform: Callable[..., Any] | None = None,
         pre_transform: Callable[..., Any] | None = None,
+        batch_size: int = 1,
     ) -> None:
         """Set up the dataset, computing or loading embeddings if a model is given.
 
@@ -47,9 +72,14 @@ class NucleotideTransformerDataset(BaseEmbeddingDataset):
             model_name: Key into ``MODEL_TO_WINDOW`` selecting the embedding model.
             transform: Optional transform applied at access time.
             pre_transform: Optional transform applied before saving.
+            batch_size: Sequences per forward pass. One is what every stored v1
+                window embedding was computed with; the v2 checkpoints pad to the
+                longest sequence of the batch, so a larger batch is cheaper and
+                the masked mean is unchanged.
         """
         self.genome: SCerevisiaeGenome | ParsedGenome | None = genome
         self.model_name = model_name
+        self.batch_size = batch_size
         # LAZY: PyG's InMemoryDataset.__init__ calls process() from inside
         # super().__init__() when the store is absent, so the backbone is built there
         # (and only there); a store already on disk is loaded without building it.
@@ -83,9 +113,11 @@ class NucleotideTransformerDataset(BaseEmbeddingDataset):
             return ParsedGenome(**data)
 
     def initialize_model(self) -> NucleotideTransformer | None:
-        """Instantiate the NucleotideTransformer model, or None if no model name."""
+        """Instantiate the model name's checkpoint, or None if no model name."""
         if self.model_name:
-            return NucleotideTransformer()
+            return NucleotideTransformer(
+                self.MODEL_TO_CHECKPOINT.get(self.model_name, MODEL_NAME)
+            )
         return None
 
     def process(self) -> None:
@@ -97,7 +129,9 @@ class NucleotideTransformerDataset(BaseEmbeddingDataset):
             self.transformer = self.initialize_model()
 
         data_list = []
-        if "five_prime" in self.model_name or "three_prime" in self.model_name:
+        if "gene_body" in self.model_name:
+            window_method, window_size = self.MODEL_TO_WINDOW[self.model_name]
+        elif "five_prime" in self.model_name or "three_prime" in self.model_name:
             window_method, window_size, has_special_codon, allow_undersize = (
                 self.MODEL_TO_WINDOW[self.model_name]
             )
@@ -115,6 +149,16 @@ class NucleotideTransformerDataset(BaseEmbeddingDataset):
         for gene_id in tqdm(genome.gene_set):
             sequence = genome[gene_id]
 
+            if window_method == "gene_body":
+                # The locus span, truncated from the 5' end to the context. No
+                # window object is involved, so the stored string is the gene's
+                # own sequence; a non-coding locus has one too.
+                if sequence is None:
+                    raise KeyError(f"{gene_id} is in the gene set but not the genome")
+                sequences.append(str(sequence.seq)[: int(window_size)])
+                gene_ids.append(gene_id)
+                continue
+
             if "three_prime" in window_method or "five_prime" in window_method:
                 # has_special_codon is include_start_codon for window_five_prime and
                 # include_stop_codon for window_three_prime (the second positional),
@@ -130,7 +174,7 @@ class NucleotideTransformerDataset(BaseEmbeddingDataset):
             sequences.append(dna_selection.seq)
             gene_ids.append(gene_id)
         # Compute embeddings in batches
-        batch_size = 1  # Adjust the batch size according to your memory constraints
+        batch_size = self.batch_size
         embeddings_list = []
         for i in tqdm(range(0, len(sequences), batch_size)):
             batch_sequences = sequences[i : i + batch_size]

@@ -1,0 +1,373 @@
+{
+  "device": "NVIDIA RTX 6000 Ada Generation",
+  "device_total_mib": 45455.3125,
+  "visible_devices": "1",
+  "task_split": "dbtl_r6_temporal",
+  "batch_size": 16,
+  "loss": "mse",
+  "steps_timed": 25,
+  "warmup_steps": 5,
+  "timing_method": "two passes over the same batches: one uninstrumented for the pace, one with torch.cuda.synchronize() at every phase boundary for the split. Read ms_per_step_uninstrumented as the pace and phase_ms as the shares; their difference is the synchronization cost",
+  "card_sharing_note": "GilaHyper's cards are shared: this round's own slurm jobs land on them while a profile runs. Every row carries card_state_before and card_state_after (neighbor count, neighbor memory, SM clock, temperature) and alone_on_card, so a step time measured beside a neighbor is readable as such. Peak memory is per process and is not affected by a neighbor; step time is",
+  "memory_note": "peak_reserved_mib is the allocator's high-water mark; process_footprint_mib is what nvidia-smi attributes to the process and includes the CUDA context, so it is the figure a card's capacity is divided by",
+  "rows": [
+    {
+      "hidden": 96,
+      "layers": 2,
+      "heads": 6,
+      "graph_regularization": false,
+      "n_params": 17353506,
+      "steps_timed": 25,
+      "warmup_steps": 5,
+      "records": 400,
+      "ms_per_step_uninstrumented": 108.97931527346373,
+      "ms_per_step_instrumented": 117.79835592955351,
+      "records_per_second": 146.81685198563522,
+      "peak_allocated_mib": 1382.13720703125,
+      "peak_reserved_mib": 1612.0,
+      "process_footprint_mib": 2126.0,
+      "card_state_before": {
+        "other_processes": 2,
+        "other_process_mib": 5388.0,
+        "other_pids": [
+          1898837,
+          1955678
+        ],
+        "sm_clock_mhz": 2610.0,
+        "temperature_c": 83.0,
+        "card_utilization_percent": 81.0
+      },
+      "card_state_after": {
+        "other_processes": 2,
+        "other_process_mib": 5388.0,
+        "other_pids": [
+          1898837,
+          1955678
+        ],
+        "sm_clock_mhz": 2250.0,
+        "temperature_c": 83.0,
+        "card_utilization_percent": 100.0
+      },
+      "alone_on_card": false,
+      "phase_ms": {
+        "backward": 48.965660873800516,
+        "forward_total": 59.64700585231185,
+        "loss": 0.959783960133791,
+        "optimizer": 2.469793949276209,
+        "perturbation_transform": 23.814489766955376,
+        "readout": 19.911902621388435,
+        "trunk": 6.550861187279224,
+        "forward_other": 9.369752276688814
+      },
+      "configuration": "small"
+    },
+    {
+      "hidden": 96,
+      "layers": 2,
+      "heads": 6,
+      "graph_regularization": true,
+      "n_params": 17353506,
+      "steps_timed": 25,
+      "warmup_steps": 5,
+      "records": 400,
+      "ms_per_step_uninstrumented": 220.45931432396173,
+      "ms_per_step_instrumented": 264.563719406724,
+      "records_per_second": 72.57574963010288,
+      "peak_allocated_mib": 7619.1015625,
+      "peak_reserved_mib": 8640.0,
+      "process_footprint_mib": 9154.0,
+      "card_state_before": {
+        "other_processes": 2,
+        "other_process_mib": 5388.0,
+        "other_pids": [
+          1898837,
+          1955678
+        ],
+        "sm_clock_mhz": 2565.0,
+        "temperature_c": 85.0,
+        "card_utilization_percent": 100.0
+      },
+      "card_state_after": {
+        "other_processes": 2,
+        "other_process_mib": 5388.0,
+        "other_pids": [
+          1898837,
+          1955678
+        ],
+        "sm_clock_mhz": 2445.0,
+        "temperature_c": 86.0,
+        "card_utilization_percent": 100.0
+      },
+      "alone_on_card": false,
+      "phase_ms": {
+        "backward": 153.62711939960718,
+        "forward_total": 97.77344102039933,
+        "graph_regularization": 26.344196498394012,
+        "loss": 0.9880382008850574,
+        "optimizer": 2.945908773690462,
+        "perturbation_transform": 18.95504144951701,
+        "readout": 13.506903760135174,
+        "trunk": 28.767967652529478,
+        "forward_other": 10.199331659823656
+      },
+      "configuration": "small"
+    },
+    {
+      "hidden": 192,
+      "layers": 4,
+      "heads": 6,
+      "graph_regularization": false,
+      "n_params": 19945218,
+      "steps_timed": 25,
+      "warmup_steps": 5,
+      "records": 400,
+      "ms_per_step_uninstrumented": 119.4917449913919,
+      "ms_per_step_instrumented": 107.96841012313962,
+      "records_per_second": 133.90046317553256,
+      "peak_allocated_mib": 3309.14404296875,
+      "peak_reserved_mib": 3566.0,
+      "process_footprint_mib": 4080.0,
+      "card_state_before": {
+        "other_processes": 2,
+        "other_process_mib": 5388.0,
+        "other_pids": [
+          1898837,
+          1955678
+        ],
+        "sm_clock_mhz": 2505.0,
+        "temperature_c": 87.0,
+        "card_utilization_percent": 96.0
+      },
+      "card_state_after": {
+        "other_processes": 1,
+        "other_process_mib": 2814.0,
+        "other_pids": [
+          1898837
+        ],
+        "sm_clock_mhz": 2400.0,
+        "temperature_c": 90.0,
+        "card_utilization_percent": 92.0
+      },
+      "alone_on_card": false,
+      "phase_ms": {
+        "backward": 62.1078122779727,
+        "forward_total": 37.42631355300546,
+        "loss": 0.13277513906359673,
+        "optimizer": 3.4080079570412636,
+        "perturbation_transform": 14.629529789090157,
+        "readout": 3.4324521012604237,
+        "trunk": 12.26973220705986,
+        "forward_other": 7.0945994555950165
+      },
+      "configuration": "medium"
+    },
+    {
+      "hidden": 192,
+      "layers": 4,
+      "heads": 6,
+      "graph_regularization": true,
+      "n_params": 19945218,
+      "steps_timed": 25,
+      "warmup_steps": 5,
+      "records": 400,
+      "ms_per_step_uninstrumented": 316.2439983524382,
+      "ms_per_step_instrumented": 324.58641700446606,
+      "records_per_second": 50.5938455223071,
+      "peak_allocated_mib": 11447.1455078125,
+      "peak_reserved_mib": 12918.0,
+      "process_footprint_mib": 13432.0,
+      "card_state_before": {
+        "other_processes": 1,
+        "other_process_mib": 2814.0,
+        "other_pids": [
+          1898837
+        ],
+        "sm_clock_mhz": 2640.0,
+        "temperature_c": 83.0,
+        "card_utilization_percent": 92.0
+      },
+      "card_state_after": {
+        "other_processes": 1,
+        "other_process_mib": 2814.0,
+        "other_pids": [
+          1898837
+        ],
+        "sm_clock_mhz": 2190.0,
+        "temperature_c": 86.0,
+        "card_utilization_percent": 100.0
+      },
+      "alone_on_card": false,
+      "phase_ms": {
+        "backward": 180.94257932156324,
+        "forward_total": 127.77754439041018,
+        "graph_regularization": 27.52960631623864,
+        "loss": 0.9625118225812912,
+        "optimizer": 5.207109376788139,
+        "perturbation_transform": 16.75603771582246,
+        "readout": 17.91389537975192,
+        "trunk": 54.829268511384726,
+        "forward_other": 10.748736467212439
+      },
+      "configuration": "medium"
+    },
+    {
+      "hidden": 264,
+      "layers": 6,
+      "heads": 6,
+      "graph_regularization": false,
+      "n_params": 24193098,
+      "steps_timed": 25,
+      "warmup_steps": 5,
+      "records": 400,
+      "ms_per_step_uninstrumented": 164.65719535946846,
+      "ms_per_step_instrumented": 194.83069971203804,
+      "records_per_second": 97.17158102365269,
+      "peak_allocated_mib": 4242.810546875,
+      "peak_reserved_mib": 4516.0,
+      "process_footprint_mib": 5030.0,
+      "card_state_before": {
+        "other_processes": 1,
+        "other_process_mib": 2814.0,
+        "other_pids": [
+          1898837
+        ],
+        "sm_clock_mhz": 2100.0,
+        "temperature_c": 89.0,
+        "card_utilization_percent": 87.0
+      },
+      "card_state_after": {
+        "other_processes": 1,
+        "other_process_mib": 2814.0,
+        "other_pids": [
+          1898837
+        ],
+        "sm_clock_mhz": 1560.0,
+        "temperature_c": 89.0,
+        "card_utilization_percent": 100.0
+      },
+      "alone_on_card": false,
+      "phase_ms": {
+        "backward": 98.43125922605395,
+        "forward_total": 88.21392480283976,
+        "loss": 0.3578515909612179,
+        "optimizer": 3.9343541488051414,
+        "perturbation_transform": 35.55991554632783,
+        "readout": 10.852158945053816,
+        "trunk": 32.23505683243275,
+        "forward_other": 9.566793479025364
+      },
+      "configuration": "large"
+    },
+    {
+      "hidden": 264,
+      "layers": 6,
+      "heads": 6,
+      "graph_regularization": true,
+      "n_params": 24193098,
+      "steps_timed": 25,
+      "warmup_steps": 5,
+      "records": 400,
+      "ms_per_step_uninstrumented": 377.33619494363666,
+      "ms_per_step_instrumented": 391.1174004711211,
+      "records_per_second": 42.40250528415369,
+      "peak_allocated_mib": 16814.365234375,
+      "peak_reserved_mib": 18254.0,
+      "process_footprint_mib": 18768.0,
+      "card_state_before": {
+        "other_processes": 1,
+        "other_process_mib": 2814.0,
+        "other_pids": [
+          1898837
+        ],
+        "sm_clock_mhz": 2430.0,
+        "temperature_c": 87.0,
+        "card_utilization_percent": 93.0
+      },
+      "card_state_after": {
+        "other_processes": 1,
+        "other_process_mib": 2814.0,
+        "other_pids": [
+          1898837
+        ],
+        "sm_clock_mhz": 2250.0,
+        "temperature_c": 87.0,
+        "card_utilization_percent": 100.0
+      },
+      "alone_on_card": false,
+      "phase_ms": {
+        "backward": 232.37154306843877,
+        "forward_total": 152.7097774669528,
+        "graph_regularization": 25.426243860274553,
+        "loss": 0.11063478887081146,
+        "optimizer": 3.847721740603447,
+        "perturbation_transform": 25.700581576675177,
+        "readout": 2.9948180727660656,
+        "trunk": 88.21962939575315,
+        "forward_other": 10.36850456148386
+      },
+      "configuration": "large"
+    }
+  ],
+  "concurrency": [
+    {
+      "processes": 1,
+      "wall_seconds_including_startup": 33.037484996020794,
+      "per_process_records_per_second": [
+        199.28304388634658
+      ],
+      "aggregate_records_per_second": 199.28304388634658,
+      "per_process_footprint_mib": [
+        2126.0
+      ],
+      "aggregate_footprint_mib": 2126.0,
+      "per_process_neighbors": [
+        2
+      ],
+      "expected_neighbors": 0,
+      "configuration": "small"
+    },
+    {
+      "processes": 2,
+      "wall_seconds_including_startup": 30.4061146103777,
+      "per_process_records_per_second": [
+        121.43932270554451,
+        121.4071683074622
+      ],
+      "aggregate_records_per_second": 242.8464910130067,
+      "per_process_footprint_mib": [
+        2126.0,
+        2126.0
+      ],
+      "aggregate_footprint_mib": 4252.0,
+      "per_process_neighbors": [
+        3,
+        3
+      ],
+      "expected_neighbors": 1,
+      "configuration": "small"
+    },
+    {
+      "processes": 3,
+      "wall_seconds_including_startup": 35.053664817940444,
+      "per_process_records_per_second": [
+        90.31212900393172,
+        83.86627759936609,
+        83.34795685826836
+      ],
+      "aggregate_records_per_second": 257.5263634615662,
+      "per_process_footprint_mib": [
+        2126.0,
+        2126.0,
+        2126.0
+      ],
+      "aggregate_footprint_mib": 6378.0,
+      "per_process_neighbors": [
+        4,
+        4,
+        4
+      ],
+      "expected_neighbors": 2,
+      "configuration": "small"
+    }
+  ]
+}

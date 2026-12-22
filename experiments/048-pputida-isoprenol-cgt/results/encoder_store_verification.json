@@ -1,0 +1,282 @@
+{
+  "codon_frequency": {
+    "absent_example_body_norm": 0.0,
+    "absent_example_gene": "PP_16SA",
+    "absent_example_indicator": 1.0,
+    "collated_shape": [
+      5729,
+      65
+    ],
+    "covers_all_loci": true,
+    "has_absence_indicator": true,
+    "loaded_from_disk_without_rebuild": true,
+    "model_name": "cds_codon_frequency_typed_absence",
+    "n_genes": 5729,
+    "n_genes_missing_from_store": 0,
+    "n_typed_absent": 165,
+    "per_gene_shape": [
+      1,
+      65
+    ],
+    "per_gene_shape_by_integer_index": [
+      1,
+      65
+    ],
+    "requested_name": "codon_frequency",
+    "store_embedding_key": "cds_codon_frequency_typed_absence",
+    "store_path": "/scratch/projects/torchcell-scratch/data/pputida/kt2440/codon_frequency_embedding/processed/cds_codon_frequency_typed_absence.pt",
+    "typed_absent_as_expected": true
+  },
+  "esm2": {
+    "absent_example_body_norm": 0.0,
+    "absent_example_gene": "PP_16SA",
+    "absent_example_indicator": 1.0,
+    "collated_shape": [
+      5729,
+      481
+    ],
+    "covers_all_loci": true,
+    "has_absence_indicator": true,
+    "loaded_from_disk_without_rebuild": true,
+    "model_name": "esm2_t12_35M_UR50D_typed_absence",
+    "n_genes": 5729,
+    "n_genes_missing_from_store": 0,
+    "n_typed_absent": 165,
+    "per_gene_shape": [
+      1,
+      481
+    ],
+    "per_gene_shape_by_integer_index": [
+      1,
+      481
+    ],
+    "requested_name": "esm2",
+    "store_embedding_key": "esm2_t12_35M_UR50D_typed_absence",
+    "store_path": "/scratch/projects/torchcell-scratch/data/pputida/kt2440/esm2_embedding/processed/esm2_t12_35M_UR50D_typed_absence.pt",
+    "typed_absent_as_expected": true
+  },
+  "esm2_t33_650M_UR50D_typed_absence": {
+    "absent_example_body_norm": 0.0,
+    "absent_example_gene": "PP_16SA",
+    "absent_example_indicator": 1.0,
+    "collated_shape": [
+      5729,
+      1281
+    ],
+    "covers_all_loci": true,
+    "has_absence_indicator": true,
+    "loaded_from_disk_without_rebuild": true,
+    "model_name": "esm2_t33_650M_UR50D_typed_absence",
+    "n_genes": 5729,
+    "n_genes_missing_from_store": 0,
+    "n_typed_absent": 165,
+    "per_gene_shape": [
+      1,
+      1281
+    ],
+    "per_gene_shape_by_integer_index": [
+      1,
+      1281
+    ],
+    "requested_name": "esm2_t33_650M_UR50D_typed_absence",
+    "store_embedding_key": "esm2_t33_650M_UR50D_typed_absence",
+    "store_path": "/scratch/projects/torchcell-scratch/data/pputida/kt2440/esm2_embedding/processed/esm2_t33_650M_UR50D_typed_absence.pt",
+    "typed_absent_as_expected": true
+  },
+  "genslm": {
+    "absent_example_body_norm": 0.0,
+    "absent_example_gene": "PP_16SA",
+    "absent_example_indicator": 1.0,
+    "collated_shape": [
+      5729,
+      513
+    ],
+    "covers_all_loci": true,
+    "has_absence_indicator": true,
+    "loaded_from_disk_without_rebuild": true,
+    "model_name": "genslm_25M_patric_typed_absence",
+    "n_genes": 5729,
+    "n_genes_missing_from_store": 0,
+    "n_typed_absent": 165,
+    "per_gene_shape": [
+      1,
+      513
+    ],
+    "per_gene_shape_by_integer_index": [
+      1,
+      513
+    ],
+    "requested_name": "genslm",
+    "store_embedding_key": "genslm_25M_patric_typed_absence",
+    "store_path": "/scratch/projects/torchcell-scratch/data/pputida/kt2440/genslm_embedding/processed/genslm_25M_patric_typed_absence.pt",
+    "typed_absent_as_expected": true
+  },
+  "genslm_250M_patric_typed_absence": {
+    "absent_example_body_norm": 0.0,
+    "absent_example_gene": "PP_16SA",
+    "absent_example_indicator": 1.0,
+    "collated_shape": [
+      5729,
+      1841
+    ],
+    "covers_all_loci": true,
+    "has_absence_indicator": true,
+    "loaded_from_disk_without_rebuild": true,
+    "model_name": "genslm_250M_patric_typed_absence",
+    "n_genes": 5729,
+    "n_genes_missing_from_store": 0,
+    "n_typed_absent": 165,
+    "per_gene_shape": [
+      1,
+      1841
+    ],
+    "per_gene_shape_by_integer_index": [
+      1,
+      1841
+    ],
+    "requested_name": "genslm_250M_patric_typed_absence",
+    "store_embedding_key": "genslm_250M_patric_typed_absence",
+    "store_path": "/scratch/projects/torchcell-scratch/data/pputida/kt2440/genslm_embedding/processed/genslm_250M_patric_typed_absence.pt",
+    "typed_absent_as_expected": true
+  },
+  "nt_v2": {
+    "absent_example_body_norm": 12.470220565795898,
+    "absent_example_gene": "PP_16SA",
+    "absent_example_indicator": -0.21615049242973328,
+    "collated_shape": [
+      5729,
+      512
+    ],
+    "covers_all_loci": true,
+    "has_absence_indicator": false,
+    "loaded_from_disk_without_rebuild": true,
+    "model_name": "nt_v2_50m_gene_body_12288",
+    "n_genes": 5729,
+    "n_genes_missing_from_store": 0,
+    "n_typed_absent": 0,
+    "per_gene_shape": [
+      1,
+      512
+    ],
+    "per_gene_shape_by_integer_index": [
+      1,
+      512
+    ],
+    "requested_name": "nt_v2",
+    "store_embedding_key": "nt_v2_50m_gene_body_12288",
+    "store_path": "/scratch/projects/torchcell-scratch/data/pputida/kt2440/nucleotide_transformer_embedding/processed/nt_v2_50m_gene_body_12288.pt",
+    "typed_absent_as_expected": true
+  },
+  "nt_v2_500m_gene_body_12288": {
+    "absent_example_body_norm": 7.721383094787598,
+    "absent_example_gene": "PP_16SA",
+    "absent_example_indicator": 0.21739599108695984,
+    "collated_shape": [
+      5729,
+      1024
+    ],
+    "covers_all_loci": true,
+    "has_absence_indicator": false,
+    "loaded_from_disk_without_rebuild": true,
+    "model_name": "nt_v2_500m_gene_body_12288",
+    "n_genes": 5729,
+    "n_genes_missing_from_store": 0,
+    "n_typed_absent": 0,
+    "per_gene_shape": [
+      1,
+      1024
+    ],
+    "per_gene_shape_by_integer_index": [
+      1,
+      1024
+    ],
+    "requested_name": "nt_v2_500m_gene_body_12288",
+    "store_embedding_key": "nt_v2_500m_gene_body_12288",
+    "store_path": "/scratch/projects/torchcell-scratch/data/pputida/kt2440/nucleotide_transformer_embedding/processed/nt_v2_500m_gene_body_12288.pt",
+    "typed_absent_as_expected": true
+  },
+  "one_hot": {
+    "absent_example_body_norm": 1.0,
+    "absent_example_gene": "PP_16SA",
+    "absent_example_indicator": 0.0,
+    "collated_shape": [
+      5729,
+      5729
+    ],
+    "covers_all_loci": true,
+    "has_absence_indicator": false,
+    "loaded_from_disk_without_rebuild": true,
+    "model_name": "one_hot",
+    "n_genes": 5729,
+    "n_genes_missing_from_store": 0,
+    "n_typed_absent": 0,
+    "per_gene_shape": [
+      1,
+      5729
+    ],
+    "per_gene_shape_by_integer_index": [
+      1,
+      5729
+    ],
+    "requested_name": "one_hot",
+    "store_embedding_key": "one_hot_gene",
+    "store_path": "/scratch/projects/torchcell-scratch/data/pputida/kt2440/one_hot_embedding/processed/one_hot_gene.pt",
+    "typed_absent_as_expected": true
+  },
+  "prot_t5": {
+    "absent_example_body_norm": 0.0,
+    "absent_example_gene": "PP_16SA",
+    "absent_example_indicator": 1.0,
+    "collated_shape": [
+      5729,
+      1025
+    ],
+    "covers_all_loci": true,
+    "has_absence_indicator": true,
+    "loaded_from_disk_without_rebuild": true,
+    "model_name": "prot_t5_xl_uniref50_typed_absence",
+    "n_genes": 5729,
+    "n_genes_missing_from_store": 0,
+    "n_typed_absent": 165,
+    "per_gene_shape": [
+      1,
+      1025
+    ],
+    "per_gene_shape_by_integer_index": [
+      1,
+      1025
+    ],
+    "requested_name": "prot_t5",
+    "store_embedding_key": "prot_t5_xl_uniref50_typed_absence",
+    "store_path": "/scratch/projects/torchcell-scratch/data/pputida/kt2440/prot_t5_embedding/processed/prot_t5_xl_uniref50_typed_absence.pt",
+    "typed_absent_as_expected": true
+  },
+  "random_768": {
+    "absent_example_body_norm": 15.99632740020752,
+    "absent_example_gene": "PP_16SA",
+    "absent_example_indicator": 0.3944772481918335,
+    "collated_shape": [
+      5729,
+      768
+    ],
+    "covers_all_loci": true,
+    "has_absence_indicator": false,
+    "loaded_from_disk_without_rebuild": true,
+    "model_name": "random_768",
+    "n_genes": 5729,
+    "n_genes_missing_from_store": 0,
+    "n_typed_absent": 0,
+    "per_gene_shape": [
+      1,
+      768
+    ],
+    "per_gene_shape_by_integer_index": [
+      1,
+      768
+    ],
+    "requested_name": "random_768",
+    "store_embedding_key": "random_768",
+    "store_path": "/scratch/projects/torchcell-scratch/data/pputida/kt2440/random_768_embedding/processed/random_768.pt",
+    "typed_absent_as_expected": true
+  }
+}

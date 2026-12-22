@@ -1,0 +1,16 @@
+\begin{table}[htbp]\footnotesize\centering
+\caption{\textbf{The CRPS runs, every one of them reported with its coverage.} Coverage is the measured share of test labels inside the central 80\% of the predicted values; nominal is 0.80, and a value far from it makes the interval a statement about miscalibration rather than a confidence bound. Spread is the mean standard deviation of the predicted values per record, in the units of the standardized target. The point prediction is the median.}
+\begin{tabular}{lrrrr}
+\hline
+encoder & design $R^2$ & design $\rho$ & test CRPS $\downarrow$ & coverage (nom.\ 0.80) \\
+\hline
+one\_hot & +0.169 & +0.398 & 0.8965 & 0.562 \\
+codon\_frequency & +0.038 & +0.419 & 0.9024 & 0.677 \\
+esm2 & -0.071 & +0.174 & 0.9546 & 0.720 \\
+prot\_t5 & -0.095 & +0.018 & 0.9718 & 0.748 \\
+genslm & -0.106 & -0.026 & 0.9582 & 0.719 \\
+nt\_v2 & -0.115 & +0.072 & 0.9692 & 0.729 \\
+random\_768 & -0.119 & +0.121 & 0.9724 & 0.743 \\
+\hline
+\end{tabular}
+\end{table}

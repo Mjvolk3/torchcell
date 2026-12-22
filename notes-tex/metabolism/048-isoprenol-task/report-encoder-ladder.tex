@@ -1,0 +1,222 @@
+%% notes-tex/metabolism/048-isoprenol-task/report-encoder-ladder.tex
+%% [[experiments.048-pputida-isoprenol-cgt.campaigns.2026-12-22-encoder-ladder-crps]]
+%% The four-page report of the 2026-12-22 round: the sequence-encoder ladder, the
+%% capacity sweep, and the CRPS objective with its calibration.
+%% SOURCES: experiments/048-pputida-isoprenol-cgt/scripts/figure_task_splits.py
+%%          experiments/048-pputida-isoprenol-cgt/scripts/figure_encoder_ladder.py
+%%          experiments/048-pputida-isoprenol-cgt/scripts/hparam_sweep.py
+%%          experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py
+\documentclass[10pt,a4paper]{article}
+\usepackage[draft]{tcdoc}
+\usepackage{placeins}
+\pagestyle{plain}
+%% Declared for the Zotero publisher, which reads \title; the printed heading is
+%% the centered block below, so \maketitle is never called.
+\title{Predicting isoprenol titer in P. putida KT2440: the sequence-encoder
+ladder, model capacity, and an uncalibrated interval}
+\begin{document}
+\newgeometry{left=14mm,right=14mm,top=12mm,bottom=12mm}
+
+\begin{center}
+{\large\bfseries Predicting isoprenol titer in \emph{P. putida} KT2440:\\
+the sequence-encoder ladder, model capacity, and an uncalibrated interval}\\[2pt]
+{\footnotesize Experiment 048, round of 2026-12-22. Cell graph transformer plus
+metabolic module over the Carruthers CRISPRi campaign.}
+\end{center}
+
+\begin{quote}\small
+\textbf{What this round found.} Of fourteen encoder arms, \textbf{eleven predict
+held-out design titers worse than the training mean does}. A ridge regression
+fit under the same protocol scores $R^2$ $+0.081$ and Spearman $+0.465$; only
+three arms clear it on $R^2$ and only two on Spearman, and all of them use gene
+identity or codon counts. \textbf{Nucleotide Transformer v2, ESM2, ProtT5 and
+GenSLM all fall below zero and below the ridge floor}, with and without the
+graph prior. The graph prior is the one intervention that helps, and it moves
+rank rather than magnitude. Every interval is too narrow, coverage 0.456 to
+0.770 against a nominal 0.80, so none is quotable as a confidence bound. Seed
+scatter exceeds every between-encoder gap, so no ranking among the failing
+encoders is claimed.
+\end{quote}
+
+\section*{What is being predicted, and what is held out}
+
+Predict the isoprenol titer of a \emph{P.\ putida} KT2440 strain from the genes
+its CRISPRi array targets. The data are 1,561 cultures of the Carruthers
+design-build-test-learn campaign, served from the knowledge graph, and the task
+is posed over 34 pinned splits of three families: random over designs, which is
+the in-distribution ceiling; forward DBTL rounds, which train on every earlier
+cycle and predict the next; and leave-gene-out folds, which hold out every
+design containing one gene together with that gene's own single-guide design.
+
+Every model and every floor is fit under one protocol: fit on train, select on
+validation, refit on train plus validation, read test once. The headline
+averages the three cultures of a design, and the floor every number is read
+against is a ridge fit under that same protocol on that same split.
+
+\FloatBarrier
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=179mm]{../../../notes/assets/drawio/pputida-isoprenol-task-splits.drawio.pdf}
+\caption{\textbf{The splits of the \emph{P.\ putida} isoprenol titer task.}
+\textbf{a}, The campaign: seven design-build-test-learn cycles of multiplexed
+CRISPRi, 1,416 cultures over 401 constructs. Cycle 0 is the single-guide screen
+and later cycles combine the genes it tested one at a time; cycle 3 re-measures
+51 of cycle 2's 54 designs on a repaired dCas9 vector, marked by the arrow.
+Boxes are the titer of each cycle's cultures, the dashed line the no-guide
+control. Titer rises with the cycle, which is the confound the splits are built
+against: ranking designs by cycle number alone already scores Spearman 0.80.
+\textbf{b}, One split per forward round, testing the next cycle and training on
+every cycle measured before it; column width is that cycle's cultures, so a
+row's colored run is the size of that part. Every round also has a
+\texttt{\_grouped} variant, drawn here for round 6, which validates on 21\% of
+the designs of each earlier cycle rather than on cycle $k-1$ alone.
+\textbf{c}, The gene-generalization splits, asked apart from the rounds because
+no round introduces a gene the screen did not already test alone:
+\texttt{combo\_lgo} holds out every design containing one gene, one fold for
+each of the 16 genes carrying ten or more combination designs, and
+\texttt{screen\_gene\_similarity} holds out whole protein clusters of cycle 0.
+Every result on this task is fit on train, selected on validation, refit on
+train plus validation, and scored on test once. Drawn by
+\texttt{scripts/figure\_task\_splits.py} from the committed result artifacts.}
+\label{fig:splits}
+\end{figure}
+\FloatBarrier
+
+\section*{Does sequence buy anything over identity?}
+
+The ladder asks one narrow question. A one-hot or random encoder tells the model
+only \emph{which} gene is which; a sequence encoder tells it what the gene
+\emph{is}. If the second is worth its cost on this task, the sequence arms clear
+the identity arms, and both have to clear the ridge floor before either is
+interesting.
+
+Two measured facts about this genome shape the ladder. Of the 5,729 KT2440
+loci, 165 carry no CDS and no protein (75 tRNA, 67 miscellaneous RNA, 21 rRNA,
+2 others); they still carry genomic sequence, so the \emph{nucleotide} encoders
+have no gap, while the protein and codon encoders receive a typed absence there,
+an all-zero vector plus an indicator dimension carried by every gene of that
+encoder. And the median intergenic gap is 88\,bp, with only 0.7\% of genes
+holding 1,000\,bp of clear upstream sequence, so a promoter window would read
+the neighboring gene for essentially every gene. \textbf{The nucleotide unit
+here is the gene body, not a promoter window}, the opposite of the yeast
+convention.
+
+\FloatBarrier
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=179mm]{figures/encoder_ladder.pdf}
+\caption{\textbf{The sequence-encoder ladder against the ridge floor.}
+\textbf{a}, Design-mean $R^2$, one group per encoder, one bar per graph-prior
+state, with the ridge floor of the split as the black tick and zero as the
+test-mean predictor. \textbf{b}, Design-mean Spearman for the same runs against
+the same floors. \textbf{c}, Parameters against design-mean $R^2$, which
+separates "a better encoder" from "a bigger model": a one-hot encoder over 5,729
+genes forces the widest input projection in the ladder and so is its largest
+model. \textbf{d}, Calibration of the CRPS runs, the measured share of test
+labels inside the nominal central 80\% of the predicted atoms; the dashed line
+is the nominal 0.80. Drawn by
+\texttt{scripts/figure\_encoder\_ladder.py}.}
+\label{fig:ladder}
+\end{figure}
+\FloatBarrier
+
+The answer is no, and it is not close. \textbf{Eleven of the fourteen arms carry
+a negative design-mean $R^2$}, which is to say they predict a held-out design's
+titer worse than the training mean predicts it. The ridge floor of this split
+sits at $R^2$ $+0.081$ and Spearman $+0.465$. Only three arms clear it on
+$R^2$, one-hot with and without the prior and codon frequency with it, and only
+two clear it on Spearman. \textbf{Every pretrained sequence encoder in the
+ladder, Nucleotide Transformer v2, ESM2, ProtT5 and GenSLM, is below zero on
+$R^2$ and below the ridge floor on both statistics, in both graph-prior
+states.} The two arms that work at all are the two that carry no pretrained
+model: a one-hot gene identity, and a 65-dimensional count of codons.
+
+The graph prior is the one intervention that clearly earns its place, and it
+moves ranking rather than magnitude: Spearman rises from $+0.186$ to $+0.610$
+for one-hot, from $+0.314$ to $+0.524$ for codon frequency and from $-0.006$ to
+$+0.354$ for ESM2, while $R^2$ barely moves. It is not uniform, lowering
+Spearman for Nucleotide Transformer v2, ProtT5 and GenSLM, and it is expensive,
+at 2.0$\times$ the step time and 4.3$\times$ the memory measured in
+Table~\ref{tab:step}.
+
+Two cautions belong with these numbers rather than after them. First, the ladder
+is matched on trunk capacity, 96 wide and 2 deep in every cell, but \emph{not}
+on total parameters: the input projection scales with encoder width, so one-hot
+carries 17.36\,M parameters against 0.40\,M to 1.01\,M for the rest. Whether
+one-hot wins on identity or on size is answered by panel~\textbf{c}, where
+parameter count and design-mean $R^2$ show no relation across the ladder and the
+best prior-on arm after one-hot is codon frequency, the \emph{smallest} model in
+the set.
+
+Second, \textbf{the seed scatter is larger than every difference between
+encoders}. One-hot without the prior moves $\pm0.206$ in $R^2$ and $\pm0.666$ in
+Spearman over three seeds. At one seed the codon-frequency prior-on arm scored
+$+0.443$ and would have been this report's headline; at three seeds it is
+$+0.179 \pm 0.282$. No ranking \emph{among} the encoders below the ridge floor
+is supportable, and none is offered.
+
+\section*{How much model does this task support?}
+
+Capacity had never been tuned on the per-culture store; every run of this
+campaign carried a configuration inherited from the earlier low-data trial. The
+sweep draws over width, depth, heads, dropout, batch size, learning rate, weight
+decay and the graph-regularization weight, and \textbf{ranks on validation
+only}. Test columns confirm a choice already made, never make it: in this sweep
+the best test design $R^2$, $+0.374$, belongs to the seventh-ranked
+configuration, so ranking on test would have picked it.
+
+Two axes are constrained rather than free, and both constraints come from the
+trainer refusing the configuration outright. Graph regularization pairs one
+STRING channel with one attention head, so it pins the head count to the six
+gene-gene channels; and it shapes the attention of one block, which only means
+something if a later block reads it, so it needs at least two blocks.
+
+\input{tables/sweep_table.tex}
+
+\section*{A prediction with an interval}
+
+The titer head is trained with the continuous ranked probability score. Each
+record receives $K$ predicted values, an equal-weight distribution, and the
+score is the mean pinball loss of the $k$-th smallest value at level
+$q_k=(k-1/2)/K$:
+\[
+\mathrm{CRPS}(\hat y, y) \;=\; \frac{2}{K}\sum_{k=1}^{K}
+\Big[q_k\big(y-x_{(k)}\big)_+ + \big(1-q_k\big)\big(x_{(k)}-y\big)_+\Big].
+\]
+CRPS is a proper scoring rule, so the interval is read straight off the sorted
+values with no post-hoc calibration step, and the point prediction is the
+median, which is what keeps every $R^2$ and Spearman in this report comparable
+with the squared-error runs already on disk.
+
+\textbf{An interval comes free; a calibrated interval does not.} The rule this
+round follows is that \emph{every CRPS number is reported with its coverage},
+and an interval whose coverage sits far from nominal is a finding about
+miscalibration rather than a confidence bound. \textbf{Coverage
+runs from 0.456 to 0.770 against a nominal 0.80, and not one of the fourteen
+arms reaches nominal.} The intervals are too narrow everywhere, and they are
+narrowest on the arm that ranks best, one-hot with the graph prior, at 0.456:
+fewer than half its held-out labels fall inside an interval meant to hold four
+in five. So this round delivers a distribution and a median, and the median is
+what every $R^2$ and Spearman above is computed from, but \textbf{no interval
+here is quotable as a confidence bound.}
+
+The score itself is not the problem, and that was checked rather than assumed.
+An independent implementation against the energy form $\mathbb{E}|X-y| -
+\tfrac12\mathbb{E}|X-X'|$ agrees with the pinball form above to a worst gap of
+$4.26\times10^{-14}$ over $K \in \{1,\dots,64\}$, and on a well-specified
+Gaussian the same code returns coverage 0.8051 against nominal 0.80. The
+miscalibration is a property of the fitted model, not of the metric; the routes
+to fixing it, a spread penalty or a held-out recalibration step, are untested
+here.
+
+\input{tables/crps_table.tex}
+
+\section*{What a training step costs, and what runs beside it}
+
+\input{tables/step_profile_table.tex}
+
+\section*{What is not measured}
+
+\input{tables/not_measured.tex}
+
+\end{document}

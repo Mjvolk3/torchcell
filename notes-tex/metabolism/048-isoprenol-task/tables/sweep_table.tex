@@ -1,0 +1,19 @@
+\begin{table}[htbp]\footnotesize\centering
+\caption{\textbf{Model capacity on \texttt{dbtl\_r6\_temporal}, ranked by VALIDATION MSE.} The two test columns are a confirmation of configurations already chosen on validation, never the ranking. Graph reg.\ 0 is the prior off. One seed per configuration.}
+\begin{tabular}{lrrrrrrrrr}
+\hline
+cfg & width & depth & heads & graph reg. & params (M) & val MSE $\downarrow$ & val $R^2$ & test $R^2$ & test $\rho$ \\
+\hline
+hp15 & 96 & 2 & 6 & 1e-05 & 17.4 & 0.8213 & +0.431 & +0.322 & +0.609 \\
+hp11 & 96 & 2 & 6 & 0.0001 & 17.4 & 0.8424 & +0.416 & +0.280 & +0.535 \\
+hp09 & 256 & 2 & 4 & 0.0 & 20.6 & 0.8434 & +0.415 & +0.290 & +0.580 \\
+hp02 & 96 & 2 & 6 & 1e-05 & 17.4 & 0.8469 & +0.413 & +0.286 & +0.565 \\
+hp06 & 192 & 2 & 6 & 1e-05 & 19.1 & 0.8476 & +0.412 & +0.194 & +0.523 \\
+hp00 & 96 & 2 & 6 & 1e-05 & 17.4 & 0.8674 & +0.399 & +0.271 & +0.592 \\
+hp14 & 64 & 4 & 4 & 0.0 & 17.1 & 0.8785 & +0.391 & +0.196 & +0.570 \\
+hp12 & 96 & 2 & 6 & 0.0001 & 17.4 & 0.8855 & +0.386 & +0.354 & +0.600 \\
+hp05 & 96 & 2 & 6 & 0.001 & 17.4 & 0.8861 & +0.386 & +0.367 & +0.564 \\
+hp03 & 96 & 4 & 8 & 0.0 & 17.6 & 0.9118 & +0.368 & +0.276 & +0.640 \\
+\hline
+\end{tabular}
+\end{table}

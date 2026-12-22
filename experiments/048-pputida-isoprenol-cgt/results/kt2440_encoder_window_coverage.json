@@ -1,0 +1,29 @@
+{
+  "n_loci": 5729,
+  "n_no_cds_or_protein": 165,
+  "locus_bp": {
+    "median": 834,
+    "mean": 966.7374759993018,
+    "p95": 2188,
+    "p99": 3430,
+    "max": 26049
+  },
+  "fraction_locus_fits_context_whole": {
+    "NT v1 (1000 tok x 6 bp)": 0.998603595740967,
+    "NT v2 (2048 tok x 6 bp)": 0.9994763484028626,
+    "GenSLM 25M (2048 codons)": 0.998603595740967
+  },
+  "n_locus_exceeds": {
+    "NT v1 (1000 tok x 6 bp)": 8,
+    "NT v2 (2048 tok x 6 bp)": 3,
+    "GenSLM 25M (2048 codons)": 8
+  },
+  "protein_residues": {
+    "n": 5564,
+    "median": 284,
+    "p95": 729,
+    "max": 8682,
+    "fraction_le_1022_esm2_default": 0.9850826743350107,
+    "n_gt_1022": 83
+  }
+}

@@ -1,0 +1,17 @@
+\begin{table}[htbp]\footnotesize\centering
+\caption{\textbf{One training step by model size, with and without the graph prior.} Median of 25 timed steps after 5 warmup, batch 16, one RTX 6000 Ada. Times are an UPPER BOUND: each row shared its card with other jobs. Footprint is exact. The parameter count barely moves with width and depth because the one-hot input projection over 5,729 genes dominates it, so a sequence encoder is a SMALLER model than the identity floor.}
+\begin{tabular}{rrlrrr}
+\hline
+params (M) & width $\times$ depth & graph prior & step (ms) $\downarrow$ & records/s $\uparrow$ & footprint (GB) $\downarrow$ \\
+\hline
+17.4 & 96 $\times$ 2 & off & 109 & 147 & 2.1 \\
+17.4 & 96 $\times$ 2 & on & 220 & 73 & 8.9 \\
+19.9 & 192 $\times$ 4 & off & 119 & 134 & 4.0 \\
+19.9 & 192 $\times$ 4 & on & 316 & 51 & 13.1 \\
+24.2 & 264 $\times$ 6 & off & 165 & 97 & 4.9 \\
+24.2 & 264 $\times$ 6 & on & 377 & 42 & 18.3 \\
+\hline
+\end{tabular}
+\end{table}
+
+\par\smallskip\noindent\footnotesize Packing models onto one card was measured by running them, not projected from memory: 3 concurrent processes of the small configuration reach 257.5 records/s against 199.3 for one, a 1.29$\times$ speedup for 3$\times$ the memory. Throughput saturates near one process, so memory is not what limits how many arms share a card, and one job per GPU is kept.\par\smallskip

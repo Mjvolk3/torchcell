@@ -1,0 +1,10 @@
+\footnotesize
+\noindent$\bullet$~The ladder is matched on TRUNK capacity, 96 wide and 2 deep, and NOT on total parameters: the input projection scales with encoder width, so one-hot carries 17.36 M parameters against 0.40 M to 1.01 M for the rest. No size-controlled comparison was run.\par
+\noindent$\bullet$~Every number comes from ONE split, the forward round-6 temporal split. Nothing here separates an encoder that fails on forward extrapolation from one that fails everywhere; the random-design ceiling was queued and cut for time in favor of seeds.\par
+\noindent$\bullet$~The predicted interval is NOT a usable confidence bound. Measured coverage of the nominal central 80 percent runs 0.456 to 0.770 across the fourteen arms and reaches nominal in none of them. The point prediction, the median, is unaffected; no interval is quoted as a bound.\par
+\noindent$\bullet$~Three seeds bound what can be claimed. The initialization scatter measured here is design $R^2$ up to $\pm$0.206 and design Spearman up to $\pm$0.666, which exceeds every difference between encoders, so no ranking among the encoders is claimed. Runs are also not reproducible at a fixed seed, because the scatter and index-add operations are order-dependent on CUDA.\par
+\noindent$\bullet$~The step profile's times are an UPPER BOUND: every timed row shared its card with one or two other slurm jobs, because all four cards were kept busy. The memory figures are exact; the milliseconds are not.\par
+\noindent$\bullet$~Nucleotide Transformer v1 was not provisioned, and the larger variants of every encoder are built but unrun, so this ladder measures one size per encoder family.\par
+\noindent$\bullet$~The metabolic module contributes nothing to any prediction in this report: no arm passed the flux flag, so the reaction and metabolite stores are carried in the cell graph and read by no part of the forward pass. No claim about a metabolism contribution is made.\par
+\noindent$\bullet$~The capacity sweep is one seed per configuration, so it ranks configurations and does not establish that the top one beats the second.\par
+\normalsize

@@ -14,7 +14,7 @@ What goes into the cell graph:
 gene nodes           5,729 KT2440 loci from the pinned GCA_000007565.2
 gene-gene edges      the six STRING v12.5 evidence channels, taxon 160488
 reaction/metabolite  the isoprenol-augmented iJN1463, pinned by sha256
-gene features        one-hot, codon frequency, random, or GenSLM
+gene features        one-hot, random, Nucleotide Transformer, ESM2, ProtT5, GenSLM
 phenotype            isoprenol titer, ug/mL, 1,561 served records
 perturbation         the CRISPRi guides, 1 to 4 per strain, on PP_ tags
 ===================  ======================================================
@@ -176,6 +176,38 @@ EXPECTED_PROTEOME_COLUMNS = 1016
 
 CRISPRI_PERTURBATION_TYPE = "crispr_interference"
 
+#: The gene-feature names :func:`build_node_embeddings` serves, plus the
+#: ``random_<size>`` family, whose size is read off the name. The ``_typed_absence``
+#: suffix marks an encoder that appends the no-protein-or-CDS indicator dimension.
+VALID_EMBEDDING_NAMES: tuple[str, ...] = (
+    "one_hot",
+    "codon_frequency",
+    "nt_v2",
+    "esm2",
+    "prot_t5",
+    "genslm",
+    "nt_v2_50m_gene_body_12288",
+    "nt_v2_500m_gene_body_12288",
+    "esm2_t6_8M_UR50D_typed_absence",
+    "esm2_t12_35M_UR50D_typed_absence",
+    "esm2_t30_150M_UR50D_typed_absence",
+    "esm2_t33_650M_UR50D_typed_absence",
+    "prot_t5_xl_uniref50_typed_absence",
+    "genslm_25M_patric_typed_absence",
+    "genslm_250M_patric_typed_absence",
+)
+
+#: The short ladder name of each encoder, which is what a figure axis and the
+#: trainer's ``--embeddings`` carry, and the variant it resolves to. The long name
+#: still works and names the exact checkpoint; the short one is the ladder's rung.
+EMBEDDING_ALIASES: dict[str, str] = {
+    "nt_v2": "nt_v2_50m_gene_body_12288",
+    "esm2": "esm2_t12_35M_UR50D_typed_absence",
+    "prot_t5": "prot_t5_xl_uniref50_typed_absence",
+    "genslm": "genslm_25M_patric_typed_absence",
+    "codon_frequency": "cds_codon_frequency_typed_absence",
+}
+
 
 def pputida_genome() -> Any:
     """The pinned KT2440 genome, read-only."""
@@ -225,56 +257,127 @@ def build_node_embeddings(
 ) -> dict[str, Any]:
     """The gene feature datasets, by name.
 
-    One-hot and random are the floor the MVP measures against; codon frequency
-    is the cheapest real sequence feature; GenSLM is the bacterial language
-    model whose PATRIC weights are already on this machine. None of them is
-    bound to yeast despite the annotations in their modules, since each reads
-    only ``genome.gene_set`` and a gene's sequence.
+    One-hot and random are the floor the ladder measures against; codon frequency
+    is the cheapest real sequence feature; the rest are the pretrained encoders.
+    None of them is bound to yeast despite the annotations in their modules,
+    since each reads only ``genome.gene_set`` and a gene's sequence.
 
-    **Only one_hot and random run today.** 165 of the 5,729 KT2440 loci are
-    non-coding and carry no CDS and no protein: 75 tRNA (``PP_t##``), 67 misc
-    RNA (``PP_mr##``), 21 rRNA (``PP_16S*``/``PP_23S*``/``PP_5S*``) and 2 others.
+    **The 165 non-coding loci.** 165 of the 5,729 KT2440 loci carry no CDS and no
+    protein: 75 tRNA (``PP_t##``), 67 misc RNA (``PP_mr##``), 21 rRNA
+    (``PP_16S*``/``PP_23S*``/``PP_5S*``) and 2 others. They split the ladder in
+    two, and the earlier claim here that the ladder is blocked by them held only
+    for the second half:
+
+    * **A nucleotide encoder has no gap.** ``gene.seq`` is defined for every one
+      of the 5,729 loci (``PP_16SA`` is 1,522 bp), so Nucleotide Transformer runs
+      over the whole gene set with nothing typed absent. The window it reads is
+      the LOCUS SPAN itself, ``nt_v2_*_gene_body_12288``, truncated to the
+      checkpoint's context from the 5' end. It is not an upstream window: the
+      median intergenic gap in this genome is 88 bp and only 0.7% of genes have
+      1,000 bp of clear upstream (``results/kt2440_sequence_window_budget.json``),
+      so ``window_five_prime`` reads the neighboring gene for about 99% of genes.
+    * **A protein or CDS encoder states the absence.** ESM2, ProtT5 and GenSLM
+      embed the all-zero vector for those 165 and carry ONE extra indicator
+      dimension on EVERY gene's vector, 1.0 for no protein or CDS and 0.0
+      otherwise, so the width is uniform and absence is distinguishable from a
+      genuine zero. No sequence is imputed, no gene is skipped, and the gene set
+      stays all 5,729 loci for every encoder, which is what keeps the arms
+      like-for-like. ``experiments/.../scripts/pputida_embeddings.py`` holds those
+      three datasets; the yeast-facing ``Esm2Dataset`` and ``ProtT5Dataset``
+      cannot serve them (measured: ``AttributeError: 'PPutidaKT2440Gene' object
+      has no attribute 'orf_classification'``) and the library's
+      ``GenSLMDataset`` leaves a gene with no CDS out of the store.
+
+    ``codon_frequency`` is typed absence too: the library's
     ``CodonFrequencyDataset`` reads ``genome[gene].cds.seq`` unconditionally and
     raises ``AttributeError: 'NoneType' object has no attribute 'seq'`` on the
-    first of them, and every other CDS- or protein-based encoder will do the
-    same, GenSLM included. A bacterial gene set is not a yeast ORF set, and what
-    those 165 genes should contribute is a decision, not a default: a zero
-    vector, a reserved out-of-vocabulary token, or exclusion from the gene set.
-    Until that is decided the encoder ladder stops at one_hot and random.
+    first non-coding locus, so this name resolves to the campaign's class instead.
+    ``random_<size>`` resolves there as well, for the same reason on a different
+    line: its sizes stop at 6,579 and have no 768 (measured: ``ValueError: Invalid
+    model_name 'random_768'``), and for a gene shorter than the embedding size it
+    reads ``sequence.cds.seq``, which a tRNA has none of (measured on ``PP_t01``
+    with ``random_1000``: ``AttributeError: 'NoneType' object has no attribute
+    'seq'``). The floor
+    reads no sequence at all, so it carries no indicator dimension and nothing is
+    absent; its rows come from a generator seeded with 42.
+
+    The returned dict is keyed by the name as asked for, so a short ladder name
+    (:data:`EMBEDDING_ALIASES`) keys the cell graph's feature while the store it
+    opens is the variant's. Width inference reads each dataset's own embedding
+    keys, not this dict's, so the alias changes nothing downstream.
     """
     embeddings: dict[str, Any] = {}
-    for name in names:
+    for requested in names:
+        name = EMBEDDING_ALIASES.get(requested, requested)
         if name == "one_hot":
             from torchcell.datasets.one_hot_gene import OneHotGeneDataset
 
-            embeddings[name] = OneHotGeneDataset(
+            embeddings[requested] = OneHotGeneDataset(
                 root=osp.join(data_root, "data/pputida/kt2440/one_hot_embedding"),
                 genome=genome,
             )
-        elif name == "codon_frequency":
-            from torchcell.datasets.codon_frequency import CodonFrequencyDataset
+        elif name == "cds_codon_frequency_typed_absence":
+            from pputida_embeddings import KT2440CodonFrequencyDataset
 
-            embeddings[name] = CodonFrequencyDataset(
+            embeddings[requested] = KT2440CodonFrequencyDataset(
                 root=osp.join(
                     data_root, "data/pputida/kt2440/codon_frequency_embedding"
                 ),
                 genome=genome,
+                model_name=name,
             )
         elif name.startswith("random_"):
-            from torchcell.datasets.random_embedding import RandomEmbeddingDataset
+            from pputida_embeddings import KT2440RandomEmbeddingDataset
 
             size = int(name.split("_")[1])
-            embeddings[name] = RandomEmbeddingDataset(
+            embeddings[requested] = KT2440RandomEmbeddingDataset(
                 root=osp.join(
                     data_root, f"data/pputida/kt2440/random_{size}_embedding"
                 ),
                 genome=genome,
                 model_name=f"random_{size}",
             )
+        elif name.startswith("nt_v2_"):
+            from torchcell.datasets.nucleotide_transformer import (
+                NucleotideTransformerDataset,
+            )
+
+            embeddings[requested] = NucleotideTransformerDataset(
+                root=osp.join(
+                    data_root, "data/pputida/kt2440/nucleotide_transformer_embedding"
+                ),
+                genome=genome,
+                model_name=name,
+                batch_size=8,
+            )
+        elif name.startswith("esm2_"):
+            from pputida_embeddings import KT2440Esm2Dataset
+
+            embeddings[requested] = KT2440Esm2Dataset(
+                root=osp.join(data_root, "data/pputida/kt2440/esm2_embedding"),
+                genome=genome,
+                model_name=name,
+            )
+        elif name.startswith("prot_t5_"):
+            from pputida_embeddings import KT2440ProtT5Dataset
+
+            embeddings[requested] = KT2440ProtT5Dataset(
+                root=osp.join(data_root, "data/pputida/kt2440/prot_t5_embedding"),
+                genome=genome,
+                model_name=name,
+            )
+        elif name.startswith("genslm_"):
+            from pputida_embeddings import KT2440GenSLMDataset
+
+            embeddings[requested] = KT2440GenSLMDataset(
+                root=osp.join(data_root, "data/pputida/kt2440/genslm_embedding"),
+                genome=genome,
+                model_name=name,
+            )
         else:
             raise ValueError(
-                f"unknown node embedding {name!r}; this experiment serves "
-                f"one_hot, codon_frequency and random_<size>"
+                f"unknown node embedding {requested!r}; this experiment serves "
+                f"{', '.join(VALID_EMBEDDING_NAMES)} and random_<size>"
             )
     return embeddings
 

@@ -61,6 +61,37 @@ PATIENCE="${PATIENCE:-30}"
 GRAPH_REG="${GRAPH_REG:-1e-05}"
 REFIT="${REFIT:---refit}"
 PROTEOME_WEIGHT="${PROTEOME_WEIGHT:-1.0}"
+# The hyperparameter axes, each its own variable so a sweep can set it through
+# --export without putting a space inside the comma-separated list.
+HIDDEN="${HIDDEN:-96}"
+LAYERS="${LAYERS:-2}"
+HEADS="${HEADS:-6}"
+DROPOUT="${DROPOUT:-0.1}"
+BATCH_SIZE="${BATCH_SIZE:-16}"
+LR="${LR:-1e-3}"
+WEIGHT_DECAY="${WEIGHT_DECAY:-1e-4}"
+EMBEDDINGS="${EMBEDDINGS:-one_hot}"
+RESULTS_SUBDIR="${RESULTS_SUBDIR:-task_splits}"
+# The training objective. `crps` makes the titer head distributional, with
+# QUANTILE_ATOMS values per record, and the checkpoint is then selected on the
+# validation CRPS rather than the validation MSE: selecting a distributional
+# model on a point score would choose the epoch whose median fits best and
+# ignore the spread, which is the whole reason the objective was changed.
+# SELECT_ON can still be set explicitly to override that pairing.
+LOSS="${LOSS:-mse}"
+QUANTILE_ATOMS="${QUANTILE_ATOMS:-32}"
+# The metabolic module. WITHOUT this flag the reaction and metabolite stores are
+# carried in the cell graph and read by NO part of the forward pass, so a run
+# that leaves it off is a plain cell graph transformer and must not be described
+# as carrying a metabolic module. Measured previously on this branch: deleting
+# every reaction and metabolite store moved the head output by 5.2e-08, which is
+# the same-input nondeterminism floor. Set FLUX=--flux to build the flux layer.
+FLUX="${FLUX:-}"
+if [ "${LOSS}" = "crps" ]; then
+    SELECT_ON="${SELECT_ON:-val_crps}"
+else
+    SELECT_ON="${SELECT_ON:-val_mse}"
+fi
 
 echo "host $(hostname)  commit $(git rev-parse --short HEAD)  split ${SPLIT}  seed ${SEED}  $(date)"
 nvidia-smi --query-gpu=index,name,memory.used,memory.total --format=csv || true
@@ -73,21 +104,24 @@ python experiments/048-pputida-isoprenol-cgt/scripts/train_isoprenol_cgt.py \
     --patience "${PATIENCE}" \
     --graph-reg-lambda "${GRAPH_REG}" \
     --graph-reg-layer 1 \
-    --dropout 0.1 \
-    --weight-decay 1e-4 \
-    --hidden 96 \
-    --layers 2 \
-    --heads 6 \
-    --batch-size 16 \
-    --lr 1e-3 \
-    --embeddings one_hot \
-    --select-on val_mse \
+    --dropout "${DROPOUT}" \
+    --weight-decay "${WEIGHT_DECAY}" \
+    --hidden "${HIDDEN}" \
+    --layers "${LAYERS}" \
+    --heads "${HEADS}" \
+    --batch-size "${BATCH_SIZE}" \
+    --lr "${LR}" \
+    --embeddings "${EMBEDDINGS}" \
+    --loss "${LOSS}" \
+    --quantile-atoms "${QUANTILE_ATOMS}" \
+    --select-on "${SELECT_ON}" \
+    ${FLUX} \
     --proteome-weight "${PROTEOME_WEIGHT}" \
     --wandb \
     --project torchcell_048-pputida-isoprenol-task \
     --group "${SPLIT}" \
     --tag "${TAG:-pooled}" \
-    --results-subdir task_splits \
+    --results-subdir "${RESULTS_SUBDIR}" \
     ${EXTRA:-}
 
 echo "done $(date)"

@@ -192,3 +192,42 @@ selected on validation MSE, every grid cell is CRPS selected on validation CRPS.
 A fixed-seed replicate also shows that `split_scatter` was counting rows, not splits, so three
 seeds of `design_random_s0` were reported as three splits and pulled the spread toward the one
 partition that was re-seeded. It now dedupes by split.
+
+## 2026.12.23 - The flux readout at width 192 beats ridge on round 3
+
+Block C's size ladder now has all three widths on round 3 at seed 42, and the width is
+what decides the arm:
+
+| round | flux_s (96) | flux_m (192) | flux_l (288) | pooled | ridge |
+|---|---|---|---|---|---|
+| 1 | +0.233 | **+0.283** | | +0.067 | -0.802 |
+| 3 | -0.744 | **+0.454** | -0.701 | +0.373 | +0.410 |
+| 5 | +0.121 | **+0.323** | | +0.072 | +0.269 |
+
+Design-mean R-squared, one seed each. **`readout_flux_m` is the first arm in the campaign
+to beat ridge on round 3**, +0.454 against +0.410, and it is the best arm on every round it
+has been dealt. Against the replicate floor (mean 0.070, max 0.193 in design R-squared)
+the round-3 and round-5 leads clear the largest gap measured; the round-1 lead over
+`pooled` does not.
+
+The optimum is interior rather than monotone. On round 3 both ends of the ladder fail on
+magnitude while the middle succeeds, and they fail differently: `flux_s` keeps its ranking
+(Spearman +0.789, the highest of any flux cell) while `flux_l` loses it too (-0.049).
+`readout_pooled_l` is also negative on rounds 1 and 5 (-0.330, -0.292), so width 288 hurts
+the plain readout as well and is not a flux-specific failure. Hypothesis, untested: 288 is
+too wide for 1,416 cultures, and the width-96 magnitude failures are a mis-set location and
+scale on the flux readout rather than a capacity limit, which the preserved ranking is
+consistent with.
+
+**A decision for the owner, not taken here: block D runs at width 96.** It sets
+`FLUX_REACTION_EMBED` to 16 and leaves `HIDDEN` at the launcher default, which is the
+`flux_s` rung, so its 54 queued cells (3 label arms x 3 seeds x 6 rounds) sit at the width
+that loses to 192 on all three rounds measured. Its one landed cell, `flux_titer` on round
+1, scored -4.393. Moving block D to `HIDDEN=192, FLUX_REACTION_EMBED=32` would re-deal 54
+cells and break comparability with that cell. The queue was left alone: it keeps four cards
+busy, the width-96 label arms are still a real measurement, and re-shaping the campaign
+while the owner sleeps is his call to make, not an overnight one.
+
+`label_titer` also reached round 6 at +0.349, now the best round-6 number, with
+`onehot-greg` at +0.341. Those two are the same configuration under two tags, so the 0.008
+between them is the replicate floor at work rather than a difference.

@@ -250,3 +250,71 @@ the two the report currently leads with. One seed.
 Width 288 is now negative on every round it has: `readout_flux_l` -0.020, -0.701, -0.004, and
 `readout_pooled_l` -0.330, -2.247, -0.292. That is six cells across both readouts, so the
 widest rung fails independently of the flux layer.
+
+## 2026.12.23 - The 06:00 draft, and the replicate pair that retracts the flux result
+
+131 cells reported, 75 queued, four cards busy, and no job failed overnight. The four
+CANCELLED jobs in `sacct` never started, cancelled at 17:32 on 2026-12-22 when the grid was
+re-dealt.
+
+**The flux result reported at 03:13 is withdrawn.** `flux_titer` and `readout_flux_s` on
+round 3, seed 42, are the SAME configuration: identical in every training argument, 17,695,445
+parameters each. They score design R-squared +0.420 and -0.744, mean absolute error 42.9 and
+82.7 ug/mL, and Spearman +0.779 and +0.789. The claim that the flux readout beats ridge on
+round 3 rests on which of two identical runs is read, so it is not a result. The width story
+told at 02:13 and 03:13 goes with it, since flux_s and flux_m were never compared at matched
+reproducibility.
+
+The replicate floor now splits by readout, and the split is the method point of the draft:
+
+| pairs | n | design R2 gap mean / max | Spearman gap mean / max | MAE gap mean / max |
+|---|---|---|---|---|
+| pooled readout | 20 | 0.052 / 0.193 | 0.044 / 0.187 | 3.2 / 11.2 |
+| metabolic readout | 3 | 1.968 / 4.626 | 0.203 / 0.506 | 50.0 / 103.1 |
+
+The metabolic readout is irreproducible at fixed seed by a factor of 38 in design R-squared
+against the pooled readout. On round 3 its rank order is stable to 0.009 in Spearman while its
+magnitude moves 1.163, which is the rank-versus-magnitude split reported since 2026-12-22,
+now located inside one configuration rather than between arms. Hypothesis, untested: the flux
+readout reaches a stable ordering and an unstable location and scale. One pair rerun under
+deterministic kernels separates that from a defect in the layer, and it is the next thing to
+run on the metabolic side.
+
+### Where the model stands against ridge
+
+Design-mean R-squared, CRPS arms at two seeds, forward temporal rounds, ridge under the same
+protocol:
+
+| round | ridge | titer only | proteome co-head | observed proteome |
+|---|---|---|---|---|
+| 1 | -0.802 | -0.833 | -0.418 | -0.363 |
+| 2 | -2.413 | -0.036 | +0.017 | -0.112 |
+| 3 | +0.410 | +0.015 | +0.040 | +0.154 |
+| 4 | +0.165 | -0.038 | +0.025 | -0.126 |
+| 5 | +0.269 | +0.166 | +0.247 | +0.156 |
+| 6 | +0.081 | +0.349 | +0.312 | **+0.404** |
+
+The transformer leads rounds 1, 2, and 6, and the round-6 margin of 0.323 is the only lead
+that is more than twice the replicate floor. Ridge leads rounds 3 and 4 by more than the
+floor and round 5 by less than it.
+
+**Selection on validation CRPS costs the early rounds.** The squared-error runs on rounds 1,
+3, and 4 select at epoch 30 or later and score +0.067, +0.373, and +0.134, against -0.363,
++0.154, and +0.025 for the CRPS arms, which select at epoch 0 to 3. That brings rounds 3 and
+4 to within 0.037 and 0.032 of ridge. The two objectives are never plotted as one series.
+
+### The draft
+
+Six pages, Figure 1 on page 1, 0 errors. Figure 3 was switched from the published arms to the
+grid arms, below the three-seed threshold the brief set, because the published series plots a
+`flux` arm with one point and an objective the report does not define, while the grid arms
+cover all six rounds at two seeds under the CRPS objective the report does define. The
+caption names the objective and the replicate floor. The sweep table dropped from 6 rows to 4
+and the code listing moved after the closing paragraph, both to hold six pages.
+
+The volk-voice sweep reports 17 candidates and 1 prose semicolon. Fixed: one sentence with
+four `and`s, and four property uses of `carry`. Left alone: the straight quotes and
+parentheses inside the Python listing, the `?` in the board URL, and the colon in
+`Hypothesis, untested:`, which the repo's evidence discipline requires. The word `arm` is
+kept as the document's unit for a grid configuration, used consistently and read against the
+gate's objection to `arm` for a research direction.

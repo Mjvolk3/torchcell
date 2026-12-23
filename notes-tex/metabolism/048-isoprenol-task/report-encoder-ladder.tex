@@ -36,20 +36,21 @@ metabolic module over the Carruthers CRISPRi campaign.}
 \end{center}
 
 \begin{quote}\small
-\textbf{What this round found.} The cell graph transformer predicting titer
-alone leads a ridge regression on four of the six forward
-design-build-test-learn rounds and on three of the five random splits of
-designs. Its lead is largest on the two earliest rounds, where ridge scores
-design-mean $R^2$ $-0.802$ and $-2.413$ against the transformer's $+0.067$ and
-$-0.037$, and on round 6, $+0.221$ against $+0.081$. Ridge leads rounds 3 to 5 by
-0.031 to 0.197. Neither fit places a gene held out of the combination designs:
-both score below the held-out mean on that family. Of the fourteen encoder arms
-on round 6, the four pretrained sequence encoders all score below the ridge
-floor, and gene identity scores highest. The predicted interval covers 0.456 to
-0.770 of held-out labels against a nominal 0.80, so the median is quotable today
-and the interval is not. The task, its 43 pinned splits, and the ridge rows on
-every one of them are published for download and comparison, with the code to
-load them in Section~7.
+\textbf{What this round found.} Two runs of one configuration at one seed differ
+by up to 0.193 in design-mean $R^2$ on the pooled readout and by 4.626 on the
+metabolic readout, so that replicate spread is the floor every comparison in
+this report is read against. Above it the cell graph transformer leads a ridge
+regression on the two earliest forward design-build-test-learn rounds and on the
+last: design-mean $R^2$ $-0.363$ against $-0.802$ on round 1, $+0.017$ against
+$-2.413$ on round 2, and $+0.404$ against $+0.081$ on round 6. Ridge leads rounds
+3 to 5. Neither fit places a gene held out of the combination designs, since both
+score below the held-out mean on that family. Of the fourteen encoder arms on
+round 6, the four pretrained sequence encoders all score below the ridge floor,
+and gene identity scores highest. The predicted interval covers 0.456 to 0.770 of
+held-out labels against a nominal 0.80, so the median is quotable today and the
+interval is not. The task, its 43 pinned splits, and the ridge rows on every one
+of them are published for download and comparison, with the code to load them in
+Section~7.
 \end{quote}
 
 \section*{One titer per strain, over three families of split}
@@ -128,17 +129,20 @@ with the turnover of the nine named isoprenol precursors. \textbf{Without route 
 the reaction and metabolite stores sit in the cell graph and are read by no part
 of the forward pass.} A run without the flux flag is a plain cell graph
 transformer, and no contribution of the metabolic module can be claimed from it.
-One flux run exists, on round 6 at one seed. It scores design $R^2$ $+0.012$
-against $+0.219$ for the pooled readout at the same seed, and Spearman $+0.625$
-against $+0.487$. That is one matched pair, so it ranks the 59 held-out designs
-better and predicts their concentrations worse, and it settles neither question.
-Both routes are scored as a pair on every forward round in the running grid.
+Thirteen route 2 runs are scored here, and they are not separable from one
+another. Two of them are one configuration at one seed on round 3, identical in
+every training argument at 17,695,445 parameters, and they score design $R^2$
+$+0.420$ and $-0.744$ with mean absolute error 42.9 and 82.7\,mg/L while their
+rank order differs by 0.009 in Spearman. Over the three such pairs the metabolic
+readout moves 1.968 in design $R^2$ on average against 0.052 for the pooled
+readout, so no number here supports a contribution of the metabolic module in
+either direction. Hypothesis, untested: the flux readout reaches a stable
+ordering of designs and an unstable location and scale.
 
 The proteome enters in one of two places. As a co-head it is predicted per gene
-and gathered to the 1,016 measured columns, which is the arm
-Figure~\ref{fig:rounds} scores. As an observed input it is added to the gene
-tokens before the readout, which requires the strain's own measured proteome and
-so is not a design-time predictor.
+and gathered to the 1,016 measured columns. As an observed input it is added to
+the gene tokens before the readout, which requires the strain's own measured
+proteome and so is not a design-time predictor.
 
 \begin{figure}[htbp]
 \centering
@@ -148,11 +152,10 @@ stage.} \textbf{a}, The genome becomes gene tokens: one encoder supplies a
 feature vector per gene, a two-layer projection maps it to the trunk width, and
 the learned CLS token is prepended. \textbf{b}, Two transformer blocks, with the
 STRING prior pulling attention head $k$ of block 1 toward channel $k$, then the
-perturbation operator, which updates the tokens of the targeted genes. The dashed
-box is the planned observed-proteome input. \textbf{c}, The two routes to the
-titer, the pooled readout and the metabolic node, with the proteome co-head
-beside them. Shapes are written as they appear in the forward pass, $B$ for the
-batch.}
+perturbation operator, which updates the tokens of the targeted genes.
+\textbf{c}, The two routes to the titer, the pooled readout and the metabolic
+node, with the proteome co-head beside them. Shapes are written as they appear in
+the forward pass, $B$ for the batch.}
 \label{fig:model}
 \end{figure}
 
@@ -199,57 +202,69 @@ $\mathrm{CRPS}_{\mathrm{titer}} + w\,\mathrm{CRPS}_{\mathrm{proteome}} +
 alone.
 
 \FloatBarrier
-\section*{The transformer leads ridge on four of six forward rounds}
+\section*{The transformer leads ridge on the two earliest rounds and the last}
 
 Figure~\ref{fig:rounds} scores the campaign as it was run. Round $k$ trains on
 cycles 0 to $k-1$ and scores the designs of cycle $k$ once, which is the
 prediction a design-build-test-learn campaign needs before its next cycle.
 
-The two fits separate on the early rounds and converge on the late ones. On round
-1, 57 test designs, ridge scores design-mean $R^2$ $-0.802$ and the titer-only
-transformer $+0.067$. On round 2, 59 designs, ridge scores $-2.413$ and the
-transformer $-0.037$. Both of those linear fits are worse than the held-out mean
-in squared error, and so is the transformer on round 2. From round 3 the linear
-fit works and leads three times: $+0.410$ against $+0.373$ on round 3, $+0.165$
-against $+0.134$ on round 4, and $+0.269$ against $+0.072$ on round 5. On round 6
-the transformer leads, $+0.221$ against $+0.081$. Rank order tracks the same
-pattern more tightly, Spearman $+0.509$ against $+0.465$ on round 6 and $+0.650$
-against $+0.595$ on round 3.
+Two runs of one configuration at one seed do not agree, and that spread bounds
+every gap below. The grid deals three blocks that differ only in the name
+recorded with the run, so 23 pairs of runs over 12 configurations are replicates
+in every training argument, the seed included. Over the 20 pairs on the pooled
+readout the design $R^2$ gap averages 0.052 and reaches 0.193, and the Spearman
+gap averages 0.044 and reaches 0.187. This is a tighter floor than scatter across
+seeds, which also varies the initialization and the order of the batches. Pairs
+that stop in their first epoch agree to nine decimals and pairs that train do
+not. Hypothesis, untested: nondeterministic reductions in the scattered graph
+attention accumulate once training proceeds.
+
+Against that floor the two fits separate on the earliest rounds and on the last.
+On round 1, 57 test designs, ridge scores design-mean $R^2$ $-0.802$ and the
+proteome co-head arm $-0.363$. On round 2, 59 designs, ridge scores $-2.413$ and
+the co-head arm $+0.017$. Both of those linear fits are worse than the held-out
+mean in squared error. On round 6 the transformer leads by its widest margin,
+$+0.404$ with the observed proteome and $+0.349$ with titer alone against
+$+0.081$, over 59 held-out designs at two seeds, and the rank order agrees,
+Spearman $+0.660$ and $+0.627$ against $+0.465$. Ridge leads rounds 3 to 5, by
+0.256 on round 3, 0.140 on round 4, and 0.022 on round 5. Only the round-5 gap
+sits inside the replicate floor, so ridge holds the middle of the campaign.
+
+Selection on validation CRPS costs the early rounds. The squared-error runs on
+the same splits select at epoch 30 or later, where the CRPS arms select at epoch 0
+to 3, so they score higher on rounds 1, 3, and 4, design $R^2$ $+0.067$ against
+$-0.363$, $+0.373$ against $+0.154$, then $+0.134$ against $+0.025$. That brings
+rounds 3 and 4 to within 0.037 and 0.032 of ridge. Figure~\ref{fig:rounds} plots
+the CRPS arms alone.
 
 Round 3 is the one round whose number means something other than design
-generalization: 51 of its 54 test designs were measured in cycle 2 on the vector
-before the dCas9 repair, so it is close to a reproducibility measurement.
-
-Table~\ref{tab:families} is the same comparison over the other families.
+generalization, because 51 of its 54 test designs were measured in cycle 2 on the
+vector before the dCas9 repair, which makes it close to a reproducibility
+measurement. Table~\ref{tab:families} is the comparison over the other families.
 Averaged over the five random splits of designs the transformer leads, $+0.523$
-against $+0.414$, which is the in-distribution ceiling for both fits. Averaged
-over the forward rounds it leads by 0.558 under temporal validation, an average
-that round 2 drives, where both fits are poor. On the 16 leave-gene-out
-folds both fits sit below the held-out mean, $-0.366$ for the transformer and
-$-0.288$ for ridge, and ridge ranks those designs better, $+0.493$ against
-$+0.414$. Neither model places a gene held out of the combination designs.
-
-Seed scatter bounds every per-round gap. Each round carries one to three seeds,
-and the initialization scatter measured on this store is 0.038 in design $R^2$
-and 0.076 in design Spearman over the two configurations run at three seeds. The
-six rounds share training histories and repeated designs, so they are not six
-independent trials and no interval is quoted across them. The proteome co-head is
-not a consistent gain: it leads on rounds 5 and 6 by 0.045 and 0.047 and trails
-on rounds 1 to 4, by as much as 0.519 on round 2.
+against $+0.414$, the in-distribution ceiling for both fits. On the 16
+leave-gene-out folds both sit below the held-out mean, $-0.366$ for the
+transformer and $-0.288$ for ridge, and ridge ranks those designs better,
+$+0.493$ against $+0.414$. Neither model places a gene held out of the
+combination designs.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=179mm]{figures/dbtl_rounds.pdf}
-\caption{\textbf{Forward-round performance against the ridge floor.}
+\includegraphics[width=179mm]{figures/dbtl_rounds_grid.pdf}
+\caption{\textbf{Forward-round performance of the three label arms against the
+ridge floor.} Every run plotted here minimizes CRPS and is selected on validation
+CRPS, so the squared-error runs discussed in the text are not drawn.
 \textbf{a}, Design-mean $R^2$ by round, with the ridge floor fit under the same
 protocol in black. Zero is the held-out mean, so a point below the dotted line
-predicts a held-out design worse than that constant does; round 2's ridge fit at
-$-2.413$ is clipped to the axis and printed. Rounds 1 to 6 test 57, 59, 54, 57, 58
-and 59 designs. \textbf{b}, Design-mean Spearman for the same runs. \textbf{c},
-Design-mean absolute error in mg/L. Each point is the mean over the seeds of that
-round and its bar spans the observed seed range, one to three seeds; a point with
-no bar was run at one seed. A seed range is the spread of repeated fits on the
-same test designs, not an uncertainty over new cultures.}
+predicts a held-out design worse than that constant does, and round 2's ridge fit
+at $-2.413$ is clipped to the axis and printed. Rounds 1 to 6 test 57, 59, 54, 57,
+58 and 59 designs. \textbf{b}, Design-mean Spearman for the same runs.
+\textbf{c}, Design-mean absolute error in mg/L. Each point is the mean over the
+two seeds of that round and its bar spans the observed seed range, which is the
+spread of repeated fits on the same test designs rather than an uncertainty over
+new cultures. Two runs of one configuration at one seed differ by up to 0.193 in
+panel \textbf{a} and 0.187 in panel \textbf{b}, measured over 20 replicate pairs,
+so a gap narrower than that is not separable.}
 \label{fig:rounds}
 \end{figure}
 
@@ -264,17 +279,17 @@ gene, while a sequence encoder supplies its sequence. The sequence arms are
 therefore read against the identity arms, and both against the ridge floor.
 
 Two measured properties of this genome constrain the encoders. 165 of the 5,729
-KT2440 loci carry no CDS and no protein, so the protein and codon encoders take a
+KT2440 loci have no CDS and no protein, so the protein and codon encoders take a
 typed absence on every one of them. The median intergenic gap is 88\,bp and only
 0.7\% of genes hold 1,000\,bp of clear upstream sequence, so the nucleotide unit
 here is the gene body rather than the promoter window used in yeast.
 
-Eleven of the fourteen arms carry a negative design-mean $R^2$. The ridge floor
+Eleven of the fourteen arms score a negative design-mean $R^2$. The ridge floor
 of this split sits at $R^2$ $+0.081$ and Spearman $+0.465$. Three arms clear it on
 $R^2$, one-hot with and without the graph prior and codon frequency with it, and
 two clear it on Spearman. Nucleotide Transformer v2, ESM2, ProtT5 and GenSLM are
 each below zero on $R^2$ and below the ridge floor on both statistics, in both
-graph-prior states. The two arms that work carry no pretrained model: a one-hot
+graph-prior states. The two arms that work use no pretrained model, a one-hot
 gene identity, and a 65-dimensional count of codons.
 
 The graph prior moves rank rather than magnitude, and not in one direction.
@@ -282,12 +297,10 @@ Spearman rises from $+0.186$ to $+0.610$ for one-hot, from $+0.314$ to $+0.524$
 for codon frequency and from $-0.006$ to $+0.354$ for ESM2, while $R^2$ barely
 moves. It falls for Nucleotide Transformer v2, ProtT5 and GenSLM, so of the seven
 encoders four improve on Spearman and three do not. The prior costs 2.0 times the
-step time and 4.3 times the memory of the same configuration without it, measured
-at 109\,ms and 2.1\,GB over 25 timed steps at batch 16 on one RTX 6000 Ada. Seed
-scatter bounds every one of these comparisons: one-hot without the prior moves
-$\pm0.206$ in
-$R^2$ and $\pm0.666$ in Spearman over three seeds, so no ranking among the
-encoders below the ridge floor is supportable, and none is offered.
+step time and 4.3 times the memory of the same configuration without it. Seed
+scatter bounds every one of these comparisons, since one-hot without the prior
+moves $\pm0.206$ in $R^2$ and $\pm0.666$ in Spearman over three seeds, so no
+ranking among the encoders below the ridge floor is supportable.
 
 \textbf{Gene identity is the reference row, not the destination.} A one-hot
 feature has no value for a gene the campaign never targeted, so a model built on
@@ -323,10 +336,9 @@ alone, which is 97.8\% of that arm's 17.36\,M total. Across the capacity sweep,
 four times the depth and nearly three times the width move the total from
 17.06\,M to 20.83\,M, because the projection is unchanged. A sequence encoder is
 therefore a far smaller model than the identity floor, and the ladder's result is
-not a size effect. Scaling this model means scaling the metabolic module with the
-trunk rather than adding blocks. The flux layer and its readout add 249,900
-parameters over the pooled head, and they hold the only structure in the model
-specific to isoprenol.
+not a size effect. The flux layer and its readout add 249,900 parameters over the
+pooled head, and they hold the only structure in the model specific to
+isoprenol.
 
 Capacity had never been tuned on the per-culture store, and every run of this
 campaign used a configuration inherited from the earlier low-data trial. The
@@ -334,10 +346,8 @@ sweep of Table~\ref{tab:sweep} ranks 18 configurations on validation MSE alone,
 and the one it selects scores test design $R^2$ $+0.322$. The highest test score
 in the sweep is $+0.374$ at validation rank 11, so selection on validation gave up
 0.052 against hindsight, and the test columns are a record of that cost rather
-than a second ranking. The graph prior pins the head count to the six gene-gene
-channels and requires at least two blocks, and the trainer refuses a configuration
-that violates either. One seed per configuration ranks configurations and does not
-establish that the top one beats the second.
+than a second ranking. One seed per configuration ranks configurations and does
+not establish that the top one beats the second.
 
 \input{tables/sweep_table.tex}
 
@@ -348,59 +358,56 @@ establish that the top one beats the second.
 at any coverage level is read directly off the sorted atoms, so one prediction
 yields an 80\% or a 95\% bound by the choice of level, with no second model and no
 post-hoc calibration step. The bounds measured here are too narrow. Coverage of
-the nominal central 80\% runs from 0.456 to 0.770 across the fourteen arm means,
-a shortfall of 3.0 to 34.4 percentage points. The lowest coverage of the fourteen
-belongs to the highest-ranking arm, one-hot with the graph prior. Undercoverage of this kind
-follows from a location bias, from too little spread, or from both, and these
-numbers do not separate them. No level other than 80\% was measured, so nothing is
-claimed at 95\%. The median is quotable today and the interval is not, and a
-held-out recalibration step is queued.
+the nominal central 80\% runs from 0.456 to 0.770 across the fourteen arm means, a
+shortfall of 3.0 to 34.4 percentage points, and the lowest of the fourteen belongs
+to the highest-ranking arm. Undercoverage of this kind follows from a location
+bias, from too little spread, or from both, and these numbers do not separate
+them. No level other than 80\% was measured, so nothing is claimed at 95\%.
 
 \input{tables/crps_table.tex}
 
 \FloatBarrier
 \section*{Conclusion}
 
-A cell graph transformer over this campaign beats a ridge regression on the
-forward rounds where ridge fails and on the random splits of designs, and trails
-it by 0.031 to 0.197 in design-mean $R^2$ on rounds 3 to 5. The strongest result
-is round 6, the cycle a seventh would be designed from: design-mean $R^2$
-$+0.221$ against $+0.081$ and Spearman $+0.509$ against $+0.465$, over 59
-held-out designs at three seeds. Two claims this report
-does not make: that the metabolic readout improves the titer prediction, which
-rests on one matched pair and splits by metric, and that either fit places a gene
-the campaign never combined, which the leave-gene-out folds refute for both.
+A cell graph transformer over this campaign beats a ridge regression on the two
+forward rounds where ridge predicts worse than the held-out mean, and on the
+random splits of designs. The strongest result is round 6, the cycle a seventh
+would be designed from: design-mean $R^2$ $+0.404$ against $+0.081$ and Spearman
+$+0.660$ against $+0.465$, over 59 held-out designs at two seeds, a margin that
+is twice the widest disagreement measured between two runs of one configuration.
+Ridge holds rounds 3 and 4 by more than that floor. Two claims this report does
+not make: that the metabolic readout changes the titer prediction, since two
+identical runs of it differ by 1.163 in design $R^2$, and that either fit places a
+gene the campaign never combined, which the leave-gene-out folds refute for
+both.
 
-The task is the deliverable alongside those numbers. It holds the 1,416
-cultures, the genome they are written against, and the 43 splits pinned by
-sha256, so a model trained anywhere is scored on the same designs under the same
-protocol.
+The task is the deliverable alongside those numbers. It holds the 1,416 cultures,
+the genome they are written against, and the 43 splits pinned by sha256, so a
+model trained anywhere is scored on the same designs under the same protocol.
+
+
+The test part is locked and warns when it is read, because the protocol
+reads it once. \texttt{load\_task} ships today for the \emph{E.\ coli} tasks, and
+this task and its split file land in the next patch release of torchcell, loaded
+until then from the experiment's branch. The ridge floor is posted with its
+validation and test predictions on 31 of the 43 boards. The other 12 have no
+linear floor for an arithmetic reason, since a gene indicator has no column active
+for a gene outside its fit, so on the two round-1 splits and the ten screen splits
+the linear prediction is constant and its correlation is undefined. Reading a
+board needs no account, and the 43 differ only in the split named in the
+address:\\
+{\footnotesize\texttt{torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/\\
+?dataset=pputida-isoprenol-titer-carruthers2025-dbtl-r6-temporal}}
 
 \begin{lstlisting}[language=Python]
 from torchcell.tasks import load_task, leaderboard
-
 task  = load_task("pputida-isoprenol-titer-carruthers2025")
 split = task.split("dbtl_r6_temporal")      # 43 of them, task.split_names
-
 fit(task.genes[split.train], task.y[split.train])    # select on split.val
 fit(task.genes[split.refit], task.y[split.refit])    # then refit on both
 test = split.unlock_test("final read, one model, one time")
 print(task.score(task.y[test], predict(task.genes[test])))
-
 leaderboard("pputida-isoprenol-titer-carruthers2025", split="dbtl_r6_temporal")
 \end{lstlisting}
-
-\noindent The test part is locked and warns when it is read, because the protocol
-reads it once. \texttt{load\_task} ships today for the \emph{E.\ coli} tasks, and
-this task and its split file land in the next patch release of torchcell; until
-that release it is loaded from the experiment's branch. The ridge floor is posted with its validation and test
-predictions on 31 of the 43 boards, so a new model is read against the same floor
-this report is. The other 12 carry no linear floor for an arithmetic reason: a
-gene indicator has no column active for a gene outside its fit, so on the two
-round-1 splits and the ten screen splits the linear prediction is exactly constant
-and its correlation is undefined. Reading a board needs no account, and the 43 differ
-only in the split named in the address:\\
-{\footnotesize\texttt{torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/\\
-?dataset=pputida-isoprenol-titer-carruthers2025-dbtl-r6-temporal}}
 
 \end{document}

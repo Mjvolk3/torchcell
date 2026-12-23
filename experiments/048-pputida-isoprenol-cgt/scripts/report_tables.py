@@ -46,7 +46,7 @@ TABLES = osp.join(REPO, "notes-tex", "metabolism", "048-isoprenol-task", "tables
 
 #: How many sweep configurations the report prints. The sweep is a ranking, and
 #: a reader needs the top of it plus the carried baseline, not all of it.
-SWEEP_ROWS = 6
+SWEEP_ROWS = 4
 
 #: The encoders of the ladder, in reading order, with the sequence each one reads
 #: stated in short form. Every other column of the encoder table is read from

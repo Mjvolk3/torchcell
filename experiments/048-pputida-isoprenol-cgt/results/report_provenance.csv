@@ -1,7 +1,7 @@
 label,kind,title,script,reads
 Figure 1:,figure,The splits of the P. putida isoprenol titer task,experiments/048-pputida-isoprenol-cgt/scripts/figure_task_splits.py,results/campaign_cycle_audit.json; results/campaign_per_cycle.csv; results/titer_by_cycle.csv; results/splits_summary.csv; results/clusters/; results/combination_design_counts.csv; results/low_data_trial/cycle_confound_audit_design.csv
 Figure 2:,figure,The model as a function,experiments/048-pputida-isoprenol-cgt/scripts/figure_architecture.py,"results/encoder_provenance.json; results/encoder_ladder/ladder_table.csv; results/task_splits/train_dbtl_r6_temporal_{pooled,cohead,flux}_seed42.json"
-Figure 3:,figure,Forward-round performance against the ridge floor,experiments/048-pputida-isoprenol-cgt/scripts/figure_dbtl_rounds.py,results/task_splits/summary.csv; writes results/task_splits/dbtl_rounds_table.csv
+Figure 3:,figure,Forward-round performance of the three label arms,experiments/048-pputida-isoprenol-cgt/scripts/figure_dbtl_rounds.py,results/task_splits/summary.csv; writes results/task_splits/dbtl_rounds_table.csv
 Figure 4:,figure,The sequence-encoder ladder against the ridge floor,experiments/048-pputida-isoprenol-cgt/scripts/figure_encoder_ladder.py,results/encoder_ladder/ladder_table.csv
 Table 1:,table,The gene feature each encoder supplies,experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py,results/encoder_provenance.json; results/encoder_ladder/ladder_table.csv
 Table 2:,table,The reference structures the model reads,experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py,results/cell_graph_summary.csv; results/pputida_gem_provenance.json; results/string_mirror_160488_v12.5.json

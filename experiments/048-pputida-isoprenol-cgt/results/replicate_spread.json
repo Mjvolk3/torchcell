@@ -1,13 +1,13 @@
 {
-  "pairs": 12,
-  "configurations": 6,
+  "pairs": 23,
+  "configurations": 12,
   "identical_pairs": 0,
-  "r2_gap_mean": 0.06987577505865823,
-  "r2_gap_max": 0.19298374760996284,
-  "spearman_gap_mean": 0.053152181483145884,
-  "spearman_gap_max": 0.18739426005106286,
-  "pearson_gap_mean": 0.029757571420606876,
-  "pearson_gap_max": 0.09442511945621457,
-  "mae_gap_mean": 3.5774613379263047,
-  "mae_gap_max": 11.22595080180507
+  "r2_gap_mean": 0.30199529499261685,
+  "r2_gap_max": 4.626270198281908,
+  "spearman_gap_mean": 0.06495913396022501,
+  "spearman_gap_max": 0.50641690432979,
+  "pearson_gap_mean": 0.044895410263989605,
+  "pearson_gap_max": 0.45132077039863805,
+  "mae_gap_mean": 9.290185051492367,
+  "mae_gap_max": 103.13373276768097
 }

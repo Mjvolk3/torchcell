@@ -103,6 +103,17 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.tasks.ecoli.read_splits.html">torchcell.tasks.ecoli.read_splits</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="#p-putida-task">P. putida task</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.tasks.pputida.CampaignCulture.html">torchcell.tasks.pputida.CampaignCulture</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.tasks.pputida.load_task.html">torchcell.tasks.pputida.load_task</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.tasks.pputida.build_task.html">torchcell.tasks.pputida.build_task</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.tasks.pputida.match_records.html">torchcell.tasks.pputida.match_records</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.tasks.pputida.pass_filter_rows.html">torchcell.tasks.pputida.pass_filter_rows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.tasks.pputida.cycle_of_control.html">torchcell.tasks.pputida.cycle_of_control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.tasks.pputida.design_means.html">torchcell.tasks.pputida.design_means</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.tasks.pputida.read_splits.html">torchcell.tasks.pputida.read_splits</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="#split-functions">Split functions</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.tasks.splits.assign_groups.html">torchcell.tasks.splits.assign_groups</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.tasks.splits.random_split.html">torchcell.tasks.splits.random_split</a></li>
@@ -152,14 +163,15 @@
              
   <section id="module-torchcell.tasks">
 <span id="torchcell-tasks"></span><h1>torchcell.tasks<a class="headerlink" href="#module-torchcell.tasks" title="Link to this heading"></a></h1>
-<p>Standardized benchmark tasks. A task pins one dataset, the genome its records are written against, one label and a set of pinned train, validation and test splits. <a class="reference internal" href="../generated/torchcell.tasks.ecoli.load_task.html#torchcell.tasks.ecoli.load_task" title="torchcell.tasks.ecoli.load_task"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_task()</span></code></a> is the one import a benchmark script needs; the test part of every split is locked until <a class="reference internal" href="../generated/torchcell.tasks.task.Split.html#torchcell.tasks.task.Split.unlock_test" title="torchcell.tasks.task.Split.unlock_test"><code class="xref py py-meth docutils literal notranslate"><span class="pre">unlock_test()</span></code></a> is called. The tasks, their splits, example scripts and baseline results are on the benchmark website.</p>
+<p>Standardized benchmark tasks. A task pins one dataset, the genome its records are written against, one label and a set of pinned train, validation and test splits. <code class="xref py py-func docutils literal notranslate"><span class="pre">torchcell.tasks.load_task()</span></code> is the one import a benchmark script needs, whichever organism the task is about; the test part of every split is locked until <a class="reference internal" href="../generated/torchcell.tasks.task.Split.html#torchcell.tasks.task.Split.unlock_test" title="torchcell.tasks.task.Split.unlock_test"><code class="xref py py-meth docutils literal notranslate"><span class="pre">unlock_test()</span></code></a> is called. The tasks, their splits, example scripts and baseline results are on the benchmark website.</p>
 <nav class="contents local" id="contents">
 <p class="topic-title">Contents</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="#task-and-split-objects" id="id1">Task and split objects</a></p></li>
 <li><p><a class="reference internal" href="#e-coli-tasks" id="id2">E. coli tasks</a></p></li>
-<li><p><a class="reference internal" href="#split-functions" id="id3">Split functions</a></p></li>
-<li><p><a class="reference internal" href="#leaderboard" id="id4">Leaderboard</a></p></li>
+<li><p><a class="reference internal" href="#p-putida-task" id="id3">P. putida task</a></p></li>
+<li><p><a class="reference internal" href="#split-functions" id="id4">Split functions</a></p></li>
+<li><p><a class="reference internal" href="#leaderboard" id="id5">Leaderboard</a></p></li>
 </ul>
 </nav>
 <section id="task-and-split-objects">
@@ -219,8 +231,47 @@
 </tbody>
 </table>
 </section>
+<section id="p-putida-task">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">P. putida task</a><a class="headerlink" href="#p-putida-task" title="Link to this heading"></a></h2>
+<p>One task, whose splits are the campaign’s own forward design-build-test-learn
+rounds: test is a whole DBTL cycle and the cycles after it are in no part at all.
+<a class="reference internal" href="../generated/torchcell.tasks.task.Split.html#torchcell.tasks.task.Split.refit" title="torchcell.tasks.task.Split.refit"><code class="xref py py-attr docutils literal notranslate"><span class="pre">refit</span></code></a> is train and validation together, which
+is what the round’s protocol fits the scored model on.</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchcell.tasks.pputida.CampaignCulture.html#torchcell.tasks.pputida.CampaignCulture" title="torchcell.tasks.pputida.CampaignCulture"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CampaignCulture</span></code></a></p></td>
+<td><p>One released culture of the CRISPRi campaign, as the loader records it.</p></td>
+</tr>
+</tbody>
+</table>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchcell.tasks.pputida.load_task.html#torchcell.tasks.pputida.load_task" title="torchcell.tasks.pputida.load_task"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_task</span></code></a></p></td>
+<td><p>The processed benchmark task <code class="docutils literal notranslate"><span class="pre">name</span></code> with its pinned splits.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/torchcell.tasks.pputida.build_task.html#torchcell.tasks.pputida.build_task" title="torchcell.tasks.pputida.build_task"><code class="xref py py-obj docutils literal notranslate"><span class="pre">build_task</span></code></a></p></td>
+<td><p>Build the task from its dataset and genome, without splits.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchcell.tasks.pputida.match_records.html#torchcell.tasks.pputida.match_records" title="torchcell.tasks.pputida.match_records"><code class="xref py py-obj docutils literal notranslate"><span class="pre">match_records</span></code></a></p></td>
+<td><p>Match every record of <code class="docutils literal notranslate"><span class="pre">dataset</span></code> to genes, a construct and a DBTL cycle.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/torchcell.tasks.pputida.pass_filter_rows.html#torchcell.tasks.pputida.pass_filter_rows" title="torchcell.tasks.pputida.pass_filter_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pass_filter_rows</span></code></a></p></td>
+<td><p>The loader's own per-culture campaign table, from the dataset's store.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchcell.tasks.pputida.cycle_of_control.html#torchcell.tasks.pputida.cycle_of_control" title="torchcell.tasks.pputida.cycle_of_control"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cycle_of_control</span></code></a></p></td>
+<td><p>Cycle of each per-cycle control mean titer, keyed to four decimals.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/torchcell.tasks.pputida.design_means.html#torchcell.tasks.pputida.design_means" title="torchcell.tasks.pputida.design_means"><code class="xref py py-obj docutils literal notranslate"><span class="pre">design_means</span></code></a></p></td>
+<td><p>Average the observed and predicted titer of each design within its cycle.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchcell.tasks.pputida.read_splits.html#torchcell.tasks.pputida.read_splits" title="torchcell.tasks.pputida.read_splits"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_splits</span></code></a></p></td>
+<td><p>The pinned split file of a task, verified against <code class="xref py py-data docutils literal notranslate"><span class="pre">SPLIT_SHA256</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="split-functions">
-<h2><a class="toc-backref" href="#id3" role="doc-backlink">Split functions</a><a class="headerlink" href="#split-functions" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">Split functions</a><a class="headerlink" href="#split-functions" title="Link to this heading"></a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchcell.tasks.splits.assign_groups.html#torchcell.tasks.splits.assign_groups" title="torchcell.tasks.splits.assign_groups"><code class="xref py py-obj docutils literal notranslate"><span class="pre">assign_groups</span></code></a></p></td>
@@ -245,7 +296,7 @@
 </table>
 </section>
 <section id="leaderboard">
-<h2><a class="toc-backref" href="#id4" role="doc-backlink">Leaderboard</a><a class="headerlink" href="#leaderboard" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">Leaderboard</a><a class="headerlink" href="#leaderboard" title="Link to this heading"></a></h2>
 <p>Reading a board needs no account and does not count against the submission quota.</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>

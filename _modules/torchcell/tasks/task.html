@@ -129,7 +129,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">rankdata</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.tasks.splits</span><span class="w"> </span><span class="kn">import</span> <span class="n">TEST</span><span class="p">,</span> <span class="n">TRAIN</span><span class="p">,</span> <span class="n">VAL</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.tasks.splits</span><span class="w"> </span><span class="kn">import</span> <span class="n">TEST</span><span class="p">,</span> <span class="n">TRAIN</span><span class="p">,</span> <span class="n">UNUSED</span><span class="p">,</span> <span class="n">VAL</span>
 
 <span class="n">IntArray</span> <span class="o">=</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">]</span>
 <span class="n">FloatArray</span> <span class="o">=</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
@@ -165,7 +165,8 @@
 <span class="sd">        dataset_module: Module that defines the dataset class.</span>
 <span class="sd">        dataset_class: Name of the dataset class.</span>
 <span class="sd">        assembly_set: Id of the genome assembly the records are written against.</span>
-<span class="sd">        kind: ``single_gene`` (a sample deletes one gene) or ``gene_pair`` (two).</span>
+<span class="sd">        kind: ``single_gene`` (a sample deletes one gene), ``gene_pair`` (two), or</span>
+<span class="sd">            ``gene_combination`` (one to several genes, perturbed together).</span>
 <span class="sd">        label: Field of a record's phenotype that holds the label.</span>
 <span class="sd">        n_targets_note: How many targets a sample has and what one target is.</span>
 <span class="sd">        headline_metric: The metric results are reported by.</span>
@@ -177,7 +178,7 @@
     <span class="n">dataset_module</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">dataset_class</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">assembly_set</span><span class="p">:</span> <span class="nb">str</span>
-    <span class="n">kind</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"single_gene"</span><span class="p">,</span> <span class="s2">"gene_pair"</span><span class="p">]</span>
+    <span class="n">kind</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"single_gene"</span><span class="p">,</span> <span class="s2">"gene_pair"</span><span class="p">,</span> <span class="s2">"gene_combination"</span><span class="p">]</span>
     <span class="n">label</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">n_targets_note</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">headline_metric</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"pearson"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"pearson"</span></div>
@@ -252,6 +253,34 @@
         <span class="p">)</span>
         <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_parts</span> <span class="o">==</span> <span class="n">TEST</span><span class="p">)</span></div>
 
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">refit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IntArray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Row indices of train and validation together, the refit set.</span>
+
+<span class="sd">        A forward design-build-test-learn round is scored under a protocol with</span>
+<span class="sd">        two fits: hyperparameters and the stopping epoch are chosen on ``val``,</span>
+<span class="sd">        and the model that predicts the test cycle is then refit on everything a</span>
+<span class="sd">        lab held before that cycle, which is ``train`` and ``val`` together. The</span>
+<span class="sd">        indices are returned sorted, so a refit reads the same rows in the same</span>
+<span class="sd">        order whichever variant of a round produced them.</span>
+
+<span class="sd">        On a split with no such protocol the set is still train plus validation,</span>
+<span class="sd">        and fitting on it instead of on ``train`` alone is then a choice the</span>
+<span class="sd">        script makes rather than the one the task asks for.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">_parts</span> <span class="o">==</span> <span class="n">TRAIN</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_parts</span> <span class="o">==</span> <span class="n">VAL</span><span class="p">))</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">unused</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IntArray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Row indices this split places in no part.</span>
+
+<span class="sd">        Not an error and not a dropped sample: a forward round is defined over</span>
+<span class="sd">        the data a lab held at one point in time, so the cycles after its test</span>
+<span class="sd">        cycle are outside the round, and samples outside the campaign the split</span>
+<span class="sd">        is about are outside every round.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_parts</span> <span class="o">==</span> <span class="n">UNUSED</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Split.sizes">
 <a class="viewcode-back" href="../../../generated/torchcell.tasks.task.Split.html#torchcell.tasks.task.Split.sizes">[docs]</a>

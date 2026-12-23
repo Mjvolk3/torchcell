@@ -134,6 +134,9 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">dotenv</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dotenv</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.patches</span><span class="w"> </span><span class="kn">import</span> <span class="n">Patch</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.metabolism.bipartite</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">MemberlessReactionError</span> <span class="k">as</span> <span class="n">_MemberlessReactionError</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">GeneSet</span>
 
 <span class="n">load_dotenv</span><span class="p">()</span>
@@ -155,17 +158,15 @@
 <span class="p">)</span>
 
 
-<div class="viewcode-block" id="MemberlessReactionError">
-<a class="viewcode-back" href="../../../generated/torchcell.metabolism.yeast_GEM.MemberlessReactionError.html#torchcell.metabolism.yeast_GEM.MemberlessReactionError">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">MemberlessReactionError</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""A reaction with no metabolites, which neither graph view can represent.</span>
-
-<span class="sd">    hypernetx drops a hyperedge with no members, so such a reaction would vanish from</span>
-<span class="sd">    ``reaction_map`` while ``bipartite_graph`` kept it as an isolated node. Both views</span>
-<span class="sd">    refuse it instead, so they always agree on the reaction set. yeast-GEM 9.0.2 has</span>
-<span class="sd">    none of its 4,131 reactions in this state.</span>
-<span class="sd">    """</span></div>
-
+<span class="c1"># Re-exported from the organism-blind builder rather than defined twice: two</span>
+<span class="c1"># unrelated classes of the same name meant an ``except`` on one would not catch</span>
+<span class="c1"># the other, and ``cobra_bipartite_graph`` raises the shared one.</span>
+<span class="c1">#</span>
+<span class="c1"># hypernetx drops a hyperedge with no members, so a memberless reaction would</span>
+<span class="c1"># vanish from ``reaction_map`` while ``bipartite_graph`` kept it as an isolated</span>
+<span class="c1"># node. Both views refuse it instead, so they always agree on the reaction set.</span>
+<span class="c1"># yeast-GEM 9.0.2 has none of its 4,131 reactions in this state.</span>
+<span class="n">MemberlessReactionError</span> <span class="o">=</span> <span class="n">_MemberlessReactionError</span>
 
 
 <div class="viewcode-block" id="YeastGEM">

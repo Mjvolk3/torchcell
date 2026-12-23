@@ -1,0 +1,6 @@
+﻿torchcell.tasks.pputida.pass\_filter\_rows
+==========================================
+
+.. currentmodule:: torchcell.tasks.pputida
+
+.. autofunction:: pass_filter_rows

@@ -1,0 +1,6 @@
+﻿torchcell.tasks.pputida.design\_means
+=====================================
+
+.. currentmodule:: torchcell.tasks.pputida
+
+.. autofunction:: design_means

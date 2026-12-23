@@ -1,0 +1,6 @@
+﻿torchcell.tasks.pputida.match\_records
+======================================
+
+.. currentmodule:: torchcell.tasks.pputida
+
+.. autofunction:: match_records

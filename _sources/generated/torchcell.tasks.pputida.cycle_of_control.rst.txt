@@ -1,0 +1,6 @@
+﻿torchcell.tasks.pputida.cycle\_of\_control
+==========================================
+
+.. currentmodule:: torchcell.tasks.pputida
+
+.. autofunction:: cycle_of_control

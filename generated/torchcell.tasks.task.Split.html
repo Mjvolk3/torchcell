@@ -97,6 +97,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../modules/tasks.html#e-coli-tasks">E. coli tasks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules/tasks.html#p-putida-task">P. putida task</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../modules/tasks.html#split-functions">Split functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../modules/tasks.html#leaderboard">Leaderboard</a></li>
 </ul>
@@ -179,6 +180,31 @@ empty; it is repeated in the warning.</p>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – <code class="docutils literal notranslate"><span class="pre">reason</span></code> is empty.</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="torchcell.tasks.task.Split.refit">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">refit</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">int64</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#torchcell.tasks.task.Split.refit" title="Link to this definition"></a></dt>
+<dd><p>Row indices of train and validation together, the refit set.</p>
+<p>A forward design-build-test-learn round is scored under a protocol with
+two fits: hyperparameters and the stopping epoch are chosen on <code class="docutils literal notranslate"><span class="pre">val</span></code>,
+and the model that predicts the test cycle is then refit on everything a
+lab held before that cycle, which is <code class="docutils literal notranslate"><span class="pre">train</span></code> and <code class="docutils literal notranslate"><span class="pre">val</span></code> together. The
+indices are returned sorted, so a refit reads the same rows in the same
+order whichever variant of a round produced them.</p>
+<p>On a split with no such protocol the set is still train plus validation,
+and fitting on it instead of on <code class="docutils literal notranslate"><span class="pre">train</span></code> alone is then a choice the
+script makes rather than the one the task asks for.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="torchcell.tasks.task.Split.unused">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">unused</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">int64</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#torchcell.tasks.task.Split.unused" title="Link to this definition"></a></dt>
+<dd><p>Row indices this split places in no part.</p>
+<p>Not an error and not a dropped sample: a forward round is defined over
+the data a lab held at one point in time, so the cycles after its test
+cycle are outside the round, and samples outside the campaign the split
+is about are outside every round.</p>
 </dd></dl>
 
 <dl class="py method">

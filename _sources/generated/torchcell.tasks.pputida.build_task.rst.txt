@@ -1,0 +1,6 @@
+﻿torchcell.tasks.pputida.build\_task
+===================================
+
+.. currentmodule:: torchcell.tasks.pputida
+
+.. autofunction:: build_task

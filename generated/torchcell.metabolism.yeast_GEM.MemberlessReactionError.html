@@ -138,13 +138,13 @@
 <h1>torchcell.metabolism.yeast_GEM.MemberlessReactionError<a class="headerlink" href="#torchcell-metabolism-yeast-gem-memberlessreactionerror" title="Link to this heading"></a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="torchcell.metabolism.yeast_GEM.MemberlessReactionError">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">MemberlessReactionError</span></span><a class="reference internal" href="../_modules/torchcell/metabolism/yeast_GEM.html#MemberlessReactionError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torchcell.metabolism.yeast_GEM.MemberlessReactionError" title="Link to this definition"></a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">MemberlessReactionError</span></span><a class="reference internal" href="../_modules/torchcell/metabolism/bipartite.html#MemberlessReactionError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torchcell.metabolism.yeast_GEM.MemberlessReactionError" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a></p>
-<p>A reaction with no metabolites, which neither graph view can represent.</p>
-<p>hypernetx drops a hyperedge with no members, so such a reaction would vanish from
-<code class="docutils literal notranslate"><span class="pre">reaction_map</span></code> while <code class="docutils literal notranslate"><span class="pre">bipartite_graph</span></code> kept it as an isolated node. Both views
-refuse it instead, so they always agree on the reaction set. yeast-GEM 9.0.2 has
-none of its 4,131 reactions in this state.</p>
+<p>A reaction with no metabolites, which the graph views cannot represent.</p>
+<p>Raised rather than skipped: hypernetx drops a hyperedge with no members, so
+such a reaction would vanish from a hypergraph view while a bipartite view
+kept it as an isolated node, and the two views would disagree on the
+reaction set.</p>
 </dd></dl>
 
 </section>

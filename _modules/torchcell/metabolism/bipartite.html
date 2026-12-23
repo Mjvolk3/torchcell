@@ -1,0 +1,355 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>torchcell.metabolism.bipartite &mdash; TorchCell 1.8.14 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/mytheme.css?v=cf917480" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e36e96bc" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/torchcell-mark.png"/>
+    <link rel="canonical" href="https://mjvolk3.github.io/torchcell/_modules/torchcell/metabolism/bipartite.html" />
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=5d3e8cc7"></script>
+      <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../_static/js/on_pyg_load.js?v=755286f6"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/torchcell-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/index.html">User Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Database</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../database/index.html">Database releases</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Datasets</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../datasets/index.html">Datasets</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/adapters.html">torchcell.adapters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/data.html">torchcell.data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/database.html">torchcell.database</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/datamodels.html">torchcell.datamodels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/datamodules.html">torchcell.datamodules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/datasets.html">torchcell.datasets</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/graph.html">torchcell.graph</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/knowledge_graphs.html">torchcell.knowledge_graphs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/literature.html">torchcell.literature</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/loader.html">torchcell.loader</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/losses.html">torchcell.losses</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/metabolism.html">torchcell.metabolism</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/models.html">torchcell.models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/nn.html">torchcell.nn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/ontology.html">torchcell.ontology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/paper.html">torchcell.paper</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/profiling.html">torchcell.profiling</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/provenance.html">torchcell.provenance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/scheduler.html">torchcell.scheduler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/sequence.html">torchcell.sequence</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/sga.html">torchcell.sga</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/tasks.html">torchcell.tasks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/trainers.html">torchcell.trainers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/transforms.html">torchcell.transforms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/utils.html">torchcell.utils</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/verification.html">torchcell.verification</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/viz.html">torchcell.viz</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">TorchCell</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">torchcell.metabolism.bipartite</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for torchcell.metabolism.bipartite</h1><div class="highlight"><pre>
+<span></span><span class="c1"># torchcell/metabolism/bipartite</span>
+<span class="c1"># [[torchcell.metabolism.bipartite]]</span>
+<span class="c1"># https://github.com/Mjvolk3/torchcell/tree/main/torchcell/metabolism/bipartite</span>
+<span class="c1"># Test file: tests/torchcell/metabolism/test_bipartite.py</span>
+<span class="sd">"""The reaction-metabolite bipartite graph of any cobra model.</span>
+
+<span class="sd">``YeastGEM.bipartite_graph`` builds the structure ``to_cell_data`` turns into the</span>
+<span class="sd">``("reaction", "rmr", "metabolite")`` and ``("gene", "gpr", "reaction")`` stores,</span>
+<span class="sd">and nothing in that construction is specific to yeast: it reads</span>
+<span class="sd">``reaction.gene_reaction_rule``, ``reaction.metabolites`` and the metabolite</span>
+<span class="sd">annotations, all of which any cobra model carries. This module is that builder</span>
+<span class="sd">with the organism removed, so a second genome-scale model does not need a second</span>
+<span class="sd">copy of it.</span>
+
+<span class="sd">The GPR is encoded structurally rather than as a string. A rule</span>
+<span class="sd">``(a and b) or c`` is a disjunction of conjunctions, so it becomes one reaction</span>
+<span class="sd">node per OR term, and a reversible reaction becomes two nodes per term:</span>
+
+<span class="sd">    {reaction_id}_comb{idx}_fwd / _rev     with a GPR</span>
+<span class="sd">    {reaction_id}_noGene_fwd / _rev        without one</span>
+
+<span class="sd">Each node carries ``genes`` as the AND-set, which is what makes a complex (min</span>
+<span class="sd">over subunits) distinguishable from an isozyme (capacities add) downstream. Edges</span>
+<span class="sd">run reaction to metabolite with ``edge_type`` of ``reactant`` or ``product`` and</span>
+<span class="sd">an absolute ``stoichiometry``; the sign is restored by ``to_cell_data``, which</span>
+<span class="sd">negates reactants. A reverse node swaps the two roles.</span>
+
+<span class="sd">``growth_reaction_ids`` exists because ``to_cell_data`` marks the growth</span>
+<span class="sd">reactions by the literal test ``subsystem == "Growth"``, which is a yeast-GEM</span>
+<span class="sd">convention rather than a property of SBML. A BiGG model calls its biomass</span>
+<span class="sd">subsystem something else, so a caller names the growth reactions and this builder</span>
+<span class="sd">labels them, keeping the model's own string under ``subsystem_source`` so nothing</span>
+<span class="sd">is lost.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">networkx</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nx</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>  <span class="c1"># pragma: no cover</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">cobra</span>
+
+<span class="c1">#: The subsystem string ``torchcell.data.cell_data`` tests for when it builds the</span>
+<span class="c1">#: ``reaction.w_growth`` tensor.</span>
+<span class="n">GROWTH_SUBSYSTEM</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Growth"</span>
+
+
+<div class="viewcode-block" id="MemberlessReactionError">
+<a class="viewcode-back" href="../../../generated/torchcell.metabolism.yeast_GEM.MemberlessReactionError.html#torchcell.metabolism.yeast_GEM.MemberlessReactionError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MemberlessReactionError</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A reaction with no metabolites, which the graph views cannot represent.</span>
+
+<span class="sd">    Raised rather than skipped: hypernetx drops a hyperedge with no members, so</span>
+<span class="sd">    such a reaction would vanish from a hypergraph view while a bipartite view</span>
+<span class="sd">    kept it as an isolated node, and the two views would disagree on the</span>
+<span class="sd">    reaction set.</span>
+<span class="sd">    """</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_gene_combinations</span><span class="p">(</span><span class="n">rule</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Split a GPR rule into its OR terms, each an AND-set of gene ids.</span>
+
+<span class="sd">    An empty or absent rule returns ``[set()]``, which is the signal for a</span>
+<span class="sd">    reaction with no gene association rather than an empty list.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rule</span> <span class="ow">or</span> <span class="n">rule</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[</span><span class="nb">set</span><span class="p">()]</span>
+    <span class="n">terms</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">" or "</span><span class="p">,</span> <span class="n">rule</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"("</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">")"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span>
+    <span class="n">combinations</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="n">terms</span><span class="p">:</span>
+        <span class="n">genes</span> <span class="o">=</span> <span class="p">{</span><span class="n">gene</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">gene</span> <span class="ow">in</span> <span class="n">term</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">" and "</span><span class="p">)}</span>
+        <span class="n">genes</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+        <span class="n">combinations</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">genes</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">combinations</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">refuse_memberless_reactions</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="n">cobra</span><span class="o">.</span><span class="n">Model</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Raise :class:`MemberlessReactionError` naming every reaction with no species."""</span>
+    <span class="n">memberless</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">id</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">reactions</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">r</span><span class="o">.</span><span class="n">metabolites</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">memberless</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">MemberlessReactionError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Reactions with no metabolites cannot be represented in a bipartite "</span>
+            <span class="sa">f</span><span class="s2">"graph: </span><span class="si">{</span><span class="n">memberless</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_metabolite_node</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="n">nx</span><span class="o">.</span><span class="n">DiGraph</span><span class="p">,</span> <span class="n">metabolite</span><span class="p">:</span> <span class="n">cobra</span><span class="o">.</span><span class="n">Metabolite</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Add a metabolite node with the attributes ``to_cell_data`` reads."""</span>
+    <span class="k">if</span> <span class="n">graph</span><span class="o">.</span><span class="n">has_node</span><span class="p">(</span><span class="n">metabolite</span><span class="o">.</span><span class="n">id</span><span class="p">):</span>
+        <span class="k">return</span>
+    <span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span>
+        <span class="n">metabolite</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+        <span class="n">node_type</span><span class="o">=</span><span class="s2">"metabolite"</span><span class="p">,</span>
+        <span class="n">name</span><span class="o">=</span><span class="n">metabolite</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+        <span class="n">composition</span><span class="o">=</span><span class="n">metabolite</span><span class="o">.</span><span class="n">formula</span><span class="p">,</span>
+        <span class="n">compartment</span><span class="o">=</span><span class="n">metabolite</span><span class="o">.</span><span class="n">compartment</span><span class="p">,</span>
+        <span class="n">charge</span><span class="o">=</span><span class="n">metabolite</span><span class="o">.</span><span class="n">charge</span><span class="p">,</span>
+        <span class="n">miriam</span><span class="o">=</span><span class="n">metabolite</span><span class="o">.</span><span class="n">annotation</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"miriam"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+        <span class="n">inchi</span><span class="o">=</span><span class="n">metabolite</span><span class="o">.</span><span class="n">annotation</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"inchi"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+        <span class="n">replacement_id</span><span class="o">=</span><span class="n">metabolite</span><span class="o">.</span><span class="n">annotation</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"replacement_id"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_metabolite_edges</span><span class="p">(</span>
+    <span class="n">graph</span><span class="p">:</span> <span class="n">nx</span><span class="o">.</span><span class="n">DiGraph</span><span class="p">,</span> <span class="n">reaction</span><span class="p">:</span> <span class="n">cobra</span><span class="o">.</span><span class="n">Reaction</span><span class="p">,</span> <span class="n">reaction_node_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">direction</span><span class="p">:</span> <span class="nb">str</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Connect one reaction node to its metabolites, with roles set by direction."""</span>
+    <span class="k">for</span> <span class="n">metabolite</span> <span class="ow">in</span> <span class="n">reaction</span><span class="o">.</span><span class="n">metabolites</span><span class="p">:</span>
+        <span class="n">_add_metabolite_node</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">metabolite</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">metabolite</span><span class="p">,</span> <span class="n">coefficient</span> <span class="ow">in</span> <span class="n">reaction</span><span class="o">.</span><span class="n">metabolites</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">consumed</span> <span class="o">=</span> <span class="n">coefficient</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">direction</span> <span class="o">==</span> <span class="s2">"forward"</span> <span class="k">else</span> <span class="n">coefficient</span> <span class="o">&gt;</span> <span class="mi">0</span>
+        <span class="n">graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span>
+            <span class="n">reaction_node_id</span><span class="p">,</span>
+            <span class="n">metabolite</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+            <span class="n">edge_type</span><span class="o">=</span><span class="s2">"reactant"</span> <span class="k">if</span> <span class="n">consumed</span> <span class="k">else</span> <span class="s2">"product"</span><span class="p">,</span>
+            <span class="n">direction</span><span class="o">=</span><span class="n">direction</span><span class="p">,</span>
+            <span class="n">stoichiometry</span><span class="o">=</span><span class="nb">abs</span><span class="p">(</span><span class="n">coefficient</span><span class="p">),</span>
+            <span class="n">reaction_id</span><span class="o">=</span><span class="n">reaction</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+        <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cobra_bipartite_graph</span><span class="p">(</span>
+    <span class="n">model</span><span class="p">:</span> <span class="n">cobra</span><span class="o">.</span><span class="n">Model</span><span class="p">,</span>
+    <span class="n">induced_gene_set</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">growth_reaction_ids</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">nx</span><span class="o">.</span><span class="n">DiGraph</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Build the reaction-metabolite bipartite graph of a cobra model.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        model: Any cobra model.</span>
+<span class="sd">        induced_gene_set: When given, an OR term whose genes lie entirely outside</span>
+<span class="sd">            this set is dropped, which is how a model is restricted to the genes</span>
+<span class="sd">            an organism's annotation actually carries. A term with at least one</span>
+<span class="sd">            gene inside the set is kept whole.</span>
+<span class="sd">        growth_reaction_ids: Reaction ids whose nodes are labeled with the</span>
+<span class="sd">            ``Growth`` subsystem so the growth tensor downstream is populated.</span>
+<span class="sd">            The model's own subsystem is preserved as ``subsystem_source``.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        A directed bipartite graph whose nodes carry ``node_type`` of</span>
+<span class="sd">        ``reaction`` or ``metabolite``.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        MemberlessReactionError: If any reaction has no metabolites.</span>
+<span class="sd">    """</span>
+    <span class="n">refuse_memberless_reactions</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+    <span class="n">growth</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">growth_reaction_ids</span><span class="p">)</span>
+    <span class="n">graph</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">DiGraph</span><span class="p">()</span>
+
+    <span class="k">for</span> <span class="n">reaction</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">reactions</span><span class="p">:</span>
+        <span class="n">gene_combinations</span> <span class="o">=</span> <span class="n">parse_gene_combinations</span><span class="p">(</span><span class="n">reaction</span><span class="o">.</span><span class="n">gene_reaction_rule</span><span class="p">)</span>
+
+        <span class="n">reactants</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">products</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">metabolite</span><span class="p">,</span> <span class="n">coefficient</span> <span class="ow">in</span> <span class="n">reaction</span><span class="o">.</span><span class="n">metabolites</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">coefficient</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">reactants</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">metabolite</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">products</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">metabolite</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+
+        <span class="n">subsystem_source</span> <span class="o">=</span> <span class="n">reaction</span><span class="o">.</span><span class="n">subsystem</span>
+        <span class="n">subsystem</span> <span class="o">=</span> <span class="n">GROWTH_SUBSYSTEM</span> <span class="k">if</span> <span class="n">reaction</span><span class="o">.</span><span class="n">id</span> <span class="ow">in</span> <span class="n">growth</span> <span class="k">else</span> <span class="n">reaction</span><span class="o">.</span><span class="n">subsystem</span>
+
+        <span class="k">if</span> <span class="n">gene_combinations</span> <span class="ow">and</span> <span class="n">gene_combinations</span> <span class="o">!=</span> <span class="p">[</span><span class="nb">set</span><span class="p">()]:</span>
+            <span class="n">node_stems</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">genes</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">gene_combinations</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">induced_gene_set</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">genes</span> <span class="o">-</span> <span class="n">induced_gene_set</span> <span class="o">==</span> <span class="n">genes</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="n">node_stems</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">reaction</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">_comb</span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">genes</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">node_stems</span> <span class="o">=</span> <span class="p">[(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">reaction</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">_noGene"</span><span class="p">,</span> <span class="nb">set</span><span class="p">())]</span>
+
+        <span class="k">for</span> <span class="n">stem</span><span class="p">,</span> <span class="n">genes</span> <span class="ow">in</span> <span class="n">node_stems</span><span class="p">:</span>
+            <span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">stem</span><span class="si">}</span><span class="s2">_fwd"</span><span class="p">,</span>
+                <span class="n">node_type</span><span class="o">=</span><span class="s2">"reaction"</span><span class="p">,</span>
+                <span class="n">reaction_id</span><span class="o">=</span><span class="n">reaction</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+                <span class="n">direction</span><span class="o">=</span><span class="s2">"forward"</span><span class="p">,</span>
+                <span class="n">genes</span><span class="o">=</span><span class="n">genes</span><span class="p">,</span>
+                <span class="n">equation</span><span class="o">=</span><span class="n">reaction</span><span class="o">.</span><span class="n">reaction</span><span class="p">,</span>
+                <span class="n">reversibility</span><span class="o">=</span><span class="n">reaction</span><span class="o">.</span><span class="n">reversibility</span><span class="p">,</span>
+                <span class="n">reactants</span><span class="o">=</span><span class="n">reactants</span><span class="p">,</span>
+                <span class="n">products</span><span class="o">=</span><span class="n">products</span><span class="p">,</span>
+                <span class="n">subsystem</span><span class="o">=</span><span class="n">subsystem</span><span class="p">,</span>
+                <span class="n">subsystem_source</span><span class="o">=</span><span class="n">subsystem_source</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="n">_add_metabolite_edges</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">reaction</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">stem</span><span class="si">}</span><span class="s2">_fwd"</span><span class="p">,</span> <span class="s2">"forward"</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">reaction</span><span class="o">.</span><span class="n">reversibility</span><span class="p">:</span>
+                <span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">stem</span><span class="si">}</span><span class="s2">_rev"</span><span class="p">,</span>
+                    <span class="n">node_type</span><span class="o">=</span><span class="s2">"reaction"</span><span class="p">,</span>
+                    <span class="n">reaction_id</span><span class="o">=</span><span class="n">reaction</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+                    <span class="n">direction</span><span class="o">=</span><span class="s2">"reverse"</span><span class="p">,</span>
+                    <span class="n">genes</span><span class="o">=</span><span class="n">genes</span><span class="p">,</span>
+                    <span class="n">equation</span><span class="o">=</span><span class="n">reaction</span><span class="o">.</span><span class="n">reaction</span><span class="p">,</span>
+                    <span class="n">reversibility</span><span class="o">=</span><span class="n">reaction</span><span class="o">.</span><span class="n">reversibility</span><span class="p">,</span>
+                    <span class="n">reactants</span><span class="o">=</span><span class="n">products</span><span class="p">,</span>
+                    <span class="n">products</span><span class="o">=</span><span class="n">reactants</span><span class="p">,</span>
+                    <span class="n">subsystem</span><span class="o">=</span><span class="n">subsystem</span><span class="p">,</span>
+                    <span class="n">subsystem_source</span><span class="o">=</span><span class="n">subsystem_source</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="n">_add_metabolite_edges</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">reaction</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">stem</span><span class="si">}</span><span class="s2">_rev"</span><span class="p">,</span> <span class="s2">"reverse"</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">graph</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Michael Volk.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

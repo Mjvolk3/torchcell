@@ -258,6 +258,189 @@
         <span class="p">)</span></div>
 </div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_hash_axis_keyed</span><span class="p">(</span><span class="n">pairs</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]],</span> <span class="n">reference_value</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Hash (perturbation_type, gene) pairs together with a reference value.</span>
+
+<span class="sd">    Keying on the pair rather than the gene name alone is the axis-aware key</span>
+<span class="sd">    ``GenotypeAggregator`` leaves as a TODO, and this dataset is the case that</span>
+<span class="sd">    needs it. Two Carruthers Source Data panel strains share a perturbed gene</span>
+<span class="sd">    SET and differ only in how one of those genes is perturbed: one carries a</span>
+<span class="sd">    CRISPRi guide against PP_0815 on top of deletions of PP_0812 to PP_0815,</span>
+<span class="sd">    the other carries the deletions alone. A gene-set key merges them into one</span>
+<span class="sd">    sample, averaging 521.0 and 546.3 ug/mL together with 186.1. Two</span>
+<span class="sd">    perturbations of the same gene by different mechanisms are not the same</span>
+<span class="sd">    genotype.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">pairs</span><span class="p">))</span><span class="si">}</span><span class="s2">|</span><span class="si">{</span><span class="n">reference_value</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">encode</span><span class="p">()</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_reference_label_value</span><span class="p">(</span><span class="n">phenotype_reference</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The reference phenotype's own label value, as a canonical string.</span>
+
+<span class="sd">    A phenotype names its value field in ``label_name``, so this reads the</span>
+<span class="sd">    reference's control measurement without knowing which phenotype it is.</span>
+
+<span class="sd">    The value is canonicalized through ``float`` with a fixed 17-significant-digit</span>
+<span class="sd">    format rather than through ``repr``, because the two key paths see different</span>
+<span class="sd">    Python types for the same record. ``aggregate_check`` reads a validated</span>
+<span class="sd">    pydantic model, where a ``float | None`` field holding an integral JSON value</span>
+<span class="sd">    has already been coerced to ``100.0``; ``aggregate_key_raw`` reads the stored</span>
+<span class="sd">    JSON, where it is still ``100``. ``repr`` of those is ``'100.0'`` and</span>
+<span class="sd">    ``'100'``, two different keys for one record, which would split a group that</span>
+<span class="sd">    should merge. 17 significant digits is the shortest width that round-trips</span>
+<span class="sd">    every IEEE 754 double, so the format loses nothing.</span>
+
+<span class="sd">    ``None`` is a distinct key rather than an error: a phenotype may admit a</span>
+<span class="sd">    missing reference under a typed provenance gap, and every such record then</span>
+<span class="sd">    keys together, which is the parent's behavior and is the honest degradation.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">phenotype_reference</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="n">label_name</span> <span class="o">=</span> <span class="n">phenotype_reference</span><span class="p">[</span><span class="s2">"label_name"</span><span class="p">]</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">phenotype_reference</span><span class="p">[</span><span class="n">label_name</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">label_name</span> <span class="o">=</span> <span class="n">phenotype_reference</span><span class="o">.</span><span class="n">label_name</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">phenotype_reference</span><span class="p">,</span> <span class="n">label_name</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"None"</span>
+    <span class="k">return</span> <span class="nb">format</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">),</span> <span class="s2">".17g"</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ReferenceKeyedGenotypeAggregator</span><span class="p">(</span><span class="n">GenotypeAggregator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Aggregator keyed on the perturbation set AND the reference it was measured against.</span>
+
+<span class="sd">    :class:`GenotypeAggregator` keys on the genotype alone, so two measurements</span>
+<span class="sd">    of the same strain merge no matter when or under what conditions they were</span>
+<span class="sd">    taken. That is right when the repeats are replicates and wrong when they are</span>
+<span class="sd">    separate screens, because the aggregate then averages across a measurement</span>
+<span class="sd">    context that the model is supposed to be able to tell apart.</span>
+
+<span class="sd">    The motivating case is a design-build-test-learn campaign. Carruthers 2025</span>
+<span class="sd">    re-measured 50 of the cycle-2 CRISPRi designs in cycle 3 on a repaired dCas9</span>
+<span class="sd">    plasmid, and reports that the repair raised dCas9 fidelity by 25% and that</span>
+<span class="sd">    the authors' own models after cycle 3 were trained only on post-repair data.</span>
+<span class="sd">    The two measurements of such a design are therefore not replicates of one</span>
+<span class="sd">    quantity; they are the same edit read at two measurement fidelities, and the</span>
+<span class="sd">    contrast between them is a result the campaign was run to produce.</span>
+
+<span class="sd">    Measured on that store's 502 records, which is also the accounting of what</span>
+<span class="sd">    each half of this key buys:</span>
+
+<span class="sd">    ======================================  =======</span>
+<span class="sd">    key                                     groups</span>
+<span class="sd">    ======================================  =======</span>
+<span class="sd">    gene set only (``GenotypeAggregator``)      420</span>
+<span class="sd">    (type, gene) pairs only                     432</span>
+<span class="sd">    gene set plus reference                     496</span>
+<span class="sd">    (type, gene) pairs plus reference           497</span>
+<span class="sd">    ======================================  =======</span>
+
+<span class="sd">    So the parent would absorb 82 records. The reference value does most of the</span>
+<span class="sd">    separating, and the axis-aware half adds one further group, which is the</span>
+<span class="sd">    PP_0815 case below.</span>
+
+<span class="sd">    Each cycle normalized to its own no-gRNA controls, so the reference</span>
+<span class="sd">    phenotype's value differs per cycle and keying on it keeps the cycles apart.</span>
+<span class="sd">    More generally this is the aggregator for any dataset whose records carry a</span>
+<span class="sd">    per-screen reference, which is the same information a ``screen_id`` would</span>
+<span class="sd">    carry if the source released one.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">aggregate_check</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ExperimentType</span> <span class="o">|</span> <span class="n">ExperimentReferenceType</span><span class="p">]</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return a hash of the axis-aware perturbation set and the reference value."""</span>
+        <span class="n">reference</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">Any</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="s2">"experiment_reference"</span><span class="p">])</span><span class="o">.</span><span class="n">phenotype_reference</span>
+        <span class="k">return</span> <span class="n">_hash_axis_keyed</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="p">(</span><span class="n">pert</span><span class="o">.</span><span class="n">perturbation_type</span><span class="p">,</span> <span class="n">pert</span><span class="o">.</span><span class="n">systematic_gene_name</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">pert</span> <span class="ow">in</span> <span class="n">_perturbations</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+            <span class="p">),</span>
+            <span class="n">_reference_label_value</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">aggregate_key_raw</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">record</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the same key, read off one raw record dict."""</span>
+        <span class="n">reference</span> <span class="o">=</span> <span class="n">record</span><span class="p">[</span><span class="s2">"experiment_reference"</span><span class="p">][</span><span class="s2">"phenotype_reference"</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">_hash_axis_keyed</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="p">(</span><span class="n">pert</span><span class="p">[</span><span class="s2">"perturbation_type"</span><span class="p">],</span> <span class="n">pert</span><span class="p">[</span><span class="s2">"systematic_gene_name"</span><span class="p">])</span>
+                <span class="k">for</span> <span class="n">pert</span> <span class="ow">in</span> <span class="n">record</span><span class="p">[</span><span class="s2">"experiment"</span><span class="p">][</span><span class="s2">"genotype"</span><span class="p">][</span><span class="s2">"perturbations"</span><span class="p">]</span>
+            <span class="p">),</span>
+            <span class="n">_reference_label_value</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span>
+        <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_replicate_label</span><span class="p">(</span><span class="n">phenotype</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The phenotype's own ``replicate_id``, as a string, or ``"None"``.</span>
+
+<span class="sd">    A phenotype that names no replicate returns ``"None"``, which keys every such</span>
+<span class="sd">    record of one genotype and reference together. That is the behavior of</span>
+<span class="sd">    :class:`ReferenceKeyedGenotypeAggregator`, so a store without replicate labels</span>
+<span class="sd">    aggregates exactly as it did before.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">phenotype</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">phenotype</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"replicate_id"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">phenotype</span><span class="p">,</span> <span class="s2">"replicate_id"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">"None"</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">CultureKeyedGenotypeAggregator</span><span class="p">(</span><span class="n">ReferenceKeyedGenotypeAggregator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Aggregator keyed on the genotype, the reference AND the released replicate label.</span>
+
+<span class="sd">    This is the aggregator for a store whose record unit is the CULTURE. The</span>
+<span class="sd">    parent keys on the perturbation axes and the reference value, so the three</span>
+<span class="sd">    biological replicates of one strain in one screen merge into one sample</span>
+<span class="sd">    carrying their mean. That is the right unit when a source releases a group</span>
+<span class="sd">    mean and a sample SD, and the wrong one when the source releases each culture</span>
+<span class="sd">    separately: averaging them here discards released measurements and hands the</span>
+<span class="sd">    model one row where the release gives three, which is the collapse principle</span>
+<span class="sd">    2 of the database constitution forbids.</span>
+
+<span class="sd">    ``replicate_id`` is the source's own label for a culture, so adding it to the</span>
+<span class="sd">    key makes the sample unit the culture. Measured on</span>
+<span class="sd">    ``IsoprenolTiterCarruthers2025Dataset`` under KG 5.0: 1,561 served records</span>
+<span class="sd">    key to 1,561 groups of one, where the parent gives 497. A record whose</span>
+<span class="sd">    phenotype names no replicate keys as the parent's does, so this class is a</span>
+<span class="sd">    strict refinement rather than a different grouping.</span>
+
+<span class="sd">    The replicate label alone is NOT an identity. 1,224 distinct labels cover the</span>
+<span class="sd">    1,416 campaign cultures, because a construct screened in two DBTL cycles</span>
+<span class="sd">    repeats its own ``&lt;construct&gt;-R&lt;n&gt;`` labels, so the label is unique only</span>
+<span class="sd">    together with the genotype and the per-screen reference the parent already</span>
+<span class="sd">    keys on.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">aggregate_check</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ExperimentType</span> <span class="o">|</span> <span class="n">ExperimentReferenceType</span><span class="p">]</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return a hash of the axis-aware perturbations, reference and replicate."""</span>
+        <span class="n">experiment</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">Any</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="s2">"experiment"</span><span class="p">])</span>
+        <span class="n">reference</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">Any</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="s2">"experiment_reference"</span><span class="p">])</span><span class="o">.</span><span class="n">phenotype_reference</span>
+        <span class="k">return</span> <span class="n">_hash_axis_keyed</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="p">(</span><span class="n">pert</span><span class="o">.</span><span class="n">perturbation_type</span><span class="p">,</span> <span class="n">pert</span><span class="o">.</span><span class="n">systematic_gene_name</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">pert</span> <span class="ow">in</span> <span class="n">_perturbations</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+            <span class="p">),</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_reference_label_value</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span><span class="si">}</span><span class="s2">|"</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_replicate_label</span><span class="p">(</span><span class="n">experiment</span><span class="o">.</span><span class="n">phenotype</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">aggregate_key_raw</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">record</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the same key, read off one raw record dict."""</span>
+        <span class="n">reference</span> <span class="o">=</span> <span class="n">record</span><span class="p">[</span><span class="s2">"experiment_reference"</span><span class="p">][</span><span class="s2">"phenotype_reference"</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">_hash_axis_keyed</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="p">(</span><span class="n">pert</span><span class="p">[</span><span class="s2">"perturbation_type"</span><span class="p">],</span> <span class="n">pert</span><span class="p">[</span><span class="s2">"systematic_gene_name"</span><span class="p">])</span>
+                <span class="k">for</span> <span class="n">pert</span> <span class="ow">in</span> <span class="n">record</span><span class="p">[</span><span class="s2">"experiment"</span><span class="p">][</span><span class="s2">"genotype"</span><span class="p">][</span><span class="s2">"perturbations"</span><span class="p">]</span>
+            <span class="p">),</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_reference_label_value</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span><span class="si">}</span><span class="s2">|"</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_replicate_label</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s1">'experiment'</span><span class="p">][</span><span class="s1">'phenotype'</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="p">)</span>
 </pre></div>
 
            </div>

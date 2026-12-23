@@ -1,0 +1,6 @@
+﻿torchcell.tasks.pputida.read\_splits
+====================================
+
+.. currentmodule:: torchcell.tasks.pputida
+
+.. autofunction:: read_splits

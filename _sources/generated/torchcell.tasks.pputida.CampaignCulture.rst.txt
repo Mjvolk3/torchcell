@@ -1,0 +1,8 @@
+﻿torchcell.tasks.pputida.CampaignCulture
+=======================================
+
+.. currentmodule:: torchcell.tasks.pputida
+
+.. autoclass:: CampaignCulture
+   :show-inheritance:
+   :members:

@@ -124,18 +124,53 @@
 
 <span class="n">MODEL_NAME</span> <span class="o">=</span> <span class="s2">"InstaDeepAI/nucleotide-transformer-2.5b-multi-species"</span>
 
+<span class="c1">#: The most input bases a checkpoint accepts. v1's 5,979 was found empirically</span>
+<span class="c1">#: (the paper lists 6 kb); the v2 checkpoints tokenize 6-mers over a 2,048 token</span>
+<span class="c1">#: context, so 2,048 * 6 = 12,288 bases.</span>
+<span class="n">MODEL_MAX_BASES</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"InstaDeepAI/nucleotide-transformer-2.5b-multi-species"</span><span class="p">:</span> <span class="mi">5979</span><span class="p">,</span>
+    <span class="s2">"InstaDeepAI/nucleotide-transformer-v2-50m-multi-species"</span><span class="p">:</span> <span class="mi">12288</span><span class="p">,</span>
+    <span class="s2">"InstaDeepAI/nucleotide-transformer-v2-500m-multi-species"</span><span class="p">:</span> <span class="mi">12288</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="c1">#: Checkpoints whose repository ships its own modeling code. InstaDeep publishes</span>
+<span class="c1">#: the v2 models as a custom ESM variant (rotary positions, no feed-forward bias)</span>
+<span class="c1">#: under ``auto_map``, so transformers refuses to load them without</span>
+<span class="c1">#: ``trust_remote_code``. v1 is plain ``EsmForMaskedLM`` and loads without it.</span>
+<span class="n">TRUST_REMOTE_CODE</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"InstaDeepAI/nucleotide-transformer-v2-50m-multi-species"</span><span class="p">,</span>
+        <span class="s2">"InstaDeepAI/nucleotide-transformer-v2-500m-multi-species"</span><span class="p">,</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+
 
 <div class="viewcode-block" id="NucleotideTransformer">
 <a class="viewcode-back" href="../../../generated/torchcell.models.nucleotide_transformer.NucleotideTransformer.html#torchcell.models.nucleotide_transformer.NucleotideTransformer">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">NucleotideTransformer</span><span class="p">(</span><span class="n">NucleotideModel</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""InstaDeepAI Nucleotide Transformer for DNA sequence embeddings."""</span>
+<span class="w">    </span><span class="sd">"""InstaDeepAI Nucleotide Transformer for DNA sequence embeddings.</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Select the device and load the tokenizer and model."""</span>
+<span class="sd">    ``model_name`` selects the checkpoint and defaults to the v1 2.5b</span>
+<span class="sd">    multi-species model, which is what every stored yeast window embedding was</span>
+<span class="sd">    computed with. The v2 checkpoints are the same architecture family at a</span>
+<span class="sd">    quarter and a twentieth of the parameters, with twice the token context.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">MODEL_NAME</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Select the device and load the named checkpoint's tokenizer and model."""</span>
+        <span class="k">if</span> <span class="n">model_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">MODEL_MAX_BASES</span><span class="p">:</span>
+            <span class="n">valid</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">MODEL_MAX_BASES</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown checkpoint </span><span class="si">{</span><span class="n">model_name</span><span class="si">!r}</span><span class="s2">; valid: </span><span class="si">{</span><span class="n">valid</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">tokenizer</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model_name</span> <span class="o">=</span> <span class="n">model_name</span>
+        <span class="c1"># v1 pads every batch out to the tokenizer's full context, which is what</span>
+        <span class="c1"># the stored yeast embeddings were computed under; the v2 checkpoints pad</span>
+        <span class="c1"># to the longest sequence of the batch instead, which the masked mean</span>
+        <span class="c1"># makes numerically identical and is an order of magnitude cheaper.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pads_to_max_length</span> <span class="o">=</span> <span class="n">model_name</span> <span class="o">==</span> <span class="n">MODEL_NAME</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">device</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cuda"</span> <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"cpu"</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">load_model</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">load_model</span><span class="p">(</span><span class="n">model_name</span><span class="p">)</span>
 
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_check_and_download_model</span><span class="p">(</span><span class="n">model_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">MODEL_NAME</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -160,14 +195,18 @@
             <span class="c1"># tokenizer</span>
             <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">model_name</span><span class="p">,</span> <span class="n">cache_dir</span><span class="o">=</span><span class="n">target_directory</span><span class="p">)</span>  <span class="c1"># type: ignore[no-untyped-call, unused-ignore]  # AutoTokenizer.from_pretrained is untyped in transformers 4.57 and typed in CI's newer transformers</span>
             <span class="c1"># model</span>
-            <span class="n">AutoModelForMaskedLM</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">model_name</span><span class="p">,</span> <span class="n">cache_dir</span><span class="o">=</span><span class="n">target_directory</span><span class="p">)</span>
+            <span class="n">AutoModelForMaskedLM</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span>
+                <span class="n">model_name</span><span class="p">,</span>
+                <span class="n">cache_dir</span><span class="o">=</span><span class="n">target_directory</span><span class="p">,</span>
+                <span class="n">trust_remote_code</span><span class="o">=</span><span class="n">model_name</span> <span class="ow">in</span> <span class="n">TRUST_REMOTE_CODE</span><span class="p">,</span>
+            <span class="p">)</span>
             <span class="nb">print</span><span class="p">(</span><span class="s2">"Download finished."</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">max_sequence_size</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the maximum supported input sequence length in bases."""</span>
-        <span class="c1"># Found empirically... listed as 6kb in paper.</span>
-        <span class="k">return</span> <span class="mi">5979</span>
+        <span class="c1"># v1's 5,979 was found empirically... listed as 6kb in paper.</span>
+        <span class="k">return</span> <span class="n">MODEL_MAX_BASES</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">model_name</span><span class="p">]</span>
 
 <div class="viewcode-block" id="NucleotideTransformer.load_model">
 <a class="viewcode-back" href="../../../generated/torchcell.models.nucleotide_transformer.NucleotideTransformer.html#torchcell.models.nucleotide_transformer.NucleotideTransformer.load_model">[docs]</a>
@@ -178,7 +217,9 @@
 
         <span class="c1"># Load the tokenizer and the model</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">tokenizer</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">model_name</span><span class="p">)</span>  <span class="c1"># type: ignore[no-untyped-call, unused-ignore]  # AutoTokenizer.from_pretrained is untyped in transformers 4.57 and typed in CI's newer transformers</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">AutoModelForMaskedLM</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">model_name</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">AutoModelForMaskedLM</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span>
+            <span class="n">model_name</span><span class="p">,</span> <span class="n">trust_remote_code</span><span class="o">=</span><span class="n">model_name</span> <span class="ow">in</span> <span class="n">TRUST_REMOTE_CODE</span>
+        <span class="p">)</span>
 
         <span class="c1"># Move the model to the selected device</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span></div>
@@ -200,8 +241,9 @@
         <span class="n">tokens_ids</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokenizer</span><span class="o">.</span><span class="n">batch_encode_plus</span><span class="p">(</span>
             <span class="n">sequences</span><span class="p">,</span>
             <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">,</span>
-            <span class="n">padding</span><span class="o">=</span><span class="s2">"max_length"</span><span class="p">,</span>
+            <span class="n">padding</span><span class="o">=</span><span class="s2">"max_length"</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">pads_to_max_length</span> <span class="k">else</span> <span class="s2">"longest"</span><span class="p">,</span>
             <span class="n">max_length</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">tokenizer</span><span class="o">.</span><span class="n">model_max_length</span><span class="p">,</span>
+            <span class="n">truncation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="p">)[</span><span class="s2">"input_ids"</span><span class="p">]</span>
 
         <span class="c1"># Move the input data to the selected device</span>
@@ -209,12 +251,13 @@
 
         <span class="c1"># Compute the embeddings on the selected device</span>
         <span class="n">attention_mask</span> <span class="o">=</span> <span class="n">tokens_ids</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokenizer</span><span class="o">.</span><span class="n">pad_token_id</span>
-        <span class="n">torch_outs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">(</span>
-            <span class="n">tokens_ids</span><span class="p">,</span>
-            <span class="n">attention_mask</span><span class="o">=</span><span class="n">attention_mask</span><span class="p">,</span>
-            <span class="n">encoder_attention_mask</span><span class="o">=</span><span class="n">attention_mask</span><span class="p">,</span>
-            <span class="n">output_hidden_states</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+            <span class="n">torch_outs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">(</span>
+                <span class="n">tokens_ids</span><span class="p">,</span>
+                <span class="n">attention_mask</span><span class="o">=</span><span class="n">attention_mask</span><span class="p">,</span>
+                <span class="n">encoder_attention_mask</span><span class="o">=</span><span class="n">attention_mask</span><span class="p">,</span>
+                <span class="n">output_hidden_states</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="p">)</span>
 
         <span class="n">embeddings</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">=</span> <span class="n">torch_outs</span><span class="p">[</span><span class="s2">"hidden_states"</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span>
 

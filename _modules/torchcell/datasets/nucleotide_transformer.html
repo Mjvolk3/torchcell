@@ -113,7 +113,12 @@
            <div itemprop="articleBody">
              
   <h1>Source code for torchcell.datasets.nucleotide_transformer</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Dataset of Nucleotide Transformer embeddings for S. cerevisiae genes."""</span>
+<span></span><span class="sd">"""Dataset of Nucleotide Transformer embeddings, keyed by checkpoint and window.</span>
+
+<span class="sd">The window models read only ``genome.gene_set`` and a gene's own sequence, so the</span>
+<span class="sd">yeast annotations below are the origin of the class and not a restriction: the</span>
+<span class="sd">``gene_body`` models are computed over the P. putida KT2440 assembly.</span>
+<span class="sd">"""</span>
 
 <span class="c1"># torchcell/datasets/nucleotide_transformer.py</span>
 <span class="c1"># [[torchcell.datasets.nucleotide_transformer]]</span>
@@ -129,7 +134,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">tqdm</span><span class="w"> </span><span class="kn">import</span> <span class="n">tqdm</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.data.embedding</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseEmbeddingDataset</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.models.nucleotide_transformer</span><span class="w"> </span><span class="kn">import</span> <span class="n">NucleotideTransformer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.models.nucleotide_transformer</span><span class="w"> </span><span class="kn">import</span> <span class="n">MODEL_NAME</span><span class="p">,</span> <span class="n">NucleotideTransformer</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">ParsedGenome</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.sequence.genome.scerevisiae.s288c</span><span class="w"> </span><span class="kn">import</span> <span class="n">SCerevisiaeGenome</span>
 
@@ -146,6 +151,25 @@
         <span class="s2">"nt_window_five_prime_5979"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"window_five_prime"</span><span class="p">,</span> <span class="mi">5979</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
         <span class="s2">"nt_window_three_prime_300"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"window_three_prime"</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
         <span class="s2">"nt_window_five_prime_1003"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"window_five_prime"</span><span class="p">,</span> <span class="mi">1003</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
+        <span class="c1"># The locus span itself, truncated to the checkpoint's context from the 5'</span>
+        <span class="c1"># end. This is the window for a compact bacterial genome: in P. putida</span>
+        <span class="c1"># KT2440 the median intergenic gap is 88 bp and only 0.7% of genes have</span>
+        <span class="c1"># 1,000 bp of clear upstream, so a promoter window reads the neighboring</span>
+        <span class="c1"># gene for ~99% of genes, while the gene body is the gene's own sequence</span>
+        <span class="c1"># and is defined for every locus, non-coding ones included.</span>
+        <span class="s2">"nt_v2_50m_gene_body_12288"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"gene_body"</span><span class="p">,</span> <span class="mi">12288</span><span class="p">),</span>
+        <span class="s2">"nt_v2_500m_gene_body_12288"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"gene_body"</span><span class="p">,</span> <span class="mi">12288</span><span class="p">),</span>
+    <span class="p">}</span>
+
+    <span class="c1">#: The Hub checkpoint each model name is computed with. Every v1 name predates</span>
+    <span class="c1">#: the choice and keeps the 2.5b multi-species default it was computed under.</span>
+    <span class="n">MODEL_TO_CHECKPOINT</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"nt_v2_50m_gene_body_12288"</span><span class="p">:</span> <span class="p">(</span>
+            <span class="s2">"InstaDeepAI/nucleotide-transformer-v2-50m-multi-species"</span>
+        <span class="p">),</span>
+        <span class="s2">"nt_v2_500m_gene_body_12288"</span><span class="p">:</span> <span class="p">(</span>
+            <span class="s2">"InstaDeepAI/nucleotide-transformer-v2-500m-multi-species"</span>
+        <span class="p">),</span>
     <span class="p">}</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -155,6 +179,7 @@
         <span class="n">model_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">transform</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">pre_transform</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Set up the dataset, computing or loading embeddings if a model is given.</span>
 
@@ -164,9 +189,14 @@
 <span class="sd">            model_name: Key into ``MODEL_TO_WINDOW`` selecting the embedding model.</span>
 <span class="sd">            transform: Optional transform applied at access time.</span>
 <span class="sd">            pre_transform: Optional transform applied before saving.</span>
+<span class="sd">            batch_size: Sequences per forward pass. One is what every stored v1</span>
+<span class="sd">                window embedding was computed with; the v2 checkpoints pad to the</span>
+<span class="sd">                longest sequence of the batch, so a larger batch is cheaper and</span>
+<span class="sd">                the masked mean is unchanged.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">genome</span><span class="p">:</span> <span class="n">SCerevisiaeGenome</span> <span class="o">|</span> <span class="n">ParsedGenome</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">genome</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">model_name</span> <span class="o">=</span> <span class="n">model_name</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span> <span class="o">=</span> <span class="n">batch_size</span>
         <span class="c1"># LAZY: PyG's InMemoryDataset.__init__ calls process() from inside</span>
         <span class="c1"># super().__init__() when the store is absent, so the backbone is built there</span>
         <span class="c1"># (and only there); a store already on disk is loaded without building it.</span>
@@ -205,9 +235,11 @@
 <div class="viewcode-block" id="NucleotideTransformerDataset.initialize_model">
 <a class="viewcode-back" href="../../../generated/torchcell.datasets.NucleotideTransformerDataset.html#torchcell.datasets.NucleotideTransformerDataset.initialize_model">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">initialize_model</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NucleotideTransformer</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Instantiate the NucleotideTransformer model, or None if no model name."""</span>
+<span class="w">        </span><span class="sd">"""Instantiate the model name's checkpoint, or None if no model name."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_name</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">NucleotideTransformer</span><span class="p">()</span>
+            <span class="k">return</span> <span class="n">NucleotideTransformer</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">MODEL_TO_CHECKPOINT</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model_name</span><span class="p">,</span> <span class="n">MODEL_NAME</span><span class="p">)</span>
+            <span class="p">)</span>
         <span class="k">return</span> <span class="kc">None</span></div>
 
 
@@ -222,7 +254,9 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">transformer</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">initialize_model</span><span class="p">()</span>
 
         <span class="n">data_list</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">if</span> <span class="s2">"five_prime"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_name</span> <span class="ow">or</span> <span class="s2">"three_prime"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_name</span><span class="p">:</span>
+        <span class="k">if</span> <span class="s2">"gene_body"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_name</span><span class="p">:</span>
+            <span class="n">window_method</span><span class="p">,</span> <span class="n">window_size</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">MODEL_TO_WINDOW</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">model_name</span><span class="p">]</span>
+        <span class="k">elif</span> <span class="s2">"five_prime"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_name</span> <span class="ow">or</span> <span class="s2">"three_prime"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_name</span><span class="p">:</span>
             <span class="n">window_method</span><span class="p">,</span> <span class="n">window_size</span><span class="p">,</span> <span class="n">has_special_codon</span><span class="p">,</span> <span class="n">allow_undersize</span> <span class="o">=</span> <span class="p">(</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">MODEL_TO_WINDOW</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">model_name</span><span class="p">]</span>
             <span class="p">)</span>
@@ -240,6 +274,16 @@
         <span class="k">for</span> <span class="n">gene_id</span> <span class="ow">in</span> <span class="n">tqdm</span><span class="p">(</span><span class="n">genome</span><span class="o">.</span><span class="n">gene_set</span><span class="p">):</span>
             <span class="n">sequence</span> <span class="o">=</span> <span class="n">genome</span><span class="p">[</span><span class="n">gene_id</span><span class="p">]</span>
 
+            <span class="k">if</span> <span class="n">window_method</span> <span class="o">==</span> <span class="s2">"gene_body"</span><span class="p">:</span>
+                <span class="c1"># The locus span, truncated from the 5' end to the context. No</span>
+                <span class="c1"># window object is involved, so the stored string is the gene's</span>
+                <span class="c1"># own sequence; a non-coding locus has one too.</span>
+                <span class="k">if</span> <span class="n">sequence</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">gene_id</span><span class="si">}</span><span class="s2"> is in the gene set but not the genome"</span><span class="p">)</span>
+                <span class="n">sequences</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">sequence</span><span class="o">.</span><span class="n">seq</span><span class="p">)[:</span> <span class="nb">int</span><span class="p">(</span><span class="n">window_size</span><span class="p">)])</span>
+                <span class="n">gene_ids</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">gene_id</span><span class="p">)</span>
+                <span class="k">continue</span>
+
             <span class="k">if</span> <span class="s2">"three_prime"</span> <span class="ow">in</span> <span class="n">window_method</span> <span class="ow">or</span> <span class="s2">"five_prime"</span> <span class="ow">in</span> <span class="n">window_method</span><span class="p">:</span>
                 <span class="c1"># has_special_codon is include_start_codon for window_five_prime and</span>
                 <span class="c1"># include_stop_codon for window_three_prime (the second positional),</span>
@@ -255,7 +299,7 @@
             <span class="n">sequences</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">dna_selection</span><span class="o">.</span><span class="n">seq</span><span class="p">)</span>
             <span class="n">gene_ids</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">gene_id</span><span class="p">)</span>
         <span class="c1"># Compute embeddings in batches</span>
-        <span class="n">batch_size</span> <span class="o">=</span> <span class="mi">1</span>  <span class="c1"># Adjust the batch size according to your memory constraints</span>
+        <span class="n">batch_size</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span>
         <span class="n">embeddings_list</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">tqdm</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">sequences</span><span class="p">),</span> <span class="n">batch_size</span><span class="p">)):</span>
             <span class="n">batch_sequences</span> <span class="o">=</span> <span class="n">sequences</span><span class="p">[</span><span class="n">i</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="n">batch_size</span><span class="p">]</span>

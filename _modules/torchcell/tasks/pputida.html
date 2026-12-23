@@ -1,0 +1,672 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>torchcell.tasks.pputida &mdash; TorchCell 1.8.14 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/mytheme.css?v=cf917480" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e36e96bc" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/torchcell-mark.png"/>
+    <link rel="canonical" href="https://mjvolk3.github.io/torchcell/_modules/torchcell/tasks/pputida.html" />
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=5d3e8cc7"></script>
+      <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../_static/js/on_pyg_load.js?v=755286f6"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/torchcell-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/index.html">User Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Database</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../database/index.html">Database releases</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Datasets</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../datasets/index.html">Datasets</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/adapters.html">torchcell.adapters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/data.html">torchcell.data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/database.html">torchcell.database</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/datamodels.html">torchcell.datamodels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/datamodules.html">torchcell.datamodules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/datasets.html">torchcell.datasets</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/graph.html">torchcell.graph</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/knowledge_graphs.html">torchcell.knowledge_graphs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/literature.html">torchcell.literature</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/loader.html">torchcell.loader</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/losses.html">torchcell.losses</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/metabolism.html">torchcell.metabolism</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/models.html">torchcell.models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/nn.html">torchcell.nn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/ontology.html">torchcell.ontology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/paper.html">torchcell.paper</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/profiling.html">torchcell.profiling</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/provenance.html">torchcell.provenance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/scheduler.html">torchcell.scheduler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/sequence.html">torchcell.sequence</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/sga.html">torchcell.sga</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/tasks.html">torchcell.tasks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/trainers.html">torchcell.trainers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/transforms.html">torchcell.transforms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/utils.html">torchcell.utils</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/verification.html">torchcell.verification</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules/viz.html">torchcell.viz</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">TorchCell</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">torchcell.tasks.pputida</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for torchcell.tasks.pputida</h1><div class="highlight"><pre>
+<span></span><span class="c1"># torchcell/tasks/pputida.py</span>
+<span class="c1"># [[torchcell.tasks.pputida]]</span>
+<span class="c1"># https://github.com/Mjvolk3/torchcell/tree/main/torchcell/tasks/pputida.py</span>
+<span class="sd">"""The *P. putida* isoprenol production task, its forward rounds and its splits.</span>
+
+<span class="sd">One task: predict the isoprenol titer of a KT2440 CRISPRi strain of the</span>
+<span class="sd">Carruthers 2025 campaign. A sample is one CULTURE, which is the unit the source</span>
+<span class="sd">releases, and a design is one CRISPRi construct, which is the unit a split keeps</span>
+<span class="sd">whole. The task is built in the three steps the *E. coli* tasks use, so a script</span>
+<span class="sd">that walks through them one at a time and :func:`load_task` run the same code:</span>
+
+<span class="sd">1. :func:`match_records` resolves every CRISPRi target of every record against</span>
+<span class="sd">   the genome the records name and joins the campaign columns no served record</span>
+<span class="sd">   carries, which are the DBTL cycle, the construct and the authors' own</span>
+<span class="sd">   pass-filter flag.</span>
+<span class="sd">2. :func:`build_task` keeps the campaign cultures, reads their titers and</span>
+<span class="sd">   attaches the genome.</span>
+<span class="sd">3. :func:`load_task` adds the pinned splits shipped in ``torchcell/tasks/data``</span>
+<span class="sd">   after checking the file's sha256 and that its sample keys equal the built</span>
+<span class="sd">   samples.</span>
+
+<span class="sd">THE CAMPAIGN IS A DESIGN-BUILD-TEST-LEARN LOOP, SO THE SPLITS ARE FORWARD ONES.</span>
+<span class="sd">Six rounds of automated CRISPRi design were run on an isoprenol-producing</span>
+<span class="sd">chassis, each round choosing its constructs from the previous rounds' results.</span>
+<span class="sd">The question the task asks is the one the campaign itself asked: given every</span>
+<span class="sd">culture measured up to round *k*, how well is round *k* predicted? That is what</span>
+<span class="sd">the ``dbtl_r&lt;k&gt;`` splits are, and it is why they carry a fourth part: the cycles</span>
+<span class="sd">after *k* are not train, not validation and not test, they are data the lab did</span>
+<span class="sd">not have, and :attr:`torchcell.tasks.task.Split.unused` names them.</span>
+
+<span class="sd">WHAT ONE PART MEANS UNDER THE FORWARD PROTOCOL. ``val`` selects, ``refit`` fits</span>
+<span class="sd">the model that is scored, and ``test`` is read once:</span>
+
+<span class="sd">1. choose hyperparameters and the stopping rule on ``val``,</span>
+<span class="sd">2. refit that configuration on ``split.refit``, which is train and validation</span>
+<span class="sd">   together and is everything measured before the test cycle,</span>
+<span class="sd">3. predict ``split.unlock_test(...)`` once.</span>
+
+<span class="sd">Fitting on ``train`` alone and skipping the refit is a different, weaker protocol</span>
+<span class="sd">and scores a model that was denied the most recent cycle, which no lab would do.</span>
+
+<span class="sd">THE TWO VALIDATION VARIANTS ARE BOTH SHIPPED BECAUSE THEY ASK DIFFERENT</span>
+<span class="sd">QUESTIONS. ``dbtl_r&lt;k&gt;_temporal`` validates on cycle *k - 1*, so selection faces</span>
+<span class="sd">the same one-cycle extrapolation the test does. ``dbtl_r&lt;k&gt;_grouped`` validates</span>
+<span class="sd">on a fifth of the designs of every earlier cycle, so selection sees more data and</span>
+<span class="sd">an easier problem. A configuration chosen under one and scored under the other is</span>
+<span class="sd">not comparable, so a result names its variant.</span>
+
+<span class="sd">THE GENE-GENERALIZATION SPLITS ARE DELIBERATELY NOT PAIRED WITH THE ROUNDS.</span>
+<span class="sd">Measured on the released campaign: cycle 0 is 121 single-target knockdowns over</span>
+<span class="sd">121 genes, and rounds 1 to 6 introduce NO further gene. Every later design is a</span>
+<span class="sd">new combination of genes already screened alone, drawn from 57 genes of which 16</span>
+<span class="sd">carry ten or more combination designs. A round therefore cannot ask whether a</span>
+<span class="sd">model generalizes to an unseen gene, and the splits that do ask it are built over</span>
+<span class="sd">the cycle-0 screen (``screen_gene_similarity``, ``screen_random``) and over the</span>
+<span class="sd">combination designs of one held-out gene (``combo_lgo_&lt;gene&gt;``).</span>
+
+<span class="sd">CAVEATS A RESULT ON THIS TASK HAS TO CARRY.</span>
+
+<span class="sd">- **The vector was repaired mid-campaign.** Carruthers et al. report 40% DBTL2</span>
+<span class="sd">  failure from low dCas9 expression, a repair that removed a redundant linker and</span>
+<span class="sd">  raised fidelity 25%, and that DBTL3 repeated DBTL2's sgRNA arrays. Cycles 0 to</span>
+<span class="sd">  2 are therefore pre-repair measurements of the same kind of edit.</span>
+<span class="sd">- **Round 3 is mostly a repeat.** 51 of its 54 designs are cycle-2 designs on the</span>
+<span class="sd">  repaired vector, so ``dbtl_r3`` measures reproducibility across a vector</span>
+<span class="sd">  change far more than design generalization, and its headline is read that way.</span>
+<span class="sd">- **The combination space is 16 genes wide.** A model that places those 16 genes</span>
+<span class="sd">  well has not been shown to place the other 5,713 loci of KT2440.</span>
+<span class="sd">- **The authors' pass filter is a column, not a filter.** ``passed_crispri_filter``</span>
+<span class="sd">  is carried on every sample and no culture is dropped for it, because the paper</span>
+<span class="sd">  is explicit that the filter shaped only its own model training. A result reports</span>
+<span class="sd">  every metric on all cultures and on the passing ones.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">gzip</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os.path</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">osp</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">resources</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.sequence.genome.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">GeneNameStatus</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.sequence.genome.standard</span><span class="w"> </span><span class="kn">import</span> <span class="n">genome_for</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.tasks.ecoli</span><span class="w"> </span><span class="kn">import</span> <span class="n">open_dataset</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.tasks.task</span><span class="w"> </span><span class="kn">import</span> <span class="n">BenchmarkTask</span><span class="p">,</span> <span class="n">TaskSpec</span>
+
+<span class="c1">#: The CRISPRi target locus tags of a released construct name. ``PP_1607_NT1`` is</span>
+<span class="c1">#: one target plus a non-targeting filler guide, which perturbs no gene.</span>
+<span class="n">LOCUS_TAG_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"PP_\d</span><span class="si">{4}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="c1">#: The perturbation type a CRISPRi guide target carries.</span>
+<span class="n">CRISPRI_PERTURBATION_TYPE</span> <span class="o">=</span> <span class="s2">"crispr_interference"</span>
+
+<span class="c1">#: The one task name, so a caller never spells it out twice.</span>
+<span class="n">TASK_NAME</span> <span class="o">=</span> <span class="s2">"pputida-isoprenol-titer-carruthers2025"</span>
+
+<span class="n">PPUTIDA_TASKS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">TaskSpec</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">spec</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">spec</span>
+    <span class="k">for</span> <span class="n">spec</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="n">TaskSpec</span><span class="p">(</span>
+            <span class="n">name</span><span class="o">=</span><span class="n">TASK_NAME</span><span class="p">,</span>
+            <span class="n">title</span><span class="o">=</span><span class="s2">"Isoprenol titer of CRISPRi strains (Carruthers 2025)"</span><span class="p">,</span>
+            <span class="n">dataset_slug</span><span class="o">=</span><span class="s2">"isoprenol_titer_carruthers2025"</span><span class="p">,</span>
+            <span class="n">dataset_module</span><span class="o">=</span><span class="s2">"torchcell.datasets.pputida.carruthers2025"</span><span class="p">,</span>
+            <span class="n">dataset_class</span><span class="o">=</span><span class="s2">"IsoprenolTiterCarruthers2025Dataset"</span><span class="p">,</span>
+            <span class="n">assembly_set</span><span class="o">=</span><span class="s2">"pputida_KT2440_ASM756v2"</span><span class="p">,</span>
+            <span class="n">kind</span><span class="o">=</span><span class="s2">"gene_combination"</span><span class="p">,</span>
+            <span class="n">label</span><span class="o">=</span><span class="s2">"titer"</span><span class="p">,</span>
+            <span class="n">n_targets_note</span><span class="o">=</span><span class="s2">"1 target: isoprenol titer of one culture, in ug/mL"</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
+<span class="p">}</span>
+
+<span class="c1">#: sha256 of each pinned split file in ``torchcell/tasks/data`` (the gzip bytes).</span>
+<span class="n">SPLIT_SHA256</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">TASK_NAME</span><span class="p">:</span> <span class="s2">"698dd3ff388b2ae36c513814ee51d36ae4e73b0047785cbbad6cecc88312a76d"</span>
+<span class="p">}</span>
+
+<span class="c1">#: The campaign's shape, measured from the released workbook and asserted by</span>
+<span class="c1">#: :func:`match_records`. Keys are DBTL cycles, values are released cultures.</span>
+<span class="n">CYCLE_CULTURES</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="mi">0</span><span class="p">:</span> <span class="mi">375</span><span class="p">,</span>
+    <span class="mi">1</span><span class="p">:</span> <span class="mi">180</span><span class="p">,</span>
+    <span class="mi">2</span><span class="p">:</span> <span class="mi">177</span><span class="p">,</span>
+    <span class="mi">3</span><span class="p">:</span> <span class="mi">162</span><span class="p">,</span>
+    <span class="mi">4</span><span class="p">:</span> <span class="mi">171</span><span class="p">,</span>
+    <span class="mi">5</span><span class="p">:</span> <span class="mi">174</span><span class="p">,</span>
+    <span class="mi">6</span><span class="p">:</span> <span class="mi">177</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="c1">#: Statuses under which a stored identifier names exactly one gene of the genome.</span>
+<span class="n">_RESOLVED</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="n">GeneNameStatus</span><span class="o">.</span><span class="n">CURRENT</span><span class="p">,</span> <span class="n">GeneNameStatus</span><span class="o">.</span><span class="n">RENAMED</span><span class="p">})</span>
+
+
+<div class="viewcode-block" id="CampaignCulture">
+<a class="viewcode-back" href="../../../generated/torchcell.tasks.pputida.CampaignCulture.html#torchcell.tasks.pputida.CampaignCulture">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">CampaignCulture</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One released culture of the CRISPRi campaign, as the loader records it.</span>
+
+<span class="sd">    The row of ``preprocess/pass_filter.csv`` that a served record is joined to.</span>
+<span class="sd">    It is a typed record rather than a dict because every field of it ends up in</span>
+<span class="sd">    the benchmark samples, where a silently absent column would become a silently</span>
+<span class="sd">    absent sample column.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        construct_name: The released construct name, ``PP_0528_PP_0815`` say.</span>
+<span class="sd">            Its ``PP_`` tags are the CRISPRi targets; a ``NT`` token is a</span>
+<span class="sd">            non-targeting filler guide that perturbs no gene.</span>
+<span class="sd">        cycle: The DBTL cycle the culture was grown in, 0 to 6.</span>
+<span class="sd">        replicate_id: The released label of this culture.</span>
+<span class="sd">        n_targets: How many genes the construct targets.</span>
+<span class="sd">        passed_crispri_filter: The authors' own QC flag for the strain. It is</span>
+<span class="sd">            carried, never applied: the paper is explicit that the filter shaped</span>
+<span class="sd">            only its own model training.</span>
+<span class="sd">    """</span>
+
+    <span class="n">construct_name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">cycle</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">replicate_id</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">n_targets</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">passed_crispri_filter</span><span class="p">:</span> <span class="nb">bool</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">targets</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The construct's CRISPRi target locus tags, sorted."""</span>
+        <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">LOCUS_TAG_RE</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">construct_name</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="pass_filter_rows">
+<a class="viewcode-back" href="../../../generated/torchcell.tasks.pputida.pass_filter_rows.html#torchcell.tasks.pputida.pass_filter_rows">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">pass_filter_rows</span><span class="p">(</span><span class="n">dataset</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">CampaignCulture</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The loader's own per-culture campaign table, from the dataset's store.</span>
+
+<span class="sd">    ``preprocess/pass_filter.csv`` is written by the loader from the</span>
+<span class="sd">    sha256-pinned Source Data workbook and ships inside the downloadable store.</span>
+<span class="sd">    It carries the columns no served record has: the construct name, the DBTL</span>
+<span class="sd">    cycle, the target count, the non-targeting filler tokens and the authors'</span>
+<span class="sd">    ``passed_crispri_filter`` flag, keyed by the released ``replicate_id``.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: The file is absent, which means the store was unpacked</span>
+<span class="sd">            without its ``preprocess/`` directory and the cycle cannot be joined.</span>
+<span class="sd">    """</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">osp</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dataset</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="s2">"preprocess"</span><span class="p">,</span> <span class="s2">"pass_filter.csv"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">osp</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> is missing, so the DBTL cycle of a culture cannot be "</span>
+            <span class="s2">"joined. It is written by the loader's build and ships with the "</span>
+            <span class="s2">"downloaded store; rebuild or re-download the dataset."</span>
+        <span class="p">)</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="n">CampaignCulture</span><span class="p">(</span>
+            <span class="n">construct_name</span><span class="o">=</span><span class="n">construct</span><span class="p">,</span>
+            <span class="n">cycle</span><span class="o">=</span><span class="n">cycle</span><span class="p">,</span>
+            <span class="n">replicate_id</span><span class="o">=</span><span class="n">replicate_id</span><span class="p">,</span>
+            <span class="n">n_targets</span><span class="o">=</span><span class="n">n_targets</span><span class="p">,</span>
+            <span class="n">passed_crispri_filter</span><span class="o">=</span><span class="n">passed</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">construct</span><span class="p">,</span> <span class="n">cycle</span><span class="p">,</span> <span class="n">replicate_id</span><span class="p">,</span> <span class="n">n_targets</span><span class="p">,</span> <span class="n">passed</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
+            <span class="n">table</span><span class="p">[</span><span class="s2">"construct"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
+            <span class="n">table</span><span class="p">[</span><span class="s2">"cycle"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
+            <span class="n">table</span><span class="p">[</span><span class="s2">"replicate_id"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
+            <span class="n">table</span><span class="p">[</span><span class="s2">"n_targets"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
+            <span class="n">table</span><span class="p">[</span><span class="s2">"passed_crispri_filter"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
+            <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="cycle_of_control">
+<a class="viewcode-back" href="../../../generated/torchcell.tasks.pputida.cycle_of_control.html#torchcell.tasks.pputida.cycle_of_control">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">cycle_of_control</span><span class="p">(</span><span class="n">dataset</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Cycle of each per-cycle control mean titer, keyed to four decimals.</span>
+
+<span class="sd">    The campaign normalized each cycle to its own no-gRNA controls, so a record's</span>
+<span class="sd">    ``ExperimentReference`` names its cycle through the control mean that</span>
+<span class="sd">    ``preprocess/cycle_controls.csv`` records. This is used ONLY to tell apart the</span>
+<span class="sd">    repeated replicate labels of a construct screened in two cycles.</span>
+<span class="sd">    """</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">osp</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dataset</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="s2">"preprocess"</span><span class="p">,</span> <span class="s2">"cycle_controls.csv"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">mean</span><span class="p">),</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">cycle</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">cycle</span><span class="p">,</span> <span class="n">mean</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="s2">"cycle"</span><span class="p">],</span> <span class="n">table</span><span class="p">[</span><span class="s2">"mean_titer_ug_per_ml"</span><span class="p">])</span>
+    <span class="p">}</span></div>
+
+
+
+<div class="viewcode-block" id="match_records">
+<a class="viewcode-back" href="../../../generated/torchcell.tasks.pputida.match_records.html#torchcell.tasks.pputida.match_records">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">match_records</span><span class="p">(</span><span class="n">dataset</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">genome</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Match every record of ``dataset`` to genes, a construct and a DBTL cycle.</span>
+
+<span class="sd">    A record is a benchmark sample when its released replicate label and its</span>
+<span class="sd">    CRISPRi target set match one row of the pass-filter table, which is what makes</span>
+<span class="sd">    it a campaign culture, and when every one of its targets resolves to a</span>
+<span class="sd">    protein-coding gene of the genome. Everything else is kept with its reason:</span>
+<span class="sd">    the 145 Source Data panel and induced cultures match no row, because they are</span>
+<span class="sd">    deletion, extra-copy or inducer-dose strains outside the CRISPRi campaign.</span>
+
+<span class="sd">    The replicate label is not unique on its own, since a construct screened in</span>
+<span class="sd">    two cycles repeats its own labels, so an ambiguous label is settled by the</span>
+<span class="sd">    record's own reference control mean. That reference join is checked against</span>
+<span class="sd">    every unambiguous label, where the label alone names the cycle.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        dataset: A loaded ``IsoprenolTiterCarruthers2025Dataset``.</span>
+<span class="sd">        genome: The genome its records name (``genome_for(dataset)``).</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        One row per record: ``record_index``, ``replicate_id``, ``construct``,</span>
+<span class="sd">        ``cycle``, ``n_targets``, ``passed_crispri_filter``, ``stored`` and</span>
+<span class="sd">        ``locus_tag`` (the targets, joined by ``|``), ``status``, then</span>
+<span class="sd">        ``eligible`` and ``exclusion_reason`` (empty when eligible).</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: The join is not one-to-one onto the released cultures, a</span>
+<span class="sd">            cycle's culture count differs from :data:`CYCLE_CULTURES`, or an</span>
+<span class="sd">            unambiguous label and its reference disagree about the cycle.</span>
+<span class="sd">    """</span>
+    <span class="n">filters</span> <span class="o">=</span> <span class="n">pass_filter_rows</span><span class="p">(</span><span class="n">dataset</span><span class="p">)</span>
+    <span class="n">by_control</span> <span class="o">=</span> <span class="n">cycle_of_control</span><span class="p">(</span><span class="n">dataset</span><span class="p">)</span>
+    <span class="n">rows_by_label</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">CampaignCulture</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">filters</span><span class="p">:</span>
+        <span class="n">rows_by_label</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">replicate_id</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+    <span class="n">resolution</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">genome</span><span class="o">.</span><span class="n">resolve_gene_name</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">dataset</span><span class="o">.</span><span class="n">gene_set</span><span class="p">}</span>
+    <span class="n">has_protein</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">used</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">dataset</span><span class="p">)):</span>
+        <span class="n">record</span> <span class="o">=</span> <span class="n">dataset</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+        <span class="n">experiment</span> <span class="o">=</span> <span class="n">record</span><span class="p">[</span><span class="s2">"experiment"</span><span class="p">]</span>
+        <span class="n">phenotype</span> <span class="o">=</span> <span class="n">experiment</span><span class="p">[</span><span class="s2">"phenotype"</span><span class="p">]</span>
+        <span class="n">label</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">phenotype</span><span class="p">[</span><span class="s2">"replicate_id"</span><span class="p">])</span>
+        <span class="n">stored</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+            <span class="n">p</span><span class="p">[</span><span class="s2">"systematic_gene_name"</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">experiment</span><span class="p">[</span><span class="s2">"genotype"</span><span class="p">][</span><span class="s2">"perturbations"</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">p</span><span class="p">[</span><span class="s2">"perturbation_type"</span><span class="p">]</span> <span class="o">==</span> <span class="n">CRISPRI_PERTURBATION_TYPE</span>
+        <span class="p">)</span>
+        <span class="n">control</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"reference"</span><span class="p">][</span><span class="s2">"phenotype_reference"</span><span class="p">][</span><span class="s2">"titer"</span><span class="p">])</span>
+        <span class="n">reference_cycle</span> <span class="o">=</span> <span class="n">by_control</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">round</span><span class="p">(</span><span class="n">control</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">candidates</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">row</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows_by_label</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="p">[])</span> <span class="k">if</span> <span class="n">row</span><span class="o">.</span><span class="n">targets</span> <span class="o">==</span> <span class="n">stored</span>
+        <span class="p">]</span>
+        <span class="n">ambiguous</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">candidates</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">ambiguous</span><span class="p">:</span>
+            <span class="n">candidates</span> <span class="o">=</span> <span class="p">[</span><span class="n">row</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">candidates</span> <span class="k">if</span> <span class="n">row</span><span class="o">.</span><span class="n">cycle</span> <span class="o">==</span> <span class="n">reference_cycle</span><span class="p">]</span>
+        <span class="n">matched</span> <span class="o">=</span> <span class="n">candidates</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">candidates</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span>
+
+        <span class="n">resolved</span> <span class="o">=</span> <span class="p">[</span><span class="n">resolution</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">stored</span><span class="p">]</span>
+        <span class="n">reason</span> <span class="o">=</span> <span class="s2">""</span>
+        <span class="k">if</span> <span class="n">matched</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">reason</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"a Source Data panel or induced culture, not a culture of the "</span>
+                <span class="s2">"CRISPRi campaign"</span>
+            <span class="p">)</span>
+        <span class="k">elif</span> <span class="nb">any</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">status</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_RESOLVED</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">resolved</span><span class="p">):</span>
+            <span class="n">reason</span> <span class="o">=</span> <span class="s2">"a CRISPRi target does not resolve to a gene of the genome"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">resolved</span><span class="p">:</span>
+                <span class="n">locus</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">systematic_name</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">locus</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">has_protein</span><span class="p">:</span>
+                    <span class="n">protein</span> <span class="o">=</span> <span class="n">genome</span><span class="p">[</span><span class="n">locus</span><span class="p">]</span><span class="o">.</span><span class="n">protein</span>
+                    <span class="n">has_protein</span><span class="p">[</span><span class="n">locus</span><span class="p">]</span> <span class="o">=</span> <span class="n">protein</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">protein</span><span class="o">.</span><span class="n">seq</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">has_protein</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">systematic_name</span><span class="p">)]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">resolved</span><span class="p">):</span>
+                <span class="n">reason</span> <span class="o">=</span> <span class="s2">"a CRISPRi target has no protein sequence in the genome"</span>
+        <span class="k">if</span> <span class="n">matched</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cycle</span> <span class="o">=</span> <span class="n">matched</span><span class="o">.</span><span class="n">cycle</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">ambiguous</span> <span class="ow">and</span> <span class="n">reference_cycle</span> <span class="o">!=</span> <span class="n">cycle</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"record </span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">) is cycle </span><span class="si">{</span><span class="n">cycle</span><span class="si">}</span><span class="s2"> by its replicate "</span>
+                    <span class="sa">f</span><span class="s2">"label and cycle </span><span class="si">{</span><span class="n">reference_cycle</span><span class="si">}</span><span class="s2"> by its reference control "</span>
+                    <span class="sa">f</span><span class="s2">"mean </span><span class="si">{</span><span class="n">control</span><span class="si">}</span><span class="s2">; the two statements of the cycle disagree"</span>
+                <span class="p">)</span>
+            <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">cycle</span><span class="p">)</span>
+            <span class="n">used</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">used</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"record_index"</span><span class="p">:</span> <span class="n">index</span><span class="p">,</span>
+                <span class="s2">"replicate_id"</span><span class="p">:</span> <span class="n">label</span><span class="p">,</span>
+                <span class="s2">"construct"</span><span class="p">:</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">matched</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">matched</span><span class="o">.</span><span class="n">construct_name</span><span class="p">,</span>
+                <span class="s2">"cycle"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span> <span class="k">if</span> <span class="n">matched</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">matched</span><span class="o">.</span><span class="n">cycle</span><span class="p">,</span>
+                <span class="s2">"n_targets"</span><span class="p">:</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">matched</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">matched</span><span class="o">.</span><span class="n">n_targets</span><span class="p">,</span>
+                <span class="s2">"passed_crispri_filter"</span><span class="p">:</span> <span class="p">(</span>
+                    <span class="kc">False</span> <span class="k">if</span> <span class="n">matched</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">matched</span><span class="o">.</span><span class="n">passed_crispri_filter</span>
+                <span class="p">),</span>
+                <span class="s2">"titer"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">phenotype</span><span class="p">[</span><span class="s2">"titer"</span><span class="p">]),</span>
+                <span class="s2">"stored"</span><span class="p">:</span> <span class="s2">"|"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">stored</span><span class="p">),</span>
+                <span class="s2">"locus_tag"</span><span class="p">:</span> <span class="s2">"|"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">systematic_name</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">resolved</span><span class="p">),</span>
+                <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"|"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">status</span><span class="o">.</span><span class="n">value</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">resolved</span><span class="p">),</span>
+                <span class="s2">"eligible"</span><span class="p">:</span> <span class="n">reason</span> <span class="o">==</span> <span class="s2">""</span><span class="p">,</span>
+                <span class="s2">"exclusion_reason"</span><span class="p">:</span> <span class="n">reason</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">used</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">filters</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">max</span><span class="p">(</span><span class="n">used</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"the cycle join used </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">used</span><span class="p">)</span><span class="si">}</span><span class="s2"> of the </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">filters</span><span class="p">)</span><span class="si">}</span><span class="s2"> released "</span>
+            <span class="sa">f</span><span class="s2">"cultures, the most used one </span><span class="si">{</span><span class="nb">max</span><span class="p">(</span><span class="n">used</span><span class="o">.</span><span class="n">values</span><span class="p">())</span><span class="si">}</span><span class="s2"> times; it is not "</span>
+            <span class="s2">"a one-to-one match onto the campaign"</span>
+        <span class="p">)</span>
+    <span class="n">campaign</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="n">table</span><span class="p">[</span><span class="s2">"cycle"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">]</span>
+    <span class="n">cultures</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">one</span> <span class="ow">in</span> <span class="n">campaign</span><span class="p">[</span><span class="s2">"cycle"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">():</span>
+        <span class="n">cultures</span><span class="p">[</span><span class="n">one</span><span class="p">]</span> <span class="o">=</span> <span class="n">cultures</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">one</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="n">cultures</span> <span class="o">!=</span> <span class="n">CYCLE_CULTURES</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"joined per-cycle culture counts </span><span class="si">{</span><span class="n">cultures</span><span class="si">}</span><span class="s2"> do not match the "</span>
+            <span class="sa">f</span><span class="s2">"released campaign </span><span class="si">{</span><span class="n">CYCLE_CULTURES</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">table</span></div>
+
+
+
+<div class="viewcode-block" id="build_task">
+<a class="viewcode-back" href="../../../generated/torchcell.tasks.pputida.build_task.html#torchcell.tasks.pputida.build_task">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_task</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BenchmarkTask</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Build the task from its dataset and genome, without splits.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        name: A key of :data:`PPUTIDA_TASKS`.</span>
+<span class="sd">        root: Dataset root; default ``$DATA_ROOT/data/torchcell/&lt;slug&gt;``.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        The task with ``samples``, ``genes``, ``y``, ``targets``, ``excluded``</span>
+<span class="sd">        and ``genome`` set and no splits. ``genes`` is ``(n_samples, 4)``, the</span>
+<span class="sd">        widest construct of the campaign, padded with the empty string;</span>
+<span class="sd">        ``samples["key"]`` is ``&lt;replicate_id&gt;@&lt;cycle&gt;``, which identifies a</span>
+<span class="sd">        culture across any rebuild of the store.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        KeyError: ``name`` is not a task; the message lists the task names.</span>
+<span class="sd">        ValueError: The records name another genome assembly than the task pins.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">PPUTIDA_TASKS</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no task </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">; the tasks are </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">PPUTIDA_TASKS</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">spec</span> <span class="o">=</span> <span class="n">PPUTIDA_TASKS</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+    <span class="n">dataset</span> <span class="o">=</span> <span class="n">open_dataset</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">root</span><span class="p">)</span>
+    <span class="n">genome</span> <span class="o">=</span> <span class="n">genome_for</span><span class="p">(</span><span class="n">dataset</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">genome</span><span class="o">.</span><span class="n">ASSEMBLY_SET</span> <span class="o">!=</span> <span class="n">spec</span><span class="o">.</span><span class="n">assembly_set</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> records name </span><span class="si">{</span><span class="n">genome</span><span class="o">.</span><span class="n">ASSEMBLY_SET</span><span class="si">}</span><span class="s2">, the task pins "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">spec</span><span class="o">.</span><span class="n">assembly_set</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="n">matched</span> <span class="o">=</span> <span class="n">match_records</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">genome</span><span class="p">)</span>
+    <span class="n">samples</span> <span class="o">=</span> <span class="n">matched</span><span class="p">[</span><span class="n">matched</span><span class="p">[</span><span class="s2">"eligible"</span><span class="p">]]</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"eligible"</span><span class="p">,</span> <span class="s2">"exclusion_reason"</span><span class="p">]</span>
+    <span class="p">)</span>
+    <span class="n">samples</span> <span class="o">=</span> <span class="n">samples</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">samples</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span>
+        <span class="mi">1</span><span class="p">,</span>
+        <span class="s2">"key"</span><span class="p">,</span>
+        <span class="p">[</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">@</span><span class="si">{</span><span class="n">cycle</span><span class="si">}</span><span class="s2">"</span>
+            <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">cycle</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">samples</span><span class="p">[</span><span class="s2">"replicate_id"</span><span class="p">],</span> <span class="n">samples</span><span class="p">[</span><span class="s2">"cycle"</span><span class="p">])</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">samples</span><span class="p">[</span><span class="s2">"key"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">samples</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"two samples share a key; the replicate label and the cycle do not "</span>
+            <span class="s2">"identify a culture in this store"</span>
+        <span class="p">)</span>
+    <span class="n">width</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">tags</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"|"</span><span class="p">))</span> <span class="k">for</span> <span class="n">tags</span> <span class="ow">in</span> <span class="n">samples</span><span class="p">[</span><span class="s2">"locus_tag"</span><span class="p">])</span>
+    <span class="n">genes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="n">tags</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"|"</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span><span class="s2">""</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">width</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">tags</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"|"</span><span class="p">)))</span>
+            <span class="k">for</span> <span class="n">tags</span> <span class="ow">in</span> <span class="n">samples</span><span class="p">[</span><span class="s2">"locus_tag"</span><span class="p">]</span>
+        <span class="p">],</span>
+        <span class="n">dtype</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">samples</span><span class="p">[</span><span class="s2">"titer"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">excluded</span> <span class="o">=</span> <span class="n">matched</span><span class="p">[</span><span class="o">~</span><span class="n">matched</span><span class="p">[</span><span class="s2">"eligible"</span><span class="p">]]</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"eligible"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">BenchmarkTask</span><span class="p">(</span>
+        <span class="n">spec</span><span class="p">,</span> <span class="n">samples</span><span class="p">,</span> <span class="n">genes</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="p">[</span><span class="n">spec</span><span class="o">.</span><span class="n">label</span><span class="p">],</span> <span class="n">excluded</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">genome</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="read_splits">
+<a class="viewcode-back" href="../../../generated/torchcell.tasks.pputida.read_splits.html#torchcell.tasks.pputida.read_splits">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">read_splits</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The pinned split file of a task, verified against :data:`SPLIT_SHA256`."""</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">resources</span><span class="o">.</span><span class="n">files</span><span class="p">(</span><span class="s2">"torchcell.tasks"</span><span class="p">)</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="sa">f</span><span class="s2">"data/</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.splits.csv.gz"</span><span class="p">)</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+    <span class="n">digest</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">digest</span> <span class="o">!=</span> <span class="n">SPLIT_SHA256</span><span class="p">[</span><span class="n">name</span><span class="p">]:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"split file of </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> has sha256 </span><span class="si">{</span><span class="n">digest</span><span class="si">}</span><span class="s2">, pinned </span><span class="si">{</span><span class="n">SPLIT_SHA256</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">gzip</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">data</span><span class="p">)),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">str</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="load_task">
+<a class="viewcode-back" href="../../../generated/torchcell.tasks.pputida.load_task.html#torchcell.tasks.pputida.load_task">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_task</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BenchmarkTask</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The processed benchmark task ``name`` with its pinned splits.</span>
+
+<span class="sd">    Opens the dataset (downloading the built store when ``TC_DATA_URL`` is set,</span>
+<span class="sd">    building it from the publisher's files otherwise), loads the genome its</span>
+<span class="sd">    records name, joins each culture to its construct and DBTL cycle, reads the</span>
+<span class="sd">    titers and attaches the pinned splits. The samples built here must equal the</span>
+<span class="sd">    samples the split file was written for, row for row, or this raises.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        KeyError: ``name`` is not a task.</span>
+<span class="sd">        ValueError: The pinned split file fails its sha256 check, or the samples</span>
+<span class="sd">            built here differ from the samples the split file was written for.</span>
+<span class="sd">    """</span>
+    <span class="n">task</span> <span class="o">=</span> <span class="n">build_task</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">root</span><span class="p">)</span>
+    <span class="n">pinned</span> <span class="o">=</span> <span class="n">read_splits</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+    <span class="n">built</span> <span class="o">=</span> <span class="n">task</span><span class="o">.</span><span class="n">samples</span><span class="p">[[</span><span class="s2">"record_index"</span><span class="p">,</span> <span class="s2">"key"</span><span class="p">]]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">built</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">pinned</span><span class="p">[[</span><span class="s2">"record_index"</span><span class="p">,</span> <span class="s2">"key"</span><span class="p">]]):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"the samples built for </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> differ from the pinned split file's "</span>
+            <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">built</span><span class="p">)</span><span class="si">}</span><span class="s2"> built, </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pinned</span><span class="p">)</span><span class="si">}</span><span class="s2"> pinned)"</span>
+        <span class="p">)</span>
+    <span class="n">task</span><span class="o">.</span><span class="n">_splits</span> <span class="o">=</span> <span class="n">pinned</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"record_index"</span><span class="p">,</span> <span class="s2">"key"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">task</span></div>
+
+
+
+<div class="viewcode-block" id="design_means">
+<a class="viewcode-back" href="../../../generated/torchcell.tasks.pputida.design_means.html#torchcell.tasks.pputida.design_means">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">design_means</span><span class="p">(</span>
+    <span class="n">task</span><span class="p">:</span> <span class="n">BenchmarkTask</span><span class="p">,</span>
+    <span class="n">indices</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">],</span>
+    <span class="n">predicted</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Average the observed and predicted titer of each design within its cycle.</span>
+
+<span class="sd">    The headline metric of this task is computed over DESIGNS, not cultures,</span>
+<span class="sd">    because the campaign measures a design in triplicate and three cultures of</span>
+<span class="sd">    one construct are three readings of one quantity: scoring cultures weights a</span>
+<span class="sd">    design by how many times it was plated and lets replicate noise into the rank</span>
+<span class="sd">    correlation. The per-culture score is reported beside it, never instead.</span>
+
+<span class="sd">    A design measured in two cycles is two rows, since the vector repair makes the</span>
+<span class="sd">    two measurements different quantities.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        task: The task the indices come from.</span>
+<span class="sd">        indices: Row indices of the samples that were predicted.</span>
+<span class="sd">        predicted: One prediction per index, in the same order.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        ``(observed, predicted, keys)``, one entry per design-cycle, ordered by</span>
+<span class="sd">        key.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">indices</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">predicted</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">indices</span><span class="p">)</span><span class="si">}</span><span class="s2"> indices and </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">predicted</span><span class="p">)</span><span class="si">}</span><span class="s2"> predictions; they "</span>
+            <span class="s2">"describe the same samples and must be the same length"</span>
+        <span class="p">)</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"design"</span><span class="p">:</span> <span class="p">[</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">@</span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s2">"</span>
+                <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
+                    <span class="n">task</span><span class="o">.</span><span class="n">samples</span><span class="p">[</span><span class="s2">"construct"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()[</span><span class="n">indices</span><span class="p">],</span>
+                    <span class="n">task</span><span class="o">.</span><span class="n">samples</span><span class="p">[</span><span class="s2">"cycle"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()[</span><span class="n">indices</span><span class="p">],</span>
+                <span class="p">)</span>
+            <span class="p">],</span>
+            <span class="s2">"observed"</span><span class="p">:</span> <span class="n">task</span><span class="o">.</span><span class="n">y</span><span class="p">[</span><span class="n">indices</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+            <span class="s2">"predicted"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">predicted</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+    <span class="n">grouped</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"design"</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">grouped</span><span class="p">[</span><span class="s2">"observed"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
+        <span class="n">grouped</span><span class="p">[</span><span class="s2">"predicted"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
+        <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">grouped</span><span class="o">.</span><span class="n">index</span><span class="p">],</span>
+    <span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Michael Volk.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -135,6 +135,14 @@
 <span class="n">PARTS</span> <span class="o">=</span> <span class="p">(</span><span class="n">TRAIN</span><span class="p">,</span> <span class="n">VAL</span><span class="p">,</span> <span class="n">TEST</span><span class="p">)</span>
 <span class="n">FRACTIONS</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">)</span>
 
+<span class="c1">#: A sample that this split does not place in any of its three parts. A forward</span>
+<span class="c1">#: design-build-test-learn round is defined over the data a lab held at one point</span>
+<span class="c1">#: in time, so the cycles after the round's test cycle belong to none of its</span>
+<span class="c1">#: parts, and neither do samples outside the campaign the task is about. They are</span>
+<span class="c1">#: marked rather than deleted, so every split file has one row per sample of the</span>
+<span class="c1">#: task and the reason a sample is absent is readable from the file.</span>
+<span class="n">UNUSED</span> <span class="o">=</span> <span class="s2">"unused"</span>
+
 <span class="n">StrArray</span> <span class="o">=</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">str_</span><span class="p">]</span>
 
 
@@ -189,6 +197,61 @@
 <span class="w">    </span><span class="sd">"""Random split in which members that share a key stay together."""</span>
     <span class="k">return</span> <span class="n">assign_groups</span><span class="p">(</span><span class="n">keys</span><span class="p">,</span> <span class="n">seed</span><span class="p">,</span> <span class="n">fractions</span><span class="p">)</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">holdout_groups</span><span class="p">(</span>
+    <span class="n">groups</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">strata</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">fraction</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">bool_</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Hold out whole groups, dealing ``fraction`` of the members of every stratum.</span>
+
+<span class="sd">    Used where a split needs a validation part carved out of a pool that is</span>
+<span class="sd">    already fixed by something else, so :func:`assign_groups` three-way dealing</span>
+<span class="sd">    does not apply: a design-build-test-learn round's test part is a whole cycle,</span>
+<span class="sd">    and its validation part is a fraction of the designs of the earlier cycles.</span>
+<span class="sd">    Dealing inside each stratum is what keeps a round's validation part spanning</span>
+<span class="sd">    every earlier cycle instead of landing in one of them.</span>
+
+<span class="sd">    The distinct groups of a stratum are sorted, shuffled with ``seed`` and taken</span>
+<span class="sd">    in that order until the held-out members reach ``fraction`` of the stratum's</span>
+<span class="sd">    members. A group that crosses the boundary is held out whole, so a stratum</span>
+<span class="sd">    can exceed its fraction by at most one group. A group that appears in two</span>
+<span class="sd">    strata is dealt by its first stratum in sorted order, and held out</span>
+<span class="sd">    everywhere, since a group is never divided.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        groups: The group of each member, one entry per member.</span>
+<span class="sd">        strata: The stratum of each member, aligned with ``groups``.</span>
+<span class="sd">        fraction: Share of each stratum's members to hold out.</span>
+<span class="sd">        seed: Seed of the shuffle. The same seed gives the same groups.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        A boolean mask over the members, true where the member is held out.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;=</span> <span class="n">fraction</span> <span class="o">&lt;=</span> <span class="mf">1.0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"fraction must be in [0, 1], got </span><span class="si">{</span><span class="n">fraction</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">group_labels</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">str</span><span class="p">)</span>
+    <span class="n">stratum_labels</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">strata</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">str</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">group_labels</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">stratum_labels</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">group_labels</span><span class="p">)</span><span class="si">}</span><span class="s2"> groups and </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">stratum_labels</span><span class="p">)</span><span class="si">}</span><span class="s2"> strata; they "</span>
+            <span class="s2">"describe the same members and must be the same length"</span>
+        <span class="p">)</span>
+    <span class="n">held</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">stratum</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">stratum_labels</span><span class="o">.</span><span class="n">tolist</span><span class="p">())):</span>
+        <span class="n">inside</span> <span class="o">=</span> <span class="n">group_labels</span><span class="p">[</span><span class="n">stratum_labels</span> <span class="o">==</span> <span class="n">stratum</span><span class="p">]</span>
+        <span class="n">unique</span><span class="p">,</span> <span class="n">counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">inside</span><span class="p">,</span> <span class="n">return_counts</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">size_of</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">unique</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">counts</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span>
+        <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">unique</span><span class="p">))</span>
+        <span class="n">target</span> <span class="o">=</span> <span class="n">fraction</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+        <span class="n">taken</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">order</span><span class="p">:</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">unique</span><span class="p">[</span><span class="n">index</span><span class="p">])</span>
+            <span class="k">if</span> <span class="n">taken</span> <span class="o">&gt;=</span> <span class="n">target</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">held</span><span class="p">:</span>
+                <span class="n">held</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+            <span class="n">taken</span> <span class="o">+=</span> <span class="n">size_of</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">group_labels</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">held</span><span class="p">))</span>
 
 
 <div class="viewcode-block" id="block_groups">

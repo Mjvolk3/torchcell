@@ -1,0 +1,13 @@
+{
+  "pairs": 12,
+  "configurations": 6,
+  "identical_pairs": 0,
+  "r2_gap_mean": 0.06987577505865823,
+  "r2_gap_max": 0.19298374760996284,
+  "spearman_gap_mean": 0.053152181483145884,
+  "spearman_gap_max": 0.18739426005106286,
+  "pearson_gap_mean": 0.029757571420606876,
+  "pearson_gap_max": 0.09442511945621457,
+  "mae_gap_mean": 3.5774613379263047,
+  "mae_gap_max": 11.22595080180507
+}

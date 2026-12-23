@@ -20,6 +20,7 @@ Reads ``results/task_splits/summary.csv`` (written by
 
 from __future__ import annotations
 
+import argparse
 import os
 import os.path as osp
 
@@ -43,11 +44,28 @@ SUMMARY = osp.join(EXPERIMENT, "results", "task_splits", "summary.csv")
 IMAGES = osp.join(os.environ["ASSET_IMAGES_DIR"], "048-pputida-isoprenol-cgt")
 
 #: tag in summary.csv, legend label, palette slot, marker.
-ARMS = [
-    ("pooled", "CGT, titer only", 0, "o"),
-    ("cohead", "CGT + proteome co-head", 1, "s"),
-    ("flux", "CGT + flux readout", 2, "D"),
-]
+#:
+#: ONE SERIES HOLDS ONE OBJECTIVE. The first rounds were trained on squared error
+#: and selected on validation MSE; every cell of the 2026-12-22 grid is trained on
+#: CRPS and selected on validation CRPS. Those are different models, so their tags
+#: are never merged into one line: ``--arms`` picks the set, and the caption says
+#: which set it drew. The grid set carries three seeds per point and pairs the
+#: pooled and flux readouts on the same round and seed, which the first rounds
+#: cannot do.
+ARM_SETS = {
+    "published": [
+        ("pooled", "CGT, titer only", 0, "o"),
+        ("cohead", "CGT + proteome co-head", 1, "s"),
+        ("flux", "CGT + flux readout", 2, "D"),
+    ],
+    "grid": [
+        ("label_titer", "CGT, titer only", 0, "o"),
+        ("label_cohead", "CGT + proteome co-head", 1, "s"),
+        ("label_protinput", "CGT + observed proteome", 3, "^"),
+        ("readout_flux_s", "CGT + flux readout", 2, "D"),
+    ],
+}
+ARMS = ARM_SETS["published"]
 ROUNDS = [1, 2, 3, 4, 5, 6]
 BODY = 6.0
 LETTER = 8.0
@@ -55,9 +73,29 @@ LETTER = 8.0
 R2_FLOOR = -1.0
 
 
-def load() -> pd.DataFrame:
+def parse_args() -> argparse.Namespace:
+    """Which summary to draw and which set of arms to draw from it."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--summary",
+        default=SUMMARY,
+        help=(
+            "summary.csv to read. results/dbtl_grid/summary.csv is the grid, "
+            "written by summarize_task_splits.py --runs task_splits dbtl_grid."
+        ),
+    )
+    parser.add_argument(
+        "--arms",
+        choices=sorted(ARM_SETS),
+        default="published",
+        help="which tag set to plot; a set is one training objective.",
+    )
+    return parser.parse_args()
+
+
+def load(path: str) -> pd.DataFrame:
     """The forward-round rows of the summary, with the round as an integer."""
-    table = pd.read_csv(SUMMARY)
+    table = pd.read_csv(path)
     table = table[table.split.str.fullmatch(r"dbtl_r\d_temporal")].copy()
     table["round"] = table.split.str.extract(r"dbtl_r(\d)_temporal").astype(int)
     return table
@@ -154,8 +192,12 @@ def round_table(table: pd.DataFrame) -> pd.DataFrame:
             row[f"{tag}_seeds"] = int(arm.seed.nunique())
             row[f"{tag}_design_r2"] = float(arm.cgt_design_r2.mean())
             row[f"{tag}_design_spearman"] = float(arm.cgt_design_spearman.mean())
+        # The titer-only arm is the first of the set, whatever that set calls it,
+        # so the gap column survives a switch from the published tags to the
+        # grid's without naming either here.
+        titer_only = ARMS[0][0]
         row["titer_only_minus_ridge_r2"] = (
-            row["pooled_design_r2"] - row["ridge_design_r2"]
+            row[f"{titer_only}_design_r2"] - row["ridge_design_r2"]
         )
         rows.append(row)
     return pd.DataFrame(rows)
@@ -165,7 +207,10 @@ def main() -> None:
     plt.rcParams.update(
         {"font.family": "Arial", "font.size": BODY, "svg.fonttype": "none"}
     )
-    table = load()
+    global ARMS
+    args = parse_args()
+    ARMS = ARM_SETS[args.arms]
+    table = load(args.summary)
     plt.rcParams.update(
         {
             "axes.linewidth": 0.5,
@@ -228,11 +273,15 @@ def main() -> None:
     )
     figure.subplots_adjust(left=0.062, right=0.995, top=0.93, bottom=0.15, wspace=0.3)
     os.makedirs(IMAGES, exist_ok=True)
-    stem = osp.join(IMAGES, "dbtl_rounds")
+    # A grid draw writes its OWN files. The published figure and its table are
+    # built from the task_splits rows, and overwriting them from a grid still
+    # missing most of its rounds would silently empty the report's Figure 3.
+    name = "dbtl_rounds" if args.arms == "published" else f"dbtl_rounds_{args.arms}"
+    stem = osp.join(IMAGES, name)
     figure.savefig(stem + ".png", dpi=400)
     figure.savefig(stem + ".pdf")
     savefig_true_size_svg(figure, stem + ".svg")
-    out = osp.join(EXPERIMENT, "results", "task_splits", "dbtl_rounds_table.csv")
+    out = osp.join(EXPERIMENT, "results", "task_splits", f"{name}_table.csv")
     numbers = round_table(table)
     numbers.to_csv(out, index=False)
     print(numbers.round(3).to_string(index=False))

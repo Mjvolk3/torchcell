@@ -46,6 +46,7 @@ and the task card embed (``summary.md``), and prints them.
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import os.path as osp
@@ -135,11 +136,21 @@ def number(value: float | None, fmt: str = "%+.3f") -> str:
     return fmt % value
 
 
-def run_rows(table: pd.DataFrame) -> list[dict[str, object]]:
-    """One row per run report, with the floors of its split joined on."""
+def run_rows(directories: list[str]) -> list[dict[str, object]]:
+    """One row per run report under each directory, with its split's floors on it.
+
+    The directory is an argument because the campaign writes into more than one:
+    the first rounds wrote ``results/task_splits``, the 2026-12-22 grid writes
+    ``results/dbtl_grid``, and a figure that plots both has to read both. The
+    report's own file name is kept on the row, so two runs that differ only in
+    which directory they landed in are still distinguishable.
+    """
     floor = floors()
     rows = []
-    for path in sorted(glob(osp.join(RUNS, "train_*.json"))):
+    paths: list[str] = []
+    for directory in directories:
+        paths.extend(sorted(glob(osp.join(directory, "train_*.json"))))
+    for path in paths:
         with open(path, encoding="utf-8") as handle:
             report = json.load(handle)
         args = report["args"]
@@ -215,6 +226,10 @@ def split_scatter(table: pd.DataFrame) -> dict[str, float]:
     """
     inside = table[table["split"].str.startswith("design_random_s")]
     inside = inside[inside["tag"] == "pooled"]
+    # One row per SPLIT. Three seeds of design_random_s0 are three fits of one
+    # partition, so counting rows reported seven splits where five exist and
+    # pulled the spread toward whichever split was re-seeded.
+    inside = inside.sort_values("seed").drop_duplicates("split")
     out: dict[str, float] = {"n_splits": float(len(inside))}
     if len(inside) < 2:
         return out
@@ -312,11 +327,43 @@ def markdown(table: pd.DataFrame, scatter: dict[str, float]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def parse_args() -> argparse.Namespace:
+    """The directories to read and where to write, both defaulting to task_splits."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--runs",
+        nargs="+",
+        default=["task_splits"],
+        help=(
+            "result subdirectories holding train_*.json, relative to results/. "
+            "Several are read as one table, which is how the grid's three-seed "
+            "arms are plotted beside the first rounds."
+        ),
+    )
+    parser.add_argument(
+        "--out",
+        default=None,
+        help=(
+            "result subdirectory the summary is written to; the default is the "
+            "FIRST directory of --runs, so a grid roll-up never overwrites the "
+            "task_splits summary the published figures already read."
+        ),
+    )
+    return parser.parse_args()
+
+
 def main() -> None:
     """Write the summary over every committed run report."""
-    rows = run_rows(pd.DataFrame())
+    args = parse_args()
+    directories = [osp.join(RESULTS, name) for name in args.runs]
+    missing = [d for d in directories if not osp.isdir(d)]
+    if missing:
+        raise SystemExit(f"no such result directory: {'; '.join(missing)}")
+    out_dir = osp.join(RESULTS, args.out) if args.out else directories[0]
+    os.makedirs(out_dir, exist_ok=True)
+    rows = run_rows(directories)
     if not rows:
-        raise SystemExit(f"no run reports under {RUNS}")
+        raise SystemExit(f"no run reports under {'; '.join(directories)}")
     table = pd.DataFrame(rows).sort_values(["split", "tag", "seed"])
     rho_sd, rho_detail = measured_seed_scatter(table, "cgt_design_spearman")
     r2_sd, r2_detail = measured_seed_scatter(table, "cgt_design_r2")
@@ -325,20 +372,20 @@ def main() -> None:
         table[f"{metric}_gap_inside_measured_scatter"] = [
             None if g is None or g != g else bool(abs(float(g)) < sd) for g in gaps
         ]
-    table.to_csv(osp.join(RUNS, "summary.csv"), index=False)
+    table.to_csv(osp.join(out_dir, "summary.csv"), index=False)
     scatter = split_scatter(table)
     scatter["measured_seed_scatter_cgt_design_spearman_sd"] = rho_sd
     scatter["measured_seed_scatter_cgt_design_r2_sd"] = r2_sd
     scatter["measured_seed_scatter_groups_spearman"] = rho_detail
     scatter["measured_seed_scatter_groups_r2"] = r2_detail
-    with open(osp.join(RUNS, "scatter.json"), "w", encoding="utf-8") as handle:
+    with open(osp.join(out_dir, "scatter.json"), "w", encoding="utf-8") as handle:
         json.dump(scatter, handle, indent=2)
         handle.write("\n")
     text = markdown(table, scatter)
-    with open(osp.join(RUNS, "summary.md"), "w", encoding="utf-8") as handle:
+    with open(osp.join(out_dir, "summary.md"), "w", encoding="utf-8") as handle:
         handle.write(text)
     print(text)
-    print(f"summary -> {osp.join(RUNS, 'summary.csv')}")
+    print(f"summary -> {osp.join(out_dir, 'summary.csv')}")
 
 
 if __name__ == "__main__":

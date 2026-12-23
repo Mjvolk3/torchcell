@@ -152,3 +152,43 @@ Hypothesis (untested): the flux readout's location and scale are mis-set while i
 informative, which is what an R-squared far below a strong Spearman decomposes into. A paired
 pooled cell on round 3 at the same seed is queued and settles whether this is the readout or
 the round.
+
+## 2026.12.23 - A replicate floor, measured by accident
+
+Three blocks deal the same cell. Block A's `onehot-greg`, block B's `label_titer` and block
+C's `readout_pooled` agree in EVERY argument the trainer takes, the seed included, and differ
+only in the tag. `replicate_spread.py` finds those collisions from the reports rather than
+assuming them, and reports the gap between two runs of one configuration at one seed.
+
+Measured over 12 pairs covering 6 configurations on rounds 1, 3 and 5: design R-squared gap
+mean 0.070 and max 0.193, Spearman gap mean 0.053 and max 0.187, MAE gap up to 11.2 ug/mL.
+The round-1 pairs agree to three decimals because they stop in their first epoch; the pairs
+that train separate. Hypothesis (untested): nondeterministic reductions in the scattered
+graph attention accumulate once training proceeds, which one pair rerun under deterministic
+kernels would settle.
+
+**This floor is tighter than seed scatter and it is the one every comparison has to clear.**
+Re-seeding changes the initialization and the shuffling, so the 0.038 R-squared and 0.076
+Spearman scatter now printed in the report mixes those in. A replicate pair changes nothing a
+caller can set, so whatever separates it is the irreducible floor. The consequence for the
+headline: the round-6 lead over ridge, +0.221 against +0.081, is a gap of 0.140, which is
+above the mean replicate gap and BELOW the largest one measured. Round 6 therefore needs its
+seeds more than the campaign needs another arm, and blocks B and D already carry seed 44 on
+every round.
+
+The duplication is not waste as long as it is read this way: it is the only replicate
+measurement the campaign has. It is left running rather than cancelled.
+
+### Tooling for the overnight rebuild
+
+`summarize_task_splits.py` now takes `--runs` and `--out`, so the grid rolls up beside the
+first rounds without overwriting the summary the published figures read:
+`--runs task_splits dbtl_grid --out dbtl_grid`. `figure_dbtl_rounds.py` takes `--summary` and
+`--arms published|grid`; a grid draw writes `dbtl_rounds_grid.*` and its own table, because an
+`--arms grid` draw over a grid that has only reached rounds 1, 3 and 5 would otherwise empty
+the report's Figure 3. One series never mixes objectives: the first rounds are squared error
+selected on validation MSE, every grid cell is CRPS selected on validation CRPS.
+
+A fixed-seed replicate also shows that `split_scatter` was counting rows, not splits, so three
+seeds of `design_random_s0` were reported as three splits and pulled the spread toward the one
+partition that was re-seeded. It now dedupes by split.

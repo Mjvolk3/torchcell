@@ -255,21 +255,33 @@
 
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">refit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IntArray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Row indices of train and validation together, the refit set.</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">train_and_val</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IntArray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Row indices of ``train`` and ``val`` together, sorted.</span>
 
-<span class="sd">        A forward design-build-test-learn round is scored under a protocol with</span>
-<span class="sd">        two fits: hyperparameters and the stopping epoch are chosen on ``val``,</span>
-<span class="sd">        and the model that predicts the test cycle is then refit on everything a</span>
-<span class="sd">        lab held before that cycle, which is ``train`` and ``val`` together. The</span>
-<span class="sd">        indices are returned sorted, so a refit reads the same rows in the same</span>
-<span class="sd">        order whichever variant of a round produced them.</span>
+<span class="sd">        NOT another part. A split assigns a sample to ``train``, ``val`` or</span>
+<span class="sd">        ``test``, or to none of them (``unused``), and every index returned here</span>
+<span class="sd">        is already in ``train`` or in ``val``.</span>
 
-<span class="sd">        On a split with no such protocol the set is still train plus validation,</span>
-<span class="sd">        and fitting on it instead of on ``train`` alone is then a choice the</span>
-<span class="sd">        script makes rather than the one the task asks for.</span>
+<span class="sd">        Some protocols fit twice. The *selection fit* is on ``train`` and picks</span>
+<span class="sd">        the hyperparameters and the stopping epoch on ``val``; the *final fit*,</span>
+<span class="sd">        the model whose test score is reported, is on train and validation</span>
+<span class="sd">        together, because a lab predicting its next round would use every sample</span>
+<span class="sd">        it had measured. The *P. putida* forward rounds are scored that way. The</span>
+<span class="sd">        *E. coli* tasks fit once, on ``train``, so for them using this set</span>
+<span class="sd">        instead is a choice the script makes rather than the one the task asks</span>
+<span class="sd">        for.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">_parts</span> <span class="o">==</span> <span class="n">TRAIN</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_parts</span> <span class="o">==</span> <span class="n">VAL</span><span class="p">))</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">refit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IntArray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The earlier name of :attr:`train_and_val`, kept for scripts using it.</span>
+
+<span class="sd">        It named the step rather than the rows, and nothing else in the</span>
+<span class="sd">        benchmark spoke of a refit set, so the plainer name is the one the task</span>
+<span class="sd">        pages and the examples use.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">train_and_val</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">unused</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IntArray</span><span class="p">:</span>

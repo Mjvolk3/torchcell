@@ -183,18 +183,29 @@ empty; it is repeated in the warning.</p>
 </dd></dl>
 
 <dl class="py property">
+<dt class="sig sig-object py" id="torchcell.tasks.task.Split.train_and_val">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">train_and_val</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">int64</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#torchcell.tasks.task.Split.train_and_val" title="Link to this definition"></a></dt>
+<dd><p>Row indices of <code class="docutils literal notranslate"><span class="pre">train</span></code> and <code class="docutils literal notranslate"><span class="pre">val</span></code> together, sorted.</p>
+<p>NOT another part. A split assigns a sample to <code class="docutils literal notranslate"><span class="pre">train</span></code>, <code class="docutils literal notranslate"><span class="pre">val</span></code> or
+<code class="docutils literal notranslate"><span class="pre">test</span></code>, or to none of them (<code class="docutils literal notranslate"><span class="pre">unused</span></code>), and every index returned here
+is already in <code class="docutils literal notranslate"><span class="pre">train</span></code> or in <code class="docutils literal notranslate"><span class="pre">val</span></code>.</p>
+<p>Some protocols fit twice. The <em>selection fit</em> is on <code class="docutils literal notranslate"><span class="pre">train</span></code> and picks
+the hyperparameters and the stopping epoch on <code class="docutils literal notranslate"><span class="pre">val</span></code>; the <em>final fit</em>,
+the model whose test score is reported, is on train and validation
+together, because a lab predicting its next round would use every sample
+it had measured. The <em>P. putida</em> forward rounds are scored that way. The
+<em>E. coli</em> tasks fit once, on <code class="docutils literal notranslate"><span class="pre">train</span></code>, so for them using this set
+instead is a choice the script makes rather than the one the task asks
+for.</p>
+</dd></dl>
+
+<dl class="py property">
 <dt class="sig sig-object py" id="torchcell.tasks.task.Split.refit">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">refit</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">int64</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#torchcell.tasks.task.Split.refit" title="Link to this definition"></a></dt>
-<dd><p>Row indices of train and validation together, the refit set.</p>
-<p>A forward design-build-test-learn round is scored under a protocol with
-two fits: hyperparameters and the stopping epoch are chosen on <code class="docutils literal notranslate"><span class="pre">val</span></code>,
-and the model that predicts the test cycle is then refit on everything a
-lab held before that cycle, which is <code class="docutils literal notranslate"><span class="pre">train</span></code> and <code class="docutils literal notranslate"><span class="pre">val</span></code> together. The
-indices are returned sorted, so a refit reads the same rows in the same
-order whichever variant of a round produced them.</p>
-<p>On a split with no such protocol the set is still train plus validation,
-and fitting on it instead of on <code class="docutils literal notranslate"><span class="pre">train</span></code> alone is then a choice the
-script makes rather than the one the task asks for.</p>
+<dd><p>The earlier name of <a class="reference internal" href="#torchcell.tasks.task.Split.train_and_val" title="torchcell.tasks.task.Split.train_and_val"><code class="xref py py-attr docutils literal notranslate"><span class="pre">train_and_val</span></code></a>, kept for scripts using it.</p>
+<p>It named the step rather than the rows, and nothing else in the
+benchmark spoke of a refit set, so the plainer name is the one the task
+pages and the examples use.</p>
 </dd></dl>
 
 <dl class="py property">

@@ -54,8 +54,10 @@ P. putida task
 
 One task, whose splits are the campaign's own forward design-build-test-learn
 rounds: test is a whole DBTL cycle and the cycles after it are in no part at all.
-:attr:`~torchcell.tasks.task.Split.refit` is train and validation together, which
-is what the round's protocol fits the scored model on.
+The protocol fits twice: the selection fit on :attr:`~torchcell.tasks.task.Split.train`
+chooses on :attr:`~torchcell.tasks.task.Split.val`, and the final fit, the model whose
+score is reported, is on :attr:`~torchcell.tasks.task.Split.train_and_val`, those two
+parts together.
 
 .. currentmodule:: torchcell.tasks.pputida
 

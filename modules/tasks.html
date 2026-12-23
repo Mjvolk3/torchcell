@@ -235,8 +235,10 @@
 <h2><a class="toc-backref" href="#id3" role="doc-backlink">P. putida task</a><a class="headerlink" href="#p-putida-task" title="Link to this heading"></a></h2>
 <p>One task, whose splits are the campaign’s own forward design-build-test-learn
 rounds: test is a whole DBTL cycle and the cycles after it are in no part at all.
-<a class="reference internal" href="../generated/torchcell.tasks.task.Split.html#torchcell.tasks.task.Split.refit" title="torchcell.tasks.task.Split.refit"><code class="xref py py-attr docutils literal notranslate"><span class="pre">refit</span></code></a> is train and validation together, which
-is what the round’s protocol fits the scored model on.</p>
+The protocol fits twice: the selection fit on <a class="reference internal" href="../generated/torchcell.tasks.task.Split.html#torchcell.tasks.task.Split.train" title="torchcell.tasks.task.Split.train"><code class="xref py py-attr docutils literal notranslate"><span class="pre">train</span></code></a>
+chooses on <a class="reference internal" href="../generated/torchcell.tasks.task.Split.html#torchcell.tasks.task.Split.val" title="torchcell.tasks.task.Split.val"><code class="xref py py-attr docutils literal notranslate"><span class="pre">val</span></code></a>, and the final fit, the model whose
+score is reported, is on <a class="reference internal" href="../generated/torchcell.tasks.task.Split.html#torchcell.tasks.task.Split.train_and_val" title="torchcell.tasks.task.Split.train_and_val"><code class="xref py py-attr docutils literal notranslate"><span class="pre">train_and_val</span></code></a>, those two
+parts together.</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchcell.tasks.pputida.CampaignCulture.html#torchcell.tasks.pputida.CampaignCulture" title="torchcell.tasks.pputida.CampaignCulture"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CampaignCulture</span></code></a></p></td>

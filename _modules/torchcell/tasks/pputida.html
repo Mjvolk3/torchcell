@@ -143,16 +143,19 @@
 <span class="sd">after *k* are not train, not validation and not test, they are data the lab did</span>
 <span class="sd">not have, and :attr:`torchcell.tasks.task.Split.unused` names them.</span>
 
-<span class="sd">WHAT ONE PART MEANS UNDER THE FORWARD PROTOCOL. ``val`` selects, ``refit`` fits</span>
-<span class="sd">the model that is scored, and ``test`` is read once:</span>
+<span class="sd">TWO FITS, AND NO PART BEYOND THE ONES ABOVE. What this protocol adds to</span>
+<span class="sd">``train``, ``val`` and ``test`` is a second fit, not another part:</span>
 
-<span class="sd">1. choose hyperparameters and the stopping rule on ``val``,</span>
-<span class="sd">2. refit that configuration on ``split.refit``, which is train and validation</span>
-<span class="sd">   together and is everything measured before the test cycle,</span>
-<span class="sd">3. predict ``split.unlock_test(...)`` once.</span>
+<span class="sd">1. the SELECTION FIT, on ``split.train``, choosing the hyperparameters and the</span>
+<span class="sd">   stopping rule on ``split.val``,</span>
+<span class="sd">2. the FINAL FIT, the model whose score is reported, on</span>
+<span class="sd">   ``split.train_and_val``, which is those two parts together and is everything</span>
+<span class="sd">   measured before the test cycle,</span>
+<span class="sd">3. one prediction of ``split.unlock_test(...)``.</span>
 
-<span class="sd">Fitting on ``train`` alone and skipping the refit is a different, weaker protocol</span>
-<span class="sd">and scores a model that was denied the most recent cycle, which no lab would do.</span>
+<span class="sd">Reporting the selection fit instead scores a model that was denied the most</span>
+<span class="sd">recent cycle, which no lab would do. ``split.refit`` is the earlier name of</span>
+<span class="sd">``split.train_and_val`` and still returns the same rows.</span>
 
 <span class="sd">THE TWO VALIDATION VARIANTS ARE BOTH SHIPPED BECAUSE THEY ASK DIFFERENT</span>
 <span class="sd">QUESTIONS. ``dbtl_r&lt;k&gt;_temporal`` validates on cycle *k - 1*, so selection faces</span>

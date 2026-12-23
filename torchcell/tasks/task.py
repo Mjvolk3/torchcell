@@ -126,21 +126,33 @@ class Split:
         return np.flatnonzero(self._parts == TEST)
 
     @property
-    def refit(self) -> IntArray:
-        """Row indices of train and validation together, the refit set.
+    def train_and_val(self) -> IntArray:
+        """Row indices of ``train`` and ``val`` together, sorted.
 
-        A forward design-build-test-learn round is scored under a protocol with
-        two fits: hyperparameters and the stopping epoch are chosen on ``val``,
-        and the model that predicts the test cycle is then refit on everything a
-        lab held before that cycle, which is ``train`` and ``val`` together. The
-        indices are returned sorted, so a refit reads the same rows in the same
-        order whichever variant of a round produced them.
+        NOT another part. A split assigns a sample to ``train``, ``val`` or
+        ``test``, or to none of them (``unused``), and every index returned here
+        is already in ``train`` or in ``val``.
 
-        On a split with no such protocol the set is still train plus validation,
-        and fitting on it instead of on ``train`` alone is then a choice the
-        script makes rather than the one the task asks for.
+        Some protocols fit twice. The *selection fit* is on ``train`` and picks
+        the hyperparameters and the stopping epoch on ``val``; the *final fit*,
+        the model whose test score is reported, is on train and validation
+        together, because a lab predicting its next round would use every sample
+        it had measured. The *P. putida* forward rounds are scored that way. The
+        *E. coli* tasks fit once, on ``train``, so for them using this set
+        instead is a choice the script makes rather than the one the task asks
+        for.
         """
         return np.flatnonzero((self._parts == TRAIN) | (self._parts == VAL))
+
+    @property
+    def refit(self) -> IntArray:
+        """The earlier name of :attr:`train_and_val`, kept for scripts using it.
+
+        It named the step rather than the rows, and nothing else in the
+        benchmark spoke of a refit set, so the plainer name is the one the task
+        pages and the examples use.
+        """
+        return self.train_and_val
 
     @property
     def unused(self) -> IntArray:

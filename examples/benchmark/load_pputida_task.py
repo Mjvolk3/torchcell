@@ -41,13 +41,15 @@ print(f"  cycles   {task.samples['cycle'].value_counts().sort_index().to_dict()}
 families = sorted({name.rsplit("_", 1)[0] for name in task.split_names})
 print(f"  splits   {len(task.split_names)} in {len(families)} families")
 
-# One forward round: fit on train, select on validation, refit on the two together,
-# read test once. split.refit is train and validation concatenated.
+# One forward round has the usual three parts and two fits: the selection fit on
+# train picks the stopping epoch on val, and the final fit, the model whose score
+# is reported, is on train and validation together.
 split = task.split("dbtl_r3_temporal")
 print(f"\n  {split.name}: sizes {split.sizes()}")
 x_train, y_train = task.genes[split.train], task.y[split.train]
 print(f"  train    genes {x_train.shape}, labels {y_train.shape}")
-print(f"  val      {len(split.val)} rows, refit {len(split.refit)} rows")
+print(f"  val      {len(split.val)} rows, selection fit")
+print(f"  final    train_and_val {len(split.train_and_val)} rows, the two together")
 # split.test raises. For one final evaluation, and nothing else, call:
 # test = split.unlock_test(reason="final evaluation of the model chosen on val")
 

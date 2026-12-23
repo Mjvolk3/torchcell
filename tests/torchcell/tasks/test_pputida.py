@@ -39,7 +39,7 @@ from torchcell.tasks.pputida import (
     read_splits,
 )
 from torchcell.tasks.splits import TEST, TRAIN, UNUSED, VAL
-from torchcell.tasks.task import BenchmarkTask, TaskSpec
+from torchcell.tasks.task import BenchmarkTask, Split, TaskSpec
 
 ASSEMBLY = "pputida_KT2440_ASM756v2"
 #: Every split column of the shipped file, in the order build_splits writes them.
@@ -422,7 +422,7 @@ def test_a_forward_round_tests_its_cycle_and_leaves_the_later_ones_unused() -> N
     assert parts[cycle > 4].tolist() == [UNUSED] * 351
 
 
-def test_the_two_variants_of_a_round_share_its_test_and_refit_sets() -> None:
+def test_the_two_variants_of_a_round_share_its_test_and_final_fit_sets() -> None:
     frame = shipped_splits()
     temporal = frame["dbtl_r5_temporal"]
     grouped = frame["dbtl_r5_grouped"]
@@ -430,6 +430,20 @@ def test_the_two_variants_of_a_round_share_its_test_and_refit_sets() -> None:
     assert (temporal == UNUSED).tolist() == (grouped == UNUSED).tolist()
     assert int((temporal == VAL).sum()) == 171
     assert int((grouped == VAL).sum()) == 219
+    # The final fit reads train and validation together, so the variant decides
+    # what is selected and never what the scored model is fit on.
+    both = {part: part in (TRAIN, VAL) for part in (TRAIN, VAL, TEST, UNUSED)}
+    assert temporal.map(both).tolist() == grouped.map(both).tolist()
+
+
+def test_train_and_val_is_the_union_of_those_two_parts_and_refit_aliases_it() -> None:
+    parts = shipped_splits()["dbtl_r5_temporal"].to_numpy().astype("<U6")
+    split = Split(TASK_NAME, "dbtl_r5_temporal", parts)
+    union = np.union1d(split.train, split.val)
+    assert split.train_and_val.tolist() == union.tolist()
+    assert split.refit.tolist() == union.tolist()
+    assert len(split.train_and_val) == len(split.train) + len(split.val)
+    assert len(np.intersect1d(split.train, split.val)) == 0
 
 
 def test_the_committed_test_strata_cover_every_forward_round() -> None:

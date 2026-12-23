@@ -72,7 +72,7 @@ cycle-0 screen, holds out genes rather than designs. It is asked separately beca
 gene the single-guide screen did not already test alone.
 
 Every model and every floor is fit under one protocol: fit on train, select on
-validation, refit on train plus validation, read test once. The headline averages
+validation, fit again on the two together, read test once. The headline averages
 the three cultures of a design. A ridge regression over the same guide indicator,
 fit under that protocol on that split, is the floor every number is read against.
 Design-mean $R^2$ is taken against the test part's own mean, so zero is the
@@ -404,8 +404,9 @@ leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-dbtl-r6-temporal}}
 from torchcell.tasks import load_task, leaderboard
 task  = load_task("pputida-isoprenol-titer-carruthers2025")
 split = task.split("dbtl_r6_temporal")      # 43 of them, task.split_names
-fit(task.genes[split.train], task.y[split.train])    # select on split.val
-fit(task.genes[split.refit], task.y[split.refit])    # then refit on both
+fit(task.genes[split.train], task.y[split.train])   # select on split.val
+v = split.train_and_val                             # the two parts together
+fit(task.genes[v], task.y[v])                       # the scored fit
 test = split.unlock_test("final read, one model, one time")
 print(task.score(task.y[test], predict(task.genes[test])))
 leaderboard("pputida-isoprenol-titer-carruthers2025", split="dbtl_r6_temporal")

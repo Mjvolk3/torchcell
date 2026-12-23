@@ -510,22 +510,25 @@ def main() -> None:
         "samples the split file was written for, row for row, or `load_task` "
         "raises rather than scoring a different set of cultures.",
         "",
-        "## The protocol, and why it has a refit",
+        "## The protocol, and why it fits twice",
         "",
         "A forward round asks what the campaign itself asked: given every "
-        "culture measured up to round *k*, how well is round *k* predicted? So a "
-        "round's parts are not the usual three. `val` selects, `refit` fits the "
-        "model that is scored, and `test` is read once:",
+        "culture measured up to round *k*, how well is round *k* predicted? The "
+        "parts are the usual `train`, `val` and `test`; what the round adds is a "
+        "second fit, not a fourth part.",
         "",
-        "1. choose hyperparameters and the stopping rule on `split.val`,",
-        "2. refit that configuration on `split.refit`, which is train and "
-        "validation together and is everything measured before the test cycle,",
-        "3. predict `split.unlock_test(...)` once.",
+        "1. The SELECTION FIT, on `split.train`, choosing the hyperparameters "
+        "and the stopping rule on `split.val`.",
+        "2. The FINAL FIT, the model whose score is reported, on "
+        "`split.train_and_val`: those two parts together, which is everything "
+        "measured before the test cycle.",
+        "3. One prediction of `split.unlock_test(...)`.",
         "",
-        "Fitting on `train` alone and skipping the refit scores a model that was "
-        "denied the most recent cycle, which no lab would do. The cycles AFTER "
-        "the test cycle are in no part at all: `split.unused` names them, "
-        "because they are data the lab did not have.",
+        "Reporting the selection fit instead scores a model that was denied the "
+        "most recent cycle, which no lab would do. The cycles AFTER the test "
+        "cycle are in no part at all: `split.unused` names them, because they "
+        "are data the lab did not have. (`split.refit` is the earlier name of "
+        "`split.train_and_val` and returns the same rows.)",
         "",
         "```python",
         "from torchcell.tasks import load_task",
@@ -533,10 +536,10 @@ def main() -> None:
         f'task = load_task("{spec.name}")',
         'split = task.split("dbtl_r4_temporal")',
         "",
-        "task.genes[split.refit]   # the CRISPRi targets, padded to 4 columns",
-        "task.y[split.refit]       # titers in ug/mL, one column",
+        "task.genes[split.train_and_val]   # the CRISPRi targets, padded to 4 columns",
+        "task.y[split.train_and_val]       # titers in ug/mL, one column",
         "split.val                 # choose hyperparameters here",
-        "split.refit               # then fit the scored model on this",
+        "split.train_and_val       # the final fit, the model that is scored",
         'split.unlock_test(reason="final evaluation")  # read once',
         "```",
         "",
@@ -573,7 +576,7 @@ def main() -> None:
         "The unit that never straddles a split is the DESIGN WITHIN A CYCLE: "
         "every culture of one construct in one cycle is in one part.",
         "",
-        "| Family | Split names | Splits | Train | Validation | Refit | Test | "
+        "| Family | Split names | Splits | Train | Validation | Final fit | Test | "
         "What it asks |",
         "| :-- | :-- | --: | --: | --: | --: | --: | :-- |",
         *family_rows(summary),
@@ -590,7 +593,7 @@ def main() -> None:
         "R-squared is against the test part's own mean, so a negative value does "
         "worse than predicting that constant.",
         "",
-        "| Split | Train | Val | Refit | Test | Test designs | Novel | Repeated | "
+        "| Split | Train | Val | Final fit | Test | Test designs | Novel | Repeated | "
         "ridge R2 | ridge rho | OLS R2 | OLS rho |",
         "| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |",
         *round_rows(summary, floors),

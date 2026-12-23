@@ -28,16 +28,19 @@ the ``dbtl_r<k>`` splits are, and it is why they carry a fourth part: the cycles
 after *k* are not train, not validation and not test, they are data the lab did
 not have, and :attr:`torchcell.tasks.task.Split.unused` names them.
 
-WHAT ONE PART MEANS UNDER THE FORWARD PROTOCOL. ``val`` selects, ``refit`` fits
-the model that is scored, and ``test`` is read once:
+TWO FITS, AND NO PART BEYOND THE ONES ABOVE. What this protocol adds to
+``train``, ``val`` and ``test`` is a second fit, not another part:
 
-1. choose hyperparameters and the stopping rule on ``val``,
-2. refit that configuration on ``split.refit``, which is train and validation
-   together and is everything measured before the test cycle,
-3. predict ``split.unlock_test(...)`` once.
+1. the SELECTION FIT, on ``split.train``, choosing the hyperparameters and the
+   stopping rule on ``split.val``,
+2. the FINAL FIT, the model whose score is reported, on
+   ``split.train_and_val``, which is those two parts together and is everything
+   measured before the test cycle,
+3. one prediction of ``split.unlock_test(...)``.
 
-Fitting on ``train`` alone and skipping the refit is a different, weaker protocol
-and scores a model that was denied the most recent cycle, which no lab would do.
+Reporting the selection fit instead scores a model that was denied the most
+recent cycle, which no lab would do. ``split.refit`` is the earlier name of
+``split.train_and_val`` and still returns the same rows.
 
 THE TWO VALIDATION VARIANTS ARE BOTH SHIPPED BECAUSE THEY ASK DIFFERENT
 QUESTIONS. ``dbtl_r<k>_temporal`` validates on cycle *k - 1*, so selection faces

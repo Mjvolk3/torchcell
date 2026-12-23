@@ -24,6 +24,8 @@ and that call warns. The modules:
   splits are the campaign's own forward design-build-test-learn rounds.
 """
 
+import os
+
 from torchcell.tasks.ecoli import ECOLI_TASKS
 from torchcell.tasks.ecoli import load_task as _load_ecoli_task
 from torchcell.tasks.leaderboard import leaderboard, leaderboard_tasks
@@ -51,6 +53,8 @@ def load_task(name: str, root: str | None = None) -> BenchmarkTask:
     Args:
         name: A key of :data:`TASKS`.
         root: Dataset root; default ``$DATA_ROOT/data/torchcell/<slug>``.
+            ``DATA_ROOT`` itself defaults to the current folder when the
+            environment does not set it.
 
     Returns:
         The task; ``task.split(split_name)`` gives train and validation indices
@@ -59,6 +63,10 @@ def load_task(name: str, root: str | None = None) -> BenchmarkTask:
     Raises:
         KeyError: ``name`` is not a task; the message lists the task names.
     """
+    # The loaders and the genome fetch read DATA_ROOT from the environment. A
+    # script that never set it gets the current folder, so the one import is
+    # enough to load a task in an empty directory.
+    os.environ.setdefault("DATA_ROOT", ".")
     if name in ECOLI_TASKS:
         return _load_ecoli_task(name, root)
     if name in PPUTIDA_TASKS:

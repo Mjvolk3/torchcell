@@ -26,7 +26,7 @@ Carruthers and colleagues ran six automated design-build-test-learn cycles of mu
 
 ## Getting the data
 
-The dataset this task reads is served by the knowledge graph and is **not on the `tc-data` download endpoint yet**, so `load_task` builds its store from the publisher's files, which takes longer than a download but needs nothing else. Set `DATA_ROOT` to the folder the store should be built under and leave `TC_DATA_URL` unset.
+The dataset this task reads is served by the knowledge graph and is **not on the `tc-data` download endpoint yet**, so `load_task` builds its store from the publisher's files, which takes longer than a download but needs nothing else. The store is built under the current folder, or under `DATA_ROOT` when that is set. Leave `TC_DATA_URL` unset.
 
 | dataset | loader | store slug |
 | :-- | :-- | :-- |
@@ -39,11 +39,7 @@ The store holds 1,561 records, which is the number the release the graph serves 
 ## Loading the task
 
 ```python
-import os
-
 from torchcell.tasks import load_task
-
-os.environ.setdefault("DATA_ROOT", ".")  # the store is built under here
 
 task = load_task("pputida-isoprenol-titer-carruthers2025")
 task.samples      # one row per culture: record index, key, construct, cycle, filter flag

@@ -334,9 +334,9 @@ def download_lines(spec: Any, archives: dict[str, Any]) -> list[str]:
             "The dataset this task reads is served by the knowledge graph and is "
             "**not on the `tc-data` download endpoint yet**, so `load_task` "
             "builds its store from the publisher's files, which takes longer "
-            "than a download but needs nothing else. Set `DATA_ROOT` to the "
-            "folder the store should be built under and leave `TC_DATA_URL` "
-            "unset.",
+            "than a download but needs nothing else. The store is built under "
+            "the current folder, or under `DATA_ROOT` when that is set. Leave "
+            "`TC_DATA_URL` unset.",
             "",
             *table,
             f"The store holds {served['records']:,} records, which is the number "
@@ -380,12 +380,29 @@ def loading_env_lines(archives: dict[str, Any], spec: Any) -> list[str]:
         row for row in archives["stores"] if row["dataset_class"] == spec.dataset_class
     )
     if not served["served_archives"]:
-        return [
-            'os.environ.setdefault("DATA_ROOT", ".")  # the store is built under here'
-        ]
+        return []
     return [
-        'os.environ.setdefault("TC_DATA_URL", DEFAULT_URL)  # download the built store',
-        'os.environ.setdefault("DATA_ROOT", ".")            # files go under this folder',
+        'os.environ.setdefault("TC_DATA_URL", DEFAULT_URL)  # download the built store'
+    ]
+
+
+def loading_lines(archives: dict[str, Any], spec: Any) -> list[str]:
+    """The imports of the loading snippet, and the environment when one is needed.
+
+    ``load_task`` defaults ``DATA_ROOT`` to the current folder, so a snippet with
+    no served archive is the one import and nothing else.
+    """
+    environment = loading_env_lines(archives, spec)
+    if not environment:
+        return ["from torchcell.tasks import load_task", ""]
+    return [
+        "import os",
+        "",
+        "from torchcell.endpoint_http import DEFAULT_URL",
+        "from torchcell.tasks import load_task",
+        "",
+        *environment,
+        "",
     ]
 
 
@@ -485,12 +502,7 @@ def main() -> None:
         "## Loading the task",
         "",
         "```python",
-        "import os",
-        "",
-        "from torchcell.tasks import load_task",
-        "",
-        *loading_env_lines(archives, spec),
-        "",
+        *loading_lines(archives, spec),
         f'task = load_task("{spec.name}")',
         "task.samples      # one row per culture: record index, key, construct, cycle, filter flag",
         "task.genes        # the CRISPRi target locus tags, padded to 4 columns",

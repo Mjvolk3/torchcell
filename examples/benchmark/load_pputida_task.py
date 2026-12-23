@@ -7,7 +7,7 @@ the cycles after it are in no part at all. This prints what a model needs, the
 samples, the guide targets, the titers, the pinned splits and the genome, then the
 design-mean averaging the task is scored under.
 
-Needs only ``pip install "torchcell>=1.9.0"``. Run it in an empty directory::
+Needs only ``pip install "torchcell>=1.9.2"``. Run it in an empty directory::
 
     python load_pputida_task.py
 
@@ -18,15 +18,13 @@ else. Leave ``TC_DATA_URL`` unset.
 
 from __future__ import annotations
 
-import os
-
 import numpy as np
 
 from torchcell.tasks import load_task
 from torchcell.tasks.pputida import TASK_NAME, design_means
 
-os.environ.setdefault("DATA_ROOT", ".")  # the store and genome files go under here
-
+# The store and the genome files go under the current folder, or under DATA_ROOT
+# when the environment sets it.
 task = load_task(TASK_NAME)
 print(f"\n{TASK_NAME}: {task.spec.title}")
 print(f"  samples  {len(task):,} ({len(task.excluded):,} records set aside)")

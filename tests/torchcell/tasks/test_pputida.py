@@ -18,6 +18,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import io
+import os
 from importlib import resources
 from pathlib import Path
 from typing import Any
@@ -481,3 +482,39 @@ def test_the_screen_splits_cover_cycle_zero_only() -> None:
     parts = frame["screen_gene_similarity_s0"]
     assert parts[cycle > 0].tolist() == [UNUSED] * 1041
     assert parts[cycle == 0].value_counts().to_dict() == {TRAIN: 300, VAL: 39, TEST: 36}
+
+
+def test_load_task_defaults_data_root_to_the_current_folder(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import torchcell.tasks as tasks
+
+    seen: dict[str, str] = {}
+    loaded: Any = object()
+
+    def fake(name: str, root: str | None) -> Any:
+        seen["DATA_ROOT"] = os.environ["DATA_ROOT"]
+        return loaded
+
+    monkeypatch.setattr(tasks, "_load_pputida_task", fake)
+    monkeypatch.delenv("DATA_ROOT", raising=False)
+    assert tasks.load_task(TASK_NAME) is loaded
+    assert seen["DATA_ROOT"] == "."
+
+
+def test_load_task_keeps_a_data_root_the_environment_set(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import torchcell.tasks as tasks
+
+    seen: dict[str, str] = {}
+    loaded: Any = object()
+
+    def fake(name: str, root: str | None) -> Any:
+        seen["DATA_ROOT"] = os.environ["DATA_ROOT"]
+        return loaded
+
+    monkeypatch.setattr(tasks, "_load_pputida_task", fake)
+    monkeypatch.setenv("DATA_ROOT", "/fake/root")
+    assert tasks.load_task(TASK_NAME) is loaded
+    assert seen["DATA_ROOT"] == "/fake/root"

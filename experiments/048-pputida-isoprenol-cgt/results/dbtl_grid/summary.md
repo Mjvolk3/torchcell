@@ -42,12 +42,14 @@
 | `dbtl_r1_temporal` | onehot-nogreg | 57 | 180 | -0.811 | -0.802 | -0.874 | +0.395 | +0.647 | +0.647 | -0.252 | under ridge |
 | `dbtl_r1_temporal` | onehot-nogreg | 57 | 180 | -0.767 | -0.802 | -0.874 | +0.451 | +0.647 | +0.647 | -0.196 | under ridge |
 | `dbtl_r1_temporal` | pooled | 57 | 180 | +0.067 | -0.802 | -0.874 | +0.634 | +0.647 | +0.647 | -0.013 | inside measured scatter |
+| `dbtl_r1_temporal` | readout_flux_l | 57 | 180 | -0.020 | -0.802 | -0.874 | -0.005 | +0.647 | +0.647 | -0.652 | under ridge |
 | `dbtl_r1_temporal` | readout_flux_m | 57 | 180 | +0.283 | -0.802 | -0.874 | +0.623 | +0.647 | +0.647 | -0.024 | inside measured scatter |
 | `dbtl_r1_temporal` | readout_flux_s | 57 | 180 | +0.233 | -0.802 | -0.874 | +0.673 | +0.647 | +0.647 | +0.027 | inside measured scatter |
 | `dbtl_r1_temporal` | readout_pooled | 57 | 180 | -1.065 | -0.802 | -0.874 | -0.266 | +0.647 | +0.647 | -0.913 | under ridge |
 | `dbtl_r1_temporal` | readout_pooled_l | 57 | 180 | -0.330 | -0.802 | -0.874 | +0.223 | +0.647 | +0.647 | -0.424 | under ridge |
 | `dbtl_r2_grouped` | pooled | 59 | 177 | +0.011 | -1.403 | -2.409 | +0.102 | +0.205 | +0.213 | -0.102 | under ridge |
 | `dbtl_r2_temporal` | cohead | 59 | 177 | -0.556 | -2.413 | -2.409 | -0.080 | +0.177 | +0.213 | -0.257 | under ridge |
+| `dbtl_r2_temporal` | flux_titer | 59 | 177 | -0.199 | -2.413 | -2.409 | +0.199 | +0.177 | +0.213 | +0.022 | inside measured scatter |
 | `dbtl_r2_temporal` | genslm-greg | 59 | 177 | -2.634 | -2.413 | -2.409 | -0.005 | +0.177 | +0.213 | -0.182 | under ridge |
 | `dbtl_r2_temporal` | genslm-greg | 59 | 177 | -0.999 | -2.413 | -2.409 | -0.052 | +0.177 | +0.213 | -0.229 | under ridge |
 | `dbtl_r2_temporal` | genslm-nogreg | 59 | 177 | -2.800 | -2.413 | -2.409 | +0.010 | +0.177 | +0.213 | -0.167 | under ridge |
@@ -57,6 +59,9 @@
 | `dbtl_r2_temporal` | genslm_id64-nogreg | 59 | 177 | -1.124 | -2.413 | -2.409 | +0.262 | +0.177 | +0.213 | +0.085 | over ridge |
 | `dbtl_r2_temporal` | genslm_id64-nogreg | 59 | 177 | -2.531 | -2.413 | -2.409 | -0.055 | +0.177 | +0.213 | -0.232 | under ridge |
 | `dbtl_r2_temporal` | label_cohead | 59 | 177 | +0.037 | -2.413 | -2.409 | +0.196 | +0.177 | +0.213 | +0.019 | inside measured scatter |
+| `dbtl_r2_temporal` | label_cohead | 59 | 177 | -0.003 | -2.413 | -2.409 | +0.143 | +0.177 | +0.213 | -0.034 | inside measured scatter |
+| `dbtl_r2_temporal` | label_protinput | 59 | 177 | -0.105 | -2.413 | -2.409 | +0.277 | +0.177 | +0.213 | +0.100 | over ridge |
+| `dbtl_r2_temporal` | label_protinput | 59 | 177 | -0.119 | -2.413 | -2.409 | +0.275 | +0.177 | +0.213 | +0.097 | over ridge |
 | `dbtl_r2_temporal` | label_titer | 59 | 177 | -0.078 | -2.413 | -2.409 | +0.173 | +0.177 | +0.213 | -0.004 | inside measured scatter |
 | `dbtl_r2_temporal` | label_titer | 59 | 177 | +0.006 | -2.413 | -2.409 | +0.169 | +0.177 | +0.213 | -0.008 | inside measured scatter |
 | `dbtl_r2_temporal` | onehot-greg | 59 | 177 | -0.033 | -2.413 | -2.409 | +0.213 | +0.177 | +0.213 | +0.036 | inside measured scatter |
@@ -67,6 +72,7 @@
 | `dbtl_r3_grouped` | pooled | 54 | 162 | +0.517 | +0.118 | +0.413 | +0.718 | +0.506 | +0.600 | +0.212 | over ridge |
 | `dbtl_r3_temporal` | cohead | 54 | 162 | +0.195 | +0.410 | +0.413 | +0.380 | +0.595 | +0.600 | -0.215 | under ridge |
 | `dbtl_r3_temporal` | cohead | 54 | 162 | +0.210 | +0.410 | +0.413 | +0.390 | +0.595 | +0.600 | -0.205 | under ridge |
+| `dbtl_r3_temporal` | flux_titer | 54 | 162 | +0.420 | +0.410 | +0.413 | +0.779 | +0.595 | +0.600 | +0.184 | over ridge |
 | `dbtl_r3_temporal` | genslm-greg | 54 | 162 | -2.320 | +0.410 | +0.413 | -0.085 | +0.595 | +0.600 | -0.680 | under ridge |
 | `dbtl_r3_temporal` | genslm-greg | 54 | 162 | -2.309 | +0.410 | +0.413 | -0.392 | +0.595 | +0.600 | -0.987 | under ridge |
 | `dbtl_r3_temporal` | genslm-nogreg | 54 | 162 | -2.402 | +0.410 | +0.413 | -0.018 | +0.595 | +0.600 | -0.613 | under ridge |
@@ -91,6 +97,7 @@
 | `dbtl_r3_temporal` | readout_flux_m | 54 | 162 | +0.454 | +0.410 | +0.413 | +0.675 | +0.595 | +0.600 | +0.080 | over ridge |
 | `dbtl_r3_temporal` | readout_flux_s | 54 | 162 | -0.744 | +0.410 | +0.413 | +0.789 | +0.595 | +0.600 | +0.193 | over ridge |
 | `dbtl_r3_temporal` | readout_pooled | 54 | 162 | +0.182 | +0.410 | +0.413 | +0.523 | +0.595 | +0.600 | -0.072 | inside measured scatter |
+| `dbtl_r3_temporal` | readout_pooled_l | 54 | 162 | -2.247 | +0.410 | +0.413 | +0.208 | +0.595 | +0.600 | -0.388 | under ridge |
 | `dbtl_r4_grouped` | pooled | 57 | 171 | -0.092 | -0.155 | +0.165 | +0.252 | +0.271 | +0.423 | -0.018 | inside measured scatter |
 | `dbtl_r4_temporal` | cohead | 57 | 171 | +0.014 | +0.165 | +0.165 | +0.318 | +0.423 | +0.423 | -0.105 | under ridge |
 | `dbtl_r4_temporal` | cohead | 57 | 171 | +0.147 | +0.165 | +0.165 | +0.524 | +0.423 | +0.423 | +0.101 | over ridge |
@@ -103,6 +110,8 @@
 | `dbtl_r4_temporal` | genslm_id64-nogreg | 57 | 171 | -0.784 | +0.165 | +0.165 | +0.239 | +0.423 | +0.423 | -0.185 | under ridge |
 | `dbtl_r4_temporal` | genslm_id64-nogreg | 57 | 171 | -0.799 | +0.165 | +0.165 | +0.196 | +0.423 | +0.423 | -0.227 | under ridge |
 | `dbtl_r4_temporal` | label_cohead | 57 | 171 | -0.051 | +0.165 | +0.165 | +0.359 | +0.423 | +0.423 | -0.064 | inside measured scatter |
+| `dbtl_r4_temporal` | label_cohead | 57 | 171 | +0.100 | +0.165 | +0.165 | +0.479 | +0.423 | +0.423 | +0.056 | inside measured scatter |
+| `dbtl_r4_temporal` | label_protinput | 57 | 171 | -0.130 | +0.165 | +0.165 | +0.471 | +0.423 | +0.423 | +0.047 | inside measured scatter |
 | `dbtl_r4_temporal` | label_titer | 57 | 171 | -0.089 | +0.165 | +0.165 | +0.353 | +0.423 | +0.423 | -0.071 | inside measured scatter |
 | `dbtl_r4_temporal` | label_titer | 57 | 171 | +0.013 | +0.165 | +0.165 | +0.422 | +0.423 | +0.423 | -0.001 | inside measured scatter |
 | `dbtl_r4_temporal` | onehot-greg | 57 | 171 | -0.039 | +0.165 | +0.165 | +0.324 | +0.423 | +0.423 | -0.099 | under ridge |
@@ -133,6 +142,7 @@
 | `dbtl_r5_temporal` | onehot-nogreg | 58 | 174 | +0.306 | +0.269 | +0.269 | +0.691 | +0.626 | +0.626 | +0.065 | inside measured scatter |
 | `dbtl_r5_temporal` | pooled | 58 | 174 | +0.207 | +0.269 | +0.269 | +0.554 | +0.626 | +0.626 | -0.072 | inside measured scatter |
 | `dbtl_r5_temporal` | pooled | 58 | 174 | -0.062 | +0.269 | +0.269 | +0.662 | +0.626 | +0.626 | +0.036 | inside measured scatter |
+| `dbtl_r5_temporal` | readout_flux_l | 58 | 174 | -0.004 | +0.269 | +0.269 | +0.400 | +0.626 | +0.626 | -0.226 | under ridge |
 | `dbtl_r5_temporal` | readout_flux_m | 58 | 174 | +0.323 | +0.269 | +0.269 | +0.631 | +0.626 | +0.626 | +0.005 | inside measured scatter |
 | `dbtl_r5_temporal` | readout_flux_s | 58 | 174 | +0.121 | +0.269 | +0.269 | +0.567 | +0.626 | +0.626 | -0.059 | inside measured scatter |
 | `dbtl_r5_temporal` | readout_pooled | 58 | 174 | +0.227 | +0.269 | +0.269 | +0.622 | +0.626 | +0.626 | -0.004 | inside measured scatter |
@@ -151,6 +161,8 @@
 | `dbtl_r6_temporal` | genslm_id64-nogreg | 59 | 177 | -0.136 | +0.081 | +0.016 | -0.287 | +0.465 | +0.466 | -0.752 | under ridge |
 | `dbtl_r6_temporal` | genslm_id64-nogreg | 59 | 177 | -0.132 | +0.081 | +0.016 | +0.261 | +0.465 | +0.466 | -0.204 | under ridge |
 | `dbtl_r6_temporal` | label_cohead | 59 | 177 | +0.328 | +0.081 | +0.016 | +0.622 | +0.465 | +0.466 | +0.157 | over ridge |
+| `dbtl_r6_temporal` | label_cohead | 59 | 177 | +0.297 | +0.081 | +0.016 | +0.622 | +0.465 | +0.466 | +0.158 | over ridge |
+| `dbtl_r6_temporal` | label_protinput | 59 | 177 | +0.437 | +0.081 | +0.016 | +0.648 | +0.465 | +0.466 | +0.183 | over ridge |
 | `dbtl_r6_temporal` | label_titer | 59 | 177 | +0.288 | +0.081 | +0.016 | +0.617 | +0.465 | +0.466 | +0.153 | over ridge |
 | `dbtl_r6_temporal` | label_titer | 59 | 177 | +0.410 | +0.081 | +0.016 | +0.637 | +0.465 | +0.466 | +0.172 | over ridge |
 | `dbtl_r6_temporal` | onehot-greg | 59 | 177 | +0.272 | +0.081 | +0.016 | +0.638 | +0.465 | +0.466 | +0.173 | over ridge |
@@ -221,12 +233,14 @@
 | `dbtl_r1_temporal` | onehot-nogreg | -0.834 | -0.833 | -0.711 | +0.382 | +0.638 | +0.638 | 81.4 | 80.9 | 2 | 33 |
 | `dbtl_r1_temporal` | onehot-nogreg | -0.799 | -0.833 | -0.711 | +0.442 | +0.638 | +0.638 | 80.0 | 80.9 | 0 | 31 |
 | `dbtl_r1_temporal` | pooled | +0.069 | -0.833 | -0.711 | +0.629 | +0.638 | +0.638 | 57.1 | 80.9 | 7 | 38 |
+| `dbtl_r1_temporal` | readout_flux_l | -0.037 | -0.833 | -0.711 | -0.013 | +0.638 | +0.638 | 61.1 | 80.9 | 153 | 184 |
 | `dbtl_r1_temporal` | readout_flux_m | +0.286 | -0.833 | -0.711 | +0.616 | +0.638 | +0.638 | 49.5 | 80.9 | 129 | 160 |
 | `dbtl_r1_temporal` | readout_flux_s | +0.240 | -0.833 | -0.711 | +0.660 | +0.638 | +0.638 | 50.3 | 80.9 | 197 | 228 |
 | `dbtl_r1_temporal` | readout_pooled | -1.090 | -0.833 | -0.711 | -0.311 | +0.638 | +0.638 | 87.9 | 80.9 | 1 | 32 |
 | `dbtl_r1_temporal` | readout_pooled_l | -0.323 | -0.833 | -0.711 | +0.237 | +0.638 | +0.638 | 65.3 | 80.9 | 8 | 39 |
 | `dbtl_r2_grouped` | pooled | +0.010 | -1.266 | -2.174 | +0.121 | +0.192 | +0.202 | 69.3 | 104.8 | 2 | 33 |
 | `dbtl_r2_temporal` | cohead | -0.502 | -2.178 | -2.174 | -0.081 | +0.171 | +0.202 | 88.8 | 132.7 | 7 | 38 |
+| `dbtl_r2_temporal` | flux_titer | -0.180 | -2.178 | -2.174 | +0.171 | +0.171 | +0.202 | 75.3 | 132.7 | 112 | 143 |
 | `dbtl_r2_temporal` | genslm-greg | -2.377 | -2.178 | -2.174 | +0.018 | +0.171 | +0.202 | 137.9 | 132.7 | 30 | 61 |
 | `dbtl_r2_temporal` | genslm-greg | -0.901 | -2.178 | -2.174 | -0.045 | +0.171 | +0.202 | 99.6 | 132.7 | 49 | 80 |
 | `dbtl_r2_temporal` | genslm-nogreg | -2.527 | -2.178 | -2.174 | +0.017 | +0.171 | +0.202 | 141.7 | 132.7 | 30 | 61 |
@@ -236,6 +250,9 @@
 | `dbtl_r2_temporal` | genslm_id64-nogreg | -1.015 | -2.178 | -2.174 | +0.230 | +0.171 | +0.202 | 102.5 | 132.7 | 7 | 38 |
 | `dbtl_r2_temporal` | genslm_id64-nogreg | -2.284 | -2.178 | -2.174 | -0.036 | +0.171 | +0.202 | 135.5 | 132.7 | 29 | 60 |
 | `dbtl_r2_temporal` | label_cohead | +0.034 | -2.178 | -2.174 | +0.204 | +0.171 | +0.202 | 68.5 | 132.7 | 8 | 39 |
+| `dbtl_r2_temporal` | label_cohead | -0.003 | -2.178 | -2.174 | +0.159 | +0.171 | +0.202 | 70.0 | 132.7 | 4 | 35 |
+| `dbtl_r2_temporal` | label_protinput | -0.095 | -2.178 | -2.174 | +0.278 | +0.171 | +0.202 | 72.4 | 132.7 | 2 | 33 |
+| `dbtl_r2_temporal` | label_protinput | -0.107 | -2.178 | -2.174 | +0.288 | +0.171 | +0.202 | 70.4 | 132.7 | 6 | 37 |
 | `dbtl_r2_temporal` | label_titer | -0.071 | -2.178 | -2.174 | +0.186 | +0.171 | +0.202 | 73.4 | 132.7 | 2 | 33 |
 | `dbtl_r2_temporal` | label_titer | +0.006 | -2.178 | -2.174 | +0.186 | +0.171 | +0.202 | 70.1 | 132.7 | 6 | 37 |
 | `dbtl_r2_temporal` | onehot-greg | -0.030 | -2.178 | -2.174 | +0.219 | +0.171 | +0.202 | 71.8 | 132.7 | 2 | 33 |
@@ -246,6 +263,7 @@
 | `dbtl_r3_grouped` | pooled | +0.497 | +0.113 | +0.397 | +0.702 | +0.489 | +0.590 | 40.1 | 57.4 | 21 | 52 |
 | `dbtl_r3_temporal` | cohead | +0.187 | +0.394 | +0.397 | +0.362 | +0.584 | +0.590 | 52.9 | 45.5 | 4 | 35 |
 | `dbtl_r3_temporal` | cohead | +0.202 | +0.394 | +0.397 | +0.393 | +0.584 | +0.590 | 52.0 | 45.5 | 3 | 34 |
+| `dbtl_r3_temporal` | flux_titer | +0.403 | +0.394 | +0.397 | +0.760 | +0.584 | +0.590 | 44.6 | 45.5 | 83 | 114 |
 | `dbtl_r3_temporal` | genslm-greg | -2.230 | +0.394 | +0.397 | -0.052 | +0.584 | +0.590 | 113.7 | 45.5 | 71 | 102 |
 | `dbtl_r3_temporal` | genslm-greg | -2.219 | +0.394 | +0.397 | -0.376 | +0.584 | +0.590 | 113.5 | 45.5 | 16 | 47 |
 | `dbtl_r3_temporal` | genslm-nogreg | -2.309 | +0.394 | +0.397 | -0.017 | +0.584 | +0.590 | 115.3 | 45.5 | 11 | 42 |
@@ -270,6 +288,7 @@
 | `dbtl_r3_temporal` | readout_flux_m | +0.436 | +0.394 | +0.397 | +0.662 | +0.584 | +0.590 | 42.0 | 45.5 | 68 | 99 |
 | `dbtl_r3_temporal` | readout_flux_s | -0.715 | +0.394 | +0.397 | +0.771 | +0.584 | +0.590 | 82.8 | 45.5 | 81 | 112 |
 | `dbtl_r3_temporal` | readout_pooled | +0.175 | +0.394 | +0.397 | +0.522 | +0.584 | +0.590 | 52.6 | 45.5 | 3 | 34 |
+| `dbtl_r3_temporal` | readout_pooled_l | -2.160 | +0.394 | +0.397 | +0.203 | +0.584 | +0.590 | 112.3 | 45.5 | 40 | 71 |
 | `dbtl_r4_grouped` | pooled | -0.091 | -0.153 | +0.163 | +0.240 | +0.260 | +0.412 | 126.0 | 123.5 | 34 | 65 |
 | `dbtl_r4_temporal` | cohead | +0.014 | +0.163 | +0.163 | +0.303 | +0.412 | +0.412 | 110.6 | 105.3 | 20 | 51 |
 | `dbtl_r4_temporal` | cohead | +0.145 | +0.163 | +0.163 | +0.513 | +0.412 | +0.412 | 103.4 | 105.3 | 19 | 50 |
@@ -282,6 +301,8 @@
 | `dbtl_r4_temporal` | genslm_id64-nogreg | -0.773 | +0.163 | +0.163 | +0.236 | +0.412 | +0.412 | 155.7 | 105.3 | 45 | 76 |
 | `dbtl_r4_temporal` | genslm_id64-nogreg | -0.789 | +0.163 | +0.163 | +0.194 | +0.412 | +0.412 | 156.5 | 105.3 | 19 | 50 |
 | `dbtl_r4_temporal` | label_cohead | -0.050 | +0.163 | +0.163 | +0.340 | +0.412 | +0.412 | 112.4 | 105.3 | 19 | 50 |
+| `dbtl_r4_temporal` | label_cohead | +0.099 | +0.163 | +0.163 | +0.462 | +0.412 | +0.412 | 108.9 | 105.3 | 21 | 52 |
+| `dbtl_r4_temporal` | label_protinput | -0.149 | +0.163 | +0.163 | +0.416 | +0.412 | +0.412 | 122.2 | 105.3 | 21 | 52 |
 | `dbtl_r4_temporal` | label_titer | -0.088 | +0.163 | +0.163 | +0.337 | +0.412 | +0.412 | 114.2 | 105.3 | 30 | 61 |
 | `dbtl_r4_temporal` | label_titer | +0.013 | +0.163 | +0.163 | +0.411 | +0.412 | +0.412 | 111.3 | 105.3 | 9 | 40 |
 | `dbtl_r4_temporal` | onehot-greg | -0.039 | +0.163 | +0.163 | +0.308 | +0.412 | +0.412 | 111.6 | 105.3 | 33 | 64 |
@@ -312,6 +333,7 @@
 | `dbtl_r5_temporal` | onehot-nogreg | +0.300 | +0.264 | +0.264 | +0.685 | +0.620 | +0.620 | 86.3 | 90.4 | 39 | 70 |
 | `dbtl_r5_temporal` | pooled | +0.202 | +0.264 | +0.264 | +0.559 | +0.620 | +0.620 | 104.8 | 90.4 | 8 | 39 |
 | `dbtl_r5_temporal` | pooled | -0.061 | +0.264 | +0.264 | +0.653 | +0.620 | +0.620 | 100.8 | 90.4 | 38 | 69 |
+| `dbtl_r5_temporal` | readout_flux_l | -0.004 | +0.264 | +0.264 | +0.402 | +0.620 | +0.620 | 114.1 | 90.4 | 22 | 53 |
 | `dbtl_r5_temporal` | readout_flux_m | +0.316 | +0.264 | +0.264 | +0.627 | +0.620 | +0.620 | 86.9 | 90.4 | 37 | 68 |
 | `dbtl_r5_temporal` | readout_flux_s | +0.119 | +0.264 | +0.264 | +0.553 | +0.620 | +0.620 | 89.3 | 90.4 | 49 | 80 |
 | `dbtl_r5_temporal` | readout_pooled | +0.223 | +0.264 | +0.264 | +0.607 | +0.620 | +0.620 | 90.4 | 90.4 | 14 | 45 |
@@ -330,6 +352,8 @@
 | `dbtl_r6_temporal` | genslm_id64-nogreg | -0.135 | +0.081 | +0.016 | -0.286 | +0.457 | +0.459 | 159.4 | 160.6 | 21 | 52 |
 | `dbtl_r6_temporal` | genslm_id64-nogreg | -0.131 | +0.081 | +0.016 | +0.268 | +0.457 | +0.459 | 159.4 | 160.6 | 36 | 67 |
 | `dbtl_r6_temporal` | label_cohead | +0.326 | +0.081 | +0.016 | +0.617 | +0.457 | +0.459 | 125.2 | 160.6 | 12 | 43 |
+| `dbtl_r6_temporal` | label_cohead | +0.295 | +0.081 | +0.016 | +0.620 | +0.457 | +0.459 | 128.9 | 160.6 | 9 | 40 |
+| `dbtl_r6_temporal` | label_protinput | +0.434 | +0.081 | +0.016 | +0.640 | +0.457 | +0.459 | 112.0 | 160.6 | 14 | 45 |
 | `dbtl_r6_temporal` | label_titer | +0.286 | +0.081 | +0.016 | +0.613 | +0.457 | +0.459 | 122.2 | 160.6 | 12 | 43 |
 | `dbtl_r6_temporal` | label_titer | +0.408 | +0.081 | +0.016 | +0.632 | +0.457 | +0.459 | 117.4 | 160.6 | 7 | 38 |
 | `dbtl_r6_temporal` | onehot-greg | +0.271 | +0.081 | +0.016 | +0.632 | +0.457 | +0.459 | 129.9 | 160.6 | 14 | 45 |

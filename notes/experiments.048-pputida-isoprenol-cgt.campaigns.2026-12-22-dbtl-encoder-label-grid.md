@@ -231,3 +231,22 @@ while the owner sleeps is his call to make, not an overnight one.
 `label_titer` also reached round 6 at +0.349, now the best round-6 number, with
 `onehot-greg` at +0.341. Those two are the same configuration under two tags, so the 0.008
 between them is the replicate floor at work rather than a difference.
+
+## 2026.12.23 - Two cells that correct the block above
+
+**The block-D width concern recorded above is weaker than it reads.** `flux_titer` on round 3
+scores +0.420 with Spearman +0.779, which beats ridge (+0.410) and comes within 0.034 of
+`readout_flux_m` at twice the width. Block D's weak cells are rounds 1 and 2 (-4.393 and
+-0.199); its round-3 cell is strong. Width 96 therefore carries the metabolic readout on some
+rounds and not others, and the earlier sentence that it "loses to 192 on all three rounds
+measured" covered block C only. The queue was left alone last night, which was the right
+call for a reason that was not yet visible.
+
+**`label_protinput` on round 6 scores +0.437**, the best number in the campaign on any round
+against the hardest floor to beat on its own terms: ridge reaches +0.081 there. Proteome as
+node features is the arm that produced it, which is the third label arm rather than either of
+the two the report currently leads with. One seed.
+
+Width 288 is now negative on every round it has: `readout_flux_l` -0.020, -0.701, -0.004, and
+`readout_pooled_l` -0.330, -2.247, -0.292. That is six cells across both readouts, so the
+widest rung fails independently of the flux layer.

@@ -405,8 +405,7 @@ from torchcell.tasks import load_task, leaderboard
 task  = load_task("pputida-isoprenol-titer-carruthers2025")
 split = task.split("dbtl_r6_temporal")      # 43 of them, task.split_names
 fit(task.genes[split.train], task.y[split.train])   # select on split.val
-v = split.train_and_val                             # the two parts together
-fit(task.genes[v], task.y[v])                       # the scored fit
+fit(task.genes[split.train_and_val], task.y[split.train_and_val])  # scored
 test = split.unlock_test("final read, one model, one time")
 print(task.score(task.y[test], predict(task.genes[test])))
 leaderboard("pputida-isoprenol-titer-carruthers2025", split="dbtl_r6_temporal")

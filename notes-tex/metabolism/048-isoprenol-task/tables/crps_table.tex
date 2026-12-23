@@ -1,18 +1,18 @@
 %% SOURCE: experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py
 \begin{table}[htbp]\footnotesize\centering
-\caption{\textbf{The CRPS runs, every one of them reported with its coverage.} Coverage is the measured share of test labels inside the central 80\% of the predicted values; nominal is 0.80, and a value far from it makes the interval a statement about miscalibration rather than a confidence bound. Spread is the mean standard deviation of the predicted values per record, in the units of the standardized target. The point prediction is the median.}
+\caption{\textbf{Every CRPS arm carries the coverage that qualifies it.} One row per encoder, each the mean of its six CRPS runs on round 6, three seeds at each of two graph-regularization settings. Coverage is the measured share of test labels inside the central 80\% of the predicted values; nominal is 0.80, and a value far from it makes the interval a statement about miscalibration rather than a confidence bound. Spread is the mean standard deviation of the predicted values per record, in the units of the standardized target. The point prediction is the median.}
 \label{tab:crps}
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrrrrr}
 \hline
-encoder & design $R^2$ & design $\rho$ & test CRPS $\downarrow$ & coverage (nom.\ 0.80) \\
+encoder & design $R^2$ & design $\rho$ & test CRPS $\downarrow$ & coverage (nom.\ 0.80) & spread \\
 \hline
-one\_hot & +0.169 & +0.398 & 0.8965 & 0.562 \\
-codon\_frequency & +0.038 & +0.419 & 0.9024 & 0.677 \\
-esm2 & -0.071 & +0.174 & 0.9546 & 0.720 \\
-prot\_t5 & -0.095 & +0.018 & 0.9718 & 0.748 \\
-genslm & -0.106 & -0.026 & 0.9582 & 0.719 \\
-nt\_v2 & -0.115 & +0.072 & 0.9692 & 0.729 \\
-random\_768 & -0.119 & +0.121 & 0.9724 & 0.743 \\
+one\_hot & +0.169 & +0.398 & 0.8965 & 0.562 & 0.939 \\
+codon\_frequency & +0.038 & +0.419 & 0.9024 & 0.677 & 1.306 \\
+esm2 & -0.071 & +0.174 & 0.9546 & 0.720 & 1.595 \\
+prot\_t5 & -0.095 & +0.018 & 0.9718 & 0.748 & 1.651 \\
+genslm & -0.106 & -0.026 & 0.9582 & 0.719 & 1.573 \\
+nt\_v2 & -0.115 & +0.072 & 0.9692 & 0.729 & 1.544 \\
+random\_768 & -0.119 & +0.121 & 0.9724 & 0.743 & 1.587 \\
 \hline
 \end{tabular}
 \end{table}

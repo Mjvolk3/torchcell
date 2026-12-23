@@ -430,25 +430,27 @@ def crps_table() -> str:
     )
     lines = [
         "\\begin{table}[htbp]\\footnotesize\\centering",
-        "\\caption{\\textbf{The CRPS runs, every one of them reported with its "
-        "coverage.} Coverage is the measured share of test labels inside the "
+        "\\caption{\\textbf{Every CRPS arm carries the coverage that qualifies "
+        "it.} One row per encoder, each the mean of its six CRPS runs on round "
+        "6, three seeds at each of two graph-regularization settings. Coverage is "
+        "the measured share of test labels inside the "
         "central 80\\% of the predicted values; nominal is 0.80, and a value "
         "far from it makes the interval a statement about miscalibration rather "
         "than a confidence bound. Spread is the mean standard deviation of the "
         "predicted values per record, in the units of the standardized target. "
         "The point prediction is the median.}",
         "\\label{tab:crps}",
-        "\\begin{tabular}{lrrrr}",
+        "\\begin{tabular}{lrrrrr}",
         "\\hline",
         "encoder & design $R^2$ & design $\\rho$ & test CRPS $\\downarrow$ & "
-        "coverage (nom.\\ 0.80) \\\\",
+        "coverage (nom.\\ 0.80) & spread \\\\",
         "\\hline",
     ]
     for _, r in grouped.iterrows():
         lines.append(
             f"{escape(r['encoder'])} & {r['design_r2']:+.3f} & "
             f"{r['design_spearman']:+.3f} & {r['test_crps']:.4f} & "
-            f"{r['test_coverage_80']:.3f} \\\\"
+            f"{r['test_coverage_80']:.3f} & {r['test_atom_spread']:.3f} \\\\"
         )
     lines += ["\\hline", "\\end{tabular}", "\\end{table}", ""]
     return "\n".join(lines)

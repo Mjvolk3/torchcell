@@ -318,3 +318,48 @@ parentheses inside the Python listing, the `?` in the board URL, and the colon i
 `Hypothesis, untested:`, which the repo's evidence discipline requires. The word `arm` is
 kept as the document's unit for a grid configuration, used consistently and read against the
 gate's objection to `arm` for a research direction.
+
+## 2026.12.23 - Astra's corrections table, checked one by one against the draft
+
+Astra appended an evidence review to `notes/scratch.2026.12.23.000550-codex-cgt-metabolic-module-isoprenol.md`
+at 11:19, with a table of corrections to the frozen Dec 22 Zotero attachment
+(GKN2UDRN, 00:07:52). Most of the ten rows were already answered by the 06:00 and
+11:34 drafts: every reference to the training mean now reads held-out mean and the
+definition is stated; the Figure 1 caption already attributes 54 designs to cycle 3
+and 51 of them to cycle-2 repeats; the prose already says ridge leads rounds 3 to 5;
+the sweep is already described as rank 11 of 18; the parameter prose already cites
+20.83 M, matching the table's largest row; the coverage conclusion is already
+restricted to the one level measured.
+
+Four were still open, and two of those are number errors.
+
+- **The squared-error selection epoch was wrong.** The draft said those runs
+  "select at epoch 30 or later". Measured from `results/task_splits/summary.csv`,
+  the `val_mse` runs on the three rounds quoted select at epoch 7 (round 1), 9 and
+  14 (round 3) and 35 (round 4). Only one of the four is at or past 30. Corrected
+  to "between epoch 7 and epoch 35".
+- **Round 4's squared-error score was rounded up.** `cgt_design_r2` is 0.133399,
+  so the number is +0.133, not +0.134, and its gap to ridge (0.1648371) is 0.031,
+  not 0.032. Both corrected.
+- **The CRPS table promised a column it did not print.** The caption defined a
+  spread column; `crps_table()` selected `test_atom_spread` in the groupby and then
+  never rendered it. The column is now printed, and the caption says what a row is:
+  the mean of one encoder's six runs, three seeds at each of two graph-regularization
+  settings, which is why the fourteen arm means quoted in the text span a wider
+  coverage range than the seven rows.
+- **The split inventory collapsed two families.** "Ten splits over the cycle-0
+  screen" is five similarity splits and five random splits; both are now named.
+
+Also measured and acted on: `results/campaign_per_cycle.csv` shows mean titer at
+165.9, 234.9, 317.6, 309.0, 359.0, 388.5, 330.7, so it does not rise at every step.
+The Figure 1 caption said "titer is higher in the later cycles" without that
+qualification and now names the two cycles that fall.
+
+Astra's reproducibility check at 11:15 found `torchcell/tasks/pputida.py` and the
+task page's two CSV links absent from `main`. That check predates the landing: the
+branch landed at 4fe95a4bb and v1.9.0 published at about 11:30, and all four paths
+now answer 200 through the contents API. `export_task_boards.py` set `docs_url` to
+null while the task page was unpublished; the page answers 200 on staging since
+11:24, so the bundles now carry it. The 43 dataset records already posted to the
+staging service keep the null they were posted with until their bundles are pushed
+again, which the index's `staging_note` now records.

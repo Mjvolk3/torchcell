@@ -7,4 +7,4 @@ Table 1:,table,The gene feature each encoder supplies,experiments/048-pputida-is
 Table 2:,table,The reference structures the model reads,experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py,results/cell_graph_summary.csv; results/pputida_gem_provenance.json; results/string_mirror_160488_v12.5.json
 Table 3:,table,The titer-only transformer against ridge,experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py,results/task_splits/summary.csv; results/task_linear_baselines.csv
 Table 4:,table,"Model capacity on dbtl_r6_temporal, ranked by",experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py,results/hparam_sweep/sweep.csv
-Table 5:,table,"The CRPS runs, every one of them reported",experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py,results/encoder_ladder/ladder_table.csv
+Table 5:,table,Every CRPS arm carries the coverage that qualifies,experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py,results/encoder_ladder/ladder_table.csv

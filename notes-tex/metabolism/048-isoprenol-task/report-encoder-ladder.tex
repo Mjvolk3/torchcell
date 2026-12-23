@@ -67,8 +67,8 @@ and is the in-distribution ceiling: every cycle is represented in both parts.
 before cycle $k$ and predict cycle $k$, in a temporal variant that validates on
 cycle $k-1$ and a grouped variant that validates on a fifth of the designs of
 every earlier cycle. \textbf{Gene generalization}, 16 leave-gene-out folds over
-the combination designs and ten splits over the cycle-0 screen, holds out genes
-rather than designs. It is asked separately because no forward round introduces a
+the combination designs plus five similarity and five random splits of the
+cycle-0 screen, holds out genes rather than designs. It is asked separately because no forward round introduces a
 gene the single-guide screen did not already test alone.
 
 Every model and every floor is fit under one protocol: fit on train, select on
@@ -87,9 +87,9 @@ CRISPRi, 1,416 cultures over 401 constructs. Cycle 0 is the single-guide screen
 and later cycles combine the genes it tested one at a time; of cycle 3's 54
 designs, 51 are cycle-2 designs re-measured on a repaired dCas9 vector, marked by
 the arrow. Boxes are the titer of each cycle's cultures and the solid rule is the
-no-guide control. Titer is higher in the later cycles, which is the confound the
-splits are built against: ranking designs by cycle number alone scores Spearman
-0.80. \textbf{b}, One split per forward round, one tile per cycle, testing the
+no-guide control. Titer is higher in the later cycles than in the screen, though
+it falls in cycles 3 and 6, and that trend is the confound the splits are built
+against: ranking designs by cycle number alone scores Spearman 0.80. \textbf{b}, One split per forward round, one tile per cycle, testing the
 next cycle and training on every cycle measured before it. Every round also has a
 \texttt{\_grouped} variant, drawn here for round 6, which validates on 21\% of the
 designs of each earlier cycle rather than on cycle $k-1$ alone. \textbf{c}, The
@@ -231,10 +231,11 @@ Spearman $+0.660$ and $+0.627$ against $+0.465$. Ridge leads rounds 3 to 5, by
 sits inside the replicate floor, so ridge holds the middle of the campaign.
 
 Selection on validation CRPS costs the early rounds. The squared-error runs on
-the same splits select at epoch 30 or later, where the CRPS arms select at epoch 0
-to 3, so they score higher on rounds 1, 3, and 4, design $R^2$ $+0.067$ against
-$-0.363$, $+0.373$ against $+0.154$, then $+0.134$ against $+0.025$. That brings
-rounds 3 and 4 to within 0.037 and 0.032 of ridge. Figure~\ref{fig:rounds} plots
+the same splits select between epoch 7 and epoch 35, where the CRPS arms select at
+epoch 0 to 3, so they score higher on rounds 1, 3, and 4, design $R^2$ $+0.067$
+against $-0.363$, $+0.373$ against $+0.154$, then $+0.133$ against $+0.025$. That
+brings rounds 3 and 4 to within 0.037 and 0.031 of ridge. Rounds 1 and 4 are single
+runs, round 3 a two-seed mean. Figure~\ref{fig:rounds} plots
 the CRPS arms alone.
 
 Round 3 is the one round whose number means something other than design

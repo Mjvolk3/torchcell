@@ -476,15 +476,12 @@ def write_board(
                 "loader_class": spec.dataset_class,
                 "citation_key": CITATION_KEY,
                 "tc_data_slug": spec.dataset_slug,
-                # None while the task's page is unpublished. The board renders a
-                # docs link whenever this is a URL, and
-                # <SITE>/isoprenol-titer-carruthers2025/ answers 404 until the
-                # page under experiments/048-pputida-isoprenol-cgt/website/ is
-                # copied onto the website branch and staging is rebuilt. Set it
-                # back to PAGE then; a broken link on 43 boards is worse than no
-                # link.
-                "docs_url": None,
-                "docs_url_when_published": PAGE,
+                # The page was copied onto the website branch and staging was
+                # rebuilt on 2026-12-23, so PAGE answers 200 and the board can
+                # render its docs link. A board already posted to the service
+                # keeps the metadata it was posted with until its bundle is
+                # pushed again.
+                "docs_url": PAGE,
                 "task": TASK_NAME,
                 "split": split_name,
                 "family": family_of(split_name),
@@ -759,9 +756,12 @@ def main() -> None:
                     "service on 2026-12-23 through POST /admin/baselines, and "
                     "the service's own grader reproduced the culture-level "
                     "metrics of results/task_board_metrics.csv to 1e-12. The "
-                    "board of a split is leaderboard_url."
+                    "board of a split is leaderboard_url. The task's page was "
+                    "published to staging on 2026-12-23 and answers 200; the "
+                    "boards posted before that still carry docs_url null on "
+                    "the service."
                 ),
-                "task_page_published": False,
+                "task_page_published": True,
                 "boards": boards,
             },
             handle,

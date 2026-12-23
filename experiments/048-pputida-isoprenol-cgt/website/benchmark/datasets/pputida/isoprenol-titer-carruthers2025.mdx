@@ -54,6 +54,8 @@ task.excluded     # the records that are not samples, each with its reason
 task.split_names  # the names of the pinned splits
 ```
 
+[`load_pputida_task.py`](https://github.com/Mjvolk3/torchcell/blob/main/examples/benchmark/load_pputida_task.py) is this as one runnable file: it loads the task and prints its samples, titers, cycles, splits, the design-mean averaging and one gene's DNA and protein, with no model.
+
 The split file ships inside the package and is checked against a sha256 recorded in the code. The samples built on your machine must equal the samples the split file was written for, row for row, or `load_task` raises rather than scoring a different set of cultures.
 
 ## The protocol, and why it has a refit

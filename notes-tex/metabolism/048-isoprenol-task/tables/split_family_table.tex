@@ -1,0 +1,17 @@
+%% SOURCE: experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py
+\begin{table}[htbp]\footnotesize\centering
+\caption{\textbf{The titer-only transformer against ridge over every family of split.}
+\label{tab:families} Each number is the mean over the splits of that family of the design-mean statistic, at one seed, both fits under the task's own protocol. Leads counts the splits of the family on which the transformer's design $R^2$ exceeds ridge's. The forward-round family is Figure~\ref{fig:rounds} averaged, and its mean is carried by round 2, where both fits are poor and ridge is far worse. A rank statistic needs ten test designs, which is why the screen family reports none for ridge.}
+\begin{tabular}{lrrrrrr}
+\hline
+ & & \multicolumn{2}{c}{design $R^2$} & \multicolumn{2}{c}{design $\rho$} & \\
+family & splits & CGT & ridge & CGT & ridge & leads \\
+\hline
+random over designs & 5 & +0.523 & +0.414 & +0.717 & +0.706 & 3 of 5 \\
+forward rounds, temporal validation & 6 & +0.177 & -0.381 & +0.522 & +0.489 & 4 of 6 \\
+forward rounds, grouped validation & 6 & +0.045 & -0.304 & +0.490 & +0.454 & 4 of 6 \\
+one gene held out of the combinations & 16 & -0.366 & -0.288 & +0.414 & +0.493 & 6 of 16 \\
+protein clusters held out of the screen & 1 & -0.533 & -0.162 & -0.469 & n/a & 0 of 1 \\
+\hline
+\end{tabular}
+\end{table}

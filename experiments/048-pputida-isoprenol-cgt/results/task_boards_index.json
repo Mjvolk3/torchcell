@@ -12,12 +12,15 @@
   "model_predictions_note": "A CGT run's test_indices are rows of the trainer's own build, which the graph query orders, and the run file stores no culture key beside them, so they cannot be mapped onto the dataset record ids a board grades by. The model rows of the metrics table are therefore the run's own reported scores, and no submission directory is written for a model. To post a CGT submission, train_isoprenol_cgt.py has to record the culture key (<replicate_id>@<cycle>) of each test row beside test_predicted.",
   "boards_root": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards",
   "submitted": false,
+  "staging_note": "This script submits nothing. The ridge row of every board whose linear fit is not constant was posted to the staging service on 2026-12-23 through POST /admin/baselines, and the service's own grader reproduced the culture-level metrics of results/task_board_metrics.csv to 1e-12. The board of a split is leaderboard_url.",
+  "task_page_published": false,
   "boards": [
     {
       "slug": "pputida-isoprenol-titer-carruthers2025-design-random-s0",
       "split": "design_random_s0",
       "family": "random designs",
       "seed": 0,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-design-random-s0",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-design-random-s0",
       "assigned_cultures": 1416,
       "unused_cultures": 0,
@@ -28,15 +31,15 @@
         "ols"
       ],
       "files": {
-        "board.json": "ca5985daa85abe6322a223c5089b62b1fd4a0aff59256947dd398c271f01d194",
+        "board.json": "08f5e2a39e472f6db317827cde0eed36f15b17ee29124119fd1960c3bceab3e8",
         "splits.csv": "79df996255d1db6933950a91406853565350f5fd82a5a10fc33a584f5f0b6928",
         "labels.csv": "dd32a903c10c31abe5ceb6c46660d741b21b759c994ea61001de078f4477ed08",
-        "submissions/ridge/predictions.csv": "20b8cc7e75b0483fdfa9f79a23e1cf199ad64b38809f74319bbdfc3bff230ec3",
-        "submissions/ridge/metadata.json": "d18eb68d9b718d960d4e6483a2705380081160e86dbb1a6cd97e3fa3589edc6d",
-        "submissions/ridge_lambda0/predictions.csv": "4f35423d93c6027ece635f87b819df70e28596cd3693b7376f120cf07426b570",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "fdd40fa262d286e07c43d13722f6410cb8fe03fe3c0008117cad4bc2ec6b7113",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "2665255effa50ff9c6724ce78298612bf9bd946f1425aefdece9514de5d3dcca",
+        "submissions/ridge/metadata.json": "c646b407199a0e63ddd22211f56d41131db90038f2d8c6ae5785104cc3b614ef",
+        "submissions/ridge_lambda0/predictions.csv": "d80e0e3c5c24bbacaabec404f22de5785eb391c1fe8eee03563583e9409b70fd",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "3402d01d44f243de6abe11952ed8f37a5158e9ebef362312cea1ffee8976950b",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
@@ -44,6 +47,7 @@
       "split": "design_random_s1",
       "family": "random designs",
       "seed": 1,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-design-random-s1",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-design-random-s1",
       "assigned_cultures": 1416,
       "unused_cultures": 0,
@@ -54,15 +58,15 @@
         "ols"
       ],
       "files": {
-        "board.json": "5e79213fa4d75dde3fb4fc1951336b392cb63b83809ee8e5e0faf7dab710c279",
+        "board.json": "d48b8fd7d318d6d5037c6dcde8f7a91b31f3a577640cdd59b6f8426dd789449e",
         "splits.csv": "45cff0c66e791c7c8b25dfbd07dc024b264a4435c8efe1cfb19b9de491e7e9e8",
         "labels.csv": "4d05e2672669bc2b132ef966bfb818312ef463bea920cead5679286dafb378ae",
-        "submissions/ridge/predictions.csv": "ab8a5d7d4c7aa565ecbd054660596a76ec13ed6344f5591c249f9da1e9a0d8b4",
-        "submissions/ridge/metadata.json": "d18eb68d9b718d960d4e6483a2705380081160e86dbb1a6cd97e3fa3589edc6d",
-        "submissions/ridge_lambda0/predictions.csv": "4e0efb40961b741d342b1c5723b0eb6d68abaef4eb6cdc64c78790ffa05d8945",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "06f28e15f5b143f0ce1bca67a4a96de44b0f266ebf70a439fad25571a7ef15f6",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "1debbb212b2177a51dd53240be94a9e5685b3a8adaef854d6770ac17b2f2ef35",
+        "submissions/ridge/metadata.json": "c646b407199a0e63ddd22211f56d41131db90038f2d8c6ae5785104cc3b614ef",
+        "submissions/ridge_lambda0/predictions.csv": "e4cdb5b07bb8c8441ad4ec24b490ec1c07810a6fa1aaf0f20230a1f96aec2a6e",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "9bc11495d355efcccc3e4455eab0d32d87702f8a4f46ba7fbe13b23488c0380d",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
@@ -70,6 +74,7 @@
       "split": "design_random_s2",
       "family": "random designs",
       "seed": 2,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-design-random-s2",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-design-random-s2",
       "assigned_cultures": 1416,
       "unused_cultures": 0,
@@ -80,15 +85,15 @@
         "ols"
       ],
       "files": {
-        "board.json": "d5f228ee6f27a6954a8cff994a2c566b70d931867eab902db100a5cef927f2ba",
+        "board.json": "d3335fefdb32c72a119153f8296b67af723e28ed0b53daa9b59eaa80a66e3ed5",
         "splits.csv": "43084c6d1264a54de100dd588e385213fac1464e03afd3fce25732df533dd434",
         "labels.csv": "62581c29da4e16a710f5d17930fc385efa31323773e75bd6c5075887c9d60f1e",
-        "submissions/ridge/predictions.csv": "ed617bfa103a80f9c26184ddc6b1538a53aaf1d2ab16b340fd2597922bc772bc",
-        "submissions/ridge/metadata.json": "d18eb68d9b718d960d4e6483a2705380081160e86dbb1a6cd97e3fa3589edc6d",
-        "submissions/ridge_lambda0/predictions.csv": "8f4504cf22cc406c8a44e6ab1070a13c9f755b7ce1d20b242236bdd332daaa99",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "d9ea03a271e84c7d4af6cc15f691fba5066547aaa2f18e3b8787d03b7f009a96",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "e284db6cfcca25978584dcdd5d8b44f6535ad935bb7437501806d57bac5db772",
+        "submissions/ridge/metadata.json": "c646b407199a0e63ddd22211f56d41131db90038f2d8c6ae5785104cc3b614ef",
+        "submissions/ridge_lambda0/predictions.csv": "4c1f117cdcd052092f93108ab7be517f62cc984b331c8791f3378895e50bb328",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "37f7ce290afe2a7eaa9d70d4b8aa452466089a0ad6477e1e70b3c4e0384e93ab",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
@@ -96,6 +101,7 @@
       "split": "design_random_s3",
       "family": "random designs",
       "seed": 3,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-design-random-s3",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-design-random-s3",
       "assigned_cultures": 1416,
       "unused_cultures": 0,
@@ -106,15 +112,15 @@
         "ols"
       ],
       "files": {
-        "board.json": "23e8cd8ef24c3de64cdbc1faf7f2c1ae38eff3cd742197609dbba5404862ced5",
+        "board.json": "a5747722893e6ede1996d79d3a52850d4a3ecfdd5166516530c80a1bcdc23eaa",
         "splits.csv": "65650b785304357acb12894cdf0e1188f6f1a4a389d9307273263726a63158ea",
         "labels.csv": "6e9c72b27c815ef2eeb48dc72f8f4fa22ac34ad5c6858c3e093ff4876a069556",
-        "submissions/ridge/predictions.csv": "0eb909195f10d9d0aa0cbeac83d1f16c2481ee2086afbdd9e3f69e86bbd3b688",
-        "submissions/ridge/metadata.json": "d18eb68d9b718d960d4e6483a2705380081160e86dbb1a6cd97e3fa3589edc6d",
-        "submissions/ridge_lambda0/predictions.csv": "cc4f8bae83811df2d81aa7afc503bbffeaa29de0e3d4e02c5bba1562adbfe2da",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "9894f0cc429179bb0b032929b8ba2cbc7367be0be39e5334eaddcde5a154145c",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "5c47f6524598c12348f8db0e854b163896cc603eaa14ce69dc0c5d8ff522bf1c",
+        "submissions/ridge/metadata.json": "c646b407199a0e63ddd22211f56d41131db90038f2d8c6ae5785104cc3b614ef",
+        "submissions/ridge_lambda0/predictions.csv": "5db0c4c5b3392a16f9723a336587004ffba8c93699a3d7e72551ae7e6d7147e9",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "88e9296d029b8c871cf7a7291675f1659792613fb461a52cba3e50fc8531a229",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
@@ -122,6 +128,7 @@
       "split": "design_random_s4",
       "family": "random designs",
       "seed": 4,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-design-random-s4",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-design-random-s4",
       "assigned_cultures": 1416,
       "unused_cultures": 0,
@@ -132,15 +139,15 @@
         "ols"
       ],
       "files": {
-        "board.json": "1f112be2a8cbd1217da3f122c9386cfc9da4bb351e25c1ecda7a7feb9f83ffd1",
+        "board.json": "a0a3cb8dc7b3efe49b054e24a2c08af0e305b2a64313719849646f4dcd9ea561",
         "splits.csv": "a299f746dff6c4af1c06468ee8314a814a22e4060039cb810be44c54be8d4b16",
         "labels.csv": "f134c18d44d307f04e0bdad958ebb61fe7e3d503d164598903135e24da964597",
-        "submissions/ridge/predictions.csv": "dd2c33da1d8bda06b437ee1d1e9615198abf38f66fefd42c882cadf6536c3803",
-        "submissions/ridge/metadata.json": "7b7d645f054497396a70e92cdc7f1841cf58683bedf9091a5cf91d1aeca2517f",
-        "submissions/ridge_lambda0/predictions.csv": "184b38c5913271bb01fd195bdf9f57f11bb76e3f3ec38eacf7f880e80270e063",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "19be3e79db7c15c820befdb16e7524932aa526d8c02f7b6869d8edf9e8a4cfd6",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "80379d8383bacfbf4acddd9de2c36f13e5f6dd834c43ce10063cad3a302f0fe5",
+        "submissions/ridge/metadata.json": "96488654dbcb2d627f8773793554664b7d004ec6a6d95c163273daccb862f34c",
+        "submissions/ridge_lambda0/predictions.csv": "8296da27abcaf6291023cf06069220b70135c182c267cb5730a628ad5f67206d",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "d1a70f8aa137b84160ced65dd96518ec577e85af5881c3a5384bbe4de171ad47",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
@@ -148,25 +155,16 @@
       "split": "dbtl_r1_temporal",
       "family": "forward DBTL round",
       "seed": null,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-dbtl-r1-temporal",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-dbtl-r1-temporal",
       "assigned_cultures": 555,
       "unused_cultures": 861,
       "scored_cultures": 255,
-      "submissions": [
-        "ridge",
-        "ridge_lambda0",
-        "ols"
-      ],
+      "submissions": [],
       "files": {
-        "board.json": "891a7d3103f198c59ee47805221c03e743df358b6389d4b12c84a7a354a9b53c",
+        "board.json": "6fec8b549e5485d85a9245fa738490d938bf0d4869f96ac367500016dfe3dfd2",
         "splits.csv": "ee342674eb662b367c247eea3e6d9f560ce3e0738b386963bd3f0094b07992f8",
-        "labels.csv": "0a7ad380346db6c34c6dede66a64d5b6a73af5b13094d6c21b0755e845ea8ea1",
-        "submissions/ridge/predictions.csv": "b088804d93413fea6aa0eb6167d7a6ed3a8b4182323779ce171cb54e18d4003d",
-        "submissions/ridge/metadata.json": "fe232077aaa5e6258c83f2128a548daa0f8ab42095f18723b3567fbf1e92ee5f",
-        "submissions/ridge_lambda0/predictions.csv": "fe3ed09bd66c210bf3a52db98bba8325240d2cef6f8039868a5e6bf3b4d8ccdd",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "3cc45237f8941eaaa5396684dd445788cf9c6dfe3307cc929646f80ffd840d2d",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "labels.csv": "0a7ad380346db6c34c6dede66a64d5b6a73af5b13094d6c21b0755e845ea8ea1"
       }
     },
     {
@@ -174,25 +172,16 @@
       "split": "dbtl_r1_grouped",
       "family": "forward DBTL round",
       "seed": null,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-dbtl-r1-grouped",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-dbtl-r1-grouped",
       "assigned_cultures": 555,
       "unused_cultures": 861,
       "scored_cultures": 255,
-      "submissions": [
-        "ridge",
-        "ridge_lambda0",
-        "ols"
-      ],
+      "submissions": [],
       "files": {
-        "board.json": "8fdc10d4bf71437dd3ffb40336712471ae224a977d52cf671065ebe0444906fd",
+        "board.json": "e95a546b78fcf8a631f0cd883dcbe79ac05fffd6933d6fcdc58c83522bd2d85b",
         "splits.csv": "ee342674eb662b367c247eea3e6d9f560ce3e0738b386963bd3f0094b07992f8",
-        "labels.csv": "0a7ad380346db6c34c6dede66a64d5b6a73af5b13094d6c21b0755e845ea8ea1",
-        "submissions/ridge/predictions.csv": "b088804d93413fea6aa0eb6167d7a6ed3a8b4182323779ce171cb54e18d4003d",
-        "submissions/ridge/metadata.json": "fe232077aaa5e6258c83f2128a548daa0f8ab42095f18723b3567fbf1e92ee5f",
-        "submissions/ridge_lambda0/predictions.csv": "fe3ed09bd66c210bf3a52db98bba8325240d2cef6f8039868a5e6bf3b4d8ccdd",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "3cc45237f8941eaaa5396684dd445788cf9c6dfe3307cc929646f80ffd840d2d",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "labels.csv": "0a7ad380346db6c34c6dede66a64d5b6a73af5b13094d6c21b0755e845ea8ea1"
       }
     },
     {
@@ -200,6 +189,7 @@
       "split": "dbtl_r2_temporal",
       "family": "forward DBTL round",
       "seed": null,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-dbtl-r2-temporal",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-dbtl-r2-temporal",
       "assigned_cultures": 732,
       "unused_cultures": 684,
@@ -210,15 +200,15 @@
         "ols"
       ],
       "files": {
-        "board.json": "4d7ac20606b3e6974f3baf52031ddbcab7fd1440f83ca6912936b8a58acbd193",
+        "board.json": "65dae97bc8fa42b9e506d874b3422c8652d831fbf37dd5d91c7c3b5dcaa0b1e8",
         "splits.csv": "4760b3eb84c7d9ef108d89224068cbbbc80b2cd52d1361f1f9530c8f979865a7",
         "labels.csv": "2e3893263c17b6f2795c9d3aba0cf4855170d97cf288d2d05d16c6e13a2c4d1e",
-        "submissions/ridge/predictions.csv": "4b2e82b8a27032eae2e0902e010b94319af721ada5159361634625298f378883",
-        "submissions/ridge/metadata.json": "fe232077aaa5e6258c83f2128a548daa0f8ab42095f18723b3567fbf1e92ee5f",
-        "submissions/ridge_lambda0/predictions.csv": "7ed403b65d89a23d99b39fbb15b996e77119aad1f3cbe098facdc84be8d673bf",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "d4d825db5d30db3919693ea93766fbca9a887c7210203b62beebf91294326384",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "07c7a276f8126dd124e209fceb0bae534797a3127b7f58f77a35110fc63206df",
+        "submissions/ridge/metadata.json": "7a9167b5e79120632eae7f962d5b83d2d805685ffc2c0644972ca37974fc7918",
+        "submissions/ridge_lambda0/predictions.csv": "459e6d84801d0459dca7f1f275391e288898f13d84b4d65807066ba29ac02146",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "b2b70c61c69fff54dda51a35dea27e0eeb011e3202ce14c59204e1516d22e59f",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
@@ -226,6 +216,7 @@
       "split": "dbtl_r2_grouped",
       "family": "forward DBTL round",
       "seed": null,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-dbtl-r2-grouped",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-dbtl-r2-grouped",
       "assigned_cultures": 732,
       "unused_cultures": 684,
@@ -236,15 +227,15 @@
         "ols"
       ],
       "files": {
-        "board.json": "539a7aaf3df90904bcad053f84e535ceeb20beb8320482e4917b03991b722b07",
+        "board.json": "51ba3a7602edbdca04645bcc1ee1edc4d07e79823055495fc198286223e154c4",
         "splits.csv": "44d1d388d84fe48f416dc3436fcbd6990634af0dba2109bc6868ad7f374a4ca0",
         "labels.csv": "66b8bbc84d51ab09d56bb9fedd09f3edf352cbc962af31661ba4b661d30ed81f",
-        "submissions/ridge/predictions.csv": "4a17beb1006a66087885d99001c6891c244922b9ca812545b2ef58bd73263e44",
-        "submissions/ridge/metadata.json": "7b7d645f054497396a70e92cdc7f1841cf58683bedf9091a5cf91d1aeca2517f",
-        "submissions/ridge_lambda0/predictions.csv": "7ed403b65d89a23d99b39fbb15b996e77119aad1f3cbe098facdc84be8d673bf",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "d4d825db5d30db3919693ea93766fbca9a887c7210203b62beebf91294326384",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "fe333e35bf853109b0d572d47f24276b12ed7c6ec0b50888574f785eb25be2cc",
+        "submissions/ridge/metadata.json": "96488654dbcb2d627f8773793554664b7d004ec6a6d95c163273daccb862f34c",
+        "submissions/ridge_lambda0/predictions.csv": "d9eb019289338f1de387f3c177fe302ad923256a69b8cb84cb31109c4873421b",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "cab9b5859e344ab683fa6475d607b1df1904028f4ad3831ab6c5e6994821b74b",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
@@ -252,6 +243,7 @@
       "split": "dbtl_r3_temporal",
       "family": "forward DBTL round",
       "seed": null,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-dbtl-r3-temporal",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-dbtl-r3-temporal",
       "assigned_cultures": 894,
       "unused_cultures": 522,
@@ -262,15 +254,15 @@
         "ols"
       ],
       "files": {
-        "board.json": "953e53b6699b678dce5cf0cce03b396823180d5bdc5c6d13de9328bf7a397d10",
+        "board.json": "57a6c7124282fabc1ccef46f0d54d819541491e00c3c661799c68a2126c49784",
         "splits.csv": "ec371d28778c0f25abc3a3808c2568e7086066f40a9094a6455235477bff4162",
         "labels.csv": "4cf6cf5a2f75804387ae64bc059fff79c6bf1308b46463a60232d89287a22965",
-        "submissions/ridge/predictions.csv": "88e2418365dc810da0498fd664eabfcc656e45d6d1bddf95003eb1e1e1266a77",
-        "submissions/ridge/metadata.json": "c69f75e02b4590e92b2f0da4dd491f0dd8944b5605a57d845d02de22c48dd21d",
-        "submissions/ridge_lambda0/predictions.csv": "3a80f75245bbb7c4f3cb1e3d55340aefe1a6fde48398640d3d51a0517462927e",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "e60e4b620e15aa523e601d32a153cd1c50378d42eb34f49b1a00e0e35f0b6026",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "db87023b37b28b838764789fb493353069ac144e978e610326502285a54f87ab",
+        "submissions/ridge/metadata.json": "819e9fa0313f39086e1f2ba6f206e212f58cf09f8e5a20ebbf39a39b24767d20",
+        "submissions/ridge_lambda0/predictions.csv": "37ca1753223bcee1b6c9ca1ce8d6a391cd7b940b71e03407658f2a04855eab30",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "e90ecf05ad9f68276cef2b299bdc830b16aafc18c5edc64b3fc9db44b32af95f",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
@@ -278,6 +270,7 @@
       "split": "dbtl_r3_grouped",
       "family": "forward DBTL round",
       "seed": null,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-dbtl-r3-grouped",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-dbtl-r3-grouped",
       "assigned_cultures": 894,
       "unused_cultures": 522,
@@ -288,15 +281,15 @@
         "ols"
       ],
       "files": {
-        "board.json": "548580d479ff05ce17a1b6308ce8bdbd69025b21d89d04e94865f3e8059d4816",
+        "board.json": "bffa879629f3fa168414e5ffb2442a4b0fad0c3a118e99bf958615df14edc658",
         "splits.csv": "e173e1f3f294d87e5386aeeac19e0f6b56b970bd0041360c8856515d0bf52861",
         "labels.csv": "f12ee48e574886782c4e2e9b4058132ea15e72d60589148e1589f45d4a30d1a2",
-        "submissions/ridge/predictions.csv": "e06c9c8f993a844bf7e2fc8fbcfa7924e506940f89c69e753e1a4444985ca957",
-        "submissions/ridge/metadata.json": "d18eb68d9b718d960d4e6483a2705380081160e86dbb1a6cd97e3fa3589edc6d",
-        "submissions/ridge_lambda0/predictions.csv": "3a80f75245bbb7c4f3cb1e3d55340aefe1a6fde48398640d3d51a0517462927e",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "e60e4b620e15aa523e601d32a153cd1c50378d42eb34f49b1a00e0e35f0b6026",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "bb01eccb897c61d5eea6c0e192065fe968dfe142fe461a951ebbf9883e4fa2ae",
+        "submissions/ridge/metadata.json": "c646b407199a0e63ddd22211f56d41131db90038f2d8c6ae5785104cc3b614ef",
+        "submissions/ridge_lambda0/predictions.csv": "b96864833a3b0a5cd15ac1b01bd34c489b86244d27c1480b7f1f59954ceab5d8",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "d721390ff733b4b9120e2f170b768532db612e10e8a815a75fc69ccb29317df9",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
@@ -304,6 +297,7 @@
       "split": "dbtl_r4_temporal",
       "family": "forward DBTL round",
       "seed": null,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-dbtl-r4-temporal",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-dbtl-r4-temporal",
       "assigned_cultures": 1065,
       "unused_cultures": 351,
@@ -314,15 +308,15 @@
         "ols"
       ],
       "files": {
-        "board.json": "653226557edd08f24f8ebfd0a04fb17ee6d77bfa6fd9b59a6e80fa760a97728b",
+        "board.json": "d7890ad7a90ff3b5e5dd6fdd751af00420e8a7b74f84f1aff8cba0ea84a4a2a1",
         "splits.csv": "2f74e9a6a025ce0ae22d21d48590fa3fa021e0c004d816ac16ad54b8995261f7",
         "labels.csv": "93b5751d3ae79b02b19edf681b2b6c0fcb6c0f4dea781d58c86a0439cd88faf0",
-        "submissions/ridge/predictions.csv": "6f35fcc917b33b7aaeb57ee7e399e3231780cb3769d8b27ef1b1826cfaf78004",
-        "submissions/ridge/metadata.json": "1a11ece5fd856e7770c1c0da9bee4b3b8832c18de4f4bbc8d9d11c02d4f7561c",
-        "submissions/ridge_lambda0/predictions.csv": "6f35fcc917b33b7aaeb57ee7e399e3231780cb3769d8b27ef1b1826cfaf78004",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "367f11aeb15c657787208b67eb6c97d1c1e7c1a6fc229df9e918d1fca8039e3c",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "f988b2f3b45f29bca19c221bb21e44404870192ae3d2037ac78c21aaa8eaf134",
+        "submissions/ridge/metadata.json": "099960c9b7ed170ba0ebd6bfb2801e228b13bf4b0e9779882128d34333bba6c9",
+        "submissions/ridge_lambda0/predictions.csv": "f988b2f3b45f29bca19c221bb21e44404870192ae3d2037ac78c21aaa8eaf134",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "d3d3bdd714e6c6904ed6b9e49d8100e2461a62f56e82769de32be14fe61fcef5",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
@@ -330,6 +324,7 @@
       "split": "dbtl_r4_grouped",
       "family": "forward DBTL round",
       "seed": null,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-dbtl-r4-grouped",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-dbtl-r4-grouped",
       "assigned_cultures": 1065,
       "unused_cultures": 351,
@@ -340,15 +335,15 @@
         "ols"
       ],
       "files": {
-        "board.json": "c9904428c3eb57619384db3179b995d7aa742d026fd09dca02f1095775fe8ae0",
+        "board.json": "54da52482cf6f2706bba5c7452563b3f2be81c80a6dacc5db375c5028b28bedd",
         "splits.csv": "f73f5b506014aacfc30ed10cab473e242b1d02a1a78f30467ba8c4e31df52463",
         "labels.csv": "40c77e50eb70c925fe61e5740743cd3efe212c0a4673d95244f224e0fb5c2806",
-        "submissions/ridge/predictions.csv": "f15f598c8a69b96e206ddb9233faf738c35341570661f19645a9f01dd43420e1",
-        "submissions/ridge/metadata.json": "d18eb68d9b718d960d4e6483a2705380081160e86dbb1a6cd97e3fa3589edc6d",
-        "submissions/ridge_lambda0/predictions.csv": "6f35fcc917b33b7aaeb57ee7e399e3231780cb3769d8b27ef1b1826cfaf78004",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "367f11aeb15c657787208b67eb6c97d1c1e7c1a6fc229df9e918d1fca8039e3c",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "56ee50ba3f0ccd19d2a3059149572d556e8327768ff9c54d8d1bd24d5bbadef4",
+        "submissions/ridge/metadata.json": "c646b407199a0e63ddd22211f56d41131db90038f2d8c6ae5785104cc3b614ef",
+        "submissions/ridge_lambda0/predictions.csv": "a4c40803ac3a6a45746cd82ae3c3e4a5312f47d308dee9e21856c592b0182d52",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "f9394773f7e551e0bfeca179b69923144c079f802d0e9e97d92aa9446dd76332",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
@@ -356,6 +351,7 @@
       "split": "dbtl_r5_temporal",
       "family": "forward DBTL round",
       "seed": null,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-dbtl-r5-temporal",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-dbtl-r5-temporal",
       "assigned_cultures": 1239,
       "unused_cultures": 177,
@@ -366,15 +362,15 @@
         "ols"
       ],
       "files": {
-        "board.json": "e1a2c867d671e81257cac0e3338edc3d6ce6c82e6b1c2c31ccb48473ec91cf63",
+        "board.json": "2605ce1191b3ea20b0a4e946bf18809b170032ba4981670074800f33596427b5",
         "splits.csv": "0e611f422ff40345a306680bf80507c786426655c238bcf85a82dd4e0af07335",
         "labels.csv": "0de70d16df35ea43e623182f0ea53d902fce93f5282e684192fc964464676eb0",
-        "submissions/ridge/predictions.csv": "5b16f3a5f905bef58c60efad14357a785830c0a6ad344cdfe80f7197544fe9a3",
-        "submissions/ridge/metadata.json": "1a11ece5fd856e7770c1c0da9bee4b3b8832c18de4f4bbc8d9d11c02d4f7561c",
-        "submissions/ridge_lambda0/predictions.csv": "5b16f3a5f905bef58c60efad14357a785830c0a6ad344cdfe80f7197544fe9a3",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "4664b8926aee149641873a76e6594080f3d3a86e589d4d6ea82ef3a5e2d40496",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "1592cb699ef3fb55e6a9ccf891c93d8e9693122c851b59ebe02291937441a341",
+        "submissions/ridge/metadata.json": "099960c9b7ed170ba0ebd6bfb2801e228b13bf4b0e9779882128d34333bba6c9",
+        "submissions/ridge_lambda0/predictions.csv": "1592cb699ef3fb55e6a9ccf891c93d8e9693122c851b59ebe02291937441a341",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "0b158a291fe2d61dd39233f80c5372e6d8bbb05c47c6122b117392277381efea",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
@@ -382,6 +378,7 @@
       "split": "dbtl_r5_grouped",
       "family": "forward DBTL round",
       "seed": null,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-dbtl-r5-grouped",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-dbtl-r5-grouped",
       "assigned_cultures": 1239,
       "unused_cultures": 177,
@@ -392,15 +389,15 @@
         "ols"
       ],
       "files": {
-        "board.json": "f6698ed220bde1da4fccc594495bb87f59ddcc54ec0ac4248b4cf5305b451cd9",
+        "board.json": "82539dacd000f61687eddef4ac66b3d76ad40b451a4d338bdff03c0df5a55109",
         "splits.csv": "5cb6855fe0fed0a362bbc4b7a0ef547f4e8c6cd56d2c054eb00f8cf2383f3229",
         "labels.csv": "b996ac4bbd01f0aabb76ee8d629d402f67b006083f6328a8d49dcb15ca8dc1f6",
-        "submissions/ridge/predictions.csv": "08a43217fb098b9d850b5fea21ddcee29777e83465769f41e39a02f871b1ff03",
-        "submissions/ridge/metadata.json": "7b7d645f054497396a70e92cdc7f1841cf58683bedf9091a5cf91d1aeca2517f",
-        "submissions/ridge_lambda0/predictions.csv": "5b16f3a5f905bef58c60efad14357a785830c0a6ad344cdfe80f7197544fe9a3",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "4664b8926aee149641873a76e6594080f3d3a86e589d4d6ea82ef3a5e2d40496",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "9291f2e2002ebc51007e9dff41e6b0a861dcb51ff8acc4dcb96de70cd77ee764",
+        "submissions/ridge/metadata.json": "96488654dbcb2d627f8773793554664b7d004ec6a6d95c163273daccb862f34c",
+        "submissions/ridge_lambda0/predictions.csv": "fb597dbfac20d5c50b2f624a4309dd909d480d0cdd3e45a1fb688ed537495b65",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "c85b0a31ab63e0c3cf349274766fcaf7662b75a2533aeabb2dc2ecb1cd241c95",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
@@ -408,6 +405,7 @@
       "split": "dbtl_r6_temporal",
       "family": "forward DBTL round",
       "seed": null,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-dbtl-r6-temporal",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-dbtl-r6-temporal",
       "assigned_cultures": 1416,
       "unused_cultures": 0,
@@ -418,15 +416,15 @@
         "ols"
       ],
       "files": {
-        "board.json": "c4bd14e056933c93309d0362596b0391dc6b9060a21d45e4fcabbd0164bd33a7",
+        "board.json": "8127b79bc352fbd30a1e7866034ceeb62092e4f94bab60510ccd703f95989bad",
         "splits.csv": "c114357efc64c1cea9d839a0cebd92cc72a5f12a7e19e76719a727cf3323a141",
         "labels.csv": "1ce2cdcd5faf2f6ff805848fde5157b69fe5c49fccdbe9a199d6ea478c9caa96",
-        "submissions/ridge/predictions.csv": "5a50d0ce66252c3f18d54d544b3c712203ea19694f2741c77f1940b8765957f0",
-        "submissions/ridge/metadata.json": "7b7d645f054497396a70e92cdc7f1841cf58683bedf9091a5cf91d1aeca2517f",
-        "submissions/ridge_lambda0/predictions.csv": "3ff26cc37c82b88a52a3bab0cdf0c60ba68d4a065f6e9050826774c119db0edc",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "6250f9543d48dbd24d1d6b43046d514f09452fb902f8e2d0b2d0f06ac959bce1",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "8318747be31b70309a0599d9581e217cc5f66c36812a81e12df81a2b65af00d3",
+        "submissions/ridge/metadata.json": "96488654dbcb2d627f8773793554664b7d004ec6a6d95c163273daccb862f34c",
+        "submissions/ridge_lambda0/predictions.csv": "2b5b41afcf2e17c10b2c24ccb84e36bbf35578210c0128589f1f3a220fcbe786",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "364b1e15b793114f8c859991dfec626d5e3a62a687527058d3f797adf9079258",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
@@ -434,6 +432,7 @@
       "split": "dbtl_r6_grouped",
       "family": "forward DBTL round",
       "seed": null,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-dbtl-r6-grouped",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-dbtl-r6-grouped",
       "assigned_cultures": 1416,
       "unused_cultures": 0,
@@ -444,15 +443,15 @@
         "ols"
       ],
       "files": {
-        "board.json": "a0f34d2345395602a6e2519cdc4de49902e5de26c842a32255d410db21ad125c",
+        "board.json": "c19a8ae2cac6e6065677205436aab9aabc85d08c1b147c46c279f28616a570cf",
         "splits.csv": "79ee9a693649801a1300713f04335f232dcc285bfbb526bd4159849533cbd488",
         "labels.csv": "114ef423f45f282f35f588492522f9b772362d837cf0635227d0dccae236b524",
-        "submissions/ridge/predictions.csv": "5a50d0ce66252c3f18d54d544b3c712203ea19694f2741c77f1940b8765957f0",
-        "submissions/ridge/metadata.json": "7b7d645f054497396a70e92cdc7f1841cf58683bedf9091a5cf91d1aeca2517f",
-        "submissions/ridge_lambda0/predictions.csv": "3ff26cc37c82b88a52a3bab0cdf0c60ba68d4a065f6e9050826774c119db0edc",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "6250f9543d48dbd24d1d6b43046d514f09452fb902f8e2d0b2d0f06ac959bce1",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "23e8275d4b044d660061c50024819c68cab4add20eebb70f8bcefc9953413e90",
+        "submissions/ridge/metadata.json": "96488654dbcb2d627f8773793554664b7d004ec6a6d95c163273daccb862f34c",
+        "submissions/ridge_lambda0/predictions.csv": "07aab4734a723418f1961631d8a0ab0449683a46c9eb9a38c2454e7ece5dd16a",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "3cf19d2f1a904c355e38ae94b716136effed48bc6148a2273f60639d2bc04642",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
@@ -460,25 +459,16 @@
       "split": "screen_gene_similarity_s0",
       "family": "gene similarity, cycle-0 screen",
       "seed": 0,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-screen-gene-similarity-s0",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-screen-gene-similarity-s0",
       "assigned_cultures": 375,
       "unused_cultures": 1041,
       "scored_cultures": 75,
-      "submissions": [
-        "ridge",
-        "ridge_lambda0",
-        "ols"
-      ],
+      "submissions": [],
       "files": {
-        "board.json": "388fb6fd585115d01a34de30f9fdcb1d07b0f35ebd979f553ed6f5244ec7eadc",
+        "board.json": "f1fafc9b3b6235a8d479ad01c915e14f78a63ad3effc230e9a9a622886ad56f4",
         "splits.csv": "5c2ee6a0227f8894e560f6f79ea54cafbc0389153bd1d11de589c579ed37ea04",
-        "labels.csv": "349185f1fe7df3c63fb89033c6a8e6b3874ae1373a02f6fee07539fdd99504d1",
-        "submissions/ridge/predictions.csv": "e3554968a92c8a6632752fb93d7af50d26ebbcb8b403e6f526eec17efcdd8c77",
-        "submissions/ridge/metadata.json": "fe232077aaa5e6258c83f2128a548daa0f8ab42095f18723b3567fbf1e92ee5f",
-        "submissions/ridge_lambda0/predictions.csv": "c993da279850a198cfb96e2882b20e3977c4b28ebc9d96f2a12627f97b3590cd",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "bd89c10f33a0e4e76192411c3b4cffebe3e9969ef8667ce4e230b05f0c217b59",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "labels.csv": "349185f1fe7df3c63fb89033c6a8e6b3874ae1373a02f6fee07539fdd99504d1"
       }
     },
     {
@@ -486,25 +476,16 @@
       "split": "screen_gene_similarity_s1",
       "family": "gene similarity, cycle-0 screen",
       "seed": 1,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-screen-gene-similarity-s1",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-screen-gene-similarity-s1",
       "assigned_cultures": 375,
       "unused_cultures": 1041,
       "scored_cultures": 75,
-      "submissions": [
-        "ridge",
-        "ridge_lambda0",
-        "ols"
-      ],
+      "submissions": [],
       "files": {
-        "board.json": "8187f3f817f2c70a5aa2646fb6f96fb10258646e92da0d402369418362148c1c",
+        "board.json": "b5c47ba2802b55b175d159f140722c306dfefb9aa1264895b77adf60573419b3",
         "splits.csv": "66761ffe3100a2b37a3fd5db225f35b99ad1caa87dfff944da2368c902b28c77",
-        "labels.csv": "f91b6a7684c2cda06945d64fb449cc5bf85da79148f0b22073b717932dd4ea5c",
-        "submissions/ridge/predictions.csv": "1eab60676e9213012e6b90dc9698ac851b800dcfffee6c771615dd99be4c6e45",
-        "submissions/ridge/metadata.json": "fe232077aaa5e6258c83f2128a548daa0f8ab42095f18723b3567fbf1e92ee5f",
-        "submissions/ridge_lambda0/predictions.csv": "2d4e7b177c0bb52931895d81513eee96928da679da201f1caa62580ce5d28cbe",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "6835ee579f5a1ab082c48f8755029970a715a4b4633fcc06d1ad8130bdb7dae8",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "labels.csv": "f91b6a7684c2cda06945d64fb449cc5bf85da79148f0b22073b717932dd4ea5c"
       }
     },
     {
@@ -512,25 +493,16 @@
       "split": "screen_gene_similarity_s2",
       "family": "gene similarity, cycle-0 screen",
       "seed": 2,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-screen-gene-similarity-s2",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-screen-gene-similarity-s2",
       "assigned_cultures": 375,
       "unused_cultures": 1041,
       "scored_cultures": 75,
-      "submissions": [
-        "ridge",
-        "ridge_lambda0",
-        "ols"
-      ],
+      "submissions": [],
       "files": {
-        "board.json": "442034b9f2d34cd826245d0cdffa88160e7bdc8b55e383601788ceac60695c2d",
+        "board.json": "ef89c8e783696b9102a901fa3b20ce136ba4f488de9a134959f09e9dbee2ecf1",
         "splits.csv": "e0f89c729ff4efac85415c25927dd2ff2a1bf94523b1617b4f9732e891997939",
-        "labels.csv": "2b721f5ffd7c0eab26af245df1541e28cabae5d362bb28deea77ea1ea45bd205",
-        "submissions/ridge/predictions.csv": "1ff6f3d44d7369f537b672bedd9c74f5dedfbf1fcd782f9c53f0cb9291b26c5f",
-        "submissions/ridge/metadata.json": "fe232077aaa5e6258c83f2128a548daa0f8ab42095f18723b3567fbf1e92ee5f",
-        "submissions/ridge_lambda0/predictions.csv": "823c36fe74b10be49fc7e2f7bd5f93be15aba3b964c5136dff55bb34c76cc00f",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "5208e6a3e77575ce2c02193aa892c518a0a4e93a07eba265111907129cb70aeb",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "labels.csv": "2b721f5ffd7c0eab26af245df1541e28cabae5d362bb28deea77ea1ea45bd205"
       }
     },
     {
@@ -538,25 +510,16 @@
       "split": "screen_gene_similarity_s3",
       "family": "gene similarity, cycle-0 screen",
       "seed": 3,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-screen-gene-similarity-s3",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-screen-gene-similarity-s3",
       "assigned_cultures": 375,
       "unused_cultures": 1041,
       "scored_cultures": 75,
-      "submissions": [
-        "ridge",
-        "ridge_lambda0",
-        "ols"
-      ],
+      "submissions": [],
       "files": {
-        "board.json": "dd119663b326fbb48117982ab3e4f94214e0f849a3e6735c2fcd1e052962bac4",
+        "board.json": "6105936fed1adb3080467db5a4e576f7ae16ddc9fd8d815140ba790688506333",
         "splits.csv": "a0c60c5806684efca93cc89fd79423197608f986962fb5dec4992f1014ea29e2",
-        "labels.csv": "7657a783679ad84a898228b4ca58a4122cdf1b86d6cc9d40aab2043502776423",
-        "submissions/ridge/predictions.csv": "a3a3430b46f5db5866d44db6a1c4337bf2247487e3eb5c55ed6ca89a131b3d54",
-        "submissions/ridge/metadata.json": "fe232077aaa5e6258c83f2128a548daa0f8ab42095f18723b3567fbf1e92ee5f",
-        "submissions/ridge_lambda0/predictions.csv": "53c6b1f80703a0dc98ad58c172234c387b8471b40f150f130913f34be8d9e38e",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "5de9f1e831b993dd52013733f7e8be5ad9dc6588f46180cec14dee3c1e4531f9",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "labels.csv": "7657a783679ad84a898228b4ca58a4122cdf1b86d6cc9d40aab2043502776423"
       }
     },
     {
@@ -564,25 +527,16 @@
       "split": "screen_gene_similarity_s4",
       "family": "gene similarity, cycle-0 screen",
       "seed": 4,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-screen-gene-similarity-s4",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-screen-gene-similarity-s4",
       "assigned_cultures": 375,
       "unused_cultures": 1041,
       "scored_cultures": 75,
-      "submissions": [
-        "ridge",
-        "ridge_lambda0",
-        "ols"
-      ],
+      "submissions": [],
       "files": {
-        "board.json": "5da8e82eab4231650a0a195d864cba6b45a34166bd7b50367813b2e76139f3c6",
+        "board.json": "bff6035023f98f653116bf5f3c901cf261bda8e9d260c2f13c37d18ba67f8af3",
         "splits.csv": "b2ef2bf953f36ec38aa1b666dbb215e56b5e45ea9c3b83800d80769790f7b7be",
-        "labels.csv": "0728414ba932c496b202abe34cf0396158f0b0e8b3abf5f7fd3804a41b72ff86",
-        "submissions/ridge/predictions.csv": "f7321c58c44f6f41f7b156a7caf3361fe4b4f30cb04eb96467116ce3185d9485",
-        "submissions/ridge/metadata.json": "fe232077aaa5e6258c83f2128a548daa0f8ab42095f18723b3567fbf1e92ee5f",
-        "submissions/ridge_lambda0/predictions.csv": "daeae76ac61c141e4cc429a8ec675b6ef4afa118bc7bdf1b660bdf132106cfd3",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "375f3b921c54578191c8caa81f2247b4605c5f9584f5e7da18cf3460f123207b",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "labels.csv": "0728414ba932c496b202abe34cf0396158f0b0e8b3abf5f7fd3804a41b72ff86"
       }
     },
     {
@@ -590,25 +544,16 @@
       "split": "screen_random_s0",
       "family": "random genes, cycle-0 screen",
       "seed": 0,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-screen-random-s0",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-screen-random-s0",
       "assigned_cultures": 375,
       "unused_cultures": 1041,
       "scored_cultures": 75,
-      "submissions": [
-        "ridge",
-        "ridge_lambda0",
-        "ols"
-      ],
+      "submissions": [],
       "files": {
-        "board.json": "0c8b3c914796e17a89f94210df9e9ae76f481b61cd2d9a7f5a682d4b8bf33fcf",
+        "board.json": "0735639ff09c2ae3644335e0a8aece46464bdffd0ef1d0f794af95dbfe74a919",
         "splits.csv": "4fb71575603897da638a9e6ed5500288c5e9bce36bb1b920ddd84e8618d2ea03",
-        "labels.csv": "c42f11cd359edf7fc0f22b396a1809cd2f1810d4bc4afae80d8ad15f1ede0229",
-        "submissions/ridge/predictions.csv": "a7646347e2e7d1afbd44d7e1557386945c127373024ccf79fb038f37545031fe",
-        "submissions/ridge/metadata.json": "fe232077aaa5e6258c83f2128a548daa0f8ab42095f18723b3567fbf1e92ee5f",
-        "submissions/ridge_lambda0/predictions.csv": "6f2327302765b7effe4ec3573a3c8cec88071bfd3c4620e74f26fa96973a9c4b",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "23aeaeddf66b7aaedc53aec6954a070385a24c49d0078a9a00dd60f023ea7ab3",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "labels.csv": "c42f11cd359edf7fc0f22b396a1809cd2f1810d4bc4afae80d8ad15f1ede0229"
       }
     },
     {
@@ -616,25 +561,16 @@
       "split": "screen_random_s1",
       "family": "random genes, cycle-0 screen",
       "seed": 1,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-screen-random-s1",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-screen-random-s1",
       "assigned_cultures": 375,
       "unused_cultures": 1041,
       "scored_cultures": 75,
-      "submissions": [
-        "ridge",
-        "ridge_lambda0",
-        "ols"
-      ],
+      "submissions": [],
       "files": {
-        "board.json": "46c29c1292ad16c8c3d348d052be46d8bdc91c0b07027fbf8d3e01101510cc50",
+        "board.json": "a2152a7c358a0b68d3fd691ca389617d786beaf484f74a5d0176d03d85a9caa2",
         "splits.csv": "e22803e6fd8c80106ab8918dee0c7c5a3151a70951e6b1c6942d3d92fd51749d",
-        "labels.csv": "05db4b3de90270444f89fbe80b6c0b625c20659c663e26fc39bda497fa2e44c0",
-        "submissions/ridge/predictions.csv": "927d37b9caf7c89304812c82543a08f56fb8468328bc032607f012a33281aabe",
-        "submissions/ridge/metadata.json": "fe232077aaa5e6258c83f2128a548daa0f8ab42095f18723b3567fbf1e92ee5f",
-        "submissions/ridge_lambda0/predictions.csv": "d2af3102ad14890145eb59d3e01ea78773fda3db8bb6e2f478c4ee1fb9692c22",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "c44a61991d236ceaf9ed55687e874207368f249c12f690d02094258d5d23f929",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "labels.csv": "05db4b3de90270444f89fbe80b6c0b625c20659c663e26fc39bda497fa2e44c0"
       }
     },
     {
@@ -642,25 +578,16 @@
       "split": "screen_random_s2",
       "family": "random genes, cycle-0 screen",
       "seed": 2,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-screen-random-s2",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-screen-random-s2",
       "assigned_cultures": 375,
       "unused_cultures": 1041,
       "scored_cultures": 75,
-      "submissions": [
-        "ridge",
-        "ridge_lambda0",
-        "ols"
-      ],
+      "submissions": [],
       "files": {
-        "board.json": "ba3bb5325faf4f956487dcf24aeed1fa740bee5ac552c0d539eda19108737095",
+        "board.json": "44448c2dff47a399f738cbbfec4fa1378303a62142f7e913484ce01b02eb4eea",
         "splits.csv": "d9807663f49d1c753602ad928eb190c8b6b56ea5ec909a528b6f8c8df8a8b095",
-        "labels.csv": "0f5f897a5364b9f3c0c4ea4685cefc9e8fc3c0230df7a4865ff3fa431ba7af48",
-        "submissions/ridge/predictions.csv": "82a3002baa45eec02be105c405f3ccee6b8688b31649840ffa35c3fc2480dbb6",
-        "submissions/ridge/metadata.json": "fe232077aaa5e6258c83f2128a548daa0f8ab42095f18723b3567fbf1e92ee5f",
-        "submissions/ridge_lambda0/predictions.csv": "a36e30a877e3808b711d724f06a02c99bf765362c01319bf4632bde32f8bb06d",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "6e43dd5670744946fd4d7be024a2fd8593b1cfc658d71723a2934a51cca8901f",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "labels.csv": "0f5f897a5364b9f3c0c4ea4685cefc9e8fc3c0230df7a4865ff3fa431ba7af48"
       }
     },
     {
@@ -668,25 +595,16 @@
       "split": "screen_random_s3",
       "family": "random genes, cycle-0 screen",
       "seed": 3,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-screen-random-s3",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-screen-random-s3",
       "assigned_cultures": 375,
       "unused_cultures": 1041,
       "scored_cultures": 75,
-      "submissions": [
-        "ridge",
-        "ridge_lambda0",
-        "ols"
-      ],
+      "submissions": [],
       "files": {
-        "board.json": "99277fc160dbe2ba62459277c58c6f4d4e7681213040ac85a6d6c03d00497a3f",
+        "board.json": "9eacfa382d6d2b4b54d642309012cc887b01d70c52b102fbbf5cd840be7ec837",
         "splits.csv": "baf5bc6f5a33c5ff06bab17e6c60bf840b04205f239c3ddaf9e26bf00befb018",
-        "labels.csv": "b0068aa1a8e312bcdc362822f09f55e70d3a1b4e13f1e932385ab3bd2bff06a9",
-        "submissions/ridge/predictions.csv": "8bba3d23d143da69a6ded6f8edf9c585c3f934a781393d120cc346ade633d025",
-        "submissions/ridge/metadata.json": "fe232077aaa5e6258c83f2128a548daa0f8ab42095f18723b3567fbf1e92ee5f",
-        "submissions/ridge_lambda0/predictions.csv": "1b21709fa5d781d1c5a08986bcd6008087fa76193fdbb97912b65f2b542fcf97",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "c0b42a1bfe95bb3bf4c49414eb3d2bd882628b6419e69346bde6c7458a8ff9fe",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "labels.csv": "b0068aa1a8e312bcdc362822f09f55e70d3a1b4e13f1e932385ab3bd2bff06a9"
       }
     },
     {
@@ -694,33 +612,25 @@
       "split": "screen_random_s4",
       "family": "random genes, cycle-0 screen",
       "seed": 4,
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-screen-random-s4",
       "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-screen-random-s4",
       "assigned_cultures": 375,
       "unused_cultures": 1041,
       "scored_cultures": 75,
-      "submissions": [
-        "ridge",
-        "ridge_lambda0",
-        "ols"
-      ],
+      "submissions": [],
       "files": {
-        "board.json": "b86d08f147604861918debc2b12d71dc167c4f3b65e5dc539e2c662b88077b41",
+        "board.json": "abd4138d1d2d08262c7ce52ef19bafc8193381a88e981d783e3480d754d6875d",
         "splits.csv": "066a24e75aff867d45900b904a28dbc485cf49489472a5b259915a639a954b0a",
-        "labels.csv": "9896a8aac4090fed9745c6dbf2177660436fbcda038179e62d60e96b94ff486c",
-        "submissions/ridge/predictions.csv": "0281d309b9738f0436d18e0567a6ee9c10313e14ae75dc11779c2d1ae368c601",
-        "submissions/ridge/metadata.json": "fe232077aaa5e6258c83f2128a548daa0f8ab42095f18723b3567fbf1e92ee5f",
-        "submissions/ridge_lambda0/predictions.csv": "c8b5d8d0d64593fb1db544064997e69d65774452620d83861fbbb77efb7147c5",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "0541aec34b7404ff0f15803f07af85e79ba64ddda485a248df8ea4401b66f8ec",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "labels.csv": "9896a8aac4090fed9745c6dbf2177660436fbcda038179e62d60e96b94ff486c"
       }
     },
     {
-      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-0368",
+      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0368",
       "split": "combo_lgo_PP_0368",
       "family": "leave one gene out of its combinations",
       "seed": null,
-      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-0368",
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0368",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0368",
       "assigned_cultures": 1413,
       "unused_cultures": 3,
       "scored_cultures": 315,
@@ -730,23 +640,24 @@
         "ols"
       ],
       "files": {
-        "board.json": "b8bb8d064783b77237b445bc3b8b0cb42cde6754ac8628cf5172785caaed9990",
+        "board.json": "64b83b16e89a1be6213277e9515507880c7dd339d0b63cf44d7ab9867989910b",
         "splits.csv": "9371036bc4820d4aeba849b179b1d379e7b361e541ab3526a49b55e975ec227a",
         "labels.csv": "86fd34ca123f64151853394474744d943722128b2ce5019ac6db1f48d74a2c09",
-        "submissions/ridge/predictions.csv": "c366efb51d0be72e527ae14771884e7ee5c56f9ec57d774275e5923a544136b6",
-        "submissions/ridge/metadata.json": "7b7d645f054497396a70e92cdc7f1841cf58683bedf9091a5cf91d1aeca2517f",
-        "submissions/ridge_lambda0/predictions.csv": "16581748e2e44b73eb66a7e2f845c370326dcd7b42c01704990fe28dd85bd955",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "303c47fe646f5bc738886c5dc900866ab9a50339c334190f9b376c97ac436972",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "37d55d0e112c96778dbc3a4f6d7a13c5fe26924d36b6de042fae603da0bafcee",
+        "submissions/ridge/metadata.json": "96488654dbcb2d627f8773793554664b7d004ec6a6d95c163273daccb862f34c",
+        "submissions/ridge_lambda0/predictions.csv": "48658e1dd328a493e8db2239a1fd649494c702f0d31df7e7e9e3772c66192af0",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "a6fe5b46e4ffc3d1011b44f1ee6b5fe2c2d33017282e5fad58b6c7e499eff431",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
-      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-0437",
+      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0437",
       "split": "combo_lgo_PP_0437",
       "family": "leave one gene out of its combinations",
       "seed": null,
-      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-0437",
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0437",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0437",
       "assigned_cultures": 1413,
       "unused_cultures": 3,
       "scored_cultures": 204,
@@ -756,23 +667,24 @@
         "ols"
       ],
       "files": {
-        "board.json": "f3620b36692d30a71f72e6f1dd96758e4e25253d637c5d1b85f13a4e0de2331a",
+        "board.json": "de25ac7e542c09d31ccd6fd6c6ab86a1d9380345d586a0221c3c39e42f2064c4",
         "splits.csv": "9da8ffa1a5f6fb941dd6f79df2dfeaebfd21057219d5f82de1e27e4233266ab9",
         "labels.csv": "282272590074fa8523b09d5f0dd2d18decb097b84742115ba47112d467a3c15b",
-        "submissions/ridge/predictions.csv": "efe2d93a90ae00a5d0136967116f3db9b5d5e32b1dacbcf8db74357daf2eb4dc",
-        "submissions/ridge/metadata.json": "7b7d645f054497396a70e92cdc7f1841cf58683bedf9091a5cf91d1aeca2517f",
-        "submissions/ridge_lambda0/predictions.csv": "a6cf5ed42e86deea68258f2ab51b938e34391c319e4cb9b667de2298958c36f6",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "1eb7bb085fb3cd9fe5c9a02ce6968fae343c00360bb4dc0621fe76743bc7ad43",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "ce41af790d767cffbb25c55eeef68ff0f9bb4282514a7ba623d22f52450ff50c",
+        "submissions/ridge/metadata.json": "96488654dbcb2d627f8773793554664b7d004ec6a6d95c163273daccb862f34c",
+        "submissions/ridge_lambda0/predictions.csv": "5fc9939105ab89f0b7f80b6416632235ad0babcfa32b02b614c9bf2b7bc89a8d",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "ae085c16347ba90ce5a1994f5d1586e2b5dd82b854531e5a91a591867f720a74",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
-      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-0528",
+      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0528",
       "split": "combo_lgo_PP_0528",
       "family": "leave one gene out of its combinations",
       "seed": null,
-      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-0528",
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0528",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0528",
       "assigned_cultures": 1413,
       "unused_cultures": 3,
       "scored_cultures": 294,
@@ -782,23 +694,24 @@
         "ols"
       ],
       "files": {
-        "board.json": "85b1609b7e617ef35f0cafe23f40672df5c98284dec59abf8db7711c66968d7d",
+        "board.json": "480f4caf36860af16dc8ed6de3d2101c450f5b4db5212e19264209010a665952",
         "splits.csv": "37ed6a640691b6830dcd6a335fb91daeb23a82eacbe4eb386527a969e0b5a152",
         "labels.csv": "d8d9395c401056171fecbcb8d7680047dd1bef906951ef47d6a41be8af2385fe",
-        "submissions/ridge/predictions.csv": "e84ccfd6f84f837345dd1b9b261673baf22cde78d40f872e2b23ee29aaaae6a0",
-        "submissions/ridge/metadata.json": "7b7d645f054497396a70e92cdc7f1841cf58683bedf9091a5cf91d1aeca2517f",
-        "submissions/ridge_lambda0/predictions.csv": "67ee07bda00f2844a22b954aad8d517ec96591fef0178e0e0cff6de3008eec73",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "f4831e2b95b99a065e74aef06ec8ebb00be0387a84cd537efbe7dda64bf23f8f",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "d7256fc3561c45c5372426d986c819249aba892fa53a019852380d60ebc0e7a9",
+        "submissions/ridge/metadata.json": "96488654dbcb2d627f8773793554664b7d004ec6a6d95c163273daccb862f34c",
+        "submissions/ridge_lambda0/predictions.csv": "5951d95658bb6bf47f15542f1bff2244bbdce68f1113e5348d78727e77fbde31",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "a3f89b1920249e1ee389bcac372909d5dbb79b6c15ddadfbdddd58a440f7bccd",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
-      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-0751",
+      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0751",
       "split": "combo_lgo_PP_0751",
       "family": "leave one gene out of its combinations",
       "seed": null,
-      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-0751",
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0751",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0751",
       "assigned_cultures": 1413,
       "unused_cultures": 3,
       "scored_cultures": 387,
@@ -808,23 +721,24 @@
         "ols"
       ],
       "files": {
-        "board.json": "eca2972c527a67425eb1b1027c7397952d8f3e832cc79419f871aaa48257044a",
+        "board.json": "149f2ec4dc32029626b4f9e7b9921ec2d98dcfcfa78c6382e8054a94810125b3",
         "splits.csv": "64dc49cf52476cfd36bf3d943f312a71eb78b66a1fdee76faa59a4a08ac9aaca",
         "labels.csv": "0c00c1551a41cfed7ecb48bab3524b4e071f631ad39cd4e4f44a0537c3eb4910",
-        "submissions/ridge/predictions.csv": "af412dca53da7285c9fe11f4d3bd10eea0eb4168c9f5bc6914f06314daa573ca",
-        "submissions/ridge/metadata.json": "d18eb68d9b718d960d4e6483a2705380081160e86dbb1a6cd97e3fa3589edc6d",
-        "submissions/ridge_lambda0/predictions.csv": "8ec28942e13b4e78c31b80e557a01aa522d457a54d220df87e147324e0cdf222",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "c5ec231d09effd6f3c4d2a565abc1896589d2f00006c8208a2debf910066245f",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "775b0229d4f48f24fd2676be1fa230bff46d78273bf224bec995e5fd51eaa6af",
+        "submissions/ridge/metadata.json": "c646b407199a0e63ddd22211f56d41131db90038f2d8c6ae5785104cc3b614ef",
+        "submissions/ridge_lambda0/predictions.csv": "681e5d8df05920e36a23133c00ecfa1ca13d2fbaa6b34eb43da680076beb3ef6",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "eeaf5d818874ffb75147c36a8924e1bc41b07fe48eeafac3e8167237db0d2364",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
-      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-0812",
+      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0812",
       "split": "combo_lgo_PP_0812",
       "family": "leave one gene out of its combinations",
       "seed": null,
-      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-0812",
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0812",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0812",
       "assigned_cultures": 1410,
       "unused_cultures": 6,
       "scored_cultures": 309,
@@ -834,23 +748,24 @@
         "ols"
       ],
       "files": {
-        "board.json": "7a9e6e8172ba5d058088e811eb1cd4cbd5093da7c38c7816597dca5f1694531a",
+        "board.json": "a96f8ecec5fde3a705d1c967a6a760a3cb61352ca6761e4b0b7567f5e64ed033",
         "splits.csv": "3c43ad58129015824895e632ac6e391e4b49e9fee9b9e22d543d0a1f7df5993a",
         "labels.csv": "c72b9d4d09fadc9bd43fdc9a6bf1866aa191c9ca677d9c3bb8890c82565511be",
-        "submissions/ridge/predictions.csv": "265a4039f4a2c0d38649314b912e6adf6ddcf5303e57c126a61d221063d9d477",
-        "submissions/ridge/metadata.json": "7b7d645f054497396a70e92cdc7f1841cf58683bedf9091a5cf91d1aeca2517f",
-        "submissions/ridge_lambda0/predictions.csv": "adf04f9aebc42daaf93de04cc46e523ce0d73e193c52a3b24de6da3776e9f2f5",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "9dbdbf056eced89147404e3e39529df5fe360250a4b87b92d65df2da9370c821",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "b775965f5906ef0eb4b7972854f52116daf5a13c1db6c5c1a99cec6c1ba21d26",
+        "submissions/ridge/metadata.json": "96488654dbcb2d627f8773793554664b7d004ec6a6d95c163273daccb862f34c",
+        "submissions/ridge_lambda0/predictions.csv": "07703a18a41ebfc643a482d2a619c75c7fceb37ebc9432e3ae70c1f035286926",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "ff0b0fad6e7801e1160ede3d4da0b3dc31a86bf597cd48db725ef044bb345243",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
-      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-0813",
+      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0813",
       "split": "combo_lgo_PP_0813",
       "family": "leave one gene out of its combinations",
       "seed": null,
-      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-0813",
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0813",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0813",
       "assigned_cultures": 1410,
       "unused_cultures": 6,
       "scored_cultures": 330,
@@ -860,23 +775,24 @@
         "ols"
       ],
       "files": {
-        "board.json": "31af3d304ba60a34c1477e2df3a42ac69dd8aadc95ac5eee60e7452516e7f499",
+        "board.json": "95a4014085820b1def4ab7d28a5e89f8949a7c1e7b54468d65bcf2448608e4bf",
         "splits.csv": "b594e351cb63aee7f762f78b7ad8a57af38a71aa0e85e4571fa6d2609c0f1dd4",
         "labels.csv": "e59c4cce35f1c9b9b843d58eb74fe7caa6322faf441f1daf4582c3092cbd385f",
-        "submissions/ridge/predictions.csv": "e565d6174272a8eaf0d476c6e402804679a5da28048d4c79d8d93b98469df282",
-        "submissions/ridge/metadata.json": "7b7d645f054497396a70e92cdc7f1841cf58683bedf9091a5cf91d1aeca2517f",
-        "submissions/ridge_lambda0/predictions.csv": "c018b56139fe984bf1c1aeb71d6c38c3bb411fa8b5bd37e4d3a4d3e000939300",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "4a987c79e0c4c4603919fb69cd571d0e2eb54d8f59843f2a0a57c2e82860b34c",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "1cea1a79b6029f67b3c02e9a196d296d0158e64ed12fa53f4e1b0e65d1557dd0",
+        "submissions/ridge/metadata.json": "96488654dbcb2d627f8773793554664b7d004ec6a6d95c163273daccb862f34c",
+        "submissions/ridge_lambda0/predictions.csv": "fe333a3f474d1c21a8926d95dc6ad8722fdc75cf106af8763a742dc6f7fee1bf",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "9c4cfa31509208e392b35937e567bc2d6575b791c4fcfc7f83d9c1accd41d249",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
-      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-0814",
+      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0814",
       "split": "combo_lgo_PP_0814",
       "family": "leave one gene out of its combinations",
       "seed": null,
-      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-0814",
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0814",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0814",
       "assigned_cultures": 1413,
       "unused_cultures": 3,
       "scored_cultures": 351,
@@ -886,23 +802,24 @@
         "ols"
       ],
       "files": {
-        "board.json": "1b822528506178ae007e61b73f57d2357384aee952073fb783a99ae6f545abe5",
+        "board.json": "09fd598cba7161744afe838a01451f81f3b83b3f3a69453d2a840f7e8043b732",
         "splits.csv": "f5a328929e83cece63072af629326129f2ffb8216749d6524a4bc8d269a45086",
         "labels.csv": "84a18d2c6a0d4a50f0c7a08b58c453fbc1bdfd84c8acb48d032803255350d220",
-        "submissions/ridge/predictions.csv": "d926cdbc252ae51f10832950224105bca2246dedae0899b7ff7fdc660e139475",
-        "submissions/ridge/metadata.json": "d18eb68d9b718d960d4e6483a2705380081160e86dbb1a6cd97e3fa3589edc6d",
-        "submissions/ridge_lambda0/predictions.csv": "8917e2c2a5f3d7e57e595d6219ca88808dfe76a956401dc7b1a9d77113296bb8",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "06d80c2b4ff09691a1f3f16dbd33dd7039f28620da586f950fa4e1d2ae0fbed1",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "42aa95721889875166d0a1df773f151b7505e5d739fd3ac55c5db0521d8f1fd0",
+        "submissions/ridge/metadata.json": "c646b407199a0e63ddd22211f56d41131db90038f2d8c6ae5785104cc3b614ef",
+        "submissions/ridge_lambda0/predictions.csv": "04425a7a230f68184395867d66a464f595f36fe518608d194d091f74be0de344",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "3c5ce2f60a91bc74315f3d99d39f6b3c9718986a43e96262e062c3b92dd6e473",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
-      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-0815",
+      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0815",
       "split": "combo_lgo_PP_0815",
       "family": "leave one gene out of its combinations",
       "seed": null,
-      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-0815",
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0815",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-0815",
       "assigned_cultures": 1413,
       "unused_cultures": 3,
       "scored_cultures": 483,
@@ -912,23 +829,24 @@
         "ols"
       ],
       "files": {
-        "board.json": "cf2cc53a1486a23e2e1a383eb87ac739538352a9fbe08f1374f7b8ad734a9ee3",
+        "board.json": "65e2bfd843adc5b048a8ca83b83b5396ef6a98582a80cc6de4287bcf69981351",
         "splits.csv": "e7aefdd1e37e69e40e8e8fd9d32ea2671a8567a05d96b7061d2a34b03ffe4e20",
         "labels.csv": "74b1b78b22d63757f8978fdb751151954fbd8499e8644061f48d950e817305aa",
-        "submissions/ridge/predictions.csv": "02e7ba1b41723033561da0eef7e5bd1712b07579d9299beab9ef764c17e2a7e0",
-        "submissions/ridge/metadata.json": "7b7d645f054497396a70e92cdc7f1841cf58683bedf9091a5cf91d1aeca2517f",
-        "submissions/ridge_lambda0/predictions.csv": "33ef96822281e8356cbfd101e64d57fa1c20ebe03ab5e2e0b2487d561b64979f",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "894bed57e36c9906538f3087f030526b2b46cf8036f1a55263f84c8a6249870d",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "28b3434d02b5e30a9dcea0516dc27d1472e47a8470c6303d0f17c3a88c20ed03",
+        "submissions/ridge/metadata.json": "96488654dbcb2d627f8773793554664b7d004ec6a6d95c163273daccb862f34c",
+        "submissions/ridge_lambda0/predictions.csv": "601b65afe0552add77a43be1f9b4beba5d7fb9495e4eda2f3d0b42eacbda9ccc",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "47ece4a46f5f276e92b44ccee4aa9f4d3a5ea54c1b5d718005e55bc1ec84ae5d",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
-      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-1317",
+      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-1317",
       "split": "combo_lgo_PP_1317",
       "family": "leave one gene out of its combinations",
       "seed": null,
-      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-1317",
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-1317",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-1317",
       "assigned_cultures": 1413,
       "unused_cultures": 3,
       "scored_cultures": 270,
@@ -938,23 +856,24 @@
         "ols"
       ],
       "files": {
-        "board.json": "12e71cc34cf6e04136ba1754d2049e0a3e06dc0c73c84a4f9e3cab5a6f554f78",
+        "board.json": "f2a8d339cca3ee6cbe0bba4808b0d611a8e74c3a17cdc196b6d403405e5f95dd",
         "splits.csv": "fc22db48203dcc50bc86021365b3838a403244024431046e7d2ea38d1ab6b092",
         "labels.csv": "05d123d52f931b10231123f340ee2de53b5a78cedc659fe03a47464e7958f7bc",
-        "submissions/ridge/predictions.csv": "5758544b5b26fc448666e1fdd13cc17cdb2f1e1e7d6f858dc6881d17a22fdb9f",
-        "submissions/ridge/metadata.json": "7b7d645f054497396a70e92cdc7f1841cf58683bedf9091a5cf91d1aeca2517f",
-        "submissions/ridge_lambda0/predictions.csv": "6afef35a067b9eac5555e7fd6907aa6e29404eb2abf9a1f3cb82de6413590b67",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "a4bdc907da1158cd71e82f77fd5c0e2af98e86503d4968902e2fb6643c05a91c",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "eb11ef597522985eb291009bb9e91e407490e7083d6e51da831cb81f8560982c",
+        "submissions/ridge/metadata.json": "96488654dbcb2d627f8773793554664b7d004ec6a6d95c163273daccb862f34c",
+        "submissions/ridge_lambda0/predictions.csv": "4a6775cf93826275d489cd37ad33b6a77b87ee24c772bb415868881178650b8f",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "c729257c05e4eadd7addaa4e718f49942161dbd5893a5a9cbbe7f861e2dde2ca",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
-      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-1506",
+      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-1506",
       "split": "combo_lgo_PP_1506",
       "family": "leave one gene out of its combinations",
       "seed": null,
-      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-1506",
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-1506",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-1506",
       "assigned_cultures": 1413,
       "unused_cultures": 3,
       "scored_cultures": 234,
@@ -964,23 +883,24 @@
         "ols"
       ],
       "files": {
-        "board.json": "8de5ddb43501663963dfced8473b5374919dad3b352f9e8307d53ee66fa0201a",
+        "board.json": "c4bb956e86b9ef8b1dab595c62cf796f2f06b290887a34b8565a01b5fe3fe4af",
         "splits.csv": "fa95f143a09c401b4843bf2d1d75549e081a929ec5df55262f145f6a9db28982",
         "labels.csv": "26cb01868a703ee8117b0254d5285cc918453391bafdb45b81e2c2087614337b",
-        "submissions/ridge/predictions.csv": "6c3f279b51841000468b9ad015881dd983d095d2d8380ee1effeb52d024e52d8",
-        "submissions/ridge/metadata.json": "d18eb68d9b718d960d4e6483a2705380081160e86dbb1a6cd97e3fa3589edc6d",
-        "submissions/ridge_lambda0/predictions.csv": "ceba1ac5d284986f0fde728dc0ac0bdf1c4d9d58e6d9e272b0f7adde0be01d19",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "39028dd89df5459012dc573500762d96a379c81407953743c1dde98e6e7b2051",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "a59d5c9cd99a6b6c425363f0b4e006bd549bdee27821a8193629c0af99270f05",
+        "submissions/ridge/metadata.json": "c646b407199a0e63ddd22211f56d41131db90038f2d8c6ae5785104cc3b614ef",
+        "submissions/ridge_lambda0/predictions.csv": "3e9889c71a0565e0c96c6cd5b7983bca5a1745a4152fcc09e69a409ab6fc0917",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "eaa8cd8fe0e9bc90f7c196aa57d3b2db0ebbc54c29e352dbe3beb4796452cb9f",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
-      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-1769",
+      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-1769",
       "split": "combo_lgo_PP_1769",
       "family": "leave one gene out of its combinations",
       "seed": null,
-      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-1769",
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-1769",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-1769",
       "assigned_cultures": 1413,
       "unused_cultures": 3,
       "scored_cultures": 306,
@@ -990,23 +910,24 @@
         "ols"
       ],
       "files": {
-        "board.json": "01e6487389d4c945528251fcb8f34e8d3e4748ab8c320d9a9774629c24dac462",
+        "board.json": "d3a608cddf16771f6629b78ae03e36131e4eb573979e753cb6e3c1e6e3083e51",
         "splits.csv": "7a7d8f544f2284d64e87a1cef5997881cb8b66b56cb6cd112a1c9d3f5428faa9",
         "labels.csv": "1d37aef555aac862e0275d84518c7e699aa8a45253b0c23b709733ac6bbd4598",
-        "submissions/ridge/predictions.csv": "9fb9bf88837e91fb35f30a02eab5b86d40a10ddd07ded9ba273d3570db403a06",
-        "submissions/ridge/metadata.json": "1a11ece5fd856e7770c1c0da9bee4b3b8832c18de4f4bbc8d9d11c02d4f7561c",
-        "submissions/ridge_lambda0/predictions.csv": "9fb9bf88837e91fb35f30a02eab5b86d40a10ddd07ded9ba273d3570db403a06",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "d1b5e756fc22a151630ec55f3040de67d760b58d51454cf69f7fc08d6c8dcae4",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "4db4656be1879a14cfd5d3885e7bc2bbebc6a2ccfc288a3a460edeb9afff1d50",
+        "submissions/ridge/metadata.json": "099960c9b7ed170ba0ebd6bfb2801e228b13bf4b0e9779882128d34333bba6c9",
+        "submissions/ridge_lambda0/predictions.csv": "4db4656be1879a14cfd5d3885e7bc2bbebc6a2ccfc288a3a460edeb9afff1d50",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "fd79e2821f8bb6b7b624c698cb9b4e5d6059c7d7beebba8e41885505ffae25cf",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
-      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-2136",
+      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-2136",
       "split": "combo_lgo_PP_2136",
       "family": "leave one gene out of its combinations",
       "seed": null,
-      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-2136",
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-2136",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-2136",
       "assigned_cultures": 1413,
       "unused_cultures": 3,
       "scored_cultures": 222,
@@ -1016,23 +937,24 @@
         "ols"
       ],
       "files": {
-        "board.json": "0770ab4546c38c2d008886eec7d48d160eccf9cdd33813919d7f9b1e69c1aa02",
+        "board.json": "ebc14c4aeee74ea892b0cfe1bd3163b28159e891285cc9ad48314068fefd513c",
         "splits.csv": "55387aaab1343710f3470bf74485418ad0d59501ddca7d3d9d66dcd8f3959d3c",
         "labels.csv": "d0100506a55e1a7c44d7ccb935f076efff6caf577287d9b3842db197db190af3",
-        "submissions/ridge/predictions.csv": "917da272013224c875cc809cc1bc476129af8855b97ec7ad6ea63900588d6a28",
-        "submissions/ridge/metadata.json": "7b7d645f054497396a70e92cdc7f1841cf58683bedf9091a5cf91d1aeca2517f",
-        "submissions/ridge_lambda0/predictions.csv": "b80a50d769b1d5f6a23ee923078a411497be03ff59eb18afc1869befb25ce405",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "2cd29412687bf8fa04cb0a234d3789e040df9f7ee676a1a523270159d89e533e",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "2fd6380db6718d7a0982398e5cc1f7fbcb2c810772deaace9814ad8e27eff167",
+        "submissions/ridge/metadata.json": "96488654dbcb2d627f8773793554664b7d004ec6a6d95c163273daccb862f34c",
+        "submissions/ridge_lambda0/predictions.csv": "1d0126d68fc53383ece164e786df47e32eb6c697ad8d221ae19ce017ee51b4f4",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "a1399cfbb71c55f4f34090f16dc55303477daa4e4e37c563220eb5c547f81531",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
-      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-4120",
+      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-4120",
       "split": "combo_lgo_PP_4120",
       "family": "leave one gene out of its combinations",
       "seed": null,
-      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-4120",
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-4120",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-4120",
       "assigned_cultures": 1413,
       "unused_cultures": 3,
       "scored_cultures": 210,
@@ -1042,23 +964,24 @@
         "ols"
       ],
       "files": {
-        "board.json": "fbe020027ed9d0d42c88fe19283e2d2e5818f06c52796f88a806ea27cb2a4288",
+        "board.json": "89767be054a37b5a75d5622e5dfd91d6cd1c1e2a4724456965cd23e58b6f4843",
         "splits.csv": "e6e8a393c5749c613a264d3d3f549bf4e3e62c8e0119919ed15bbca79483894e",
         "labels.csv": "c9048fd8f0f1a2711cf5f070c624c9bae7a40338929ef8fb0f50ef238e37065a",
-        "submissions/ridge/predictions.csv": "9b5b509406301f0acdcad7fb85edeb17d6b501ef018f75aa3864f350d0720d4e",
-        "submissions/ridge/metadata.json": "1a11ece5fd856e7770c1c0da9bee4b3b8832c18de4f4bbc8d9d11c02d4f7561c",
-        "submissions/ridge_lambda0/predictions.csv": "9b5b509406301f0acdcad7fb85edeb17d6b501ef018f75aa3864f350d0720d4e",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "2a2f8e790533d3f22012945520cb77efc87a90deb862e32dc5af6a5ab01f21a2",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "e839264b4a8f83d2aac6f53c6614ccb85679b05249b7ebd792ad47b32aa15733",
+        "submissions/ridge/metadata.json": "099960c9b7ed170ba0ebd6bfb2801e228b13bf4b0e9779882128d34333bba6c9",
+        "submissions/ridge_lambda0/predictions.csv": "e839264b4a8f83d2aac6f53c6614ccb85679b05249b7ebd792ad47b32aa15733",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "0c327051d930b38550e94395d6ce7f8afab1092802e92941dee16e53c0517ebb",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
-      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-4189",
+      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-4189",
       "split": "combo_lgo_PP_4189",
       "family": "leave one gene out of its combinations",
       "seed": null,
-      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-4189",
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-4189",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-4189",
       "assigned_cultures": 1413,
       "unused_cultures": 3,
       "scored_cultures": 303,
@@ -1068,23 +991,24 @@
         "ols"
       ],
       "files": {
-        "board.json": "0847035b2cf893d15baaf1558b98cc16a77c4647e917e88b1e4bf2800fc6a580",
+        "board.json": "bf30c35e14be0bb1439d1f3681b49ea8ace6a72e0e5a06a0be18dcba5215b0db",
         "splits.csv": "133d0742df637fa94295bb1d78710509108451b99afb91f2916aaf2a45691492",
         "labels.csv": "2db49cc5af07620e66d9139e7f5c3b5ce5669c8ff60dcbaec568b167709a542e",
-        "submissions/ridge/predictions.csv": "4a5482c36bfb18035145128d2af88a99a1f9b227bf5b2de12e3e9769a582c9fc",
-        "submissions/ridge/metadata.json": "c69f75e02b4590e92b2f0da4dd491f0dd8944b5605a57d845d02de22c48dd21d",
-        "submissions/ridge_lambda0/predictions.csv": "1c4f386b6a45f3529108c1054914d039499b577217d56f0b584c290ac8774990",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "b4950d74affcc4187189c6afab4fab7388d1e017217c5381d4ee7a60f34c7a91",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "c5e3e0fc563aeea7c752e2102a9c06b2cbbcdb623da3e38c1f183ff9813734d9",
+        "submissions/ridge/metadata.json": "819e9fa0313f39086e1f2ba6f206e212f58cf09f8e5a20ebbf39a39b24767d20",
+        "submissions/ridge_lambda0/predictions.csv": "cdcb28bba14fabbf7d686fe5f0dd7aa5ac03cad88c5caae9140dc169a58e1fb2",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "a36039ce836c158abf98998f11f852a4ff14b6971913b45eabdc8ebe61715f43",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
-      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-4191",
+      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-4191",
       "split": "combo_lgo_PP_4191",
       "family": "leave one gene out of its combinations",
       "seed": null,
-      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-4191",
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-4191",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-4191",
       "assigned_cultures": 1413,
       "unused_cultures": 3,
       "scored_cultures": 270,
@@ -1094,23 +1018,24 @@
         "ols"
       ],
       "files": {
-        "board.json": "8a30f4ddb0bedb9272de611d83173d763cd278516d7bf13b3e78e7301cdbe500",
+        "board.json": "d88226784ac70f8e59b58bb38a86396ce964b96cd2601de1d19e4ad36b8c4112",
         "splits.csv": "102e1ac40d2a8edc98786a789674a532e342a470e47da1c3116343a98af1495f",
         "labels.csv": "97c473178c358d4ede7e9042ef4c4c6eb7ae0a430b457397b67a8edc1771a87c",
-        "submissions/ridge/predictions.csv": "009a0ea6088f124010076a30f06e7f3ff8c2543bab03a7502196c3b0583cef00",
-        "submissions/ridge/metadata.json": "7b7d645f054497396a70e92cdc7f1841cf58683bedf9091a5cf91d1aeca2517f",
-        "submissions/ridge_lambda0/predictions.csv": "9b664796892cf200a3108cfff1ec00601c0cd7b45029faa553db4b5eceab15f7",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "14a524ea8e1feb9556974ecc478b89745222b3f627ca94d6821591d5dfd40530",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "1dce1e1c55f5e0ee418bce1fffc7ca4242e569f6c09dbbe50ae4850ac2dd62a5",
+        "submissions/ridge/metadata.json": "96488654dbcb2d627f8773793554664b7d004ec6a6d95c163273daccb862f34c",
+        "submissions/ridge_lambda0/predictions.csv": "146c2fab7bf33f86e3cfdf71759d3ee4ea9dc332a2cd6d7dfd6896f50d230ee1",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "483c63e0f9587c276521be12e90b8b0bc8edee9299521520c25342ef6c1f9f7a",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     },
     {
-      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-4192",
+      "slug": "pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-4192",
       "split": "combo_lgo_PP_4192",
       "family": "leave one gene out of its combinations",
       "seed": null,
-      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-PP-4192",
+      "leaderboard_url": "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-4192",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/048-pputida-isoprenol-cgt/boards/pputida-isoprenol-titer-carruthers2025-combo-lgo-pp-4192",
       "assigned_cultures": 1413,
       "unused_cultures": 3,
       "scored_cultures": 204,
@@ -1120,15 +1045,15 @@
         "ols"
       ],
       "files": {
-        "board.json": "8a4ce3c2d480a641f8e1c8004b119a89cc08f40857c2187ec7fd1629c42861e1",
+        "board.json": "fe10c40ff56605a4132d82aa559ad518ed8dfa7c97e5dfa7de20e762c2ad13e6",
         "splits.csv": "e46f5f241ed5f6e878c952e7ba47f4dba5b09deb8875953829da55702bf74c1b",
         "labels.csv": "90d628ec6215a9605f781043ff485fb2d51a9d71021de8a2e70c95317439da92",
-        "submissions/ridge/predictions.csv": "c952b5175fa37b9d5dbe86a6b4e09ee661fc7718fd0298fc47f515ad8601adfd",
-        "submissions/ridge/metadata.json": "c69f75e02b4590e92b2f0da4dd491f0dd8944b5605a57d845d02de22c48dd21d",
-        "submissions/ridge_lambda0/predictions.csv": "eab9758c42b97f043478715a76f622683f6b76681af1bfdf2fcd4d2610226586",
-        "submissions/ridge_lambda0/metadata.json": "3b51f7e9e5f1dbbe4258d5c0fb6b68bf3d8b9ed0246b29c37692b48565960717",
-        "submissions/ols/predictions.csv": "aba0896fd67f200ffc31f42d1aa9f288756b8a7d015f9f1da0f223b6af07a0da",
-        "submissions/ols/metadata.json": "5596ef19990ffe1b540a916081a0488044b88d3eb69f9f0cbff1e38836f671d4"
+        "submissions/ridge/predictions.csv": "7fe3e3c49a10929df7f38d8ed7ec391ca763f87bfad1fd55875d484907dbe6f8",
+        "submissions/ridge/metadata.json": "819e9fa0313f39086e1f2ba6f206e212f58cf09f8e5a20ebbf39a39b24767d20",
+        "submissions/ridge_lambda0/predictions.csv": "77ad03092ed2621f8f567a07d9d0b3fc497d68c78014f94fd6c55d8dfeb19cbb",
+        "submissions/ridge_lambda0/metadata.json": "43dbfe55b3b0f7a1c10458e5493061672c073cd15315ddee020dc5c632319bfa",
+        "submissions/ols/predictions.csv": "6f336026537a0a6daaf391e25463df2b5a3c3edec31502574218a02145944b8f",
+        "submissions/ols/metadata.json": "1f47879d0b62673b26496ceeebffee82def0052c10649e6c8904a1b2bae007ea"
       }
     }
   ]

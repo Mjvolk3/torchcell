@@ -29,6 +29,12 @@ Two artifacts, from one pass over the task's 43 pinned splits.
     there. NOTHING IS SUBMITTED: the payload is written to disk and the index of
     what was written, with a sha256 per file, is committed beside the metrics.
 
+    A predictions file covers VALIDATION AND TEST, which is every row the board
+    grades, from the two fits the forward protocol defines; see
+    :func:`baseline_predictions`. A fit whose prediction is constant on either
+    block is written as no submission at all, because the board's validator
+    refuses a column whose correlation is undefined.
+
 WHY THE SCRIPT REFITS THE FLOORS INSTEAD OF READING THEIR SCORES ALONE. A board
 is graded from PREDICTIONS, and ``task_linear_baselines.py`` writes scores, not
 predictions. So the three floors are refit here THROUGH THAT MODULE's own
@@ -93,6 +99,13 @@ BOARD_TARGET = "titer"
 
 #: Where the task's page will live once it is deployed.
 SITE = "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/datasets/pputida"
+#: Where the task's page will live once it is copied onto the website branch.
+PAGE = f"{SITE}/isoprenol-titer-carruthers2025/"
+#: The board of one split on the staging site, which is a live link today.
+LEADERBOARD = (
+    "https://torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/"
+    "?dataset="
+)
 BASELINE_CODE = (
     "https://github.com/Mjvolk3/torchcell/blob/main/experiments/"
     "048-pputida-isoprenol-cgt/scripts/task_linear_baselines.py"
@@ -100,6 +113,15 @@ BASELINE_CODE = (
 MODEL_CODE = (
     "https://github.com/Mjvolk3/torchcell/blob/main/experiments/"
     "048-pputida-isoprenol-cgt/scripts/train_isoprenol_cgt.py"
+)
+
+#: What the two prediction blocks of a submission are, carried on every
+#: submission so a reader of the board knows which fit produced which block.
+PROTOCOL_NOTE = (
+    "Validation and test are predicted by two fits, which is the forward "
+    "protocol: the validation block is the train-only fit, which is the "
+    "prediction the penalty was selected on, and the test block is the refit on "
+    "train plus validation, read once."
 )
 
 #: A refit metric may differ from the committed one by at most this much. The two
@@ -296,12 +318,21 @@ def baseline_predictions(
     val: npt.NDArray[np.int64],
     refit: npt.NDArray[np.int64],
     predict_rows: npt.NDArray[np.int64],
-) -> dict[str, tuple[Array, float, int]]:
-    """Predictions of the three floors for ``predict_rows``, under the protocol.
+) -> dict[str, tuple[Array, Array, float, int]]:
+    """Predictions of the three floors for ``val`` and ``predict_rows``.
 
     The penalty is chosen on ``val`` from a fit made on ``train`` alone, then the
     model is refit on ``refit``, which is train and validation together. Returns
-    the predictions, the penalty and the feature count of each fit.
+    the validation predictions, the test predictions, the penalty and the feature
+    count of each fit.
+
+    THE TWO BLOCKS COME FROM TWO FITS, and that is the protocol rather than an
+    inconsistency. A board grades validation and test together, so both have to
+    be predicted; the validation rows are inside ``refit``, so the refit model's
+    prediction on them is in-sample and would post a validation score no held-out
+    reader could reproduce. The validation block is therefore the TRAIN-ONLY fit's
+    prediction, at the same penalty, which is the prediction the penalty was
+    chosen on, and the test block is the refit model's, read once.
     """
     selection, _ = floors.ridge_path(
         features[train], y[train, None], [features[val]], floors.RIDGE_LAMBDAS
@@ -317,11 +348,22 @@ def baseline_predictions(
         features[refit], y[refit, None], [features[predict_rows]], floors.RIDGE_LAMBDAS
     )
     ols, n_ols = floors.fit_predict_ols(features, y, refit, predict_rows)
+    ols_val, _ = floors.fit_predict_ols(features, y, train, val)
     width = int(features.shape[1])
     return {
-        "ridge": (path[chosen][0][:, 0], float(floors.RIDGE_LAMBDAS[chosen]), width),
-        "ridge_lambda0": (path[0][0][:, 0], 0.0, width),
-        "ols": (np.asarray(ols, dtype=np.float64), float("nan"), n_ols),
+        "ridge": (
+            selection[chosen][0][:, 0],
+            path[chosen][0][:, 0],
+            float(floors.RIDGE_LAMBDAS[chosen]),
+            width,
+        ),
+        "ridge_lambda0": (selection[0][0][:, 0], path[0][0][:, 0], 0.0, width),
+        "ols": (
+            np.asarray(ols_val, dtype=np.float64),
+            np.asarray(ols, dtype=np.float64),
+            float("nan"),
+            n_ols,
+        ),
     }
 
 
@@ -381,6 +423,24 @@ def model_row(run: dict[str, Any]) -> dict[str, float]:
     return row
 
 
+def jsonable(value: Any) -> Any:
+    """``value`` with every undefined number as ``None``, so the JSON is strict.
+
+    An undefined metric is a decision this task makes often: no rank correlation
+    below ten designs, and none at all on a split with no passing test culture.
+    ``json.dump`` writes those as the bare token ``NaN``, which every strict JSON
+    reader refuses, so they are written as ``null`` and the metrics table's own
+    ``*_n`` column says how many records the level had.
+    """
+    if isinstance(value, float) and not np.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: jsonable(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [jsonable(item) for item in value]
+    return value
+
+
 def digest(path: str) -> str:
     """sha256 of a written file."""
     with open(path, "rb") as handle:
@@ -416,7 +476,15 @@ def write_board(
                 "loader_class": spec.dataset_class,
                 "citation_key": CITATION_KEY,
                 "tc_data_slug": spec.dataset_slug,
-                "docs_url": f"{SITE}/isoprenol-titer-carruthers2025/",
+                # None while the task's page is unpublished. The board renders a
+                # docs link whenever this is a URL, and
+                # <SITE>/isoprenol-titer-carruthers2025/ answers 404 until the
+                # page under experiments/048-pputida-isoprenol-cgt/website/ is
+                # copied onto the website branch and staging is rebuilt. Set it
+                # back to PAGE then; a broken link on 43 boards is worse than no
+                # link.
+                "docs_url": None,
+                "docs_url_when_published": PAGE,
                 "task": TASK_NAME,
                 "split": split_name,
                 "family": family_of(split_name),
@@ -519,7 +587,7 @@ def main() -> None:
         submissions: list[dict[str, Any]] = []
 
         predictions = baseline_predictions(floors, features, y, train, val, refit, test)
-        for fit, (prediction, penalty, width) in predictions.items():
+        for fit, (val_prediction, prediction, penalty, width) in predictions.items():
             metrics = level_metrics(floors, task, test, prediction, passing)
             worst = max(
                 worst,
@@ -550,19 +618,33 @@ def main() -> None:
                     "board_primary_value": metrics[f"culture_{spec.headline_metric}"],
                 }
             )
+            constant = [
+                name
+                for name, block in (
+                    ("validation", val_prediction),
+                    ("test", prediction),
+                )
+                if len(set(block.tolist())) == 1
+            ]
+            if constant:
+                print(
+                    f"{split_name}/{fit}: the {' and '.join(constant)} prediction is "
+                    "constant, so its correlation is undefined and the board's "
+                    "validator refuses it; no submission written"
+                )
+                continue
             submissions.append(
                 {
                     "name": fit,
-                    "indices": test,
-                    "prediction": prediction,
+                    "indices": np.concatenate([val, test]),
+                    "prediction": np.concatenate([val_prediction, prediction]),
                     "metadata": {
                         "method_name": title,
-                        "description": description,
+                        "description": f"{description} {PROTOCOL_NOTE}",
                         "model_family": model_family,
                         "encoding": "Multi-hot CRISPRi target indicator",
                         "code_url": BASELINE_CODE,
                         "data_scope": "split_only",
-                        "is_baseline": True,
                         "hyperparameters": (
                             {} if penalty != penalty else {"ridge_lambda": penalty}
                         ),
@@ -609,7 +691,11 @@ def main() -> None:
         part = {int(i): "train" for i in train}
         part.update({int(i): "val" for i in val})
         part.update({int(i): "test" for i in test})
-        slug = f"{TASK_NAME}-{split_name.replace('_', '-')}"
+        # Lowercase because a bundle slug is matched against
+        # ^[a-z0-9]+(-[a-z0-9]+)*$ and a leave-gene-out split carries the locus
+        # tag as the release spells it, PP_0368. The longest slug this gives,
+        # the gene-similarity screen's, is exactly the 64 characters allowed.
+        slug = f"{TASK_NAME}-{split_name.replace('_', '-')}".lower()
         files = write_board(
             osp.join(BOARDS, slug),
             task,
@@ -624,6 +710,7 @@ def main() -> None:
                 "split": split_name,
                 "family": family_of(split_name),
                 "seed": seed_of(split_name),
+                "leaderboard_url": f"{LEADERBOARD}{slug}",
                 "directory": osp.join(BOARDS, slug),
                 "assigned_cultures": len(part),
                 "unused_cultures": int(len(task) - len(part)),
@@ -646,7 +733,7 @@ def main() -> None:
     with open(
         osp.join(RESULTS, "task_board_metrics.json"), "w", encoding="utf-8"
     ) as handle:
-        json.dump(table.to_dict("records"), handle, indent=2)
+        json.dump(jsonable(table.to_dict("records")), handle, indent=2, allow_nan=False)
         handle.write("\n")
     with open(
         osp.join(RESULTS, "task_boards_index.json"), "w", encoding="utf-8"
@@ -666,10 +753,20 @@ def main() -> None:
                 "model_predictions_note": MODEL_PREDICTIONS_NOTE,
                 "boards_root": BOARDS,
                 "submitted": False,
+                "staging_note": (
+                    "This script submits nothing. The ridge row of every board "
+                    "whose linear fit is not constant was posted to the staging "
+                    "service on 2026-12-23 through POST /admin/baselines, and "
+                    "the service's own grader reproduced the culture-level "
+                    "metrics of results/task_board_metrics.csv to 1e-12. The "
+                    "board of a split is leaderboard_url."
+                ),
+                "task_page_published": False,
                 "boards": boards,
             },
             handle,
             indent=2,
+            allow_nan=False,
         )
         handle.write("\n")
     print(

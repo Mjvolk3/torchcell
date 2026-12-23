@@ -1,0 +1,19 @@
+%% SOURCE: experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py
+\begin{table}[htbp]\footnotesize\centering
+\caption{\textbf{The reference structures the model reads, and where each comes from.}
+\label{tab:reference} The six gene-gene channels are the STRING v12.5 slice for taxon 160488, mirrored and pinned by sha256; each is a separate relation and the graph prior of Section~3 pairs one channel with one attention head. The two metabolic relations are the gene-protein-reaction mapping and the stoichiometry of \texttt{pputida\_isoprenol}, which is BiGG \texttt{iJN1463} plus the mevalonate route to isoprenol, 2,958 reactions over 2,178 metabolites and 1,474 genes, sha256 \texttt{e310145bd1f9}. The isoprenol route is unpublished working data from the campaign's authors, so the pinned bytes are its identity.}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{58mm}rr}
+\hline
+relation & an edge means & nodes & edges \\
+\hline
+STRING neighborhood & genes stay adjacent across genomes & 5,729 genes & 282,020 \\
+STRING fusion & the two are one gene in another genome & 5,729 genes & 5,512 \\
+STRING co-occurrence & the two appear and vanish together & 5,729 genes & 291,140 \\
+STRING co-expression & expression correlates across conditions & 5,729 genes & 288,542 \\
+STRING experimental & a published experiment links them & 5,729 genes & 121,575 \\
+STRING database & a curated pathway holds both & 5,729 genes & 45,713 \\
+Metabolism, reaction to metabolite & a reaction consumes or produces a metabolite & 4,860 reactions, 2,168 metabolites & 19,367 \\
+Metabolism, gene to reaction & a gene catalyzes a reaction & 5,729 genes, 4,860 reactions & 4,578 \\
+\hline
+\end{tabular}
+\end{table}

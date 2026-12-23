@@ -18,6 +18,8 @@ Fragments written into ``notes-tex/metabolism/048-isoprenol-task/tables/``:
 
 ``encoder_table.tex``      the gene features of each encoder, with their widths.
 ``parameter_table.tex``    where the parameters sit, by encoder and by trunk size.
+``reference_table.tex``    the STRING channels and the GEM the model reads.
+``split_family_table.tex`` the transformer against ridge, one row per split family.
 ``sweep_table.tex``        the capacity sweep, ranked by VALIDATION MSE.
 ``crps_table.tex``         the CRPS runs with coverage and spread beside them.
 ``step_profile_table.tex`` where one training step goes, and what fits per card.
@@ -44,7 +46,7 @@ TABLES = osp.join(REPO, "notes-tex", "metabolism", "048-isoprenol-task", "tables
 
 #: How many sweep configurations the report prints. The sweep is a ranking, and
 #: a reader needs the top of it plus the carried baseline, not all of it.
-SWEEP_ROWS = 8
+SWEEP_ROWS = 6
 
 #: The encoders of the ladder, in reading order, with the sequence each one reads
 #: stated in short form. Every other column of the encoder table is read from
@@ -255,6 +257,120 @@ def planned_grid_table() -> str:
     return "\n".join(lines)
 
 
+def metric(value: float) -> str:
+    """A design-mean statistic, ``n/a`` when the split cannot define it."""
+    return "n/a" if value != value else f"{value:+.3f}"
+
+
+def reference_table() -> str:
+    """Every reference structure the model reads, with its size and its source.
+
+    A colleague's first question about a model that claims to use metabolism and a
+    gene network is which network and which model, so the answer is a table rather
+    than a sentence: one row per channel with the edges it actually draws, and the
+    two metabolic relations with the GEM they come from.
+    """
+    graphs = osp.join(RESULTS, "cell_graph_summary.csv")
+    gem = osp.join(RESULTS, "pputida_gem_provenance.json")
+    if not osp.exists(graphs) or not osp.exists(gem):
+        return missing("The reference graphs", f"{graphs}; {gem}")
+    table = pd.read_csv(graphs)
+    with open(gem) as handle:
+        provenance = json.load(handle)
+    isoprenol = provenance["isoprenol"]
+    lines = [
+        "\\begin{table}[htbp]\\footnotesize\\centering",
+        "\\caption{\\textbf{The reference structures the model reads, and where "
+        "each comes from.}",
+        "\\label{tab:reference} The six gene-gene channels are the STRING v12.5 "
+        "slice for taxon 160488, mirrored and pinned by sha256; each is a "
+        "separate relation and the graph prior of Section~3 pairs one channel "
+        "with one attention head. The two metabolic relations are the "
+        "gene-protein-reaction mapping and the stoichiometry of "
+        "\\texttt{" + escape(isoprenol["model_id"]) + "}, which is BiGG "
+        "\\texttt{iJN1463} plus the mevalonate route to isoprenol, "
+        f"{isoprenol['reactions']:,} reactions over {isoprenol['metabolites']:,} "
+        f"metabolites and {isoprenol['genes']:,} genes, sha256 "
+        "\\texttt{" + escape(isoprenol["sha256"][:12]) + "}. The isoprenol route "
+        "is unpublished working data from the campaign's authors, so the pinned "
+        "bytes are its identity.}",
+        "\\begin{tabular}{l>{\\raggedright\\arraybackslash}p{58mm}rr}",
+        "\\hline",
+        "relation & an edge means & nodes & edges \\\\",
+        "\\hline",
+    ]
+    for _, r in table.iterrows():
+        lines.append(
+            f"{escape(r['graph'])} & {escape(r['edge_means'])} & "
+            f"{escape(r['nodes'])} & {int(r['edges']):,} \\\\"
+        )
+    lines += ["\\hline", "\\end{tabular}", "\\end{table}", ""]
+    return "\n".join(lines)
+
+
+def split_family_table() -> str:
+    """The titer-only transformer against ridge, one row per family of split.
+
+    The forward rounds are the campaign's own question and get their own figure.
+    This table is the other three families beside them, so the reader sees where
+    the transformer leads and where it does not over all 43 splits rather than
+    over the six rounds alone.
+    """
+    path = osp.join(RESULTS, "task_splits", "summary.csv")
+    if not osp.exists(path):
+        return missing("The per-family comparison", path)
+    table = pd.read_csv(path)
+    runs = table[(table["tag"] == "pooled") & (table["seed"] == 42)].copy()
+    if runs.empty:
+        return missing("The per-family comparison", path + " (no pooled run)")
+    runs["family"] = (
+        runs["split"]
+        .str.replace(r"(_s\d+|_PP_\d+)$", "", regex=True)
+        .str.replace(r"^dbtl_r\d_", "dbtl_", regex=True)
+    )
+    names = {
+        "design_random": "random over designs",
+        "dbtl_temporal": "forward rounds, temporal validation",
+        "dbtl_grouped": "forward rounds, grouped validation",
+        "combo_lgo": "one gene held out of the combinations",
+        "screen_gene_similarity": "protein clusters held out of the screen",
+    }
+    lines = [
+        "\\begin{table}[htbp]\\footnotesize\\centering",
+        "\\caption{\\textbf{The titer-only transformer against ridge over every "
+        "family of split.}",
+        "\\label{tab:families} Each number is the mean over the splits of that "
+        "family of the design-mean statistic, at one seed, both fits under the "
+        "task's own protocol. Leads counts the splits of the family on which the "
+        "transformer's design $R^2$ exceeds ridge's. The forward-round family is "
+        "Figure~\\ref{fig:rounds} averaged, and its mean is carried by round 2, "
+        "where both fits are poor and ridge is far worse. A rank statistic needs "
+        "ten test designs, which is why the screen family reports none for "
+        "ridge.}",
+        "\\begin{tabular}{lrrrrrr}",
+        "\\hline",
+        " & & \\multicolumn{2}{c}{design $R^2$} & "
+        "\\multicolumn{2}{c}{design $\\rho$} & \\\\",
+        "family & splits & CGT & ridge & CGT & ridge & leads \\\\",
+        "\\hline",
+    ]
+    for key, label in names.items():
+        group = runs[runs["family"] == key]
+        if group.empty:
+            continue
+        leads = int((group["gap_vs_ridge_design_r2"] > 0).sum())
+        lines.append(
+            f"{label} & {len(group)} & "
+            f"{group['cgt_design_r2'].mean():+.3f} & "
+            f"{group['ridge_design_r2'].mean():+.3f} & "
+            f"{metric(group['cgt_design_spearman'].mean())} & "
+            f"{metric(group['ridge_design_spearman'].mean())} & "
+            f"{leads} of {len(group)} \\\\"
+        )
+    lines += ["\\hline", "\\end{tabular}", "\\end{table}", ""]
+    return "\n".join(lines)
+
+
 def sweep_table() -> str:
     """The capacity sweep ranked on validation, with the test column marked."""
     path = osp.join(RESULTS, "hparam_sweep", "sweep.csv")
@@ -403,15 +519,23 @@ def main() -> None:
     fragments = {
         "encoder_table.tex": encoder_table(),
         "parameter_table.tex": parameter_table(),
+        "reference_table.tex": reference_table(),
+        "split_family_table.tex": split_family_table(),
         "planned_grid_table.tex": planned_grid_table(),
         "sweep_table.tex": sweep_table(),
         "crps_table.tex": crps_table(),
         "step_profile_table.tex": step_profile_table(),
     }
+    # Every fragment names its generator in its own first line, which is what
+    # check_doc.py looks for: a table in the repository with no `%% SOURCE:` is
+    # indistinguishable from a hand-typed one.
+    source = (
+        "%% SOURCE: experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py\n"
+    )
     for name, body in fragments.items():
         path = osp.join(TABLES, name)
         with open(path, "w") as handle:
-            handle.write(body)
+            handle.write(source + body)
         state = "NOT MEASURED" if "NOT MEASURED" in body else "written"
         print(f"{state:<12} {path}")
 

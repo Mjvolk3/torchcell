@@ -1,3 +1,4 @@
+%% SOURCE: experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py
 \begin{table}[htbp]\footnotesize\centering
 \caption{\textbf{One training step by model size, with and without the graph prior.} Median of 25 timed steps after 5 warmup, batch 16, one RTX 6000 Ada. Times are an UPPER BOUND: each row shared its card with other jobs. Footprint is exact. The parameter count barely moves with width and depth because the one-hot input projection over 5,729 genes dominates it, so a sequence encoder is a SMALLER model than the identity floor.}
 \label{tab:step}

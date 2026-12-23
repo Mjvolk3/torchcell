@@ -138,6 +138,13 @@ const sidebars: SidebarsConfig = {
             'benchmark/datasets/ecoli/processing',
           ],
         },
+        {
+          type: 'category',
+          label: 'Pseudomonas putida',
+          collapsible: true,
+          collapsed: true,
+          items: ['benchmark/datasets/pputida/isoprenol-titer-carruthers2025'],
+        },
       ],
     },
     {

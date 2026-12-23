@@ -1,0 +1,17 @@
+\begin{table}[htbp]\footnotesize\centering
+\caption{\textbf{The gene feature each encoder supplies, and the model size that follows from it.}
+\label{tab:encoders} Width is the feature vector a gene carries into the model. A protein or CDS encoder adds one indicator dimension to every gene and an all-zero body on the 165 loci that carry neither, so absence is typed rather than imputed; a nucleotide encoder reads the locus span, which every locus has. Parameters are the total the run recorded at trunk width 96 and depth 2.}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{62mm}rlrr}
+\hline
+encoder & checkpoint & width & sequence read & typed absent & params (M) \\
+\hline
+one-hot identity & none & 5,729 & none & 0 & 17.36 \\
+random vector & none & 768 & none & 0 & 0.76 \\
+codon frequency & none & 65 & spliced CDS & 165 & 0.40 \\
+Nucleotide Transformer v2 & InstaDeepAI/nucleotide-transformer-v2-50m-multi-species & 512 & gene body & 0 & 0.57 \\
+ESM2 & facebook/esm2\_t12\_35M\_UR50D & 481 & protein & 165 & 0.55 \\
+ProtT5 & Rostlab/prot\_t5\_xl\_uniref50 & 1,025 & protein & 165 & 1.01 \\
+GenSLM & genslm\_25M\_patric & 513 & spliced CDS & 165 & 0.57 \\
+\hline
+\end{tabular}
+\end{table}

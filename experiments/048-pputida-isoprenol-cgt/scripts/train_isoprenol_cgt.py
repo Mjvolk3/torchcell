@@ -300,6 +300,96 @@ def masked_mse(
     return error.sum(), mask.sum()
 
 
+def masked_crps(
+    prediction: torch.Tensor, target: torch.Tensor, mask: torch.Tensor
+) -> tuple[torch.Tensor, torch.Tensor]:
+    r"""``(sum of CRPS over observed entries, count of them)`` for a per-gene head.
+
+    The same scoring rule :func:`crps_loss` applies to the titer, applied entry by
+    entry to a per-gene distributional head whose output is ``[B, F, K]``: K equally
+    weighted atoms for each of the F measured protein columns. Returned as a sum and
+    a count, like :func:`masked_mse`, so an epoch's number is the mean over every
+    observed entry of the epoch rather than a mean of per-batch means.
+
+    Training BOTH labels under a proper scoring rule is what makes the proteome
+    co-head's own predictions quotable with an interval. Under the squared error the
+    second head emits a point and the arm can only be read as a regularizer on the
+    trunk.
+    """
+    atoms = prediction
+    n_atoms = atoms.shape[-1]
+    ordered, _ = torch.sort(atoms, dim=-1)
+    observed = target.unsqueeze(-1)
+    levels = quantile_levels(n_atoms, atoms.device, atoms.dtype).view(1, 1, -1)
+    pinball = levels * (observed - ordered).clamp(min=0.0) + (1.0 - levels) * (
+        ordered - observed
+    ).clamp(min=0.0)
+    per_entry = (2.0 / n_atoms) * pinball.sum(dim=-1)
+    return (per_entry * mask).sum(), mask.sum()
+
+
+def proteome_point(prediction: torch.Tensor) -> torch.Tensor:
+    """The per-gene head's point output, the median when it is distributional.
+
+    A point head emits ``[B, F]`` and is returned untouched; a K-atom head emits
+    ``[B, F, K]`` and its point value is the median of the atoms, the same rule
+    :func:`head_point` applies to the titer.
+    """
+    if prediction.dim() == 2:
+        return prediction
+    ordered, _ = torch.sort(prediction, dim=-1)
+    n_atoms = ordered.shape[-1]
+    half = n_atoms // 2
+    if n_atoms % 2 == 1:
+        return ordered[..., half]
+    return 0.5 * (ordered[..., half - 1] + ordered[..., half])
+
+
+def observed_proteome_inputs(
+    batch: Any, cohead: dict[str, Any], n_genes: int
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """The strain's measured proteome as a per-gene INPUT, ``([B, N], [B, N])``.
+
+    The 1,016 measured columns are scattered onto their gene nodes and every other
+    gene is left unobserved, which is what the backbone's observed-label encoder
+    expects: a value and a flag per gene token, the value zeroed where the flag is 0.
+    The values are the same ``log1p`` then train-split standardization the co-head's
+    TARGET uses, so the two arms differ in where the proteome enters and not in how
+    it is scaled.
+
+    **This arm is not a design-time predictor.** It reads a measurement taken on the
+    very culture whose titer is being predicted, so its score answers "does the
+    proteome carry titer information the genotype does not" and never "what will this
+    design produce". Pairing it with the proteome co-head would feed the second head
+    its own target, so the two flags are mutually exclusive in :func:`main`.
+    """
+    gene = batch["gene"]
+    size = int(batch.num_graphs)
+    values = gene.proteome_values.float().view(size, -1)
+    mask = gene.proteome_mask.view(size, -1).float()
+    standardized = (torch.log1p(values) - cohead["mean"]) / cohead["std"]
+    out = values.new_zeros(size, n_genes)
+    flags = values.new_zeros(size, n_genes)
+    out[:, cohead["col_idx"]] = standardized * mask
+    flags[:, cohead["col_idx"]] = mask
+    return out, flags
+
+
+def run_model(
+    model: nn.Module, cell_graph: Any, batch: Any, cohead: dict[str, Any] | None
+) -> tuple[torch.Tensor, dict[str, Any]]:
+    """One forward pass, with the observed proteome supplied when the arm asks for it.
+
+    Every call site goes through here so that an arm which conditions on a measured
+    label cannot be evaluated without that conditioning by a path that forgot to pass
+    it, which would silently score a different model than the one trained.
+    """
+    if cohead is not None and cohead["as_input"]:
+        values, flags = observed_proteome_inputs(batch, cohead, cohead["n_genes"])
+        return model(cell_graph, batch, observed_values=values, observed_mask=flags)
+    return model(cell_graph, batch)
+
+
 def proteome_statistics(
     module: Any, device: torch.device, n_columns: int
 ) -> tuple[torch.Tensor, torch.Tensor, dict[str, float]]:
@@ -581,7 +671,11 @@ def head_point(prediction: torch.Tensor) -> torch.Tensor:
 
 
 def build_flux_layer(
-    dataset: Any, hidden: int, model_id: str, device: torch.device
+    dataset: Any,
+    hidden: int,
+    model_id: str,
+    device: torch.device,
+    reaction_embed: int = 16,
 ) -> tuple[FluxLayer, list[int], dict[str, Any]]:
     """Build the flux layer from the pinned isoprenol GEM.
 
@@ -604,8 +698,14 @@ def build_flux_layer(
     gem_source = BiggGEM(model_id)
     gem = build_gem_tensors(gem_source.model, with_thermo=False)
     gene_ids = list(dataset.cell_graph["gene"].node_ids)
+    # ``hidden`` is the TRANSFORMER's width, and it is not a choice here: the layer
+    # reads gene representations of that width at its availability gate, so a flux
+    # layer built at any other width raises on the first batch. The metabolic
+    # module's own capacity axis is the per-reaction embedding.
     layer = FluxLayer(
-        gem=gem, model_gene_ids=gene_ids, config=FluxLayerConfig(hidden_dim=hidden)
+        gem=gem,
+        model_gene_ids=gene_ids,
+        config=FluxLayerConfig(hidden_dim=hidden, reaction_embed_dim=reaction_embed),
     ).to(device)
 
     met_index = {name: i for i, name in enumerate(gem.met_ids)}
@@ -618,6 +718,8 @@ def build_flux_layer(
     precursors = [met_index[m] for m in ISOPRENOL_ROUTE_METABOLITES]
     info = {
         "model_id": model_id,
+        "hidden_dim": hidden,
+        "reaction_embed_dim": reaction_embed,
         "n_reactions": gem.n_reactions,
         "n_metabolites": gem.n_metabolites,
         "biomass_reaction": gem.rxn_ids[gem.biomass_index],
@@ -693,6 +795,9 @@ def build_model(
     graph_reg_lambda: float = 0.0,
     with_proteome_head: bool = False,
     param_dim: int = 1,
+    proteome_param_dim: int = 1,
+    with_observed_proteome: bool = False,
+    learnable_embedding: int = 0,
 ) -> CellGraphTransformerMetabolism:
     """Build the CGT with one scalar titer head.
 
@@ -750,7 +855,22 @@ def build_model(
     # NOT named `heads`: that is this function's attention-head count.
     heads_config: dict[str, Any] = {HEAD_NAME: head_spec}
     if with_proteome_head:
-        heads_config[PROTEOME_HEAD] = {"output_dim": 1, "dropout": dropout}
+        heads_config[PROTEOME_HEAD] = {
+            "output_dim": 1,
+            "dropout": dropout,
+            "param_dim": proteome_param_dim,
+        }
+    # The observed-proteome arm. The encoder adds an encoding of (value, observed
+    # flag) to every gene token BEFORE the readout pools them, so the measured
+    # proteome reaches the titer head through the pooled gene representation with no
+    # cross-gene mixing needed. ``gate_mode`` is left forced on, because a learned
+    # gate starting at zero is exactly the configuration that reports a conditioning
+    # pathway no gradient ever pushed through.
+    observed_label_config = (
+        {"enabled": True, "dropout": dropout, "gate_mode": "on"}
+        if with_observed_proteome
+        else None
+    )
     model = CellGraphTransformerMetabolism(
         gene_num=int(dataset.cell_graph["gene"].num_nodes),
         hidden_channels=hidden,
@@ -759,12 +879,22 @@ def build_model(
         cell_graph=dataset.cell_graph,
         dropout=dropout,
         node_embeddings=dataset.node_embedding_datasets,
-        learnable_embedding_config={"enabled": False},
+        # A FREE row per gene, concatenated to the precomputed features. It is the
+        # arm that separates "a sequence encoder is worse than identity" from "this
+        # model needs identity at all": a small learned row carries identity at a
+        # fraction of one-hot's width, so an encoder plus that row says whether the
+        # sequence adds anything once identity is available.
+        learnable_embedding_config=(
+            {"enabled": True, "size": learnable_embedding}
+            if learnable_embedding > 0
+            else {"enabled": False}
+        ),
         perturbation_head_config={"enabled": False},
         heads_config=heads_config,
         flux_layer=flux_layer,
         graph_regularization_config=graph_reg_config,
         graph_reg_lambda=graph_reg_lambda,
+        observed_label_config=observed_label_config,
     ).to(device)
     if model.adjacency_matrices is not None:
         # The backbone keeps the adjacencies in a plain dict, not as registered
@@ -830,6 +960,7 @@ def predict(
     device: torch.device,
     mean: float,
     std: float,
+    cohead: dict[str, Any] | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Return ``(observed, predicted)`` in ug/mL, in loader order.
 
@@ -855,7 +986,7 @@ def predict(
                     "a batch carried a sample with no titer; every record of "
                     "this build has one, so this is a collation change"
                 )
-            _, reps = model(cell_graph, batch)
+            _, reps = run_model(model, cell_graph, batch, cohead)
             prediction = head_point(reps["head_outputs"][HEAD_NAME])
             predictions.extend(prediction.view(-1).cpu().tolist())
             observed.extend(target.view(-1).cpu().tolist())
@@ -869,6 +1000,7 @@ def evaluate(
     device: torch.device,
     mean: float,
     std: float,
+    cohead: dict[str, Any] | None = None,
 ) -> dict[str, float]:
     """Run the model over a loader and score it with every metric.
 
@@ -892,7 +1024,7 @@ def evaluate(
                     "a batch carried a sample with no titer; every record of "
                     "this build has one, so this is a collation change"
                 )
-            _, reps = model(cell_graph, batch)
+            _, reps = run_model(model, cell_graph, batch, cohead)
             head_output = reps["head_outputs"][HEAD_NAME]
             prediction = head_point(head_output)
             predictions.extend(prediction.view(-1).cpu().tolist())
@@ -933,12 +1065,13 @@ def proteome_loss_over(
     with torch.no_grad():
         for batch in loader:
             batch = batch.to(device)
-            _, reps = model(cell_graph, batch)
+            _, reps = run_model(model, cell_graph, batch, cohead)
             target, mask = proteome_targets(batch, cohead["mean"], cohead["std"])
             prediction = reps["head_outputs"][PROTEOME_HEAD].index_select(
                 1, cohead["col_idx"]
             )
-            error, count = masked_mse(prediction, target, mask)
+            score = masked_crps if cohead["loss"] == "crps" else masked_mse
+            error, count = score(prediction, target, mask)
             total += float(error)
             seen += float(count)
     return total / seen if seen > 0 else float("nan")
@@ -1055,7 +1188,7 @@ def train_loop(
                     "record of this build has one"
                 )
             target = (raw - mean) / std
-            _, reps = model(cell_graph, batch)
+            _, reps = run_model(model, cell_graph, batch, cohead)
             prediction = reps["head_outputs"][HEAD_NAME]
             objective = (
                 crps_loss(prediction, target)
@@ -1064,14 +1197,15 @@ def train_loop(
             )
             reg = reps["graph_reg_loss"]
             loss = objective + reg
-            if cohead is not None:
+            if cohead is not None and cohead["as_target"]:
                 proteome_target, proteome_mask = proteome_targets(
                     batch, cohead["mean"], cohead["std"]
                 )
                 proteome_prediction = reps["head_outputs"][PROTEOME_HEAD].index_select(
                     1, cohead["col_idx"]
                 )
-                error, count = masked_mse(
+                score = masked_crps if cohead["loss"] == "crps" else masked_mse
+                error, count = score(
                     proteome_prediction, proteome_target, proteome_mask
                 )
                 # count 0 makes the term exactly 0 rather than nan: the numerator is
@@ -1101,12 +1235,14 @@ def train_loop(
         grad_norm = grad_total / max(steps, 1)
         graph_reg_seen = max(graph_reg_seen, abs(train_reg))
         train = evaluate(
-            model, cell_graph, module.train_dataloader(), device, mean, std
+            model, cell_graph, module.train_dataloader(), device, mean, std, cohead
         )
-        val = evaluate(model, cell_graph, module.val_dataloader(), device, mean, std)
+        val = evaluate(
+            model, cell_graph, module.val_dataloader(), device, mean, std, cohead
+        )
         val_role = "train_recent" if train_on_val else "val"
         proteome_losses: dict[str, float] = {}
-        if cohead is not None:
+        if cohead is not None and cohead["as_target"]:
             proteome_losses = {
                 "train_proteome_loss": (
                     proteome_total / proteome_seen
@@ -1138,7 +1274,7 @@ def train_loop(
                 f"{prefix}train/grad_norm": grad_norm,
                 f"{prefix}train/lr": float(optimizer.param_groups[0]["lr"]),
             }
-            if cohead is not None:
+            if cohead is not None and cohead["as_target"]:
                 # The second objective on the SAME axis as the first, under the same
                 # train/ and val/ prefixes, so one W&B view shows both heads' train
                 # and validation curves together.
@@ -1163,7 +1299,7 @@ def train_loop(
         if epoch % 10 == 0:
             extra = (
                 ""
-                if cohead is None
+                if cohead is None or not cohead["as_target"]
                 else (
                     f"  train_prot {proteome_losses['train_proteome_loss']:.4f}  "
                     f"val_prot {proteome_losses[f'{val_role}_proteome_loss']:.4f}"
@@ -1231,6 +1367,29 @@ def main() -> None:
             "or crowded out"
         ),
     )
+    parser.add_argument(
+        "--proteome-input",
+        action="store_true",
+        help=(
+            "condition the model on the strain's MEASURED proteome instead of "
+            "predicting it: the 1,016 measured columns enter as per-gene inputs "
+            "through the backbone's observed-label encoder. This arm reads a "
+            "measurement taken on the culture whose titer it predicts, so it is "
+            "NOT a design-time predictor and its score answers what the proteome "
+            "carries, not what a design will produce. It cannot be combined with "
+            "--proteome-cohead, which would feed the second head its own target"
+        ),
+    )
+    parser.add_argument(
+        "--proteome-loss",
+        choices=("mse", "crps"),
+        default=None,
+        help=(
+            "the proteome co-head's objective. Defaults to the titer's --loss, so "
+            "a CRPS run trains BOTH labels under a proper scoring rule and the "
+            "proteome predictions carry their own interval"
+        ),
+    )
     parser.add_argument("--fidelity-tier", action="store_true")
     parser.add_argument("--holdout-cycle", type=int, default=6)
     parser.add_argument("--val-cycle", type=int, default=5)
@@ -1238,6 +1397,33 @@ def main() -> None:
     parser.add_argument("--no-metabolism", action="store_true")
     parser.add_argument("--flux", action="store_true")
     parser.add_argument("--gem-model", default="pputida_isoprenol")
+    parser.add_argument(
+        "--flux-reaction-embed",
+        type=int,
+        default=16,
+        help=(
+            "width of the flux layer's per-reaction embedding, which is the ONE "
+            "capacity axis the metabolic module has of its own. The layer's hidden "
+            "width is not free: it reads the transformer's gene representations, so "
+            "it is --hidden by construction (measured 2026-12-22, a flux layer built "
+            "at 128 against a 96-wide trunk raises `mat1 and mat2 shapes cannot be "
+            "multiplied (23584x96 and 128x1)` at the availability gate). Scaling the "
+            "metabolic side and the transformer together therefore means moving "
+            "--hidden, which scales both, and this flag beside it"
+        ),
+    )
+    parser.add_argument(
+        "--learnable-embedding",
+        type=int,
+        default=0,
+        help=(
+            "width of a free learned row per gene, concatenated to the encoder's "
+            "features; 0 leaves the model with the encoder alone. One-hot is an "
+            "identity encoding and cannot transfer to a gene it never saw "
+            "perturbed, so the pairing of a general encoder with a small learned "
+            "identity is what the ladder needs in order to separate the two"
+        ),
+    )
     parser.add_argument("--hidden", type=int, default=96)
     parser.add_argument("--layers", type=int, default=2)
     parser.add_argument("--heads", type=int, default=6)
@@ -1342,7 +1528,14 @@ def main() -> None:
             "--select-on val_crps needs --loss crps: the point head emits one "
             "value per record, so no predictive distribution exists to score"
         )
+    if args.proteome_input and args.proteome_cohead:
+        raise SystemExit(
+            "--proteome-input and --proteome-cohead together would give the "
+            "per-gene head its own target as an input; run them as two arms"
+        )
+    proteome_loss = args.proteome_loss or args.loss
     param_dim = args.quantile_atoms if args.loss == "crps" else 1
+    proteome_param_dim = args.quantile_atoms if proteome_loss == "crps" else 1
     select_on = args.select_on
     if args.loss == "crps" and select_on == "val_mse":
         select_on = "val_crps"
@@ -1361,7 +1554,7 @@ def main() -> None:
     dataset = build_dataset(
         embedding_names=embedding_names,
         use_metabolism=not args.no_metabolism,
-        with_proteome=args.proteome_cohead,
+        with_proteome=args.proteome_cohead or args.proteome_input,
     )
     table = campaign_table(dataset)
 
@@ -1407,7 +1600,11 @@ def main() -> None:
                 "--no-metabolism"
             )
         flux_layer, precursors, flux_info = build_flux_layer(
-            dataset, args.hidden, args.gem_model, device
+            dataset,
+            args.hidden,
+            args.gem_model,
+            device,
+            reaction_embed=args.flux_reaction_embed,
         )
         log.info(f"flux layer: {flux_info}")
     graph_reg_config = None
@@ -1438,8 +1635,18 @@ def main() -> None:
         graph_reg_lambda=args.graph_reg_lambda,
         with_proteome_head=args.proteome_cohead,
         param_dim=param_dim,
+        proteome_param_dim=proteome_param_dim,
+        with_observed_proteome=args.proteome_input,
+        learnable_embedding=args.learnable_embedding,
     )
     n_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    # Where the parameters are, not just how many. The input projection over 5,729
+    # genes dominates the one-hot arm, so a total alone cannot say whether a bigger
+    # score came from a bigger model or from a wider encoder.
+    param_breakdown = {
+        name: int(sum(p.numel() for p in module_.parameters()))
+        for name, module_ in model.named_children()
+    }
 
     # Named for what the model IS, because the alternative is a table that says
     # "CGT + met" for a model with no metabolism in it. Measured: with no flux
@@ -1451,6 +1658,10 @@ def main() -> None:
     model_label = "CGT + flux met" if args.flux else "CGT, pooled head"
     if args.proteome_cohead:
         model_label = "CGT flux + proteome" if args.flux else "CGT pooled + proteome"
+    if args.proteome_input:
+        model_label = (
+            "CGT flux, proteome input" if args.flux else "CGT pooled, proteome input"
+        )
     metabolism_role = (
         "flux_layer reads the GEM; the cell graph's rmr and gpr stores are "
         "carried but not read by the forward pass"
@@ -1480,7 +1691,7 @@ def main() -> None:
 
     cohead: dict[str, Any] | None = None
     proteome_info: dict[str, Any] | None = None
-    if args.proteome_cohead:
+    if args.proteome_cohead or args.proteome_input:
         columns = list(dataset.proteome_columns)
         node_position = {
             node: i for i, node in enumerate(dataset.cell_graph["gene"].node_ids)
@@ -1502,6 +1713,12 @@ def main() -> None:
             "mean": proteome_mean,
             "std": proteome_std,
             "weight": args.proteome_weight,
+            # Where the proteome enters. as_target is the co-head arm, as_input the
+            # conditioning arm, and they are mutually exclusive above.
+            "as_target": bool(args.proteome_cohead),
+            "as_input": bool(args.proteome_input),
+            "loss": proteome_loss,
+            "n_genes": int(dataset.cell_graph["gene"].num_nodes),
         }
         paired = {
             name: int(table.loc[table["index"].isin(idx), "has_proteome"].sum())
@@ -1509,7 +1726,9 @@ def main() -> None:
         }
         proteome_info = {
             "label": PROTEOME_LABEL,
-            "head": PROTEOME_HEAD,
+            "role": "input" if args.proteome_input else "co-head target",
+            "loss": proteome_loss if args.proteome_cohead else None,
+            "head": PROTEOME_HEAD if args.proteome_cohead else None,
             "n_columns": len(columns),
             "weight": args.proteome_weight,
             "target_transform": (
@@ -1520,7 +1739,8 @@ def main() -> None:
             "train_statistics": statistics,
         }
         log.info(
-            "proteome co-head: %d columns, weight %g, paired records %s",
+            "proteome %s: %d columns, weight %g, paired records %s",
+            "input" if args.proteome_input else f"co-head ({proteome_loss})",
             len(columns),
             args.proteome_weight,
             paired,
@@ -1604,12 +1824,14 @@ def main() -> None:
     if best_state is not None:
         model.load_state_dict(best_state)
     selected_test = evaluate(
-        model, cell_graph, module.test_dataloader(), device, mean, std
+        model, cell_graph, module.test_dataloader(), device, mean, std, cohead
     )
-    val = evaluate(model, cell_graph, module.val_dataloader(), device, mean, std)
+    val = evaluate(
+        model, cell_graph, module.val_dataloader(), device, mean, std, cohead
+    )
     test = selected_test
     test_observed, test_predicted = predict(
-        model, cell_graph, module.test_dataloader(), device, mean, std
+        model, cell_graph, module.test_dataloader(), device, mean, std, cohead
     )
     # The nulls are fit on the same splits in the same order, so one observed
     # vector serves the model and every null and the bootstrap can resample
@@ -1668,7 +1890,11 @@ def main() -> None:
         refit_precursors = None
         if args.flux:
             refit_flux_layer, refit_precursors, _ = build_flux_layer(
-                dataset, args.hidden, args.gem_model, device
+                dataset,
+                args.hidden,
+                args.gem_model,
+                device,
+                reaction_embed=args.flux_reaction_embed,
             )
         refit_model = build_model(
             dataset,
@@ -1683,6 +1909,9 @@ def main() -> None:
             graph_reg_lambda=args.graph_reg_lambda,
             with_proteome_head=args.proteome_cohead,
             param_dim=param_dim,
+            proteome_param_dim=proteome_param_dim,
+            with_observed_proteome=args.proteome_input,
+            learnable_embedding=args.learnable_embedding,
         )
         refit_optimizer = torch.optim.AdamW(
             refit_model.parameters(), lr=args.lr, weight_decay=args.weight_decay
@@ -1707,10 +1936,22 @@ def main() -> None:
             loss_name=args.loss,
         )
         test = evaluate(
-            refit_model, cell_graph, refit_module.test_dataloader(), device, mean, std
+            refit_model,
+            cell_graph,
+            refit_module.test_dataloader(),
+            device,
+            mean,
+            std,
+            cohead,
         )
         test_observed, test_predicted = predict(
-            refit_model, cell_graph, refit_module.test_dataloader(), device, mean, std
+            refit_model,
+            cell_graph,
+            refit_module.test_dataloader(),
+            device,
+            mean,
+            std,
+            cohead,
         )
         scored_model = refit_model
         refit = {
@@ -1723,6 +1964,17 @@ def main() -> None:
     design_test = design_mean_metrics(
         table, list(splits["test"]), test_observed, test_predicted, mean, std
     )
+    # The CULTURE KEY of every saved prediction, in the order the predictions are
+    # saved. ``test_indices`` alone is a position in THIS build's query order, which
+    # is not the benchmark task's ``record_index``, so a run's predictions could be
+    # scored here and nowhere else: the board exporter could post the baselines and
+    # not the model. The released replicate id and the recovered cycle together name
+    # one culture, which is the unit the task's own record table keys on.
+    test_keys = [
+        f"{table.loc[table['index'] == i, 'replicate_id'].iloc[0]}@"
+        f"{table.loc[table['index'] == i, 'cycle'].iloc[0]}"
+        for i in splits["test"]
+    ]
     passing = np.array(
         [
             bool(table.loc[table["index"] == i, "passed_crispri_filter"].iloc[0])
@@ -1735,7 +1987,7 @@ def main() -> None:
         else None
     )
 
-    if cohead is not None and proteome_info is not None:
+    if cohead is not None and cohead["as_target"] and proteome_info is not None:
         proteome_info["test_loss"] = proteome_loss_over(
             scored_model, cell_graph, module.test_dataloader(), device, cohead
         )
@@ -1743,10 +1995,15 @@ def main() -> None:
         "args": vars(args),
         "device": str(device),
         "n_params": n_params,
+        "param_breakdown": param_breakdown,
         "model_label": model_label,
         # The arm label, so a roll-up can group the with-co-head rows against the
         # without-co-head ones on the same split and seed.
-        "arm": "proteome_cohead" if args.proteome_cohead else "titer_only",
+        "arm": (
+            "proteome_cohead"
+            if args.proteome_cohead
+            else ("proteome_input" if args.proteome_input else "titer_only")
+        ),
         "proteome": proteome_info,
         "metabolism_role": metabolism_role,
         # The objective and, when it is distributional, the test-split interval
@@ -1813,6 +2070,7 @@ def main() -> None:
         "cgt_test_design_means": design_test,
         "cgt_test_passing_filter": passing_test,
         "refit": refit,
+        "test_keys": test_keys,
         "test_indices": [int(i) for i in splits["test"]],
         "test_observed": [float(x) for x in test_observed],
         "test_predicted": [float(x) for x in test_predicted],
@@ -1877,7 +2135,9 @@ def main() -> None:
             run.summary[f"test_design/{metric}"] = value
         run.summary["best_epoch"] = best["epoch"]
         run.summary["arm"] = report["arm"]
-        if proteome_info is not None:
+        # The input arm carries no proteome loss: its second head does not exist,
+        # because the proteome is what the model READS there rather than predicts.
+        if proteome_info is not None and "test_loss" in proteome_info:
             run.summary["test/proteome_loss"] = proteome_info["test_loss"]
         run.finish()
     print(f"report -> {out}")

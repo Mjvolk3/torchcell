@@ -1,0 +1,97 @@
+{
+  "release": "2026.12.18-b3a3745c",
+  "release_torchcell_version": "1.8.13",
+  "release_built_at": "2026-12-18T07:18:07-06:00",
+  "tc_data_store": "/bulk/tc-data",
+  "packageable": false,
+  "blocked_on": [
+    "a content hash that is not the served one",
+    "a stale build manifest"
+  ],
+  "stores": [
+    {
+      "slug": "isoprenol_titer_carruthers2025",
+      "dataset_class": "IsoprenolTiterCarruthers2025Dataset",
+      "holds": "the isoprenol titer of every released culture, which the benchmark task reads",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/isoprenol_titer_carruthers2025",
+      "built_at": "2026-12-21T06:10:22.677573+00:00",
+      "built_from_commit": "3ef956a62f14f07208a4c799a52c6f44ca919746",
+      "built_from_dirty_tree": true,
+      "records": 1561,
+      "release_records": 1561,
+      "records_match_release": true,
+      "content_sha256": "ff59c01225328c6fa9e25005cdd10b14183f8abdb6f6718773175c2829c83c8a",
+      "release_content_sha256": "ea2e2ba21a26d04788137ef2ccfd76da8f7e5943dd77d87392f71a9a073de4f5",
+      "content_matches_release": false,
+      "manifest_fresh": false,
+      "changed_symbols": [
+        "CrisprConstruct"
+      ],
+      "served_archives": [],
+      "packageable": false
+    },
+    {
+      "slug": "campaign_proteome_carruthers2025",
+      "dataset_class": "CampaignProteomeCarruthers2025Dataset",
+      "holds": "the targeted proteome measured alongside the campaign's cultures",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/campaign_proteome_carruthers2025",
+      "built_at": "2026-12-21T07:14:47.187756+00:00",
+      "built_from_commit": "3ef956a62f14f07208a4c799a52c6f44ca919746",
+      "built_from_dirty_tree": true,
+      "records": 1407,
+      "release_records": 1407,
+      "records_match_release": true,
+      "content_sha256": "a2a5aeef178e3dfc55fbb5d15d3e329c3c4dbf8e2fc89f12c0461447f70f2025",
+      "release_content_sha256": "4307a93e2579f97b7c3e2d49f57de711ade087ac05250877cb3f4eb8d8b22df8",
+      "content_matches_release": false,
+      "manifest_fresh": false,
+      "changed_symbols": [
+        "CrisprConstruct"
+      ],
+      "served_archives": [],
+      "packageable": false
+    },
+    {
+      "slug": "proteome_carruthers2025",
+      "dataset_class": "ProteomeCarruthers2025Dataset",
+      "holds": "the shotgun proteome of the strains measured that way",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/proteome_carruthers2025",
+      "built_at": "2026-12-19T16:33:18.096772+00:00",
+      "built_from_commit": "e7e383a042763606307b2ba74bdeb91ca35537de",
+      "built_from_dirty_tree": true,
+      "records": 99,
+      "release_records": 99,
+      "records_match_release": true,
+      "content_sha256": "e04d83da3d4a24b7a7fa05ddfffbfeeb72ce1923567df70103a9065cfed00504",
+      "release_content_sha256": "cf57758c52c2c877a389241a5fd9e7c6587b72673d1523603fbf42303af59d62",
+      "content_matches_release": false,
+      "manifest_fresh": false,
+      "changed_symbols": [
+        "CrisprConstruct"
+      ],
+      "served_archives": [],
+      "packageable": false
+    },
+    {
+      "slug": "proteome_fold_change_carruthers2025",
+      "dataset_class": "ProteomeFoldChangeCarruthers2025Dataset",
+      "holds": "the released protein fold changes against the control",
+      "directory": "/scratch/projects/torchcell-scratch/data/torchcell/proteome_fold_change_carruthers2025",
+      "built_at": "2026-12-19T16:33:56.121277+00:00",
+      "built_from_commit": "e7e383a042763606307b2ba74bdeb91ca35537de",
+      "built_from_dirty_tree": true,
+      "records": 16,
+      "release_records": 16,
+      "records_match_release": true,
+      "content_sha256": "5780235e5f07474d281893ceeed760236ec22ad5e20538d1cfafb402edfd5fa6",
+      "release_content_sha256": "f46f49107a6a4b75bab90cf0ef7f6992a0da434446fb6fd93576c2b03f95d400",
+      "content_matches_release": false,
+      "manifest_fresh": false,
+      "changed_symbols": [
+        "CrisprConstruct"
+      ],
+      "served_archives": [],
+      "packageable": false
+    }
+  ]
+}

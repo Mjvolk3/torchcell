@@ -20,12 +20,12 @@ IN THE FIGURE IS READ from the committed artifacts, never typed in:
   leave-gene-out fold.
 
 THE CYCLE COLUMN IS THE FIGURE'S SPINE. Panels a and b share one column grid
-whose column WIDTHS are proportional to that cycle's released cultures, so a
-row's colored run is the size of that part rather than a number at the end of
-the row, and cycle 0 is visibly twice any later cycle. Panel a puts the titer
-distribution of each cycle directly under its column: the titer rises across the
-campaign, which is why ranking designs by cycle number alone already scores the
-Spearman the panel prints, and why a forward round is the honest question.
+of seven equal columns with one fixed gap, and panel b has one tile height and
+one row pitch for every row, the grouped row included, so the splits read as a
+regular grid. The cultures of a cycle are printed in panel a's table and at the
+end of each row of panel b. Panel a puts the titer distribution of each cycle
+directly under its column: the titer rises across the campaign, so ranking
+designs by cycle number alone already scores the Spearman the panel title prints.
 
 Full width at Nature print size: 100 draw.io units is one inch, so 179.4 mm is
 706.7 units and the content is laid out to 702, because draw.io adds a one-unit
@@ -314,11 +314,11 @@ def main() -> None:
         key=lambda g: -int(summary.loc[f"combo_lgo_{g}", "test_cultures"]),
     )
 
-    # The column grid both panels sit on: width proportional to the cultures.
-    culture_counts = [int(v) for v in cycles["cultures"]]
-    usable = GRID_W - 6 * COL_GAP
-    per_culture = usable / sum(culture_counts)
-    col_w = [count * per_culture for count in culture_counts]
+    # The column grid both panels sit on: ONE fixed column width and ONE fixed
+    # gap, so panels a and b read as a regular grid. The cultures of a cycle are
+    # a number in panel a's table and at the end of each row of panel b, not a
+    # column width: proportional widths made every row of tiles uneven.
+    col_w = [(GRID_W - 6 * COL_GAP) / 7.0] * 7
     col_x = []
     cursor = GRID_X
     for width in col_w:
@@ -332,15 +332,16 @@ def main() -> None:
     body += text(
         "ta",
         f"Seven DBTL cycles of multiplexed CRISPRi: {n_cultures:,} cultures, "
-        f"{n_constructs} constructs",
+        f"{n_constructs} constructs. Cycle number alone ranks designs at "
+        f"Spearman {cycle_spearman:.2f}",
         PAD,
         0,
         WIDTH - PAD,
         13,
         bold=True,
     )
-    bar_y = 18.0
-    bar_h = 13.0
+    bar_y = 15.0
+    bar_h = 11.0
     for index, row in cycles.iterrows():
         color = ORANGE if int(row["cycle"]) == 0 else PURPLE
         body += cell(
@@ -354,11 +355,11 @@ def main() -> None:
         )
     body += text(
         "ta_screen",
-        "single-guide screen",
+        "single guides",
         col_x[0],
         bar_y + bar_h + 1,
         col_w[0],
-        11,
+        10,
         align="center",
     )
     body += text(
@@ -367,12 +368,12 @@ def main() -> None:
         col_x[1],
         bar_y + bar_h + 1,
         GRID_X + GRID_W - col_x[1],
-        11,
+        10,
         align="center",
     )
 
-    table_y = bar_y + bar_h + 14.0
-    row_h = 9.5
+    table_y = bar_y + bar_h + 12.0
+    row_h = 8.5
     rows = [
         ("cultures", [f"{int(v)}" for v in cycles["cultures"]]),
         ("designs", [f"{int(v)}" for v in cycles["designs"]]),
@@ -411,30 +412,17 @@ def main() -> None:
             )
     table_bottom = table_y + len(rows) * row_h
 
-    # The one cycle whose designs are not new: cycle 3 re-measures cycle 2.
     repeated = int(summary.loc["dbtl_r3_temporal", "test_constructs_repeated"])
     repeated_of = int(summary.loc["dbtl_r3_temporal", "test_constructs"])
-    body += line(
-        "a_rep",
-        col_x[2] + col_w[2] / 2,
-        table_bottom + 7,
-        col_x[3] + col_w[3] / 2,
-        table_bottom + 7,
-        color=RED[0],
-        width=1.0,
-        arrowhead=True,
-    )
-    # The arrow shows WHICH cycles the repeat joins; one word names it and the
-    # count goes in the caption, so no sentence runs across the panel.
-    body += text(
-        "ta_rep", "re-measured", col_x[4], table_bottom + 2, 64, 10, font=SMALL
-    )
 
-    plot_top = table_bottom + 13.0
-    plot_h = 66.0
+    plot_top = table_bottom + 4.0
+    plot_h = 38.0
     base_y = plot_top + plot_h
-    titer_top = 900.0
-    tick_step = 200.0
+    #: The axis runs past the tallest whisker so the top band of the panel is
+    #: clear for the re-measured arrow; ticks stop at the last round value.
+    titer_top = 1200.0
+    tick_step = 400.0
+    tick_last = 800.0
 
     def titer_y(value: float) -> float:
         return base_y - plot_h * value / titer_top
@@ -454,7 +442,7 @@ def main() -> None:
     )
     tick = 0.0
     index = 0
-    while tick <= titer_top:
+    while tick <= tick_last:
         y = titer_y(tick)
         body += line(
             f"a_tk{index}", axis_x - 4, y, axis_x, y, color="#000000", width=0.8
@@ -462,7 +450,7 @@ def main() -> None:
         body += text(
             f"a_tl{index}",
             f"{int(tick)}",
-            axis_x - 32,
+            axis_x - 31,
             y - 5,
             26,
             10,
@@ -473,15 +461,26 @@ def main() -> None:
         index += 1
     body += text(
         "a_ylab",
-        "Isoprenol titer (mg/L)",
-        axis_x - 94,
+        "Titer (mg/L)",
+        axis_x - 72,
         (plot_top + base_y) / 2 - 6,
-        96,
+        60,
         12,
         align="center",
         rotate=True,
     )
 
+    # The median trend first, so every box and whisker sits on top of it.
+    for index in range(6):
+        body += line(
+            f"a_trend{index}",
+            col_x[index] + col_w[index] / 2,
+            titer_y(float(titers.loc[index, "50%"])),
+            col_x[index + 1] + col_w[index + 1] / 2,
+            titer_y(float(titers.loc[index + 1, "50%"])),
+            color="#999999",
+            width=0.6,
+        )
     for index, row in cycles.iterrows():
         cycle = int(row["cycle"])
         stats = titers.loc[cycle]
@@ -524,67 +523,57 @@ def main() -> None:
             center + box_w / 2,
             titer_y(float(stats["50%"])),
             color=color[0],
-            width=1.8,
+            width=1.4,
         )
         body += line(
             f"a_ctl{index}",
-            center - box_w / 2 - 3,
+            center - box_w / 2 - 5,
             titer_y(float(row["control_titer"])),
-            center + box_w / 2 + 3,
+            center + box_w / 2 + 5,
             titer_y(float(row["control_titer"])),
-            color="#333333",
-            width=1.0,
-            dashed=True,
+            color="#000000",
+            width=0.8,
         )
-    for index in range(6):
-        body += line(
-            f"a_trend{index}",
-            col_x[index] + col_w[index] / 2,
-            titer_y(float(titers.loc[index, "50%"])),
-            col_x[index + 1] + col_w[index + 1] / 2,
-            titer_y(float(titers.loc[index + 1, "50%"])),
-            color="#666666",
-            width=0.6,
-            dashed=True,
-        )
-    body += text(
-        "a_conf",
-        f"[b]confound:[/b] cycle number alone scores Spearman {cycle_spearman:.2f}",
-        GRID_X + 4,
-        plot_top + 4,
-        GRID_W - 8,
-        11,
-        plate=True,
+    # The one cycle whose designs are not new: cycle 3 re-measures cycle 2. The
+    # arrow sits in the clear band above the whiskers, from cycle 2 to cycle 3,
+    # with its one-word label at the arrowhead; the count is in the caption.
+    arrow_y = plot_top + 6.0
+    arrow_end = col_x[3] + col_w[3] / 2
+    body += line(
+        "a_rep",
+        col_x[2] + col_w[2] / 2,
+        arrow_y,
+        arrow_end,
+        arrow_y,
+        color=RED[0],
+        width=1.0,
+        arrowhead=True,
     )
-    a_bottom = base_y + 10.0
+    body += text(
+        "ta_rep", "re-measured", arrow_end + 4, arrow_y - 5, 64, 10, font=SMALL
+    )
+    a_bottom = base_y + 4.0
 
     # ---------------- panel b: the forward rounds ----------------
-    b_top = a_bottom + 12.0
+    b_top = a_bottom + 8.0
     body += text("lb", "b", 0, b_top, 14, 13, font=LETTER, bold=True)
     body += text(
         "tb", "One split per forward round", PAD, b_top, WIDTH - PAD, 13, bold=True
     )
-    head_y = b_top + 16.0
-    for index in range(7):
-        body += text(
-            f"hb{index}",
-            f"cycle {index}",
-            col_x[index],
-            head_y,
-            col_w[index],
-            11,
-            align="center",
-        )
-    tile_h = 19.0
-    row_pitch = 17.0
-    rows_top = head_y + 12.0
+    #: The pitch exceeds the tile height, so no two rows share or cross a stroke.
+    #: ONE tile height and ONE pitch for all seven rows, the grouped row included.
+    tile_h = 8.0
+    row_pitch = 11.0
+    rows_top = b_top + 14.0
 
     def draw_round(ident: str, name: str, parts: list[str], y: float) -> str:
         """One split's row of tiles, its name and its culture counts."""
         sizes = summary.loc[name]
         pool = int(sizes["train_cultures"]) + int(sizes["val_cultures"])
         val_fraction = int(sizes["val_cultures"]) / pool
-        out = text(f"rb{ident}", name, PAD, y, GRID_X - PAD - 6, tile_h, align="right")
+        out = text(
+            f"rb{ident}", name, PAD, y - 1, GRID_X - PAD - 6, tile_h + 2, align="right"
+        )
         for cycle, part in enumerate(parts):
             if part == "mixed":
                 # One tile, its top band validation. The band is filled with no
@@ -609,7 +598,7 @@ def main() -> None:
                     col_x[cycle] + col_w[cycle],
                     y + tile_h * val_fraction,
                     color=YELLOW[0],
-                    width=1.0,
+                    width=0.8,
                 )
                 out += cell(
                     f"o{ident}_{cycle}",
@@ -635,9 +624,9 @@ def main() -> None:
             f"{int(sizes['refit_cultures']):,} refit, "
             f"{int(sizes['test_cultures'])} test",
             GRID_X + GRID_W + 6,
-            y,
+            y - 1,
             NUM_W,
-            tile_h,
+            tile_h + 2,
         )
         return out
 
@@ -648,7 +637,7 @@ def main() -> None:
             round_parts(round_k, "temporal"),
             rows_top + order * row_pitch,
         )
-    y_grouped = rows_top + 6 * row_pitch + 6.0
+    y_grouped = rows_top + 6 * row_pitch
     body += draw_round("6g", "dbtl_r6_grouped", round_parts(6, "grouped"), y_grouped)
     grouped = summary.loc["dbtl_r6_grouped"]
     grouped_pct = round(
@@ -658,40 +647,24 @@ def main() -> None:
     )
     # The _grouped variant's definition is a sentence; it belongs in the
     # caption. The row itself, and its yellow band, carry the shape.
-    scale_y = y_grouped + tile_h + 16.0
-    scale_cultures = 200
-    scale_w = scale_cultures * per_culture
-    body += line(
-        "b_scale",
-        GRID_X,
-        scale_y + 5,
-        GRID_X + scale_w,
-        scale_y + 5,
-        color="#000000",
-        width=1.2,
-    )
-    for tag, x in (("s0", GRID_X), ("s1", GRID_X + scale_w)):
-        body += line(f"b_scale_{tag}", x, scale_y + 2, x, scale_y + 8, color="#000000")
-    body += text(
-        "b_scale_l", f"{scale_cultures} cultures", GRID_X + scale_w + 6, scale_y, 90, 11
-    )
-    b_bottom = scale_y + 12.0
+    b_bottom = y_grouped + tile_h
 
     # ---------------- panel c: the two gene-generalization families ----------
-    c_top = b_bottom + 14.0
+    c_top = b_bottom + 7.0
     body += text("lc", "c", 0, c_top, 14, 13, font=LETTER, bold=True)
     body += text("tc", "Gene generalization", PAD, c_top, WIDTH - PAD, 13, bold=True)
-    c_sub_y = c_top + 15.0
+    c_sub_y = c_top + 14.0
     left_w = 396.0
     right_x = PAD + left_w + 20.0
     right_w = WIDTH - right_x
     body += text(
         "tc_left",
-        f"[b]combo_lgo[/b]: {len(combo_genes)} leave-gene-out folds",
+        f"[b]combo_lgo[/b]: {len(combo_genes)} leave-gene-out folds, "
+        "test cultures per fold",
         PAD,
         c_sub_y,
         left_w,
-        20,
+        10,
         font=SMALL,
     )
     body += text(
@@ -700,13 +673,14 @@ def main() -> None:
         right_x,
         c_sub_y,
         right_w,
-        20,
+        10,
         font=SMALL,
     )
-    c_body_y = c_sub_y + 22.0
+    c_body_y = c_sub_y + 12.0
 
     # Row pitch shared by the cluster histogram on the right.
-    fold_pitch = 11.5
+    fold_pitch = 9.0
+    clust_bar_h = 6.0
     # c left: the sixteen folds as ONE range strip. Sixteen named bars spent a
     # quarter of the sheet's height to say what three numbers say: the folds
     # differ in size, and by how much. The per-gene sizes belong in a table.
@@ -716,7 +690,7 @@ def main() -> None:
     lo, hi = fold_sizes[0], fold_sizes[-1]
     mid = fold_sizes[len(fold_sizes) // 2]
     strip_w = left_w - 10.0
-    strip_h = 9.0
+    strip_h = 7.0
     body += cell("cl_bar", "", PAD, c_body_y, strip_w, strip_h, RED)
     for ident, value in (("lo", lo), ("mid", mid), ("hi", hi)):
         frac = (value - lo) / (hi - lo) if hi > lo else 0.0
@@ -728,14 +702,15 @@ def main() -> None:
             c_body_y + strip_h,
             width=1.0,
         )
-    body += text("cl_lo", f"{lo}", PAD, c_body_y + strip_h + 1, 40, 11, font=SMALL)
+    body += text("cl_lo", f"{lo}", PAD, c_body_y + strip_h + 1, 40, 10, font=SMALL)
     body += text(
         "cl_mid",
         f"median {mid}",
-        PAD + strip_w / 2 - 30,
+        PAD + (mid - lo) / (hi - lo) * strip_w - 30,
         c_body_y + strip_h + 1,
         60,
-        11,
+        10,
+        align="center",
         font=SMALL,
     )
     body += text(
@@ -744,14 +719,11 @@ def main() -> None:
         PAD + strip_w - 40,
         c_body_y + strip_h + 1,
         40,
-        11,
+        10,
         align="right",
         font=SMALL,
     )
-    c_left_bottom = c_body_y + strip_h + 14
-    body += text(
-        "cx", "test cultures per fold", PAD, c_left_bottom, left_w, 11, font=SMALL
-    )
+    c_left_bottom = c_body_y + strip_h + 3
 
     # c right: the screen split as one bar, and the clusters the genes fall in.
     screen = summary.loc["screen_gene_similarity_s0"]
@@ -760,8 +732,8 @@ def main() -> None:
         + int(screen["val_cultures"])
         + int(screen["test_cultures"])
     )
-    stack_h = 13.0
-    screen_y = c_left_bottom + 14.0
+    stack_h = 10.0
+    screen_y = c_left_bottom + 12.0
     x = PAD
     for tag, part in (("train", "train"), ("val", "val"), ("test", "test")):
         size = int(screen[f"{tag}_cultures"])
@@ -782,12 +754,12 @@ def main() -> None:
         f"seed 0 of five; the {int(screen['unused_cultures']):,} cultures of "
         "cycles 1 to 6 are outside",
         PAD,
-        screen_y + stack_h + 2,
+        screen_y + stack_h + 1,
         left_w,
-        11,
+        10,
         font=SMALL,
     )
-    c_left_bottom2 = screen_y + stack_h + 15.0
+    c_left_bottom2 = screen_y + stack_h + 10.0
     clust_y = c_body_y
     body += text(
         "cc_t",
@@ -799,7 +771,7 @@ def main() -> None:
         10,
         font=SMALL,
     )
-    clust_rows = clust_y + 12.0
+    clust_rows = clust_y + 11.0
     clust_name_w = 42.0
     clust_value_w = 20.0
     clust_bar_max = right_w - clust_name_w - clust_value_w - 10.0
@@ -810,9 +782,9 @@ def main() -> None:
             f"ck{order}",
             f"{size} gene" if size == 1 else f"{size} genes",
             right_x,
-            y,
+            y - 2,
             clust_name_w,
-            bar_h + 2,
+            clust_bar_h + 4,
             align="right",
             font=SMALL,
         )
@@ -820,39 +792,36 @@ def main() -> None:
             f"ckb{order}",
             "",
             right_x + clust_name_w + 5,
-            y + 1,
+            y,
             max(clust_bar_max * n_clusters / widest_size, 1.5),
-            bar_h,
+            clust_bar_h,
             ORANGE,
         )
         body += text(
             f"ckv{order}",
             f"{n_clusters}",
             right_x + clust_name_w + 10 + clust_bar_max * n_clusters / widest_size,
-            y,
+            y - 2,
             clust_value_w,
-            bar_h + 2,
+            clust_bar_h + 4,
             font=SMALL,
         )
     body += text(
         "ck_x",
         "clusters holding that many screen genes",
         right_x + clust_name_w + 5,
-        clust_rows + len(cluster_sizes) * fold_pitch + 3,
+        clust_rows + len(cluster_sizes) * fold_pitch - 1,
         right_w - clust_name_w - 5,
-        11,
+        10,
         font=SMALL,
     )
-    c_bottom = (
-        max(c_left_bottom2, clust_rows + len(cluster_sizes) * fold_pitch + 14) + 2
-    )
+    c_bottom = max(c_left_bottom2, clust_rows + len(cluster_sizes) * fold_pitch + 9)
 
     # ---------------- the legend ----------------
     # The protocol chain that used to stand here as panel d is one sentence of
     # the caption now: four boxes carrying four words each cost more sheet
     # height than they carried information.
-    strip_y = c_bottom + 12.0
-    legend_y = strip_y + 6.0
+    legend_y = c_bottom + 5.0
     body += text("leg_t", "[b]Parts of a split:[/b]", PAD, legend_y, 76, 12)
     legend = (
         ("train", "train", "box"),
@@ -864,21 +833,14 @@ def main() -> None:
     for index, (part, legend_label, _kind) in enumerate(legend):
         body += cell(f"leg{index}", "", x, legend_y + 1, 13, 10, part_color(part))
         body += text(f"legl{index}", legend_label, x + 17, legend_y, 84, 12, font=SMALL)
-        x += 105
+        x += 88
     body += line(
-        "leg_ctl",
-        x + 1,
-        legend_y + 6,
-        x + 14,
-        legend_y + 6,
-        color="#333333",
-        width=1.0,
-        dashed=True,
+        "leg_ctl", x + 1, legend_y + 6, x + 14, legend_y + 6, color="#000000", width=0.8
     )
     body += text(
-        "leg_ctl_l", "no-guide control titer", x + 17, legend_y, 100, 12, font=SMALL
+        "leg_ctl_l", "no-guide control titer", x + 17, legend_y, 90, 12, font=SMALL
     )
-    height = legend_y + 20
+    height = legend_y + 14
     xml = (
         '<mxfile host="app.diagrams.net" agent="claude-code">\n'
         '  <diagram name="pputida-task-splits" id="pputida-task-splits">\n'

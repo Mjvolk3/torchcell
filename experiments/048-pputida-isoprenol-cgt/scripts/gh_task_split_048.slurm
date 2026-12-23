@@ -80,6 +80,11 @@ RESULTS_SUBDIR="${RESULTS_SUBDIR:-task_splits}"
 # SELECT_ON can still be set explicitly to override that pairing.
 LOSS="${LOSS:-mse}"
 QUANTILE_ATOMS="${QUANTILE_ATOMS:-32}"
+# The proteome co-head's own objective. Empty leaves it at the titer's LOSS, so a
+# CRPS run trains BOTH labels under a proper scoring rule. Its own variable, like
+# PROTEOME_WEIGHT, because it takes a value and EXTRA travels inside a
+# comma-separated --export list.
+PROTEOME_LOSS="${PROTEOME_LOSS:-}"
 # The metabolic module. WITHOUT this flag the reaction and metabolite stores are
 # carried in the cell graph and read by NO part of the forward pass, so a run
 # that leaves it off is a plain cell graph transformer and must not be described
@@ -87,6 +92,13 @@ QUANTILE_ATOMS="${QUANTILE_ATOMS:-32}"
 # every reaction and metabolite store moved the head output by 5.2e-08, which is
 # the same-input nondeterminism floor. Set FLUX=--flux to build the flux layer.
 FLUX="${FLUX:-}"
+# The metabolic module's own capacity axis. The flux layer's hidden width is NOT
+# free: it reads the transformer's gene representations, so it is HIDDEN by
+# construction. Scaling the metabolic side with the transformer means moving HIDDEN,
+# which scales both, and this beside it.
+FLUX_REACTION_EMBED="${FLUX_REACTION_EMBED:-16}"
+# A free learned row per gene beside the encoder's features. 0 is the encoder alone.
+LEARNABLE_EMBEDDING="${LEARNABLE_EMBEDDING:-0}"
 if [ "${LOSS}" = "crps" ]; then
     SELECT_ON="${SELECT_ON:-val_crps}"
 else
@@ -116,6 +128,9 @@ python experiments/048-pputida-isoprenol-cgt/scripts/train_isoprenol_cgt.py \
     --quantile-atoms "${QUANTILE_ATOMS}" \
     --select-on "${SELECT_ON}" \
     ${FLUX} \
+    --flux-reaction-embed "${FLUX_REACTION_EMBED}" \
+    --learnable-embedding "${LEARNABLE_EMBEDDING}" \
+    ${PROTEOME_LOSS:+--proteome-loss ${PROTEOME_LOSS}} \
     --proteome-weight "${PROTEOME_WEIGHT}" \
     --wandb \
     --project torchcell_048-pputida-isoprenol-task \

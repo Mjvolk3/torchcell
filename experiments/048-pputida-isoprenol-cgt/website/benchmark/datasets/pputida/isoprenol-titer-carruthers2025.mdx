@@ -20,7 +20,41 @@ Carruthers and colleagues ran six automated design-build-test-learn cycles of mu
 
 ![The splits of the task](./pputida-isoprenol-task-splits.svg)
 
-**The splits of the task.** **a**, The campaign's seven cycles: cycle 0 is a single-guide screen of 121 genes, cycles 1 to 6 combine two to four of those same genes, and cycle 3 re-measures most of cycle 2 on the repaired vector. **b**, One split per forward round, test on cycle *k*, train on everything before it, the later cycles in no part. **c**, The gene splits, asked apart from the rounds. **d**, The protocol. Drawn by `experiments/048-pputida-isoprenol-cgt/scripts/figure_task_splits.py` from the committed split summary.
+**The splits of the task.** **a**, The campaign's seven cycles: cycle 0 is a single-guide screen of 121 genes, cycles 1 to 6 combine two to four of those same genes, and cycle 3 re-measures most of cycle 2 on the repaired vector. **b**, One split per forward round, test on cycle *k*, train on everything before it, the later cycles in no part. **c**, The gene splits, asked apart from the rounds. **d**, The protocol.
+
+{/* The figure is drawn by experiments/048-pputida-isoprenol-cgt/scripts/figure_task_splits.py from the committed split summary, and this page by experiments/048-pputida-isoprenol-cgt/scripts/task_card.py from results/splits_summary.csv, results/task_linear_baselines.csv, results/task_board_metrics.csv and results/campaign_cycle_audit.json. Keep that out of the rendered page. */}
+
+## Getting the data
+
+The dataset this task reads is served by the knowledge graph and is **not on the `tc-data` download endpoint yet**, so `load_task` builds its store from the publisher's files, which takes longer than a download but needs nothing else. Set `DATA_ROOT` to the folder the store should be built under and leave `TC_DATA_URL` unset.
+
+| dataset | loader | store slug |
+| :-- | :-- | :-- |
+| Isoprenol titer | `torchcell.datasets.pputida.carruthers2025.IsoprenolTiterCarruthers2025Dataset` | `isoprenol_titer_carruthers2025` |
+
+The store holds 1,561 records, which is the number the release the graph serves records for it (2026.12.18-b3a3745c). The store also ships the per-culture campaign table (`preprocess/pass_filter.csv`) the task joins the DBTL cycle from, so a store unpacked without its `preprocess/` directory cannot be made into this task.
+
+{/* Packaging is blocked; results/task_dataset_archive_state.json holds the measurement and the campaign note the steps. When an archive is served, this section turns into the download recipe by itself. */}
+
+## Loading the task
+
+```python
+import os
+
+from torchcell.tasks import load_task
+
+os.environ.setdefault("DATA_ROOT", ".")  # the store is built under here
+
+task = load_task("pputida-isoprenol-titer-carruthers2025")
+task.samples      # one row per culture: record index, key, construct, cycle, filter flag
+task.genes        # the CRISPRi target locus tags, padded to 4 columns
+task.y            # titers in ug/mL, one column
+task.genome       # sequence, protein and annotation of each KT2440 gene
+task.excluded     # the records that are not samples, each with its reason
+task.split_names  # the names of the pinned splits
+```
+
+The split file ships inside the package and is checked against a sha256 recorded in the code. The samples built on your machine must equal the samples the split file was written for, row for row, or `load_task` raises rather than scoring a different set of cultures.
 
 ## The protocol, and why it has a refit
 
@@ -47,9 +81,13 @@ split.unlock_test(reason="final evaluation")  # read once
 
 ## Scoring
 
-The headline is **Spearman over design means within the test set**: three cultures of one construct in one cycle are three readings of one quantity, so scoring cultures weights a design by how many times it was plated and lets replicate noise into the rank correlation. `torchcell.tasks.pputida.design_means` does that averaging. Pearson, R-squared and MAE are reported beside it, and every metric is also reported per culture. A test set with fewer than ten designs gets no rank correlation.
+The headline is **Spearman over design means within the test set**: three cultures of one construct in one cycle are three readings of one quantity, so scoring cultures weights a design by how many times it was plated and lets replicate noise into the rank correlation. `torchcell.tasks.pputida.design_means` does that averaging.
+
+A result reports the six standard metrics of the benchmark, Spearman, Pearson, R2, MAE, RMSE and MSE, at each of three levels: over design means, which is the headline, over all test cultures, and over the test cultures that passed the authors' CRISPRi filter. R2 is against the test part's own mean, so 0 is the score of predicting that constant and a negative value does worse than it. A test set with fewer than ten designs gets no rank correlation, and neither does a prediction that is constant.
 
 `passed_crispri_filter`, the authors' own QC flag, is a column on every sample and no culture is dropped for it: the paper is explicit that the filter shaped only its own model training. Report every metric on all test cultures and on the passing ones.
+
+The leaderboard orders a board by Pearson over cultures, which is the service's primary metric for every regression task (`pearson` in `TaskSpec`). That is not this task's headline, and the two are not interchangeable: a board position and a reported result are read off different numbers, both of which are given below.
 
 ## Splits
 
@@ -82,7 +120,248 @@ Cultures per part, then the test cycle's constructs: how many were never measure
 | `dbtl_r6_temporal` | 1,065 | 174 | 1,239 | 177 | 59 | 56 | 3 | +0.081 | +0.465 | +0.016 | +0.466 |
 | `dbtl_r6_grouped` | 984 | 255 | 1,239 | 177 | 59 | 56 | 3 | +0.081 | +0.465 | +0.016 | +0.466 |
 
-Full tables for every split, including the per-penalty ridge path and the per-culture metrics, are in the experiment's `results/task_linear_baselines.csv` and `results/task_ridge_path.csv`.
+## Baseline scores
+
+Three linear floors on the multi-hot CRISPRi target indicator, over all 43 splits, each fit under the protocol above. **Ridge** takes the standard penalty grid of the *E. coli* benchmark with the penalty chosen by validation Pearson; **minimum-norm LS** is the penalty-0 row of that grid, which is the benchmark's reference row for an unpenalized linear fit; **OLS** drops the indicator columns that do not vary across the fitted rows, which changes no prediction, and fits the rest with no penalty. They are a floor for any model that reads the cell graph or the genes' sequences, and they say nothing about what such a model reaches.
+
+Each cell is the mean and the sample standard deviation over the splits of that group, and the best mean of a row is in bold. The forward rounds are two groups because a result names its validation variant.
+
+### Headline: Spearman over design means
+
+| Split group | Splits | Ridge | Minimum-norm LS | OLS |
+| :-- | --: | --: | --: | --: |
+| Forward DBTL rounds, temporal validation | 6 | 0.489 ± 0.177 | **0.496 ± 0.166** | **0.496 ± 0.166** |
+| Forward DBTL rounds, grouped validation | 6 | 0.454 ± 0.183 | **0.496 ± 0.166** | **0.496 ± 0.166** |
+| Gene similarity, cycle-0 screen | 5 | undefined | undefined | undefined |
+| Random genes, cycle-0 screen | 5 | undefined | undefined | undefined |
+| Leave one gene out of its combinations | 16 | 0.493 ± 0.211 | **0.496 ± 0.211** | **0.496 ± 0.211** |
+| Random designs | 5 | **0.706 ± 0.093** | 0.653 ± 0.132 | 0.653 ± 0.132 |
+
+`undefined` is not a low score, it is a question the baseline cannot answer: every test gene of a gene-holdout split is unseen in training, so an indicator fit predicts one constant for the whole test part and has no rank correlation at all. Anything above zero on those two groups is something no indicator baseline can do in principle.
+
+### Board ordering: Pearson over cultures
+
+| Split group | Splits | Ridge | Minimum-norm LS | OLS |
+| :-- | --: | --: | --: | --: |
+| Forward DBTL rounds, temporal validation | 6 | 0.476 ± 0.158 | **0.484 ± 0.143** | **0.484 ± 0.143** |
+| Forward DBTL rounds, grouped validation | 6 | 0.446 ± 0.147 | **0.484 ± 0.143** | **0.484 ± 0.143** |
+| Gene similarity, cycle-0 screen | 5 | undefined | undefined | undefined |
+| Random genes, cycle-0 screen | 5 | undefined | undefined | undefined |
+| Leave one gene out of its combinations | 16 | 0.449 ± 0.194 | **0.457 ± 0.198** | **0.457 ± 0.198** |
+| Random designs | 5 | **0.717 ± 0.056** | 0.678 ± 0.096 | 0.678 ± 0.096 |
+
+### The other metrics
+
+<details>
+<summary>Pearson over design means: the linear correlation between the predicted and the measured titers</summary>
+
+| Split group | Splits | Ridge | Minimum-norm LS | OLS |
+| :-- | --: | --: | --: | --: |
+| Forward DBTL rounds, temporal validation | 6 | 0.482 ± 0.157 | **0.490 ± 0.142** | **0.490 ± 0.142** |
+| Forward DBTL rounds, grouped validation | 6 | 0.451 ± 0.145 | **0.490 ± 0.142** | **0.490 ± 0.142** |
+| Gene similarity, cycle-0 screen | 5 | undefined | undefined | undefined |
+| Random genes, cycle-0 screen | 5 | undefined | undefined | undefined |
+| Leave one gene out of its combinations | 16 | 0.456 ± 0.200 | **0.464 ± 0.204** | **0.464 ± 0.204** |
+| Random designs | 5 | **0.726 ± 0.056** | 0.686 ± 0.096 | 0.686 ± 0.096 |
+
+</details>
+
+<details>
+<summary>R2 over design means: one minus the squared error divided by the variance of the measured titers; 0 is the score of predicting the test part's own mean and a negative value does worse than that constant</summary>
+
+| Split group | Splits | Ridge | Minimum-norm LS | OLS |
+| :-- | --: | --: | --: | --: |
+| Forward DBTL rounds, temporal validation | 6 | **-0.381 ± 1.083** | -0.404 ± 1.083 | -0.403 ± 1.083 |
+| Forward DBTL rounds, grouped validation | 6 | **-0.304 ± 0.665** | -0.404 ± 1.083 | -0.403 ± 1.083 |
+| Gene similarity, cycle-0 screen | 5 | -0.167 ± 0.155 | -0.167 ± 0.155 | **-0.159 ± 0.149** |
+| Random genes, cycle-0 screen | 5 | -0.170 ± 0.120 | -0.170 ± 0.120 | **-0.168 ± 0.116** |
+| Leave one gene out of its combinations | 16 | **-0.288 ± 0.732** | -0.303 ± 0.764 | -0.303 ± 0.764 |
+| Random designs | 5 | 0.414 ± 0.076 | **0.452 ± 0.124** | **0.452 ± 0.124** |
+
+</details>
+
+<details>
+<summary>MAE over design means: mean absolute error, in ug/mL</summary>
+
+| Split group | Splits | Ridge | Minimum-norm LS | OLS |
+| :-- | --: | --: | --: | --: |
+| Forward DBTL rounds, temporal validation | 6 | 100.5 ± 41.2 | 98.5 ± 42.1 | **98.4 ± 42.1** |
+| Forward DBTL rounds, grouped validation | 6 | 100.9 ± 36.9 | 98.5 ± 42.1 | **98.4 ± 42.1** |
+| Gene similarity, cycle-0 screen | 5 | 53.0 ± 9.3 | 53.0 ± 9.3 | **52.7 ± 9.3** |
+| Random genes, cycle-0 screen | 5 | 43.0 ± 6.6 | 43.0 ± 6.6 | **42.9 ± 6.5** |
+| Leave one gene out of its combinations | 16 | 99.3 ± 27.1 | **99.2 ± 27.5** | **99.2 ± 27.5** |
+| Random designs | 5 | 88.7 ± 13.4 | **88.4 ± 17.1** | **88.4 ± 17.1** |
+
+</details>
+
+<details>
+<summary>RMSE over design means: root mean squared error, in ug/mL</summary>
+
+| Split group | Splits | Ridge | Minimum-norm LS | OLS |
+| :-- | --: | --: | --: | --: |
+| Forward DBTL rounds, temporal validation | 6 | **125.4 ± 46.6** | 126.8 ± 48.3 | 126.8 ± 48.3 |
+| Forward DBTL rounds, grouped validation | 6 | **126.3 ± 43.8** | 126.8 ± 48.3 | 126.8 ± 48.3 |
+| Gene similarity, cycle-0 screen | 5 | 73.6 ± 15.8 | 73.6 ± 15.8 | **73.4 ± 15.9** |
+| Random genes, cycle-0 screen | 5 | 60.8 ± 8.9 | 60.8 ± 8.9 | **60.7 ± 8.7** |
+| Leave one gene out of its combinations | 16 | 126.5 ± 32.8 | **126.4 ± 33.4** | **126.4 ± 33.4** |
+| Random designs | 5 | 114.3 ± 12.1 | **110.1 ± 15.6** | **110.1 ± 15.6** |
+
+</details>
+
+<details>
+<summary>MSE over design means: mean squared error, in squared ug/mL</summary>
+
+| Split group | Splits | Ridge | Minimum-norm LS | OLS |
+| :-- | --: | --: | --: | --: |
+| Forward DBTL rounds, temporal validation | 6 | **17532 ± 11567** | 18020 ± 12364 | 18019 ± 12365 |
+| Forward DBTL rounds, grouped validation | 6 | **17564 ± 11487** | 18020 ± 12364 | 18019 ± 12365 |
+| Gene similarity, cycle-0 screen | 5 | 5622 ± 2351 | 5621 ± 2351 | **5591 ± 2357** |
+| Random genes, cycle-0 screen | 5 | 3764 ± 1102 | 3763 ± 1102 | **3751 ± 1080** |
+| Leave one gene out of its combinations | 16 | **17017 ± 8102** | 17024 ± 8383 | 17024 ± 8383 |
+| Random designs | 5 | 13175 ± 2864 | **12318 ± 3636** | **12318 ± 3636** |
+
+</details>
+
+### Every split
+
+<details>
+<summary>All 43 splits and all three floors, over design means</summary>
+
+| Split | Fit | Test designs | Spearman | Pearson | R2 | MAE | RMSE | MSE |
+| :-- | :-- | --: | --: | --: | --: | --: | --: | --: |
+| `design_random_s0` | Ridge | 47 | +0.696 | +0.733 | +0.420 | 86.9 | 109.8 | 12046 |
+| `design_random_s0` | Minimum-norm LS | 47 | +0.592 | +0.665 | +0.421 | 93.9 | 109.7 | 12028 |
+| `design_random_s0` | OLS | 47 | +0.592 | +0.665 | +0.421 | 93.9 | 109.7 | 12028 |
+| `design_random_s1` | Ridge | 45 | +0.697 | +0.707 | +0.396 | 86.2 | 113.7 | 12936 |
+| `design_random_s1` | Minimum-norm LS | 45 | +0.676 | +0.697 | +0.458 | 87.1 | 107.7 | 11606 |
+| `design_random_s1` | OLS | 45 | +0.675 | +0.697 | +0.458 | 87.1 | 107.7 | 11606 |
+| `design_random_s2` | Ridge | 47 | +0.837 | +0.800 | +0.456 | 82.5 | 113.1 | 12791 |
+| `design_random_s2` | Minimum-norm LS | 47 | +0.837 | +0.797 | +0.620 | 69.5 | 94.5 | 8922 |
+| `design_random_s2` | OLS | 47 | +0.836 | +0.797 | +0.620 | 69.5 | 94.5 | 8922 |
+| `design_random_s3` | Ridge | 46 | +0.575 | +0.646 | +0.298 | 111.5 | 133.8 | 17912 |
+| `design_random_s3` | Minimum-norm LS | 46 | +0.477 | +0.539 | +0.276 | 114.1 | 135.9 | 18460 |
+| `design_random_s3` | OLS | 46 | +0.476 | +0.539 | +0.276 | 114.1 | 135.9 | 18460 |
+| `design_random_s4` | Ridge | 45 | +0.725 | +0.744 | +0.501 | 76.4 | 101.0 | 10192 |
+| `design_random_s4` | Minimum-norm LS | 45 | +0.684 | +0.732 | +0.482 | 77.4 | 102.8 | 10575 |
+| `design_random_s4` | OLS | 45 | +0.686 | +0.732 | +0.482 | 77.4 | 102.8 | 10575 |
+| `dbtl_r1_temporal` | Ridge | 57 | +0.647 | +0.535 | -0.802 | 76.6 | 97.0 | 9405 |
+| `dbtl_r1_temporal` | Minimum-norm LS | 57 | +0.647 | +0.535 | -0.876 | 68.9 | 99.0 | 9793 |
+| `dbtl_r1_temporal` | OLS | 57 | +0.647 | +0.534 | -0.874 | 68.7 | 98.9 | 9785 |
+| `dbtl_r1_grouped` | Ridge | 57 | +0.647 | +0.535 | -0.802 | 76.6 | 97.0 | 9405 |
+| `dbtl_r1_grouped` | Minimum-norm LS | 57 | +0.647 | +0.535 | -0.876 | 68.9 | 99.0 | 9793 |
+| `dbtl_r1_grouped` | OLS | 57 | +0.647 | +0.534 | -0.874 | 68.7 | 98.9 | 9785 |
+| `dbtl_r2_temporal` | Ridge | 59 | +0.177 | +0.193 | -2.413 | 130.4 | 153.7 | 23627 |
+| `dbtl_r2_temporal` | Minimum-norm LS | 59 | +0.213 | +0.237 | -2.409 | 123.5 | 153.6 | 23597 |
+| `dbtl_r2_temporal` | OLS | 59 | +0.213 | +0.237 | -2.409 | 123.5 | 153.6 | 23597 |
+| `dbtl_r2_grouped` | Ridge | 59 | +0.205 | +0.237 | -1.403 | 103.0 | 129.0 | 16635 |
+| `dbtl_r2_grouped` | Minimum-norm LS | 59 | +0.213 | +0.237 | -2.409 | 123.5 | 153.6 | 23597 |
+| `dbtl_r2_grouped` | OLS | 59 | +0.213 | +0.237 | -2.409 | 123.5 | 153.6 | 23597 |
+| `dbtl_r3_temporal` | Ridge | 54 | +0.595 | +0.644 | +0.410 | 43.2 | 54.9 | 3019 |
+| `dbtl_r3_temporal` | Minimum-norm LS | 54 | +0.600 | +0.647 | +0.413 | 43.1 | 54.8 | 3004 |
+| `dbtl_r3_temporal` | OLS | 54 | +0.600 | +0.647 | +0.413 | 43.1 | 54.8 | 3004 |
+| `dbtl_r3_grouped` | Ridge | 54 | +0.506 | +0.547 | +0.118 | 56.5 | 67.2 | 4513 |
+| `dbtl_r3_grouped` | Minimum-norm LS | 54 | +0.600 | +0.647 | +0.413 | 43.1 | 54.8 | 3004 |
+| `dbtl_r3_grouped` | OLS | 54 | +0.600 | +0.647 | +0.413 | 43.1 | 54.8 | 3004 |
+| `dbtl_r4_temporal` | Ridge | 57 | +0.423 | +0.442 | +0.165 | 102.9 | 135.1 | 18264 |
+| `dbtl_r4_temporal` | Minimum-norm LS | 57 | +0.423 | +0.442 | +0.165 | 102.9 | 135.1 | 18264 |
+| `dbtl_r4_temporal` | OLS | 57 | +0.423 | +0.442 | +0.165 | 102.9 | 135.1 | 18264 |
+| `dbtl_r4_grouped` | Ridge | 57 | +0.271 | +0.302 | -0.155 | 122.7 | 159.0 | 25265 |
+| `dbtl_r4_grouped` | Minimum-norm LS | 57 | +0.423 | +0.442 | +0.165 | 102.9 | 135.1 | 18264 |
+| `dbtl_r4_grouped` | OLS | 57 | +0.423 | +0.442 | +0.165 | 102.9 | 135.1 | 18264 |
+| `dbtl_r5_temporal` | Ridge | 58 | +0.626 | +0.580 | +0.269 | 89.3 | 121.3 | 14725 |
+| `dbtl_r5_temporal` | Minimum-norm LS | 58 | +0.626 | +0.580 | +0.269 | 89.3 | 121.3 | 14725 |
+| `dbtl_r5_temporal` | OLS | 58 | +0.626 | +0.580 | +0.269 | 89.3 | 121.3 | 14725 |
+| `dbtl_r5_grouped` | Ridge | 58 | +0.631 | +0.590 | +0.334 | 85.9 | 115.8 | 13416 |
+| `dbtl_r5_grouped` | Minimum-norm LS | 58 | +0.626 | +0.580 | +0.269 | 89.3 | 121.3 | 14725 |
+| `dbtl_r5_grouped` | OLS | 58 | +0.626 | +0.580 | +0.269 | 89.3 | 121.3 | 14725 |
+| `dbtl_r6_temporal` | Ridge | 59 | +0.465 | +0.495 | +0.081 | 160.5 | 190.1 | 36152 |
+| `dbtl_r6_temporal` | Minimum-norm LS | 59 | +0.466 | +0.497 | +0.016 | 163.1 | 196.8 | 38737 |
+| `dbtl_r6_temporal` | OLS | 59 | +0.466 | +0.497 | +0.016 | 163.1 | 196.8 | 38737 |
+| `dbtl_r6_grouped` | Ridge | 59 | +0.465 | +0.495 | +0.081 | 160.5 | 190.1 | 36152 |
+| `dbtl_r6_grouped` | Minimum-norm LS | 59 | +0.466 | +0.497 | +0.016 | 163.1 | 196.8 | 38737 |
+| `dbtl_r6_grouped` | OLS | 59 | +0.466 | +0.497 | +0.016 | 163.1 | 196.8 | 38737 |
+| `screen_gene_similarity_s0` | Ridge | 11 | n/a | n/a | -0.162 | 49.2 | 78.4 | 6148 |
+| `screen_gene_similarity_s0` | Minimum-norm LS | 11 | n/a | n/a | -0.162 | 49.2 | 78.4 | 6147 |
+| `screen_gene_similarity_s0` | OLS | 11 | n/a | n/a | -0.155 | 48.8 | 78.2 | 6109 |
+| `screen_gene_similarity_s1` | Ridge | 12 | n/a | n/a | -0.181 | 44.6 | 61.7 | 3808 |
+| `screen_gene_similarity_s1` | Minimum-norm LS | 12 | n/a | n/a | -0.181 | 44.6 | 61.7 | 3808 |
+| `screen_gene_similarity_s1` | OLS | 12 | n/a | n/a | -0.171 | 44.2 | 61.5 | 3777 |
+| `screen_gene_similarity_s2` | Ridge | 12 | n/a | n/a | -0.417 | 47.0 | 54.4 | 2962 |
+| `screen_gene_similarity_s2` | Minimum-norm LS | 12 | n/a | n/a | -0.417 | 47.0 | 54.4 | 2962 |
+| `screen_gene_similarity_s2` | OLS | 12 | n/a | n/a | -0.399 | 46.7 | 54.1 | 2925 |
+| `screen_gene_similarity_s3` | Ridge | 11 | n/a | n/a | -0.031 | 67.4 | 94.6 | 8953 |
+| `screen_gene_similarity_s3` | Minimum-norm LS | 11 | n/a | n/a | -0.031 | 67.4 | 94.6 | 8953 |
+| `screen_gene_similarity_s3` | OLS | 11 | n/a | n/a | -0.029 | 67.1 | 94.5 | 8931 |
+| `screen_gene_similarity_s4` | Ridge | 12 | n/a | n/a | -0.043 | 56.8 | 79.0 | 6236 |
+| `screen_gene_similarity_s4` | Minimum-norm LS | 12 | n/a | n/a | -0.043 | 56.8 | 79.0 | 6235 |
+| `screen_gene_similarity_s4` | OLS | 12 | n/a | n/a | -0.040 | 56.5 | 78.8 | 6214 |
+| `screen_random_s0` | Ridge | 12 | n/a | n/a | -0.181 | 41.3 | 56.2 | 3160 |
+| `screen_random_s0` | Minimum-norm LS | 12 | n/a | n/a | -0.181 | 41.3 | 56.2 | 3160 |
+| `screen_random_s0` | OLS | 12 | n/a | n/a | -0.195 | 41.6 | 56.5 | 3196 |
+| `screen_random_s1` | Ridge | 12 | n/a | n/a | -0.240 | 38.7 | 56.1 | 3148 |
+| `screen_random_s1` | Minimum-norm LS | 12 | n/a | n/a | -0.240 | 38.7 | 56.1 | 3147 |
+| `screen_random_s1` | OLS | 12 | n/a | n/a | -0.228 | 38.5 | 55.8 | 3116 |
+| `screen_random_s2` | Ridge | 11 | n/a | n/a | -0.110 | 50.2 | 68.9 | 4749 |
+| `screen_random_s2` | Minimum-norm LS | 11 | n/a | n/a | -0.110 | 50.2 | 68.9 | 4749 |
+| `screen_random_s2` | OLS | 11 | n/a | n/a | -0.103 | 49.8 | 68.7 | 4720 |
+| `screen_random_s3` | Ridge | 12 | n/a | n/a | -0.004 | 35.4 | 51.3 | 2633 |
+| `screen_random_s3` | Minimum-norm LS | 12 | n/a | n/a | -0.004 | 35.4 | 51.3 | 2633 |
+| `screen_random_s3` | OLS | 12 | n/a | n/a | -0.006 | 35.3 | 51.4 | 2638 |
+| `screen_random_s4` | Ridge | 12 | n/a | n/a | -0.317 | 49.5 | 71.6 | 5128 |
+| `screen_random_s4` | Minimum-norm LS | 12 | n/a | n/a | -0.317 | 49.5 | 71.6 | 5128 |
+| `screen_random_s4` | OLS | 12 | n/a | n/a | -0.306 | 49.3 | 71.3 | 5085 |
+| `combo_lgo_PP_0368` | Ridge | 60 | +0.569 | +0.585 | +0.238 | 103.0 | 133.5 | 17820 |
+| `combo_lgo_PP_0368` | Minimum-norm LS | 60 | +0.583 | +0.587 | +0.271 | 101.5 | 130.5 | 17034 |
+| `combo_lgo_PP_0368` | OLS | 60 | +0.583 | +0.587 | +0.271 | 101.5 | 130.5 | 17034 |
+| `combo_lgo_PP_0437` | Ridge | 20 | +0.735 | +0.539 | +0.122 | 53.9 | 87.2 | 7605 |
+| `combo_lgo_PP_0437` | Minimum-norm LS | 20 | +0.703 | +0.522 | +0.106 | 54.2 | 88.0 | 7739 |
+| `combo_lgo_PP_0437` | OLS | 20 | +0.703 | +0.522 | +0.106 | 54.2 | 88.0 | 7739 |
+| `combo_lgo_PP_0528` | Ridge | 52 | +0.443 | +0.442 | -0.540 | 121.7 | 151.8 | 23029 |
+| `combo_lgo_PP_0528` | Minimum-norm LS | 52 | +0.451 | +0.458 | -0.531 | 121.1 | 151.3 | 22894 |
+| `combo_lgo_PP_0528` | OLS | 52 | +0.451 | +0.458 | -0.531 | 121.1 | 151.3 | 22894 |
+| `combo_lgo_PP_0751` | Ridge | 87 | +0.490 | +0.503 | +0.125 | 121.5 | 157.5 | 24799 |
+| `combo_lgo_PP_0751` | Minimum-norm LS | 87 | +0.535 | +0.551 | +0.282 | 109.8 | 142.7 | 20353 |
+| `combo_lgo_PP_0751` | OLS | 87 | +0.535 | +0.551 | +0.282 | 109.8 | 142.7 | 20353 |
+| `combo_lgo_PP_0812` | Ridge | 59 | +0.522 | +0.517 | -0.193 | 115.2 | 145.5 | 21182 |
+| `combo_lgo_PP_0812` | Minimum-norm LS | 59 | +0.526 | +0.515 | -0.139 | 111.9 | 142.2 | 20229 |
+| `combo_lgo_PP_0812` | OLS | 59 | +0.526 | +0.515 | -0.139 | 111.9 | 142.2 | 20229 |
+| `combo_lgo_PP_0813` | Ridge | 65 | +0.708 | +0.660 | +0.116 | 100.0 | 134.9 | 18193 |
+| `combo_lgo_PP_0813` | Minimum-norm LS | 65 | +0.722 | +0.667 | +0.167 | 97.7 | 130.9 | 17142 |
+| `combo_lgo_PP_0813` | OLS | 65 | +0.722 | +0.667 | +0.167 | 97.7 | 130.9 | 17142 |
+| `combo_lgo_PP_0814` | Ridge | 71 | +0.564 | +0.549 | -0.109 | 105.2 | 130.1 | 16933 |
+| `combo_lgo_PP_0814` | Minimum-norm LS | 71 | +0.613 | +0.617 | +0.014 | 99.8 | 122.7 | 15063 |
+| `combo_lgo_PP_0814` | OLS | 71 | +0.613 | +0.617 | +0.014 | 99.8 | 122.7 | 15063 |
+| `combo_lgo_PP_0815` | Ridge | 124 | +0.481 | +0.486 | -0.048 | 148.0 | 185.4 | 34386 |
+| `combo_lgo_PP_0815` | Minimum-norm LS | 124 | +0.485 | +0.488 | -0.027 | 146.1 | 183.5 | 33684 |
+| `combo_lgo_PP_0815` | OLS | 124 | +0.485 | +0.488 | -0.027 | 146.1 | 183.5 | 33684 |
+| `combo_lgo_PP_1317` | Ridge | 43 | +0.426 | +0.426 | -0.026 | 90.9 | 111.2 | 12365 |
+| `combo_lgo_PP_1317` | Minimum-norm LS | 43 | +0.432 | +0.436 | -0.136 | 98.0 | 117.0 | 13695 |
+| `combo_lgo_PP_1317` | OLS | 43 | +0.432 | +0.436 | -0.136 | 98.0 | 117.0 | 13695 |
+| `combo_lgo_PP_1506` | Ridge | 32 | +0.329 | +0.270 | -0.097 | 123.5 | 152.9 | 23376 |
+| `combo_lgo_PP_1506` | Minimum-norm LS | 32 | +0.308 | +0.258 | -0.472 | 138.8 | 177.1 | 31349 |
+| `combo_lgo_PP_1506` | OLS | 32 | +0.308 | +0.258 | -0.472 | 138.8 | 177.1 | 31349 |
+| `combo_lgo_PP_1769` | Ridge | 56 | +0.094 | +0.098 | -2.531 | 108.9 | 138.4 | 19153 |
+| `combo_lgo_PP_1769` | Minimum-norm LS | 56 | +0.094 | +0.098 | -2.531 | 108.9 | 138.4 | 19153 |
+| `combo_lgo_PP_1769` | OLS | 56 | +0.094 | +0.098 | -2.531 | 108.9 | 138.4 | 19153 |
+| `combo_lgo_PP_2136` | Ridge | 26 | +0.852 | +0.776 | +0.473 | 65.0 | 85.1 | 7243 |
+| `combo_lgo_PP_2136` | Minimum-norm LS | 26 | +0.831 | +0.775 | +0.517 | 61.6 | 81.5 | 6639 |
+| `combo_lgo_PP_2136` | OLS | 26 | +0.831 | +0.775 | +0.517 | 61.6 | 81.5 | 6639 |
+| `combo_lgo_PP_4120` | Ridge | 22 | +0.233 | +0.209 | -1.075 | 119.6 | 151.7 | 23011 |
+| `combo_lgo_PP_4120` | Minimum-norm LS | 22 | +0.233 | +0.209 | -1.075 | 119.6 | 151.7 | 23011 |
+| `combo_lgo_PP_4120` | OLS | 22 | +0.233 | +0.209 | -1.075 | 119.6 | 151.7 | 23011 |
+| `combo_lgo_PP_4189` | Ridge | 55 | +0.680 | +0.637 | +0.137 | 73.0 | 91.6 | 8389 |
+| `combo_lgo_PP_4189` | Minimum-norm LS | 55 | +0.681 | +0.638 | +0.139 | 72.8 | 91.5 | 8376 |
+| `combo_lgo_PP_4189` | OLS | 55 | +0.681 | +0.638 | +0.139 | 72.8 | 91.5 | 8376 |
+| `combo_lgo_PP_4191` | Ridge | 44 | +0.157 | +0.066 | -1.035 | 86.3 | 103.0 | 10599 |
+| `combo_lgo_PP_4191` | Minimum-norm LS | 44 | +0.145 | +0.070 | -1.266 | 91.8 | 108.6 | 11802 |
+| `combo_lgo_PP_4191` | OLS | 44 | +0.145 | +0.070 | -1.266 | 91.8 | 108.6 | 11802 |
+| `combo_lgo_PP_4192` | Ridge | 19 | +0.598 | +0.537 | -0.156 | 53.4 | 64.7 | 4187 |
+| `combo_lgo_PP_4192` | Minimum-norm LS | 19 | +0.598 | +0.540 | -0.163 | 53.3 | 64.9 | 4212 |
+| `combo_lgo_PP_4192` | OLS | 19 | +0.598 | +0.540 | -0.163 | 53.3 | 64.9 | 4212 |
+
+</details>
+
+The same numbers per culture and on the passing cultures, and the score at every penalty of the ridge grid, are in [`task_board_metrics.csv`](https://github.com/Mjvolk3/torchcell/blob/main/experiments/048-pputida-isoprenol-cgt/results/task_board_metrics.csv) and [`task_ridge_path.csv`](https://github.com/Mjvolk3/torchcell/blob/main/experiments/048-pputida-isoprenol-cgt/results/task_ridge_path.csv).
 
 ## Caveats a result has to carry
 
@@ -101,3 +380,16 @@ The source does release it: Supplementary Table 4 carries a `Vector` column per 
 - the splits are unchanged, because they key on the released `replicate_id` and cycle, so the pinned file's sha256 still holds;
 - the dataset store is rebuilt, and a task loaded against a store whose samples no longer match the pinned file raises rather than drifting;
 - a result measured before the rebuild stays comparable, because the models of this round deliberately do not condition on the vector. An arm that does is a later decision.
+
+## Boards
+
+A board grades a submission's predictions on one split. All 43 splits have a graded payload prepared, one board each, with the three linear floors above as its baseline rows; which of them are stood up as public boards is a separate decision. A submission is a predictions table of `record_id`, `split`, `target` and `prediction` over the validation and test cultures of that split, where `record_id` is `task.samples["record_index"]` and `target` is `titer`.
+
+| Split group | Boards prepared | Scored cultures |
+| :-- | --: | --: |
+| Forward DBTL rounds, temporal validation | 6 | 255 to 357 |
+| Forward DBTL rounds, grouped validation | 6 | 255 to 432 |
+| Gene similarity, cycle-0 screen | 5 | 75 |
+| Random genes, cycle-0 screen | 5 | 75 |
+| Leave one gene out of its combinations | 16 | 204 to 483 |
+| Random designs | 5 | 282 |

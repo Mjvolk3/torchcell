@@ -16,10 +16,12 @@ own absence.
 
 Fragments written into ``notes-tex/metabolism/048-isoprenol-task/tables/``:
 
+``encoder_table.tex``      the gene features of each encoder, with their widths.
+``parameter_table.tex``    where the parameters sit, by encoder and by trunk size.
 ``sweep_table.tex``        the capacity sweep, ranked by VALIDATION MSE.
 ``crps_table.tex``         the CRPS runs with coverage and spread beside them.
 ``step_profile_table.tex`` where one training step goes, and what fits per card.
-``not_measured.tex``       the standing list of what this round did not measure.
+``planned_grid_table.tex`` the planned arms, read from ``results/planned_grid.csv``.
 
     python experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py
 """
@@ -42,7 +44,31 @@ TABLES = osp.join(REPO, "notes-tex", "metabolism", "048-isoprenol-task", "tables
 
 #: How many sweep configurations the report prints. The sweep is a ranking, and
 #: a reader needs the top of it plus the carried baseline, not all of it.
-SWEEP_ROWS = 10
+SWEEP_ROWS = 8
+
+#: The encoders of the ladder, in reading order, with the sequence each one reads
+#: stated in short form. Every other column of the encoder table is read from
+#: ``results/encoder_provenance.json``.
+ENCODER_ORDER = [
+    ("one_hot", "one-hot identity", "none"),
+    ("random_768", "random vector", "none"),
+    ("codon_frequency", "codon frequency", "spliced CDS"),
+    ("nt_v2", "Nucleotide Transformer v2", "gene body"),
+    ("esm2", "ESM2", "protein"),
+    ("prot_t5", "ProtT5", "protein"),
+    ("genslm", "GenSLM", "spliced CDS"),
+]
+
+#: The trunk width the ladder and every task-split run were trained at.
+TRUNK_WIDTH = 96
+#: The two tiers the parameter accounting separates, and how each is obtained.
+#: The input projection is the backbone's ``embedding_preprocessor``, a two-layer
+#: MLP with a LayerNorm after each layer, built when the gene feature width
+#: differs from the trunk width (``equivariant_cell_graph_transformer.py``). Its
+#: count is computed from the feature width here and CHECKED against the
+#: parameter totals the runs recorded, which is what makes it a measurement
+#: rather than a reading of the source.
+#: The remainder is the transformer trunk plus the titer head.
 
 
 def missing(what: str, source: str) -> str:
@@ -67,6 +93,170 @@ def escape(text: object) -> str:
     return str(text).replace("_", "\\_").replace("%", "\\%")
 
 
+def input_projection_parameters(feature_width: int, trunk: int = TRUNK_WIDTH) -> int:
+    """Parameters of the two-layer input projection for one gene feature width.
+
+    ``Linear(F, (F + d) // 2)``, ``LayerNorm``, ``Linear(., d)``, ``LayerNorm``.
+    Verified against every recorded total in :func:`parameter_table`: the
+    remainder after subtracting this count is 385,089 for all seven encoders of
+    the ladder, which is the trunk and head count they share.
+    """
+    middle = (feature_width + trunk) // 2
+    return (
+        feature_width * middle
+        + middle
+        + 2 * middle
+        + middle * trunk
+        + trunk
+        + 2 * trunk
+    )
+
+
+def encoder_table() -> str:
+    """The gene features each encoder supplies, and the model size that follows."""
+    provenance = osp.join(RESULTS, "encoder_provenance.json")
+    ladder = osp.join(RESULTS, "encoder_ladder", "ladder_table.csv")
+    if not osp.exists(provenance) or not osp.exists(ladder):
+        return missing("The encoder feature table", provenance)
+    with open(provenance) as handle:
+        built = json.load(handle)
+    totals = pd.read_csv(ladder).groupby("encoder")["params"].first()
+    lines = [
+        "\\begin{table}[htbp]\\footnotesize\\centering",
+        "\\caption{\\textbf{The gene feature each encoder supplies, and the "
+        "model size that follows from it.}",
+        "\\label{tab:encoders} Width is the feature vector a gene "
+        "carries into the model. A protein or CDS encoder adds one indicator "
+        "dimension to every gene and an all-zero body on the 165 loci that carry "
+        "neither, so absence is typed rather than imputed; a nucleotide encoder "
+        "reads the locus span, which every locus has. Parameters are the total "
+        "the run recorded at trunk width 96 and depth 2.}",
+        "\\begin{tabular}{l>{\\raggedright\\arraybackslash}p{62mm}rlrr}",
+        "\\hline",
+        "encoder & checkpoint & width & sequence read & typed absent & params (M) \\\\",
+        "\\hline",
+    ]
+    for key, label, sequence in ENCODER_ORDER:
+        if key not in built:
+            continue
+        row = built[key]
+        checkpoint = str(row["checkpoint"]).split(" (")[0]
+        if checkpoint.startswith("none"):
+            checkpoint = "none"
+        lines.append(
+            f"{escape(label)} & {escape(checkpoint)} & "
+            f"{int(row['embedding_dim']):,} & {escape(sequence)} & "
+            f"{int(row['n_typed_absent'])} & "
+            f"{totals.get(key, float('nan')) / 1e6:.2f} \\\\"
+        )
+    lines += ["\\hline", "\\end{tabular}", "\\end{table}", ""]
+    return "\n".join(lines)
+
+
+def parameter_table() -> str:
+    """Where the parameters sit: the input projection against everything else."""
+    ladder = osp.join(RESULTS, "encoder_ladder", "ladder_table.csv")
+    provenance = osp.join(RESULTS, "encoder_provenance.json")
+    sweep = osp.join(RESULTS, "hparam_sweep", "sweep.csv")
+    if not (osp.exists(ladder) and osp.exists(provenance) and osp.exists(sweep)):
+        return missing("The parameter accounting", ladder)
+    with open(provenance) as handle:
+        built = json.load(handle)
+    totals = pd.read_csv(ladder).groupby("encoder")["params"].first()
+    remainders = set()
+    rows = []
+    for key, label, _sequence in ENCODER_ORDER:
+        if key not in built or key not in totals:
+            continue
+        width = int(built[key]["embedding_dim"])
+        total = int(totals[key])
+        projection = input_projection_parameters(width)
+        remainders.add(total - projection)
+        rows.append((label, width, projection, total - projection, total))
+    if len(remainders) != 1:
+        raise SystemExit(
+            f"the trunk and head count differs across the ladder: {remainders}; "
+            "the parameter accounting assumes one trunk at width 96, depth 2"
+        )
+    shared = remainders.pop()
+    capacity = (
+        pd.read_csv(sweep)
+        .drop_duplicates(subset=["hidden", "layers"])
+        .sort_values(["hidden", "layers"])
+    )
+    lines = [
+        "\\begin{table}[htbp]\\footnotesize\\centering",
+        "\\caption{\\textbf{The input projection holds the parameters, and "
+        "the trunk does not.} Top, the ladder at trunk width 96 and depth 2: the "
+        "projection from the gene feature into the trunk scales with the feature "
+        "width, while the transformer blocks and the titer head come to "
+        f"{shared:,} parameters in every arm. Bottom, one-hot features at the "
+        "widths and depths the capacity sweep ran: four times the depth and "
+        "nearly three times the width move the total by 20 percent. Projection "
+        "counts are computed from the feature width and agree with every "
+        "recorded total.}",
+        "\\label{tab:params}",
+        "\\begin{tabular}{lrrrr}",
+        "\\hline",
+        "encoder (96 $\\times$ 2) & feature width & projection (M) & "
+        "trunk and head (M) & total (M) \\\\",
+        "\\hline",
+    ]
+    for label, width, projection, trunk, total in rows:
+        lines.append(
+            f"{escape(label)} & {width:,} & {projection / 1e6:.2f} & "
+            f"{trunk / 1e6:.3f} & {total / 1e6:.2f} \\\\"
+        )
+    lines += [
+        "\\hline",
+        "one-hot, width $\\times$ depth & heads & projection (M) & "
+        "trunk and head (M) & total (M) \\\\",
+        "\\hline",
+    ]
+    projection = input_projection_parameters(int(built["one_hot"]["embedding_dim"]))
+    for _, r in capacity.iterrows():
+        total = int(r["params"])
+        lines.append(
+            f"{int(r['hidden'])} $\\times$ {int(r['layers'])} & "
+            f"{int(r['heads'])} & "
+            f"{input_projection_parameters(int(built['one_hot']['embedding_dim']), int(r['hidden'])) / 1e6:.2f} & "
+            f"{(total - input_projection_parameters(int(built['one_hot']['embedding_dim']), int(r['hidden']))) / 1e6:.3f} & "
+            f"{total / 1e6:.2f} \\\\"
+        )
+    lines += ["\\hline", "\\end{tabular}", "\\end{table}", ""]
+    _ = projection
+    return "\n".join(lines)
+
+
+def planned_grid_table() -> str:
+    """The planned arms, read from the campaign's own grid file."""
+    path = osp.join(RESULTS, "planned_grid.csv")
+    if not osp.exists(path):
+        return missing("The planned grid", path)
+    grid = pd.read_csv(path)
+    lines = [
+        "\\begin{table}[htbp]\\footnotesize\\centering",
+        "\\caption{\\textbf{The planned arms. None of these has been run, "
+        "and no number in this report comes from them.}",
+        "\\label{tab:grid} Each axis is crossed "
+        "with the forward rounds at three seeds unless the row says otherwise. "
+        "The observed-proteome arm reads the strain's measured proteome as a "
+        "model input, so it scores what a proteome adds and is not a "
+        "design-time predictor.}",
+        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{20mm}>{\\raggedright\\arraybackslash}p{92mm}>{\\raggedright\\arraybackslash}p{38mm}l}",
+        "\\hline",
+        "axis & arms & splits & seeds \\\\",
+        "\\hline",
+    ]
+    for _, r in grid.iterrows():
+        lines.append(
+            f"{escape(r['axis'])} & {escape(r['arms'])} & "
+            f"{escape(r['splits'])} & {escape(r['seeds'])} \\\\"
+        )
+    lines += ["\\hline", "\\end{tabular}", "\\end{table}", ""]
+    return "\n".join(lines)
+
+
 def sweep_table() -> str:
     """The capacity sweep ranked on validation, with the test column marked."""
     path = osp.join(RESULTS, "hparam_sweep", "sweep.csv")
@@ -79,6 +269,7 @@ def sweep_table() -> str:
         "ranked by VALIDATION MSE.} The two test columns are a confirmation of "
         "configurations already chosen on validation, never the ranking. "
         "Graph reg.\\ 0 is the prior off. One seed per configuration.}",
+        "\\label{tab:sweep}",
         "\\begin{tabular}{lrrrrrrrrr}",
         "\\hline",
         "cfg & width & depth & heads & graph reg. & params (M) & val MSE "
@@ -132,6 +323,7 @@ def crps_table() -> str:
         "than a confidence bound. Spread is the mean standard deviation of the "
         "predicted values per record, in the units of the standardized target. "
         "The point prediction is the median.}",
+        "\\label{tab:crps}",
         "\\begin{tabular}{lrrrr}",
         "\\hline",
         "encoder & design $R^2$ & design $\\rho$ & test CRPS $\\downarrow$ & "
@@ -161,6 +353,7 @@ def step_profile_table() -> str:
     lines = [
         "\\begin{table}[htbp]\\footnotesize\\centering",
         "\\caption{\\textbf{One training step by model size, with and without the graph prior.} Median of 25 timed steps after 5 warmup, batch 16, one RTX 6000 Ada. Times are an UPPER BOUND: each row shared its card with other jobs. Footprint is exact. The parameter count barely moves with width and depth because the one-hot input projection over 5,729 genes dominates it, so a sequence encoder is a SMALLER model than the identity floor.}",
+        "\\label{tab:step}",
         "\\begin{tabular}{rrlrrr}",
         "\\hline",
         "params (M) & width $\\times$ depth & graph prior & step (ms) "
@@ -208,59 +401,15 @@ def step_profile_table() -> str:
     return "\n".join(lines)
 
 
-#: What this round did NOT measure. Kept in the generator rather than in the
-#: document so it is revised in one place as items are struck off, and so it
-#: cannot be quietly dropped from the report when it gets inconvenient.
-NOT_MEASURED = [
-    "The ladder is matched on TRUNK capacity, 96 wide and 2 deep, and NOT on "
-    "total parameters: the input projection scales with encoder width, so "
-    "one-hot carries 17.36 M parameters against 0.40 M to 1.01 M for the rest. "
-    "No size-controlled comparison was run.",
-    "Every number comes from ONE split, the forward round-6 temporal split. "
-    "Nothing here separates an encoder that fails on forward extrapolation "
-    "from one that fails everywhere; the random-design ceiling was queued and "
-    "cut for time in favor of seeds.",
-    "The predicted interval is NOT a usable confidence bound. Measured "
-    "coverage of the nominal central 80 percent runs 0.456 to 0.770 across the "
-    "fourteen arms and reaches nominal in none of them. The point prediction, "
-    "the median, is unaffected; no interval is quoted as a bound.",
-    "Three seeds bound what can be claimed. The initialization scatter "
-    "measured here is design $R^2$ up to $\\pm$0.206 and design Spearman up to "
-    "$\\pm$0.666, which exceeds every difference between encoders, so no "
-    "ranking among the encoders is claimed. Runs are also not reproducible at "
-    "a fixed seed, because the scatter and index-add operations are "
-    "order-dependent on CUDA.",
-    "The step profile's times are an UPPER BOUND: every timed row shared its "
-    "card with one or two other slurm jobs, because all four cards were kept "
-    "busy. The memory figures are exact; the milliseconds are not.",
-    "Nucleotide Transformer v1 was not provisioned, and the larger variants of "
-    "every encoder are built but unrun, so this ladder measures one size per "
-    "encoder family.",
-    "The metabolic module contributes nothing to any prediction in this "
-    "report: no arm passed the flux flag, so the reaction and metabolite "
-    "stores are carried in the cell graph and read by no part of the forward "
-    "pass. No claim about a metabolism contribution is made.",
-    "The capacity sweep is one seed per configuration, so it ranks "
-    "configurations and does not establish that the top one beats the second.",
-]
-
-
-def not_measured_table() -> str:
-    """The standing caveat list, as an itemized block."""
-    lines = ["\\footnotesize"]
-    for item in NOT_MEASURED:
-        lines.append("\\noindent$\\bullet$~" + item + "\\par")
-    lines += ["\\normalsize", ""]
-    return "\n".join(lines)
-
-
 def main() -> None:
     os.makedirs(TABLES, exist_ok=True)
     fragments = {
+        "encoder_table.tex": encoder_table(),
+        "parameter_table.tex": parameter_table(),
+        "planned_grid_table.tex": planned_grid_table(),
         "sweep_table.tex": sweep_table(),
         "crps_table.tex": crps_table(),
         "step_profile_table.tex": step_profile_table(),
-        "not_measured.tex": not_measured_table(),
     }
     for name, body in fragments.items():
         path = osp.join(TABLES, name)

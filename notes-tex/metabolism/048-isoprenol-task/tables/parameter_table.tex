@@ -1,0 +1,30 @@
+\begin{table}[htbp]\footnotesize\centering
+\caption{\textbf{The input projection holds the parameters, and the trunk does not.} Top, the ladder at trunk width 96 and depth 2: the projection from the gene feature into the trunk scales with the feature width, while the transformer blocks and the titer head come to 385,089 parameters in every arm. Bottom, one-hot features at the widths and depths the capacity sweep ran: four times the depth and nearly three times the width move the total by 20 percent. Projection counts are computed from the feature width and agree with every recorded total.}
+\label{tab:params}
+\begin{tabular}{lrrrr}
+\hline
+encoder (96 $\times$ 2) & feature width & projection (M) & trunk and head (M) & total (M) \\
+\hline
+one-hot identity & 5,729 & 16.97 & 0.385 & 17.36 \\
+random vector & 768 & 0.37 & 0.385 & 0.76 \\
+codon frequency & 65 & 0.01 & 0.385 & 0.40 \\
+Nucleotide Transformer v2 & 512 & 0.19 & 0.385 & 0.57 \\
+ESM2 & 481 & 0.17 & 0.385 & 0.55 \\
+ProtT5 & 1,025 & 0.63 & 0.385 & 1.01 \\
+GenSLM & 513 & 0.19 & 0.385 & 0.57 \\
+\hline
+one-hot, width $\times$ depth & heads & projection (M) & trunk and head (M) & total (M) \\
+\hline
+64 $\times$ 4 & 4 & 16.79 & 0.271 & 17.06 \\
+96 $\times$ 1 & 8 & 16.97 & 0.270 & 17.24 \\
+96 $\times$ 2 & 6 & 16.97 & 0.382 & 17.35 \\
+96 $\times$ 4 & 8 & 16.97 & 0.606 & 17.58 \\
+128 $\times$ 2 & 8 & 17.16 & 0.677 & 17.84 \\
+192 $\times$ 2 & 6 & 17.54 & 1.520 & 19.06 \\
+192 $\times$ 3 & 6 & 17.54 & 1.965 & 19.50 \\
+192 $\times$ 4 & 6 & 17.54 & 2.410 & 19.95 \\
+192 $\times$ 6 & 6 & 17.54 & 3.299 & 20.83 \\
+256 $\times$ 2 & 4 & 17.92 & 2.698 & 20.62 \\
+\hline
+\end{tabular}
+\end{table}

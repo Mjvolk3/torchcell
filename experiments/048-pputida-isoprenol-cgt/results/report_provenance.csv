@@ -1,0 +1,11 @@
+label,kind,title,script,reads
+Figure 1:,figure,The splits of the P. putida isoprenol titer task,experiments/048-pputida-isoprenol-cgt/scripts/figure_task_splits.py,results/campaign_cycle_audit.json; results/campaign_per_cycle.csv; results/titer_by_cycle.csv; results/splits_summary.csv; results/clusters/; results/combination_design_counts.csv; results/low_data_trial/cycle_confound_audit_design.csv
+Figure 2:,figure,Forward-round performance against the ridge floor,experiments/048-pputida-isoprenol-cgt/scripts/figure_dbtl_rounds.py,results/task_splits/summary.csv; writes results/task_splits/dbtl_rounds_table.csv
+Figure 3:,figure,The sequence-encoder ladder against the ridge floor,experiments/048-pputida-isoprenol-cgt/scripts/figure_encoder_ladder.py,results/encoder_ladder/ladder_table.csv
+Figure 4:,figure,The model as a function,experiments/048-pputida-isoprenol-cgt/scripts/figure_architecture.py,"results/encoder_provenance.json; results/encoder_ladder/ladder_table.csv; results/task_splits/train_dbtl_r6_temporal_{pooled,cohead,flux}_seed42.json"
+Table 1:,table,The gene feature each encoder supplies,experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py,results/encoder_provenance.json; results/encoder_ladder/ladder_table.csv
+Table 2:,table,The input projection holds the parameters,experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py,results/encoder_provenance.json; results/encoder_ladder/ladder_table.csv; results/hparam_sweep/sweep.csv
+Table 3:,table,"Model capacity on dbtl_r6_temporal, ranked by",experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py,results/hparam_sweep/sweep.csv
+Table 4:,table,"The CRPS runs, every one of them reported",experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py,results/encoder_ladder/ladder_table.csv
+Table 5:,table,"One training step by model size, with and without",experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py,results/step_profile.json
+Table 6:,table,The planned arms. None of these has been run,experiments/048-pputida-isoprenol-cgt/scripts/report_tables.py,results/planned_grid.csv

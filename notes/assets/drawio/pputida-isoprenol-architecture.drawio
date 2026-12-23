@@ -1,0 +1,112 @@
+<mxfile host="app.diagrams.net" agent="claude-code">
+  <diagram name="pputida-architecture" id="pputida-architecture">
+    <mxGraphModel dx="1400" dy="1000" grid="0" page="1" pageWidth="702" pageHeight="324" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="la" value="a" style="text;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.1;fontStyle=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="0.00" y="0.00" width="12.00" height="12.00" as="geometry" />
+        </mxCell>
+        <mxCell id="ta" value="Genome to gene tokens, once per reference graph" style="text;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=8.3;fontStyle=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="14.00" y="0.00" width="460.00" height="12.00" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" value="&lt;b&gt;Gene features&lt;/b&gt; X&lt;br&gt;in: the KT2440 genome, 5,729 loci&lt;br&gt;map: one encoder, one vector per gene&lt;br&gt;out: X, [5,729 x F], F = 65 to 5,729" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontFamily=Arial;fontSize=7.0;verticalAlign=top;align=left;spacingLeft=3;spacingTop=1;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="14.00" y="16.00" width="218.00" height="42.00" as="geometry" />
+        </mxCell>
+        <mxCell id="a_e1" value="" style="endArrow=classic;html=1;strokeWidth=0.9;strokeColor=#333333;endSize=4;rounded=0;exitX=0;exitY=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="232.00" y="37.00" as="sourcePoint" />
+            <mxPoint x="242.00" y="37.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a2" value="&lt;b&gt;Input projection&lt;/b&gt; g&lt;br&gt;in: X&lt;br&gt;map: Linear, LayerNorm, Linear, LayerNorm&lt;br&gt;out: H0, [5,729 x 96], 16.97 M params" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Arial;fontSize=7.0;verticalAlign=top;align=left;spacingLeft=3;spacingTop=1;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="242.00" y="16.00" width="218.00" height="42.00" as="geometry" />
+        </mxCell>
+        <mxCell id="a_e2" value="" style="endArrow=classic;html=1;strokeWidth=0.9;strokeColor=#333333;endSize=4;rounded=0;exitX=0;exitY=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="460.00" y="37.00" as="sourcePoint" />
+            <mxPoint x="470.00" y="37.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a3" value="&lt;b&gt;Token sequence&lt;/b&gt;&lt;br&gt;in: H0&lt;br&gt;map: prepend the learned CLS token&lt;br&gt;out: [1 x 5,730 x 96]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Arial;fontSize=7.0;verticalAlign=top;align=left;spacingLeft=3;spacingTop=1;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="470.00" y="16.00" width="218.00" height="42.00" as="geometry" />
+        </mxCell>
+        <mxCell id="lb" value="b" style="text;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.1;fontStyle=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="0.00" y="68.00" width="12.00" height="12.00" as="geometry" />
+        </mxCell>
+        <mxCell id="tb" value="Transformer trunk, the STRING prior on block 1, and the strain" style="text;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=8.3;fontStyle=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="14.00" y="68.00" width="460.00" height="12.00" as="geometry" />
+        </mxCell>
+        <mxCell id="b1" value="&lt;b&gt;Block 0&lt;/b&gt;&lt;br&gt;in: [1 x 5,730 x 96]&lt;br&gt;map: 6-head self-attention, feed forward&lt;br&gt;out: H1, same shape" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Arial;fontSize=7.0;verticalAlign=top;align=left;spacingLeft=3;spacingTop=1;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="14.00" y="84.00" width="218.00" height="50.00" as="geometry" />
+        </mxCell>
+        <mxCell id="b_e1" value="" style="endArrow=classic;html=1;strokeWidth=0.9;strokeColor=#333333;endSize=4;rounded=0;exitX=0;exitY=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="232.00" y="109.00" as="sourcePoint" />
+            <mxPoint x="242.00" y="109.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b2" value="&lt;b&gt;Block 1, STRING prior&lt;/b&gt;&lt;br&gt;in: H1&lt;br&gt;map: attention head k pulled toward STRING channel k,&lt;br&gt;6 channels, 6 heads, KL weight 1e-05&lt;br&gt;out: H, [1 x 5,730 x 96], 0.385 M with the titer head" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Arial;fontSize=7.0;verticalAlign=top;align=left;spacingLeft=3;spacingTop=1;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="242.00" y="84.00" width="218.00" height="50.00" as="geometry" />
+        </mxCell>
+        <mxCell id="b_e2" value="" style="endArrow=classic;html=1;strokeWidth=0.9;strokeColor=#333333;endSize=4;rounded=0;exitX=0;exitY=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="460.00" y="109.00" as="sourcePoint" />
+            <mxPoint x="470.00" y="109.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b3" value="&lt;b&gt;Perturbation operator&lt;/b&gt;&lt;br&gt;in: H and the strain's CRISPRi targets&lt;br&gt;map: equivariant update of the targeted tokens&lt;br&gt;out: Hp, [B x 5,729 x 96]; pools m and p" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;fontFamily=Arial;fontSize=7.0;verticalAlign=top;align=left;spacingLeft=3;spacingTop=1;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="470.00" y="84.00" width="218.00" height="50.00" as="geometry" />
+        </mxCell>
+        <mxCell id="b_obs" value="&lt;b&gt;Observed proteome, planned, not run&lt;/b&gt;&lt;br&gt;in: Hp and the strain's measured proteome, [B x 1,016]&lt;br&gt;map: add gate . MLP([value, mask]) to every gene token&lt;br&gt;out: Hp, same shape; needs a measured strain" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;fontFamily=Arial;fontSize=7.0;verticalAlign=top;align=left;spacingLeft=3;spacingTop=1;strokeWidth=1;dashed=1;dashPattern=4 3;" vertex="1" parent="1">
+          <mxGeometry x="470.00" y="137.00" width="218.00" height="40.00" as="geometry" />
+        </mxCell>
+        <mxCell id="lc" value="c" style="text;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=11.1;fontStyle=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="0.00" y="187.00" width="12.00" height="12.00" as="geometry" />
+        </mxCell>
+        <mxCell id="tc" value="Two routes to the isoprenol titer, and the proteome beside them" style="text;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=8.3;fontStyle=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="14.00" y="187.00" width="460.00" height="12.00" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" value="&lt;b&gt;Route 1, pooled readout&lt;/b&gt; (every run in this report)&lt;br&gt;in: CLS token, mean over all gene tokens m, mean over the targeted tokens p&lt;br&gt;map: MLP([h_CLS ; m ; p]), 288 to 96 to K&lt;br&gt;out: K = 32 predicted titers per strain, median reported, 17.35 M total" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontFamily=Arial;fontSize=7.0;verticalAlign=top;align=left;spacingLeft=3;spacingTop=1;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="14.00" y="203.00" width="446.00" height="42.00" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="&lt;b&gt;Proteome co-head&lt;/b&gt;&lt;br&gt;in: Hp&lt;br&gt;map: shared MLP per gene, gathered to the columns&lt;br&gt;out: [B x 1,016], masked MSE, 9,409 params&lt;br&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;fontFamily=Arial;fontSize=7.0;verticalAlign=top;align=left;spacingLeft=3;spacingTop=1;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="470.00" y="203.00" width="218.00" height="42.00" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="&lt;b&gt;Gene availability&lt;/b&gt;&lt;br&gt;in: Hp, pool p&lt;br&gt;map: availability on the 1,474 GEM genes&lt;br&gt;out: a, [B x 1,474]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontFamily=Arial;fontSize=7.0;verticalAlign=top;align=left;spacingLeft=3;spacingTop=1;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="14.00" y="253.00" width="143.33" height="54.00" as="geometry" />
+        </mxCell>
+        <mxCell id="c_e1" value="" style="endArrow=classic;html=1;strokeWidth=0.9;strokeColor=#333333;endSize=4;rounded=0;exitX=0;exitY=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="157.33" y="280.00" as="sourcePoint" />
+            <mxPoint x="165.33" y="280.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c4" value="&lt;b&gt;Reaction capacity&lt;/b&gt;&lt;br&gt;in: a&lt;br&gt;map: softmin per complex, 3,051 units&lt;br&gt;out: capacity, [B x 2,958]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontFamily=Arial;fontSize=7.0;verticalAlign=top;align=left;spacingLeft=3;spacingTop=1;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="165.33" y="253.00" width="143.33" height="54.00" as="geometry" />
+        </mxCell>
+        <mxCell id="c_e2" value="" style="endArrow=classic;html=1;strokeWidth=0.9;strokeColor=#333333;endSize=4;rounded=0;exitX=0;exitY=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="308.67" y="280.00" as="sourcePoint" />
+            <mxPoint x="316.67" y="280.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c5" value="&lt;b&gt;Flux&lt;/b&gt;&lt;br&gt;in: capacity and the bounds of the GEM&lt;br&gt;map: v = lb + (ub - lb) sigmoid(z)&lt;br&gt;out: v, [B x 2,958], and the turnover of 2,178 metabolites" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontFamily=Arial;fontSize=7.0;verticalAlign=top;align=left;spacingLeft=3;spacingTop=1;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="316.67" y="253.00" width="143.33" height="54.00" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="&lt;b&gt;Route 2, the metabolic node&lt;/b&gt;&lt;br&gt;in: v and the turnover of the 9 named isoprenol precursors&lt;br&gt;map: w.v + u.log(1 + turnover) + b&lt;br&gt;out: the titer at the metabolic node, 249,900 params above route 1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontFamily=Arial;fontSize=7.0;verticalAlign=top;align=left;spacingLeft=3;spacingTop=1;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="470.00" y="253.00" width="218.00" height="54.00" as="geometry" />
+        </mxCell>
+        <mxCell id="c_e3" value="" style="endArrow=classic;html=1;strokeWidth=0.9;strokeColor=#D79B00;endSize=4;rounded=0;exitX=0;exitY=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="460.00" y="280.00" as="sourcePoint" />
+            <mxPoint x="470.00" y="280.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c_note" value="Without route 2 the reaction and metabolite stores are carried in the cell graph and read by no part of the forward pass." style="text;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=7.0;fontStyle=0;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="14.00" y="311.00" width="674.00" height="10.00" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

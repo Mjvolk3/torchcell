@@ -3,12 +3,18 @@
 # https://github.com/Mjvolk3/torchcell/tree/main/experiments/048-pputida-isoprenol-cgt/scripts/task_card
 """Write the task card of the P. putida isoprenol titer task.
 
-The page a reader of the benchmark site lands on: what each split family asks,
-the protocol a result is reported under, the caveats a result has to carry, and
-the OLS floor. Every number in it is read from the committed artifacts
+The page a reader of the benchmark site lands on: how to get the data and load
+the task, what each split family asks, the protocol a result is reported under,
+the scoring rules, the linear floors over every split, and the caveats a result
+has to carry. Every number in it is read from the committed artifacts
 (``splits_summary.csv``, ``task_linear_baselines.csv``,
-``campaign_cycle_audit.json``, ``task_splits/summary.md``)
-rather than typed in, so the card cannot drift from the splits it describes.
+``task_board_metrics.csv``, ``campaign_cycle_audit.json``) rather than typed in,
+so the card cannot drift from the splits it describes.
+
+NOTHING ON THE PAGE CREDITS THE SCRIPT THAT MADE IT. Where a maintainer needs to
+know which script produced a figure or a table, the sentence is written as an
+HTML comment, which MDX does not render, so a reader never reads the repository
+back to itself.
 
 The page is written under ``experiments/048-pputida-isoprenol-cgt/website/`` in
 the layout of ``experiments/050-ecoli-benchmark/website/``. **It is not
@@ -23,6 +29,8 @@ import json
 import os
 import os.path as osp
 import shutil
+from collections.abc import Callable
+from typing import Any
 
 import pandas as pd
 from dotenv import load_dotenv
@@ -82,6 +90,12 @@ FAMILIES: tuple[tuple[str, str, str], ...] = (
 )
 
 
+def span(values: list[int]) -> str:
+    """A set of counts as ``low to high``, or as one number when they agree."""
+    low, high = int(min(values)), int(max(values))
+    return f"{low:,}" if low == high else f"{low:,} to {high:,}"
+
+
 def family_rows(summary: pd.DataFrame) -> list[str]:
     """One table row per split family, with its sizes as ranges."""
     rows = []
@@ -93,15 +107,19 @@ def family_rows(summary: pd.DataFrame) -> list[str]:
             if len(names) > 2
             else ", ".join(f"`{n}`" for n in names)
         )
-
-        def span(column: str) -> str:
-            low, high = int(inside[column].min()), int(inside[column].max())
-            return f"{low:,}" if low == high else f"{low:,} to {high:,}"
-
+        sizes = [
+            span(inside[column].tolist())
+            for column in (
+                "train_cultures",
+                "val_cultures",
+                "refit_cultures",
+                "test_cultures",
+            )
+        ]
         rows.append(
-            f"| {title} | {shown} | {len(names)} | {span('train_cultures')} | "
-            f"{span('val_cultures')} | {span('refit_cultures')} | "
-            f"{span('test_cultures')} | {asks} |"
+            f"| {title} | {shown} | {len(names)} | "
+            + " | ".join(sizes)
+            + f" | {asks} |"
         )
     return rows
 
@@ -113,25 +131,258 @@ def number(value: float, fmt: str = "%+.3f") -> str:
 
 def round_rows(summary: pd.DataFrame, floors: pd.DataFrame) -> list[str]:
     """One row per forward round: sizes, test-design novelty, and both floors."""
+    by_key = {
+        (str(row["split"]), str(row["fit"])): {str(k): v for k, v in row.items()}
+        for row in floors.to_dict("records")
+    }
+    sizes = {
+        str(row["split"]): {str(k): v for k, v in row.items()}
+        for row in summary.to_dict("records")
+    }
     rows = []
     for round_k in range(1, 7):
         for variant in ("temporal", "grouped"):
             name = f"dbtl_r{round_k}_{variant}"
-            s = summary[summary["split"] == name].iloc[0]
-            ridge = floors.loc[(name, "ridge")]
-            ols = floors.loc[(name, "ols")]
+            s = sizes[name]
+            ridge = by_key[(name, "ridge")]
+            ols = by_key[(name, "ols")]
             rows.append(
                 f"| `{name}` | {int(s['train_cultures']):,} | "
                 f"{int(s['val_cultures']):,} | {int(s['refit_cultures']):,} | "
                 f"{int(s['test_cultures']):,} | {int(s['test_constructs'])} | "
                 f"{int(s['test_constructs_novel'])} | "
                 f"{int(s['test_constructs_repeated'])} | "
-                f"{number(ridge['design_r2'])} | "
-                f"{number(ridge['design_spearman'])} | "
-                f"{number(ols['design_r2'])} | "
-                f"{number(ols['design_spearman'])} |"
+                f"{number(float(ridge['design_r2']))} | "
+                f"{number(float(ridge['design_spearman']))} | "
+                f"{number(float(ols['design_r2']))} | "
+                f"{number(float(ols['design_spearman']))} |"
             )
     return rows
+
+
+#: The three linear floors, in the order the baseline tables put them: the
+#: ``method_id`` of ``task_board_metrics.csv`` and the column heading.
+FLOORS: tuple[tuple[str, str], ...] = (
+    ("ridge", "Ridge"),
+    ("ridge_lambda0", "Minimum-norm LS"),
+    ("ols", "OLS"),
+)
+
+#: The groups the baseline tables average over, in order: the heading, and the
+#: test a split name has to pass to be in the group. The forward rounds are two
+#: groups and not one because a result on this task names its validation variant,
+#: so averaging a temporal round with a grouped one mixes two protocols.
+GROUPS: tuple[tuple[str, Callable[[str], bool]], ...] = (
+    (
+        "Forward DBTL rounds, temporal validation",
+        lambda s: s.startswith("dbtl_r") and s.endswith("_temporal"),
+    ),
+    (
+        "Forward DBTL rounds, grouped validation",
+        lambda s: s.startswith("dbtl_r") and s.endswith("_grouped"),
+    ),
+    (
+        "Gene similarity, cycle-0 screen",
+        lambda s: s.startswith("screen_gene_similarity_s"),
+    ),
+    ("Random genes, cycle-0 screen", lambda s: s.startswith("screen_random_s")),
+    ("Leave one gene out of its combinations", lambda s: s.startswith("combo_lgo_")),
+    ("Random designs", lambda s: s.startswith("design_random_s")),
+)
+
+#: Each metric of a baseline table: the column of ``task_board_metrics.csv``
+#: after its level prefix, the heading, whether the best value is the highest,
+#: how many decimals it is shown to, and what it means.
+METRICS: tuple[tuple[str, str, bool, int, str], ...] = (
+    (
+        "spearman",
+        "Spearman",
+        True,
+        3,
+        "the correlation between the ranks of the predicted and the measured "
+        "titers, which does not depend on the scale of the predictions",
+    ),
+    (
+        "pearson",
+        "Pearson",
+        True,
+        3,
+        "the linear correlation between the predicted and the measured titers",
+    ),
+    (
+        "r2",
+        "R2",
+        True,
+        3,
+        "one minus the squared error divided by the variance of the measured "
+        "titers; 0 is the score of predicting the test part's own mean and a "
+        "negative value does worse than that constant",
+    ),
+    ("mae", "MAE", False, 1, "mean absolute error, in ug/mL"),
+    ("rmse", "RMSE", False, 1, "root mean squared error, in ug/mL"),
+    ("mse", "MSE", False, 0, "mean squared error, in squared ug/mL"),
+)
+
+
+def summarize(values: list[float], digits: int) -> tuple[float, str]:
+    """Mean and spread of a group's splits as text, and the mean for comparing.
+
+    ``undefined`` when no split of the group has a defined value, which is what
+    an indicator baseline gives on a gene-holdout split: every test gene is
+    unseen in training, so the fit predicts one constant and has no rank
+    correlation. A group with one split shows the value alone.
+    """
+    defined = [v for v in values if v == v]
+    if not defined:
+        return float("nan"), "undefined"
+    mean = sum(defined) / len(defined)
+    if len(defined) == 1:
+        return mean, f"{mean:.{digits}f}"
+    spread = (sum((v - mean) ** 2 for v in defined) / (len(defined) - 1)) ** 0.5
+    return mean, f"{mean:.{digits}f} ± {spread:.{digits}f}"
+
+
+def floor_table(
+    metrics: pd.DataFrame, level: str, metric: str, higher_is_better: bool, digits: int
+) -> list[str]:
+    """One metric of the three floors at one level, averaged over each group.
+
+    A row is a group of splits, a column is a floor, a cell is the mean and the
+    sample spread over that group's splits, and the best mean of a row is bold.
+    Best is decided on the mean AS SHOWN, so two floors whose cells read the same
+    are both bold: minimum-norm least squares and OLS differ in the last bits of
+    the arithmetic on most splits, and bolding one of two identical cells would
+    claim a difference a reader cannot see.
+    """
+    rows = [
+        "| Split group | Splits | " + " | ".join(name for _, name in FLOORS) + " |",
+        "| :-- | --: | " + " | ".join("--:" for _ in FLOORS) + " |",
+    ]
+    for title, belongs in GROUPS:
+        inside = metrics[metrics["split"].map(belongs)]
+        cells: list[tuple[float, str]] = []
+        for fit, _ in FLOORS:
+            values = inside[inside["method_id"] == fit][f"{level}_{metric}"]
+            cells.append(summarize([float(v) for v in values], digits))
+        best = [round(value, digits) for value, _ in cells if value == value]
+        target = (max(best) if higher_is_better else min(best)) if best else None
+        shown = [
+            f"**{text}**"
+            if target is not None and round(value, digits) == target
+            else text
+            for value, text in cells
+        ]
+        splits = inside["split"].nunique()
+        rows.append(f"| {title} | {splits} | " + " | ".join(shown) + " |")
+    return rows
+
+
+def per_split_rows(metrics: pd.DataFrame) -> list[str]:
+    """Every split and floor, with the six design-mean metrics of each."""
+    rows = [
+        "| Split | Fit | Test designs | Spearman | Pearson | R2 | MAE | RMSE | MSE |",
+        "| :-- | :-- | --: | --: | --: | --: | --: | --: | --: |",
+    ]
+    by_key = {
+        (str(row["split"]), str(row["method_id"])): row
+        for row in metrics.to_dict("records")
+    }
+    for split in metrics["split"].unique():
+        for fit, name in FLOORS:
+            row = by_key[(str(split), fit)]
+            rows.append(
+                f"| `{split}` | {name} | {int(row['design_n'])} | "
+                f"{number(float(row['design_spearman']))} | "
+                f"{number(float(row['design_pearson']))} | "
+                f"{number(float(row['design_r2']))} | "
+                f"{number(float(row['design_mae']), '%.1f')} | "
+                f"{number(float(row['design_rmse']), '%.1f')} | "
+                f"{number(float(row['design_mse']), '%.0f')} |"
+            )
+    return rows
+
+
+def download_lines(spec: Any, archives: dict[str, Any]) -> list[str]:
+    """The download section, which says only what the archive state measured.
+
+    An archive for this task's store is on the public endpoint, or it is not, and
+    the page says which. Claiming a download that nobody can run would send a
+    colleague to an endpoint that answers nothing.
+    """
+    served = next(
+        row for row in archives["stores"] if row["dataset_class"] == spec.dataset_class
+    )
+    table = [
+        "| dataset | loader | store slug |",
+        "| :-- | :-- | :-- |",
+        f"| Isoprenol titer | `{spec.dataset_module}.{spec.dataset_class}` | "
+        f"`{spec.dataset_slug}` |",
+        "",
+    ]
+    held = (
+        "The store also ships the per-culture campaign table "
+        "(`preprocess/pass_filter.csv`) the task joins the DBTL cycle from, so a "
+        "store unpacked without its `preprocess/` directory cannot be made into "
+        "this task."
+    )
+    if not served["served_archives"]:
+        return [
+            "The dataset this task reads is served by the knowledge graph and is "
+            "**not on the `tc-data` download endpoint yet**, so `load_task` "
+            "builds its store from the publisher's files, which takes longer "
+            "than a download but needs nothing else. Set `DATA_ROOT` to the "
+            "folder the store should be built under and leave `TC_DATA_URL` "
+            "unset.",
+            "",
+            *table,
+            f"The store holds {served['records']:,} records, which is the number "
+            f"the release the graph serves records for it "
+            f"({archives['release']}). " + held,
+            "",
+            "{/* Packaging is blocked; results/task_dataset_archive_state.json "
+            "holds the measurement and the campaign note the steps. When an "
+            "archive is served, this section turns into the download recipe by "
+            "itself. */}",
+        ]
+    return [
+        "The built store is packaged as an archive for the `tc-data` download "
+        "endpoint, which is public and needs no key. `load_task` downloads it "
+        "when `TC_DATA_URL` is set and builds the store from the publisher's "
+        "files when it is not, which is slow. " + held,
+        "",
+        *table,
+        "```python",
+        "from pathlib import Path",
+        "",
+        "from torchcell.datasets.client import DatasetClient, unpack_artifact",
+        "",
+        "client = DatasetClient.from_env()  # TC_DATA_URL if set, else the public endpoint",
+        f'artifact = client.select("{spec.dataset_slug}")  # newest supported row on this major.minor',
+        "if artifact is None:",
+        '    raise SystemExit("nothing compatible with the installed torchcell")',
+        "archive = client.download(artifact, dest=Path(artifact.archive))  # verifies sha256",
+        f'unpack_artifact(archive, Path("data/torchcell") / "{spec.dataset_slug}")',
+        "```",
+    ]
+
+
+def loading_env_lines(archives: dict[str, Any], spec: Any) -> list[str]:
+    """The environment a reader sets before ``load_task``, as the archive allows.
+
+    ``TC_DATA_URL`` is what makes the loader download the built store instead of
+    building it, so it belongs in the snippet only once the archive is served.
+    """
+    served = next(
+        row for row in archives["stores"] if row["dataset_class"] == spec.dataset_class
+    )
+    if not served["served_archives"]:
+        return [
+            'os.environ.setdefault("DATA_ROOT", ".")  # the store is built under here'
+        ]
+    return [
+        'os.environ.setdefault("TC_DATA_URL", DEFAULT_URL)  # download the built store',
+        'os.environ.setdefault("DATA_ROOT", ".")            # files go under this folder',
+    ]
 
 
 FIGURE_STEM = "pputida-isoprenol-task-splits"
@@ -160,11 +411,17 @@ def copy_figure() -> str:
 def main() -> None:
     """Write the card from the committed artifacts."""
     summary = pd.read_csv(osp.join(RESULTS, "splits_summary.csv"))
-    floors = pd.read_csv(osp.join(RESULTS, "task_linear_baselines.csv")).set_index(
-        ["split", "fit"]
-    )
+    floors = pd.read_csv(osp.join(RESULTS, "task_linear_baselines.csv"))
+    board_metrics = pd.read_csv(osp.join(RESULTS, "task_board_metrics.csv"))
+    metrics = board_metrics[board_metrics["method_kind"] == "baseline"]
     with open(osp.join(RESULTS, "campaign_cycle_audit.json"), encoding="utf-8") as f:
         audit = json.load(f)
+    with open(osp.join(RESULTS, "task_boards_index.json"), encoding="utf-8") as f:
+        index = json.load(f)
+    with open(
+        osp.join(RESULTS, "task_dataset_archive_state.json"), encoding="utf-8"
+    ) as f:
+        archives = json.load(f)
     spec = PPUTIDA_TASKS[TASK_NAME]
     per_cycle = audit["per_cycle"]
     cultures = sum(int(row["cultures"]) for row in per_cycle)
@@ -207,9 +464,42 @@ def main() -> None:
         "of those same genes, and cycle 3 re-measures most of cycle 2 on the "
         "repaired vector. **b**, One split per forward round, test on cycle *k*, "
         "train on everything before it, the later cycles in no part. **c**, The "
-        "gene splits, asked apart from the rounds. **d**, The protocol. Drawn by "
-        "`experiments/048-pputida-isoprenol-cgt/scripts/figure_task_splits.py` "
-        "from the committed split summary.",
+        "gene splits, asked apart from the rounds. **d**, The protocol.",
+        "",
+        "{/* The figure is drawn by "
+        "experiments/048-pputida-isoprenol-cgt/scripts/figure_task_splits.py from "
+        "the committed split summary, and this page by "
+        "experiments/048-pputida-isoprenol-cgt/scripts/task_card.py from "
+        "results/splits_summary.csv, results/task_linear_baselines.csv, "
+        "results/task_board_metrics.csv and results/campaign_cycle_audit.json. "
+        "Keep that out of the rendered page. */}",
+        "",
+        "## Getting the data",
+        "",
+        *download_lines(spec, archives),
+        "",
+        "## Loading the task",
+        "",
+        "```python",
+        "import os",
+        "",
+        "from torchcell.tasks import load_task",
+        "",
+        *loading_env_lines(archives, spec),
+        "",
+        f'task = load_task("{spec.name}")',
+        "task.samples      # one row per culture: record index, key, construct, cycle, filter flag",
+        "task.genes        # the CRISPRi target locus tags, padded to 4 columns",
+        "task.y            # titers in ug/mL, one column",
+        "task.genome       # sequence, protein and annotation of each KT2440 gene",
+        "task.excluded     # the records that are not samples, each with its reason",
+        "task.split_names  # the names of the pinned splits",
+        "```",
+        "",
+        "The split file ships inside the package and is checked against a sha256 "
+        "recorded in the code. The samples built on your machine must equal the "
+        "samples the split file was written for, row for row, or `load_task` "
+        "raises rather than scoring a different set of cultures.",
         "",
         "## The protocol, and why it has a refit",
         "",
@@ -247,15 +537,27 @@ def main() -> None:
         "three cultures of one construct in one cycle are three readings of one "
         "quantity, so scoring cultures weights a design by how many times it was "
         "plated and lets replicate noise into the rank correlation. "
-        "`torchcell.tasks.pputida.design_means` does that averaging. Pearson, "
-        "R-squared and MAE are reported beside it, and every metric is also "
-        "reported per culture. A test set with fewer than ten designs gets no "
-        "rank correlation.",
+        "`torchcell.tasks.pputida.design_means` does that averaging.",
+        "",
+        "A result reports the six standard metrics of the benchmark, Spearman, "
+        "Pearson, R2, MAE, RMSE and MSE, at each of three levels: over design "
+        "means, which is the headline, over all test cultures, and over the test "
+        "cultures that passed the authors' CRISPRi filter. R2 is against the test "
+        "part's own mean, so 0 is the score of predicting that constant and a "
+        "negative value does worse than it. A test set with fewer than ten "
+        "designs gets no rank correlation, and neither does a prediction that is "
+        "constant.",
         "",
         "`passed_crispri_filter`, the authors' own QC flag, is a column on every "
         "sample and no culture is dropped for it: the paper is explicit that the "
         "filter shaped only its own model training. Report every metric on all "
         "test cultures and on the passing ones.",
+        "",
+        "The leaderboard orders a board by Pearson over cultures, which is the "
+        f"service's primary metric for every regression task (`{spec.headline_metric}` "
+        "in `TaskSpec`). That is not this task's headline, and the two are not "
+        "interchangeable: a board position and a reported result are read off "
+        "different numbers, both of which are given below.",
         "",
         "## Splits",
         "",
@@ -284,9 +586,69 @@ def main() -> None:
         "| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |",
         *round_rows(summary, floors),
         "",
-        "Full tables for every split, including the per-penalty ridge path and "
-        "the per-culture metrics, are in the experiment's "
-        "`results/task_linear_baselines.csv` and `results/task_ridge_path.csv`.",
+        "## Baseline scores",
+        "",
+        "Three linear floors on the multi-hot CRISPRi target indicator, over all "
+        f"{len(summary)} splits, each fit under the protocol above. **Ridge** "
+        "takes the standard penalty grid of the *E. coli* benchmark with the "
+        "penalty chosen by validation Pearson; **minimum-norm LS** is the "
+        "penalty-0 row of that grid, which is the benchmark's reference row for "
+        "an unpenalized linear fit; **OLS** drops the indicator columns that do "
+        "not vary across the fitted rows, which changes no prediction, and fits "
+        "the rest with no penalty. They are a floor for any model that reads the "
+        "cell graph or the genes' sequences, and they say nothing about what such "
+        "a model reaches.",
+        "",
+        "Each cell is the mean and the sample standard deviation over the splits "
+        "of that group, and the best mean of a row is in bold. The forward rounds "
+        "are two groups because a result names its validation variant.",
+        "",
+        "### Headline: Spearman over design means",
+        "",
+        *floor_table(metrics, "design", "spearman", True, 3),
+        "",
+        "`undefined` is not a low score, it is a question the baseline cannot "
+        "answer: every test gene of a gene-holdout split is unseen in training, "
+        "so an indicator fit predicts one constant for the whole test part and "
+        "has no rank correlation at all. Anything above zero on those two groups "
+        "is something no indicator baseline can do in principle.",
+        "",
+        "### Board ordering: Pearson over cultures",
+        "",
+        *floor_table(metrics, "culture", "pearson", True, 3),
+        "",
+        "### The other metrics",
+        "",
+        *[
+            line
+            for key, heading, higher, digits, meaning in METRICS
+            if key not in ("spearman",)
+            for line in (
+                "<details>",
+                f"<summary>{heading} over design means: {meaning}</summary>",
+                "",
+                *floor_table(metrics, "design", key, higher, digits),
+                "",
+                "</details>",
+                "",
+            )
+        ],
+        "### Every split",
+        "",
+        "<details>",
+        f"<summary>All {len(summary)} splits and all three floors, over design "
+        "means</summary>",
+        "",
+        *per_split_rows(metrics),
+        "",
+        "</details>",
+        "",
+        "The same numbers per culture and on the passing cultures, and the score "
+        "at every penalty of the ridge grid, are in "
+        "[`task_board_metrics.csv`](https://github.com/Mjvolk3/torchcell/blob/main"
+        "/experiments/048-pputida-isoprenol-cgt/results/task_board_metrics.csv) "
+        "and [`task_ridge_path.csv`](https://github.com/Mjvolk3/torchcell/blob"
+        "/main/experiments/048-pputida-isoprenol-cgt/results/task_ridge_path.csv).",
         "",
         "## Caveats a result has to carry",
         "",
@@ -336,6 +698,26 @@ def main() -> None:
         "- a result measured before the rebuild stays comparable, because the "
         "models of this round deliberately do not condition on the vector. An arm "
         "that does is a later decision.",
+        "",
+        "## Boards",
+        "",
+        f"A board grades a submission's predictions on one split. All "
+        f"{len(index['boards'])} splits have a graded payload prepared, one "
+        "board each, with the three linear floors above as its baseline rows; "
+        "which of them are stood up as public boards is a separate decision. "
+        "A submission is a predictions table of `record_id`, `split`, `target` "
+        "and `prediction` over the validation and test cultures of that split, "
+        'where `record_id` is `task.samples["record_index"]` and `target` is '
+        "`titer`.",
+        "",
+        "| Split group | Boards prepared | Scored cultures |",
+        "| :-- | --: | --: |",
+        *[
+            f"| {title} | {len(inside)} | {scored} |"
+            for title, belongs in GROUPS
+            if (inside := [b for b in index["boards"] if belongs(b["split"])])
+            and (scored := span([b["scored_cultures"] for b in inside]))
+        ],
         "",
     ]
     with open(PAGE, "w", encoding="utf-8") as handle:

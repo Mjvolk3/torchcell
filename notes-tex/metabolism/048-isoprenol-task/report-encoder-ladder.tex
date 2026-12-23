@@ -13,6 +13,8 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage[draft]{tcdoc}
 \usepackage{placeins}
+%% [H] for the closing table, which as a float claimed a page of its own.
+\usepackage{float}
 \pagestyle{plain}
 %% Declared for the Zotero publisher, which reads \title; the printed heading is
 %% the centered block below, so \maketitle is never called.
@@ -30,24 +32,21 @@ metabolic module over the Carruthers CRISPRi campaign.}
 \end{center}
 
 \begin{quote}\small
-\textbf{What this round found.} Across the six forward rounds of the campaign,
-the cell graph transformer predicting titer alone beats a ridge regression fit
-under the same protocol on three rounds and loses on three, and the two sit
-within 0.20 design-mean $R^2$ of each other wherever ridge is above zero. Ridge
-collapses on the two earliest rounds, to $R^2$ $-0.802$ and $-2.413$, where the
-transformer stays near zero. Of fourteen encoder arms on round 6, eleven predict
-a held-out design worse than the training mean does, and every pretrained
-sequence encoder, Nucleotide Transformer v2, ESM2, ProtT5 and GenSLM, is below
-zero and below the ridge floor. Gene identity is the best encoder measured, and
-it cannot generalize to a gene the campaign never targeted, so a general gene
-encoding is the next axis. Model size sits in the input projection and not in
-the trunk: four times the depth moves the total by 20 percent. The predicted
-interval is the model's own and is too narrow everywhere, coverage 0.456 to
-0.770 against a nominal 0.80.
+\textbf{What this round found.} The cell graph transformer predicting titer
+alone leads a ridge regression on three of the six forward rounds and trails it
+on three, within 0.20 design-mean $R^2$ wherever ridge scores above zero. Ridge
+scores $R^2$ $-0.802$ and $-2.413$ on the two earliest rounds, where the
+transformer stays near zero. Eleven of fourteen encoder arms on round 6 predict
+a held-out design worse than the training mean does, and the four pretrained
+sequence encoders, Nucleotide Transformer v2, ESM2, ProtT5 and GenSLM, all score
+below the ridge floor. Gene identity scores highest of the encoders measured. It
+has no value for a gene the campaign never targeted, so a general gene encoding
+is the next axis. Model size sits in the input projection rather than the trunk,
+and four times the depth moves the total by 20 percent. The predicted interval
+covers 0.456 to 0.770 of held-out labels against a nominal 0.80.
 \end{quote}
 
-\section*{The task is one titer per strain, over three families of held-out
-split}
+\section*{One titer per strain, over three families of split}
 
 Predict the isoprenol titer of a \emph{P.\ putida} KT2440 strain from the genes
 its CRISPRi array targets. The data are the 1,416 cultures of the Carruthers
@@ -67,9 +66,9 @@ screen did not already test alone.
 
 Every model and every floor is fit under one protocol: fit on train, select on
 validation, refit on train plus validation, read test once. The headline
-averages the three cultures of a design, and the floor every number is read
-against is a ridge regression over the same guide indicator, fit under that same
-protocol on that same split.
+averages the three cultures of a design. A ridge regression over the same guide
+indicator, fit under that protocol on that split, is the floor every number is
+read against.
 
 \begin{figure}[htbp]
 \centering
@@ -82,8 +81,8 @@ and later cycles combine the genes it tested one at a time; cycle 3 re-measures
 Boxes are the titer of each cycle's cultures and the solid rule is the no-guide
 control. Titer rises with the cycle, which is the confound the splits are built
 against: ranking designs by cycle number alone scores Spearman 0.80.
-\textbf{b}, One split per forward round, testing the next cycle and training on
-every cycle measured before it. Every round also has a \texttt{\_grouped}
+\textbf{b}, One split per forward round, one tile per cycle, testing the next
+cycle and training on every cycle measured before it. Every round also has a \texttt{\_grouped}
 variant, drawn here for round 6, which validates on 21\% of the designs of each
 earlier cycle rather than on cycle $k-1$ alone. \textbf{c}, The
 gene-generalization splits: \texttt{combo\_lgo} holds out every design
@@ -94,13 +93,61 @@ protein clusters of cycle 0.}
 \end{figure}
 
 \FloatBarrier
-\section*{The transformer holds near zero where ridge collapses, and trails it
-by under 0.20 where ridge works}
+\section*{Only one of the two titer routes reads metabolism}
 
-Figure~\ref{fig:rounds} is the campaign question: given every cycle measured so
-far, how well is the next cycle predicted, and does the transformer earn its
-place against a linear fit on the same features. Round $k$ trains on cycles 0 to
-$k-1$ and scores the designs of cycle $k$ once.
+Figure~\ref{fig:model} draws the model as a function. The genome enters as one
+feature vector per gene, a projection maps it to the trunk width, and the
+reference graph is encoded once per batch with a CLS token prepended. The strain
+enters through the perturbation operator, which updates the tokens of the genes
+its CRISPRi array targets.
+
+The titer is then read on one of two routes. Route 1, the pooled readout, is
+every run in this report: a multilayer perceptron over the CLS token, the mean
+over all gene tokens and the mean over the targeted tokens. Route 2 reads the
+titer at the metabolic node, where gene availability over the 1,474 GEM genes
+becomes
+a per-reaction capacity through the 3,051 catalytic units of the gene-protein-
+reaction mapping, a flux vector over 2,958 reactions comes out, and the readout
+is a learned combination of that vector with the turnover of the nine named
+isoprenol precursors. \textbf{Without route 2 the reaction and metabolite stores sit in the cell graph
+and are read by no part of the forward pass.} A run without the flux flag is a
+plain cell graph transformer, and no contribution of the metabolic module can be
+claimed from it. One flux run exists, on round 6. It scores design $R^2$ $+0.012$
+against $+0.221$ for the pooled readout on the same split, and Spearman $+0.625$
+against $+0.509$, the same separation between rank and magnitude the low-data
+trial measured on this head. Both routes are
+scored going forward. The pooled readout is the reference, and route 2 is the
+one through which the description of metabolism reaches the titer, so the two
+are run as a pair on every forward round.
+
+The proteome enters in one of two places. As a co-head it is predicted per gene
+and gathered to the 1,016 measured columns, which is the arm
+Figure~\ref{fig:rounds} scores. As an observed input it is added to the gene
+tokens before the readout. That arm requires the strain's own measured proteome,
+so it measures what a proteome adds and is not a design-time predictor.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=179mm]{figures/architecture.pdf}
+\caption{\textbf{The model as a function, with the parameter count of each
+stage.} \textbf{a}, The genome becomes gene tokens: one encoder supplies a
+feature vector per gene, a two-layer projection maps it to the trunk width, and
+the learned CLS token is prepended. \textbf{b}, Two transformer blocks, with the
+STRING prior pulling attention head $k$ of block 1 toward channel $k$, then the
+perturbation operator, which updates the tokens of the targeted genes. The
+dashed box is the
+planned observed-proteome input. \textbf{c}, The two routes to the titer, the
+pooled readout and the metabolic node, with the proteome co-head beside them.
+Shapes are written as they appear in the forward pass, $B$ for the batch.}
+\label{fig:model}
+\end{figure}
+
+\FloatBarrier
+\section*{The transformer holds zero where ridge collapses}
+
+Figure~\ref{fig:rounds} scores the campaign as it was run. Round $k$ trains on
+cycles 0 to $k-1$ and scores the designs of cycle $k$ once, which is the
+prediction a design-build-test-learn campaign needs before its next cycle.
 
 The two models separate on the early rounds and converge on the late ones. On
 round 1, 57 test designs, ridge scores design-mean $R^2$ $-0.802$ and the
@@ -114,49 +161,43 @@ against $+0.134$ on round 4, and $+0.269$ against $+0.072$ on round 5. On round
 pattern more tightly, Spearman $+0.509$ against $+0.465$ on round 6 and $+0.650$
 against $+0.595$ on round 3.
 
-Two readings do not follow from this figure. The seed counts under each round
-run from one to three and the initialization scatter measured on this store is
-0.038 in design $R^2$ and 0.076 in design Spearman, from the two configurations
-run at three seeds, so a per-round gap under about 0.08 is not separable from
-re-seeding. And the proteome co-head, the arm that trains the campaign proteome
-as a second head on the same trunk, is not a consistent gain: it leads on rounds
-5 and 6 by 0.045 and 0.047 and trails on rounds 1 to 4, by as much as 0.519 on
-round 2.
+Seed scatter bounds these gaps. Each round carries one to three seeds, and the
+initialization scatter measured on this store is 0.038 in design $R^2$ and 0.076
+in design Spearman over the two configurations run at three seeds, so a
+per-round gap under about 0.08 is not separable from re-seeding. The proteome
+co-head, which trains the campaign proteome as a second head on the same trunk,
+is not a consistent gain. It leads on rounds 5 and 6 by 0.045 and 0.047 and
+trails on rounds 1 to 4, by as much as 0.519 on round 2.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=179mm]{figures/dbtl_rounds.pdf}
 \caption{\textbf{Forward-round performance against the ridge floor.}
 \textbf{a}, Design-mean $R^2$ by round, with the ridge floor fit under the same
-protocol as the heavy black line and the gap to the titer-only transformer
-shaded. Zero is the test-mean predictor, so a point below the dotted line
-predicts a held-out design worse than the training mean does; round 2's ridge
-fit at $-2.413$ is clipped to the axis and printed. Under each round are its
-test designs and the seeds behind each arm's mean, titer only then co-head.
+protocol in black. Zero is the test-mean predictor, so a point below the dotted
+line predicts a held-out design worse than the training mean does; round 2's
+ridge fit at $-2.413$ is clipped to the axis and printed. Rounds 1 to 6 test 57,
+59, 54, 57, 58 and 59 designs.
 \textbf{b}, Design-mean Spearman for the same runs. \textbf{c}, Design-mean
-absolute error in mg/L. Open markers are single seeds and each line runs through
-the seed mean.}
+absolute error in mg/L. Each point is the seed mean and its bar spans the seeds
+of that round, one to three; a point with no bar was run at one seed.}
 \label{fig:rounds}
 \end{figure}
 
 \FloatBarrier
-\section*{No pretrained sequence encoder clears the ridge floor, and gene
-identity does}
+\section*{Gene identity beats every pretrained sequence encoder}
 
-The ladder asks one narrow question on one split, the round-6 forward split. A
-one-hot or random encoder tells the model only which gene is which; a sequence
-encoder tells it what the gene is. The sequence arms have to clear the identity
-arms, and both have to clear the ridge floor, before either is interesting.
+The ladder scores fourteen gene encoders on one split, the round-6 forward
+split. A one-hot or random encoder supplies only the identity of a gene, while a
+sequence encoder supplies its sequence. The sequence arms are therefore read
+against the identity arms, and both against the ridge floor.
 
-Two measured facts about this genome shape the ladder. Of the 5,729 KT2440 loci,
-165 carry no CDS and no protein, 75 tRNA, 67 miscellaneous RNA, 21 rRNA and 2
-others. They carry genomic sequence, so the nucleotide encoder has no gap, while
-the protein and codon encoders receive an all-zero body plus an indicator
-dimension carried by every gene of that encoder. The median intergenic gap is
-88\,bp and only 0.7\% of genes hold 1,000\,bp of clear upstream sequence, so a
-promoter window would read the neighboring gene for essentially every gene. The
-nucleotide unit here is the gene body, not a promoter window, which is the
-opposite of the yeast convention.
+Two measured properties of this genome constrain the encoders. Of the 5,729
+KT2440 loci, 165 carry no CDS and no protein, so the protein and codon encoders
+receive an all-zero body plus an indicator dimension on every gene, while the
+nucleotide encoder has no gap. The median intergenic gap is 88\,bp and only
+0.7\% of genes hold 1,000\,bp of clear upstream sequence, so the nucleotide unit
+here is the gene body rather than the promoter window used in yeast.
 
 Eleven of the fourteen arms carry a negative design-mean $R^2$. The ridge floor
 of this split sits at $R^2$ $+0.081$ and Spearman $+0.465$. Three arms clear it
@@ -169,23 +210,22 @@ one-hot gene identity, and a 65-dimensional count of codons.
 The graph prior, which pulls each attention head toward one STRING channel on
 block 1, moves rank rather than magnitude. Spearman rises from $+0.186$ to
 $+0.610$ for one-hot, from $+0.314$ to $+0.524$ for codon frequency and from
-$-0.006$ to $+0.354$ for ESM2, while $R^2$ barely moves. It is not uniform,
-lowering Spearman for Nucleotide Transformer v2, ProtT5 and GenSLM, and it costs
-2.0 times the step time and 4.3 times the memory of Table~\ref{tab:step}.
+$-0.006$ to $+0.354$ for ESM2, while $R^2$ barely moves. The effect is not uniform: Spearman falls for Nucleotide Transformer v2, ProtT5
+and GenSLM. The prior costs 2.0 times the step time and 4.3 times the memory of
+Table~\ref{tab:step}.
 
 Seed scatter bounds every one of these comparisons. One-hot without the prior
-moves $\pm0.206$ in $R^2$ and $\pm0.666$ in Spearman over three seeds; at one
-seed the codon-frequency prior-on arm scored $+0.443$, and at three seeds it is
-$+0.179 \pm 0.282$. No ranking among the encoders below the ridge floor is
-supportable, and none is offered.
+moves $\pm0.206$ in $R^2$ and $\pm0.666$ in Spearman over three seeds, so no
+ranking among the encoders below the ridge floor is supportable, and none is
+offered.
 
-\textbf{Gene identity is kept as the reference row and is not the destination.}
-A one-hot feature has no value for a gene the campaign never targeted, so a
-model built on it cannot score a design outside the 121 screened genes, which is
-the inverse-design question the campaign exists to answer. A general gene
-encoding is therefore the target, GenSLM first because its weights are already
-on disk and its unit is the CDS this genome is annotated in, and the next rounds
-optimize it on the forward splits with the graph prior rather than on round 6
+\textbf{Gene identity is the reference row, not the destination.} A one-hot
+feature has no value for a gene the campaign never targeted, so a model built on
+it cannot score a design outside the 121 screened genes. Scoring such a design is
+the inverse-design problem the campaign exists to solve. The next axis is
+therefore a general gene encoding, GenSLM first, because its weights are already
+on disk and its unit is the CDS this genome is annotated in. The next rounds
+optimize it on the six forward splits with the graph prior rather than on round 6
 alone.
 
 \begin{figure}[htbp]
@@ -205,8 +245,7 @@ dashed line is the nominal 0.80. Three seeds per arm.}
 \input{tables/encoder_table.tex}
 
 \FloatBarrier
-\section*{The input projection holds the model's size, so width and depth are
-not the scaling lever}
+\section*{The input projection holds the model's size}
 
 The gene feature enters through a two-layer projection into the trunk, and that
 projection scales with the feature width while the trunk does not. At trunk
@@ -217,36 +256,34 @@ three times the width move the total from 17.06\,M to 20.62\,M, 20 percent,
 because the projection is unchanged.
 
 Two consequences follow. A sequence encoder is a far smaller model than the
-identity floor, so the ladder's result is not a size effect, which
-Figure~\ref{fig:ladder}c shows directly: parameter count and design-mean $R^2$
-have no relation across the ladder, and the best prior-on arm after one-hot is
-codon frequency, the smallest model in the set. And scaling this model means
-scaling the metabolic module with the trunk rather than adding blocks, since the
-flux layer and its readout add 249,900 parameters over the pooled head and carry
-the only structure in the model that is specific to isoprenol. That size ladder
-is being built now and is the first row of the planned grid in
-Table~\ref{tab:grid}.
+identity floor, so the ladder's result is not a size effect.
+Figure~\ref{fig:ladder}c shows this directly: parameter count and design-mean
+$R^2$ have no relation across the ladder, and the highest prior-on arm after
+one-hot is codon frequency, the smallest model in the set. Scaling this model
+therefore means scaling the metabolic module with the trunk rather than adding
+blocks. The flux layer and its readout add 249,900 parameters over the pooled
+head, and they hold the only structure in the model specific to isoprenol. That
+size ladder is running now and is the first row of Table~\ref{tab:grid}.
 
 \input{tables/parameter_table.tex}
 
-Capacity itself had never been tuned on the per-culture store; every run of this
-campaign carried a configuration inherited from the earlier low-data trial. The
-sweep ranks on validation only, and the test columns of Table~\ref{tab:sweep}
-confirm a choice already made: the best test design $R^2$ in the sweep,
-$+0.374$, belongs to the seventh-ranked configuration, so ranking on test would
-have picked it. Two axes are constrained rather than free, and both constraints
-come from the trainer refusing the configuration outright. The graph prior pairs
-one STRING channel with one attention head, which pins the head count to the six
-gene-gene channels, and it shapes the attention of one block, which only means
-something if a later block reads it, so it needs at least two blocks. One seed
-per configuration ranks configurations and does not establish that the top one
-beats the second.
+Capacity had never been tuned on the per-culture store. Every run of this
+campaign used a configuration inherited from the earlier low-data trial. The
+sweep of Table~\ref{tab:sweep} ranks on validation alone. Its test columns
+confirm the choice: the highest test design $R^2$ in the sweep, $+0.374$,
+belongs to the seventh-ranked configuration, so ranking on test would have picked
+the same one. Two axes are constrained rather than free, and the trainer refuses
+a configuration that violates either. The graph prior pairs one STRING channel
+with one attention head, which pins the head count to the six gene-gene channels.
+It also shapes the attention of a single block, which has an effect only if a
+later block reads that block, so it requires at least two blocks. One seed per
+configuration ranks configurations and does not establish that the top one beats
+the second.
 
 \input{tables/sweep_table.tex}
 
 \FloatBarrier
-\section*{The interval is the model's own and is too narrow at every level
-measured}
+\section*{The predicted interval is too narrow at every level}
 
 The titer head emits $K$ equally weighted values per record, and the objective
 is the continuous ranked probability score of that predictive distribution, the
@@ -255,27 +292,23 @@ mean pinball loss of the $k$-th smallest value at level $q_k=(k-1/2)/K$:
 \mathrm{CRPS}(\hat y, y) \;=\; \frac{2}{K}\sum_{k=1}^{K}
 \Big[q_k\big(y-x_{(k)}\big)_+ + \big(1-q_k\big)\big(x_{(k)}-y\big)_+\Big].
 \]
-CRPS is a proper scoring rule, so a model cannot lower it by narrowing its
-spread the way a squared error on a point prediction rewards. The point
-prediction is the median of the values, which keeps every $R^2$ and Spearman in
-this report comparable with the squared-error runs already on disk.
+CRPS is a proper scoring rule, so narrowing the spread does not lower it. The
+point prediction is the median of the values, which keeps every $R^2$ and
+Spearman in this report comparable with the squared-error runs already on disk.
 
 \textbf{A bound at any level comes off the same prediction.} The central
-interval at any coverage level is read directly off the sorted values, so a
-prediction can be quoted with an 80\% or a 95\% bound by choosing the level, and
-no second model and no post-hoc calibration step is needed to produce one. What
-is measured here is that those bounds are too narrow. Coverage of the nominal
-central 80\% runs from 0.456 to 0.770 across the fourteen arm means, and no arm
-mean reaches nominal. It is narrowest on the arm that ranks best, one-hot with
-the graph prior, where fewer than half the held-out labels fall inside an
-interval meant to hold four in five. So the median is quotable today and the
-interval is not, and a held-out recalibration step is in the planned grid.
+interval at any coverage level is read directly off the sorted values, so one
+prediction yields an 80\% or a 95\% bound by the choice of level, with no second
+model and no post-hoc calibration step. Those bounds are too narrow. Coverage of
+the nominal central 80\% runs from 0.456 to 0.770 across the fourteen arm means,
+and it is lowest on the highest-ranking arm, one-hot with the graph prior. The
+median is therefore quotable today and the interval is not, and a held-out
+recalibration step is in the planned grid.
 
-The score itself was checked rather than assumed. An independent implementation
-against the energy form $\mathbb{E}|X-y| - \tfrac12\mathbb{E}|X-X'|$ agrees with
-the pinball form to a worst gap of $4.26\times10^{-14}$ over
-$K \in \{1,\dots,64\}$, and on a well-specified Gaussian the same code returns
-coverage 0.8051 against nominal 0.80. The miscalibration is a property of the
+The score was checked rather than assumed. An independent implementation
+against the energy form $\mathbb{E}|X-y| - \tfrac12\mathbb{E}|X-X'|$ agrees to a
+worst gap of $4.26\times10^{-14}$ over $K \in \{1,\dots,64\}$, and on a
+well-specified Gaussian returns coverage 0.8051 against nominal 0.80. The miscalibration is a property of the
 fitted model and not of the metric.
 
 \input{tables/crps_table.tex}
@@ -283,66 +316,17 @@ fitted model and not of the metric.
 \input{tables/step_profile_table.tex}
 
 \FloatBarrier
-\section*{Two routes to the titer, and the metabolic module is read by only one
-of them}
-
-Figure~\ref{fig:model} draws the model as a function. The genome enters as one
-feature vector per gene, a projection maps it to the trunk width, and the
-reference graph is encoded once per batch with a CLS token prepended. The strain
-enters through the perturbation operator, which updates the tokens of the genes
-its CRISPRi array targets.
-
-The titer is then read on one of two routes. Route 1, the pooled readout, is
-every run in this report: a multilayer perceptron over the CLS token, the mean
-over all gene tokens and the mean over the targeted tokens. Route 2 reads the
-titer at the metabolic node, where gene availability over the 1,474 GEM genes
-becomes
-a per-reaction capacity through the 3,051 catalytic units of the gene-protein-
-reaction mapping, a flux vector over 2,958 reactions comes out, and the readout
-is a learned combination of that vector with the turnover of the nine named
-isoprenol precursors. \textbf{Without route 2 the reaction and metabolite stores
-sit in the cell graph and are read by no part of the forward pass}, so a run
-without the flux flag is a plain cell graph transformer and no contribution of
-the metabolic module can be claimed from it. One flux run exists, on round 6: it
-scores design $R^2$ $+0.012$ against $+0.221$ for the pooled readout at the same
-split, with Spearman $+0.625$ against $+0.509$, which is the same split between
-rank and magnitude the low-data trial measured on this head.
-
-The proteome enters in one of two places. As a co-head it is predicted per gene
-and gathered to the 1,016 measured columns, which is the arm
-Figure~\ref{fig:rounds} scores. As an observed input it would be added to the
-gene tokens before the readout, which is a different question: that arm needs
-the strain's own measured proteome, so it reports what a proteome adds and is
-not a design-time predictor. It is planned and has not been run.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=179mm]{figures/architecture.pdf}
-\caption{\textbf{The model as a function, with the parameter count of each
-stage.} \textbf{a}, The genome becomes gene tokens: one encoder supplies a
-feature vector per gene, a two-layer projection maps it to the trunk width, and
-the learned CLS token is prepended. \textbf{b}, Two transformer blocks, with the
-STRING prior pulling attention head $k$ of block 1 toward channel $k$, then the
-perturbation operator, which updates the tokens of the targeted genes. The
-dashed box is the
-planned observed-proteome input. \textbf{c}, The two routes to the titer, the
-pooled readout and the metabolic node, with the proteome co-head beside them.
-Shapes are written as they appear in the forward pass, $B$ for the batch.}
-\label{fig:model}
-\end{figure}
-
 \FloatBarrier
 \section*{What runs next}
 
-Table~\ref{tab:grid} is the grid these results point to. Nothing in it has been
-run and no number in this report comes from it. The encoder axis is the one the
-ladder leaves open, since identity scores best today and cannot generalize. The
-readout axis is the one on which the metabolic module enters a prediction. The
-size axis scales the trunk and the flux layer together rather than adding blocks
-to a model whose parameters sit in its input projection. The interval axis is
-the recalibration the coverage measurement calls for. Every arm is scored on the
-six forward rounds at three seeds, because a single split and a single seed
-limit every claim above.
+Table~\ref{tab:grid} is the grid these results point to. Six of its seven axes
+were queued on 2026-12-22 and none has landed, so no number in this report comes
+from any of them. The encoder axis is the one the ladder leaves open, since
+identity scores highest today and does not generalize. The readout axis decides
+whether the metabolic module enters the prediction at all. The size axis scales
+the trunk and the flux layer together. The interval axis is the recalibration the
+coverage measurement calls for. Every arm is scored on the six forward rounds at
+three seeds.
 
 \input{tables/planned_grid_table.tex}
 

@@ -1,17 +1,17 @@
-\begin{table}[htbp]\footnotesize\centering
-\caption{\textbf{The planned arms. None of these has been run, and no number in this report comes from them.}
-\label{tab:grid} Each axis is crossed with the forward rounds at three seeds unless the row says otherwise. The observed-proteome arm reads the strain's measured proteome as a model input, so it scores what a proteome adds and is not a design-time predictor.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{20mm}>{\raggedright\arraybackslash}p{92mm}>{\raggedright\arraybackslash}p{38mm}l}
+\begin{table}[H]\footnotesize\centering
+\caption{\textbf{The grid these results point to. No number in this report comes from any of it.}
+\label{tab:grid} A running axis was queued on 2026-12-22 and is scored when it lands.}
+\begin{tabular}{>{\raggedright\arraybackslash}p{19mm}>{\raggedright\arraybackslash}p{76mm}>{\raggedright\arraybackslash}p{27mm}ll}
 \hline
-axis & arms & splits & seeds \\
+axis & arms & splits & seeds & state \\
 \hline
-objective & CRPS on titer; CRPS on titer and proteome & six forward rounds & 3 \\
-label & titer only; titer plus proteome co-head; observed proteome as node input & six forward rounds & 3 \\
-gene encoding & one-hot reference; learned embedding at matched width; GenSLM; GenSLM plus learned identity & six forward rounds & 3 \\
-graph prior & STRING regularization off; on at lambda 1e-05 & six forward rounds & 3 \\
-titer readout & pooled gene representation; flux readout at the metabolic node & six forward rounds & 3 \\
-size & CGT and flux layer scaled together over three sizes & round 6 and random design s0 & 3 \\
-interval & held-out recalibration of the predicted values & round 6 and random design s0 & 3 \\
+objective & CRPS on titer; CRPS on titer and proteome & six forward rounds & 3 & running \\
+label & titer only; proteome co-head; observed proteome as node input & six forward rounds & 3 & running \\
+titer readout & pooled gene representation; flux readout at the metabolic node & six forward rounds & 3 & running \\
+gene encoding & one-hot; GenSLM; GenSLM plus learned identity & six forward rounds & 2 & running \\
+graph prior & STRING regularization off; on at lambda 1e-05 & six forward rounds & 2 & running \\
+size & CGT and flux layer scaled together over three widths & six forward rounds & 1 & running \\
+interval & held-out recalibration of the predicted values & round 6 and design s0 & 3 & planned \\
 \hline
 \end{tabular}
 \end{table}

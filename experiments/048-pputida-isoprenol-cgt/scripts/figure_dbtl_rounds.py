@@ -4,13 +4,12 @@
 """Performance against the DBTL round, one point per forward split.
 
 The x axis is the campaign: round k trains on cycles 0 to k-1 and predicts the
-designs of cycle k (``dbtl_r<k>_temporal``). Three panels at 179 mm. Design-mean
-R-squared leads at twice the width of the other two, with the ridge floor fit
-under the same protocol as the heavy black line and the gap to the titer-only
-CGT filled; design-mean Spearman and design-mean absolute error in mg/L follow.
-Small open markers are single seeds and each line runs through the seed mean.
-Under each round of the lead panel are the test designs and the seeds per arm,
-titer only then co-head. The per-round numbers are written to
+designs of cycle k (``dbtl_r<k>_temporal``). Three equal panels across 179 mm:
+design-mean R-squared, design-mean Spearman and design-mean absolute error in
+mg/L, each with the ridge floor fit under the same protocol in black. Each point
+is the seed mean and its bar spans the seeds of that round. The test
+designs and seed counts per round are in the table, not on the axis. The
+per-round numbers are written to
 ``results/task_splits/dbtl_rounds_table.csv``.
 
 Reads ``results/task_splits/summary.csv`` (written by
@@ -33,7 +32,6 @@ from matplotlib.ticker import MultipleLocator
 from torchcell.utils import (
     PANEL_WIDTHS_MM,
     PLOT_PALETTE,
-    PLOT_PALETTE_FILL,
     mm_to_in,
     savefig_true_size_svg,
 )
@@ -67,11 +65,11 @@ def load() -> pd.DataFrame:
 
 def style(axis: plt.Axes, letter: str, ylabel: str, dx: float) -> None:
     """The house axis: boxed, gridded, a bold letter outside the top-left."""
-    axis.grid(True, which="both", lw=0.3, color="0.85")
+    axis.grid(True, which="both", lw=0.25, color="0.88")
     axis.set_axisbelow(True)
     axis.tick_params(which="minor", length=0)
     axis.tick_params(width=0.5, length=2, pad=1.5, labelsize=BODY)
-    axis.set_xlabel("DBTL round (test cycle)", labelpad=2, fontsize=BODY)
+    axis.set_xlabel("DBTL round", labelpad=2, fontsize=BODY)
     axis.set_ylabel(ylabel, labelpad=2, fontsize=BODY)
     axis.set_xticks(ROUNDS)
     axis.set_xlim(0.6, 6.4)
@@ -79,7 +77,7 @@ def style(axis: plt.Axes, letter: str, ylabel: str, dx: float) -> None:
         spine.set_linewidth(0.5)
     axis.text(
         dx,
-        1.03,
+        1.02,
         letter,
         transform=axis.transAxes,
         fontsize=LETTER,
@@ -89,47 +87,25 @@ def style(axis: plt.Axes, letter: str, ylabel: str, dx: float) -> None:
 
 
 def panel(
-    axis: plt.Axes,
-    table: pd.DataFrame,
-    metric: str,
-    floor: float | None,
-    lead: bool = False,
+    axis: plt.Axes, table: pd.DataFrame, metric: str, floor: float | None
 ) -> None:
     """One metric against the round: ridge in heavy black, one colored line per arm.
 
-    ``lead`` is the R-squared panel: the gap between the ridge floor and the
-    titer-only CGT is filled, so the round-by-round comparison is the first thing
-    read, and a ridge fit below the axis floor prints its value beside its marker.
+    A ridge fit below the axis floor is clipped to it and prints its value beside
+    its marker.
     """
     ridge = table.groupby("round")[f"ridge_design_{metric}"].first()
     drawn = ridge.clip(lower=floor) if floor is not None else ridge
-    if lead:
-        base = table[table.tag == ARMS[0][0]]
-        mean = base.groupby("round")[f"cgt_design_{metric}"].mean()
-        axis.fill_between(
-            mean.index,
-            drawn.reindex(mean.index).to_numpy(),
-            mean.to_numpy(),
-            color=PLOT_PALETTE_FILL[ARMS[0][2]],
-            linewidth=0,
-            zorder=2,
-        )
     axis.plot(
-        drawn.index,
-        drawn.values,
-        color="black",
-        lw=1.6 if lead else 1.1,
-        marker="s",
-        ms=3.6 if lead else 2.8,
-        zorder=4,
+        drawn.index, drawn.values, color="black", lw=1.0, marker="s", ms=3, zorder=4
     )
     if floor is not None:
         for round_, value in ridge.items():
             if value < floor:
                 axis.annotate(
-                    f"ridge {value:+.2f}",
+                    f"{value:.2f}".replace("-", "\u2212"),
                     (round_, floor),
-                    xytext=(5, 4),
+                    xytext=(4, 3),
                     textcoords="offset points",
                     ha="left",
                     fontsize=BODY,
@@ -139,26 +115,26 @@ def panel(
         if arm.empty:
             continue
         color = PLOT_PALETTE[slot]
-        axis.scatter(
-            arm["round"],
-            arm[f"cgt_design_{metric}"],
-            s=5,
-            marker=marker,
-            facecolor="white",
-            edgecolor=color,
-            linewidth=0.5,
-            zorder=5,
-        )
-        mean = arm.groupby("round")[f"cgt_design_{metric}"].mean()
-        axis.plot(
+        # The seed mean with a bar spanning the seeds, rather than one open
+        # marker per seed: the per-seed markers appeared only where an arm had
+        # more than one seed, so the figure looked uneven from round to round.
+        # A round run at one seed draws a bar of zero length, which the caption
+        # names.
+        group = arm.groupby("round")[f"cgt_design_{metric}"]
+        mean = group.mean()
+        axis.errorbar(
             mean.index,
             mean.values,
+            yerr=[(mean - group.min()).to_numpy(), (group.max() - mean).to_numpy()],
             color=color,
             lw=1.0,
             marker=marker,
             ms=3,
             mec="black",
             mew=0.3,
+            elinewidth=0.7,
+            capsize=1.6,
+            capthick=0.7,
             zorder=6,
         )
 
@@ -190,47 +166,41 @@ def main() -> None:
         {"font.family": "Arial", "font.size": BODY, "svg.fonttype": "none"}
     )
     table = load()
-    figure = plt.figure(figsize=(mm_to_in(PANEL_WIDTHS_MM["full"]), mm_to_in(62)))
-    grid = figure.add_gridspec(1, 3, width_ratios=[2.1, 1.0, 1.0])
-    axes = [figure.add_subplot(grid[0, i]) for i in range(3)]
+    plt.rcParams.update(
+        {
+            "axes.linewidth": 0.5,
+            "pdf.fonttype": 42,
+            "mathtext.fontset": "custom",
+            "mathtext.rm": "Arial",
+            "mathtext.it": "Arial:italic",
+        }
+    )
+    figure, axes = plt.subplots(
+        1, 3, figsize=(mm_to_in(PANEL_WIDTHS_MM["full"]), mm_to_in(48))
+    )
 
-    panel(axes[0], table, "r2", R2_FLOOR, lead=True)
-    style(axes[0], "a", r"design-mean $R^2$ $\uparrow$", -0.09)
+    panel(axes[0], table, "r2", R2_FLOOR)
+    style(axes[0], "a", r"Design-mean $R^2$", -0.2)
     axes[0].axhline(0, color="black", lw=0.5, ls=":")
-    axes[0].set_ylim(R2_FLOOR, 0.7)
+    axes[0].set_ylim(R2_FLOOR, 0.6)
     axes[0].yaxis.set_major_locator(MultipleLocator(0.2))
     axes[0].yaxis.set_minor_locator(MultipleLocator(0.1))
 
     panel(axes[1], table, "spearman", None)
-    style(axes[1], "b", r"design-mean Spearman $\uparrow$", -0.24)
+    style(axes[1], "b", "Design-mean Spearman", -0.2)
     axes[1].axhline(0, color="black", lw=0.5, ls=":")
-    axes[1].set_ylim(-0.2, 0.9)
+    axes[1].set_ylim(-0.2, 0.8)
     axes[1].yaxis.set_major_locator(MultipleLocator(0.2))
     axes[1].yaxis.set_minor_locator(MultipleLocator(0.1))
 
     panel(axes[2], table, "mae", None)
-    style(axes[2], "c", r"design-mean absolute error (mg/L) $\downarrow$", -0.24)
-    axes[2].set_ylim(0, None)
+    style(axes[2], "c", "Design-mean absolute error (mg/L)", -0.2)
+    axes[2].set_ylim(0, 180)
+    axes[2].yaxis.set_major_locator(MultipleLocator(40))
+    axes[2].yaxis.set_minor_locator(MultipleLocator(20))
 
-    # Under each round of the lead panel: test designs, then seeds per arm.
-    sizes = table.groupby("round").agg(designs=("test_designs", "first"))
-    seeds = (
-        table[table.tag.isin([a[0] for a in ARMS[:2]])]
-        .groupby(["round", "tag"])
-        .seed.nunique()
-        .unstack()
-        .fillna(0)
-        .astype(int)
-    )
-    axes[0].set_xticklabels(
-        [
-            f"{r}\n{int(sizes.designs[r])} designs\n"
-            f"seeds {seeds.pooled[r]} | {seeds.cohead[r]}"
-            for r in ROUNDS
-        ]
-    )
     handles = [
-        Line2D([], [], color="black", lw=1.6, marker="s", ms=3.6, label="ridge floor")
+        Line2D([], [], color="black", lw=1.0, marker="s", ms=3, label="Ridge")
     ] + [
         Line2D(
             [],
@@ -246,16 +216,17 @@ def main() -> None:
         for tag, label, slot, marker in ARMS
         if (table.tag == tag).any()
     ]
-    figure.legend(
+    # The lower right of the Spearman panel is empty from round 3 on.
+    axes[1].legend(
         handles=handles,
-        loc="upper center",
-        ncol=len(handles),
+        loc="lower right",
         frameon=False,
         fontsize=BODY,
-        bbox_to_anchor=(0.5, 1.0),
-        handlelength=2.4,
+        handlelength=2.0,
+        borderaxespad=0.6,
+        labelspacing=0.3,
     )
-    figure.subplots_adjust(left=0.06, right=0.995, top=0.87, bottom=0.25, wspace=0.34)
+    figure.subplots_adjust(left=0.062, right=0.995, top=0.93, bottom=0.15, wspace=0.3)
     os.makedirs(IMAGES, exist_ok=True)
     stem = osp.join(IMAGES, "dbtl_rounds")
     figure.savefig(stem + ".png", dpi=400)

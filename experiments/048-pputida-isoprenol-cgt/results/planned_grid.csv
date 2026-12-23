@@ -1,8 +1,8 @@
-axis,arms,splits,seeds
-objective,CRPS on titer; CRPS on titer and proteome,six forward rounds,3
-label,titer only; titer plus proteome co-head; observed proteome as node input,six forward rounds,3
-gene encoding,one-hot reference; learned embedding at matched width; GenSLM; GenSLM plus learned identity,six forward rounds,3
-graph prior,STRING regularization off; on at lambda 1e-05,six forward rounds,3
-titer readout,pooled gene representation; flux readout at the metabolic node,six forward rounds,3
-size,CGT and flux layer scaled together over three sizes,round 6 and random design s0,3
-interval,held-out recalibration of the predicted values,round 6 and random design s0,3
+axis,arms,splits,seeds,state
+objective,CRPS on titer; CRPS on titer and proteome,six forward rounds,3,running
+label,titer only; proteome co-head; observed proteome as node input,six forward rounds,3,running
+titer readout,pooled gene representation; flux readout at the metabolic node,six forward rounds,3,running
+gene encoding,one-hot; GenSLM; GenSLM plus learned identity,six forward rounds,2,running
+graph prior,STRING regularization off; on at lambda 1e-05,six forward rounds,2,running
+size,CGT and flux layer scaled together over three widths,six forward rounds,1,running
+interval,held-out recalibration of the predicted values,round 6 and design s0,3,planned

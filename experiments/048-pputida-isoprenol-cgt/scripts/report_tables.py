@@ -235,23 +235,21 @@ def planned_grid_table() -> str:
         return missing("The planned grid", path)
     grid = pd.read_csv(path)
     lines = [
-        "\\begin{table}[htbp]\\footnotesize\\centering",
-        "\\caption{\\textbf{The planned arms. None of these has been run, "
-        "and no number in this report comes from them.}",
-        "\\label{tab:grid} Each axis is crossed "
-        "with the forward rounds at three seeds unless the row says otherwise. "
-        "The observed-proteome arm reads the strain's measured proteome as a "
-        "model input, so it scores what a proteome adds and is not a "
-        "design-time predictor.}",
-        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{20mm}>{\\raggedright\\arraybackslash}p{92mm}>{\\raggedright\\arraybackslash}p{38mm}l}",
+        "\\begin{table}[H]\\footnotesize\\centering",
+        "\\caption{\\textbf{The grid these results point to. No number in this "
+        "report comes from any of it.}",
+        "\\label{tab:grid} A running axis was queued on 2026-12-22 and is "
+        "scored when it lands.}",
+        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{19mm}>{\\raggedright\\arraybackslash}p{76mm}>{\\raggedright\\arraybackslash}p{27mm}ll}",
         "\\hline",
-        "axis & arms & splits & seeds \\\\",
+        "axis & arms & splits & seeds & state \\\\",
         "\\hline",
     ]
     for _, r in grid.iterrows():
         lines.append(
             f"{escape(r['axis'])} & {escape(r['arms'])} & "
-            f"{escape(r['splits'])} & {escape(r['seeds'])} \\\\"
+            f"{escape(r['splits'])} & {escape(r['seeds'])} & "
+            f"{escape(r['state'])} \\\\"
         )
     lines += ["\\hline", "\\end{tabular}", "\\end{table}", ""]
     return "\n".join(lines)
@@ -386,16 +384,15 @@ def step_profile_table() -> str:
             # One sentence, not a table: three rows to carry a single
             # conclusion is a table that has not earned its space.
             lines += [
-                "\\par\\smallskip\\noindent\\footnotesize Packing models onto one "
-                "card was measured by running them, not projected from memory: "
+                "\\par\\smallskip\\noindent\\footnotesize Packing was measured, "
+                "not projected: "
                 f"{int(top['processes'])} concurrent processes of the small "
                 f"configuration reach {top['aggregate_records_per_second']:.1f} "
                 f"records/s against {base:.1f} for one, a "
                 f"{top['aggregate_records_per_second'] / base:.2f}$\\times$ "
                 "speedup for "
-                f"{int(top['processes'])}$\\times$ the memory. Throughput "
-                "saturates near one process, so memory is not what limits how "
-                "many arms share a card, and one job per GPU is kept.\\par\\smallskip",
+                f"{int(top['processes'])}$\\times$ the memory, so one job per GPU "
+                "is kept.\\par\\smallskip",
                 "",
             ]
     return "\n".join(lines)

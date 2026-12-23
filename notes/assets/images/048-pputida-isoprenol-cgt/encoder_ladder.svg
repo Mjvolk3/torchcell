@@ -1546,6 +1546,9 @@ L 504.401335 167.276044
 " clip-path="url(#p093960c074)" style="fill: none; stroke-dasharray: 2.59,1.12; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.7"/>
    </g>
   </g>
+  <g id="text_72">
+   <text style="font-weight: 700; font-size: 6px; font-family: 'Arial'; text-anchor: middle" x="253.700787" y="3.007183" transform="rotate(-0 253.700787 3.007183)">All four panels: the dbtl_r6_temporal split, trained on cycles 0 to 5 and scored on cycle 6 once</text>
+  </g>
  </g>
  <defs>
   <clipPath id="pc28fbd0910">

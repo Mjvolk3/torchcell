@@ -15,4 +15,4 @@ params (M) & width $\times$ depth & graph prior & step (ms) $\downarrow$ & recor
 \end{tabular}
 \end{table}
 
-\par\smallskip\noindent\footnotesize Packing models onto one card was measured by running them, not projected from memory: 3 concurrent processes of the small configuration reach 257.5 records/s against 199.3 for one, a 1.29$\times$ speedup for 3$\times$ the memory. Throughput saturates near one process, so memory is not what limits how many arms share a card, and one job per GPU is kept.\par\smallskip
+\par\smallskip\noindent\footnotesize Packing was measured, not projected: 3 concurrent processes of the small configuration reach 257.5 records/s against 199.3 for one, a 1.29$\times$ speedup for 3$\times$ the memory, so one job per GPU is kept.\par\smallskip

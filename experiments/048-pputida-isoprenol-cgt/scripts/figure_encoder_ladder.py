@@ -121,6 +121,12 @@ def collect(subdir: str, split: str) -> pd.DataFrame:
         args = report["args"]
         if args["task_split"] != split:
             continue
+        # The ladder compares ENCODERS at one readout. A flux run in the same
+        # directory carries a different trunk and a different parameter count, so
+        # including it would put two readouts in one bar group and break the
+        # parameter accounting that reads this table.
+        if args.get("flux"):
+            continue
         design = report["cgt_test_design_means"]
         row: dict[str, object] = {
             "encoder": encoder_key(args["embeddings"]),
@@ -335,6 +341,17 @@ def main() -> None:
         cal.tick_params(which="minor", length=0)
         for spine in cal.spines.values():
             spine.set_linewidth(0.5)
+
+    # EVERY panel of this figure is one split. Naming it once in a corner of the
+    # sheet stops a reader from carrying a number here over to the forward-round
+    # figure, which scores six different splits.
+    fig.suptitle(
+        f"All four panels: the {args.split} split, trained on cycles 0 to 5 and "
+        "scored on cycle 6 once",
+        fontsize=6,
+        fontweight="bold",
+        y=1.005,
+    )
 
     for letter, ax in zip("abcd", [axes[0][0], axes[0][1], axes[1][0], axes[1][1]]):
         ax.text(

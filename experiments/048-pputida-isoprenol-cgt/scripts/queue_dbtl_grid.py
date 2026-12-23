@@ -64,6 +64,9 @@ GRAPH_REG_HEADS = 6
 PLAIN_HEADS = 4
 GRAPH_REG_ON = "1e-05"
 GRAPH_REG_OFF = "0"
+#: Blocks B and D, the two readout halves Figure 2 plots, run three seeds so
+#: every point of that figure carries a three-seed range.
+LABEL_SEEDS = (42, 43, 44)
 LOSS = "crps"
 QUANTILE_ATOMS = 32
 
@@ -127,7 +130,7 @@ def label_block() -> list[Cell]:
     ]
     cells = []
     for name, extra, env in arms:
-        for seed in (42, 43):
+        for seed in LABEL_SEEDS:
             for split in ROUNDS:
                 cells.append(
                     Cell(
@@ -184,7 +187,50 @@ def readout_block() -> list[Cell]:
     return cells
 
 
-BLOCKS = {"A": encoder_block, "B": label_block, "C": readout_block}
+def flux_label_block() -> list[Cell]:
+    """Block D: the three label arms with titer read out of the metabolic module.
+
+    Owner, 2026-12-22: titer is read from the metabolic module, so the whole
+    description of metabolism is available to the readout. Blocks A and B read
+    titer from the pooled head; this block repeats block B's three label arms with
+    ``--flux`` at the small joint size (block C's ``flux_s``), and it is the
+    configuration later blocks build on.
+    """
+    arms = [
+        ("titer", "", {}),
+        ("cohead", "--proteome-cohead", {"PROTEOME_LOSS": "crps"}),
+        ("protinput", "--proteome-input", {}),
+    ]
+    cells = []
+    for name, extra, env in arms:
+        for seed in LABEL_SEEDS:
+            for split in ROUNDS:
+                cells.append(
+                    Cell(
+                        block="D",
+                        split=split,
+                        seed=seed,
+                        tag=f"flux_{name}",
+                        extra=extra,
+                        env={
+                            "EMBEDDINGS": "one_hot",
+                            "GRAPH_REG": GRAPH_REG_ON,
+                            "HEADS": str(GRAPH_REG_HEADS),
+                            "FLUX": "--flux",
+                            "FLUX_REACTION_EMBED": "16",
+                            **env,
+                        },
+                    )
+                )
+    return cells
+
+
+BLOCKS = {
+    "A": encoder_block,
+    "B": label_block,
+    "C": readout_block,
+    "D": flux_label_block,
+}
 
 
 def export_list(cell: Cell) -> str:
@@ -233,10 +279,21 @@ def main() -> None:
     parser.add_argument("action", choices=("plan", "submit"))
     parser.add_argument("--lanes", type=int, default=4)
     parser.add_argument("--blocks", nargs="+", default=["A", "B", "C"])
+    parser.add_argument(
+        "--seeds",
+        nargs="+",
+        type=int,
+        help=(
+            "keep only these seeds. The skip test is the report file, so a cell "
+            "already queued and not yet run is dealt again without this."
+        ),
+    )
     args = parser.parse_args()
     cells: list[Cell] = []
     for name in args.blocks:
         cells += BLOCKS[name]()
+    if args.seeds:
+        cells = [c for c in cells if c.seed in set(args.seeds)]
     os.makedirs(RESULTS, exist_ok=True)
     deal(cells, args.lanes, args.action == "submit")
 

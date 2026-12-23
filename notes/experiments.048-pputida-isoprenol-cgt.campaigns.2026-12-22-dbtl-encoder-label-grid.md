@@ -79,3 +79,15 @@ protocol (`--refit`), graph prior 1e-05 on block 1 where it is on, six attention
 whenever it is, width 96 and depth 2 from the capacity sweep's validation ranking.
 Three smoke runs (11244 CRPS on both labels, 11245 proteome as input, 11246 flux
 sizing) gate the queue: a block is not dealt until its smoke has written a report.
+
+## 2026.12.22 - Block D: titer read from the metabolic module
+
+Owner, 2026-12-22 23:40: "for readouts on titer we want to use the metabolic module that way we have the entire description of metabolism available."
+
+Blocks A and B read titer from the pooled head. Block D repeats block B's three label arms (titer only, proteome co-head under CRPS, proteome as input) with `--flux`, one-hot genes, the graph prior on, `HIDDEN=96`, `FLUX_REACTION_EMBED=16`, seeds 42 and 43, all six forward rounds: 36 cells, tags `flux_titer`, `flux_cohead`, `flux_protinput`, results in `results/dbtl_grid/`. The pending cells of blocks A to C stay queued as the pooled controls and are given `Nice=100` so block D runs first.
+
+State of the grid when this was queued: 79 of 138 cells reported, none failed. Measured so far (design-mean R-squared, mean of two seeds): one-hot with the graph prior is the best arm, +0.341 on round 6 against ridge +0.081; every GenSLM cell predicts a near constant (predicted sd under 1% of observed), not yet diagnosed.
+
+Owner, 2026-12-22 23:52: "ok ppoled and metabolic ndoe read out are both legitamate." Both readouts are scored going forward rather than one replacing the other. Block B (pooled label arms) was restored to full slurm priority beside block D (the same three label arms with `--flux`), so each flux cell has its pooled twin on the same round and seed.
+
+Owner, 2026-12-23 00:00: three seeds for every arm Figure 2 plots. Blocks B and D gained seed 44, 36 more cells, jobs 11424 to 11459, so each of the six rounds carries a three-seed range on both the pooled and the flux readout. `queue_dbtl_grid.py` gained `--seeds`, because the skip test is the report file and a cell already queued but not yet run would otherwise be dealt twice.

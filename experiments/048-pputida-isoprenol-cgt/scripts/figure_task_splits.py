@@ -69,10 +69,12 @@ PAD = 16.0
 #: Left edge of the shared cycle grid; the gutter left of it carries the row
 #: labels of panel a's table, panel a's titer axis and panel b's split names.
 GRID_X = 112.0
-#: The strip right of the grid that carries panel b's per-row culture counts.
-NUM_W = 106.0
-GRID_W = WIDTH - GRID_X - NUM_W - 6.0
+GRID_W = WIDTH - GRID_X - PAD
 COL_GAP = 4.0
+#: Panel b sits in the left part of the row it shares with panel c.
+B_GRID_X = GRID_X - 6.0
+B_GRID_W = 152.0
+B_RIGHT = 356.0
 
 # stroke, fill
 BLUE = ("#6C8EBF", "#DAE8FC")
@@ -416,13 +418,13 @@ def main() -> None:
     repeated_of = int(summary.loc["dbtl_r3_temporal", "test_constructs"])
 
     plot_top = table_bottom + 4.0
-    plot_h = 38.0
+    plot_h = 90.0
     base_y = plot_top + plot_h
     #: The axis runs past the tallest whisker so the top band of the panel is
     #: clear for the re-measured arrow; ticks stop at the last round value.
     titer_top = 1200.0
-    tick_step = 400.0
-    tick_last = 800.0
+    tick_step = 200.0
+    tick_last = 1000.0
 
     def titer_y(value: float) -> float:
         return base_y - plot_h * value / titer_top
@@ -558,13 +560,40 @@ def main() -> None:
     b_top = a_bottom + 8.0
     body += text("lb", "b", 0, b_top, 14, 13, font=LETTER, bold=True)
     body += text(
-        "tb", "One split per forward round", PAD, b_top, WIDTH - PAD, 13, bold=True
+        "tb", "One split per forward round", PAD, b_top, B_RIGHT - PAD, 13, bold=True
     )
+    # Panel b shares its row with panel c, so it has its own narrower grid: ONE
+    # tile width and ONE gap again, and a header row naming the cycle of a tile
+    # now that the tiles no longer sit under panel a's columns.
+    b_gap = 3.0
+    bcol_w = [(B_GRID_W - 6 * b_gap) / 7.0] * 7
+    bcol_x = [B_GRID_X + i * (bcol_w[0] + b_gap) for i in range(7)]
+    body += text(
+        "tb_cyc",
+        "cycle",
+        PAD,
+        b_top + 14,
+        B_GRID_X - PAD - 6,
+        9,
+        align="right",
+        font=SMALL,
+    )
+    for cycle in range(7):
+        body += text(
+            f"tb_c{cycle}",
+            f"{cycle}",
+            bcol_x[cycle],
+            b_top + 14,
+            bcol_w[cycle],
+            9,
+            align="center",
+            font=SMALL,
+        )
     #: The pitch exceeds the tile height, so no two rows share or cross a stroke.
     #: ONE tile height and ONE pitch for all seven rows, the grouped row included.
     tile_h = 8.0
     row_pitch = 11.0
-    rows_top = b_top + 14.0
+    rows_top = b_top + 24.0
 
     def draw_round(ident: str, name: str, parts: list[str], y: float) -> str:
         """One split's row of tiles, its name and its culture counts."""
@@ -572,7 +601,13 @@ def main() -> None:
         pool = int(sizes["train_cultures"]) + int(sizes["val_cultures"])
         val_fraction = int(sizes["val_cultures"]) / pool
         out = text(
-            f"rb{ident}", name, PAD, y - 1, GRID_X - PAD - 6, tile_h + 2, align="right"
+            f"rb{ident}",
+            name,
+            PAD,
+            y - 1,
+            B_GRID_X - PAD - 6,
+            tile_h + 2,
+            align="right",
         )
         for cycle, part in enumerate(parts):
             if part == "mixed":
@@ -581,21 +616,27 @@ def main() -> None:
                 # reads as a divided tile rather than a second bar resting on
                 # top of the first.
                 out += cell(
-                    f"t{ident}_{cycle}", "", col_x[cycle], y, col_w[cycle], tile_h, BLUE
+                    f"t{ident}_{cycle}",
+                    "",
+                    bcol_x[cycle],
+                    y,
+                    bcol_w[cycle],
+                    tile_h,
+                    BLUE,
                 )
                 out += band(
                     f"v{ident}_{cycle}",
-                    col_x[cycle],
+                    bcol_x[cycle],
                     y,
-                    col_w[cycle],
+                    bcol_w[cycle],
                     tile_h * val_fraction,
                     YELLOW[1],
                 )
                 out += line(
                     f"vd{ident}_{cycle}",
-                    col_x[cycle],
+                    bcol_x[cycle],
                     y + tile_h * val_fraction,
-                    col_x[cycle] + col_w[cycle],
+                    bcol_x[cycle] + bcol_w[cycle],
                     y + tile_h * val_fraction,
                     color=YELLOW[0],
                     width=0.8,
@@ -603,9 +644,9 @@ def main() -> None:
                 out += cell(
                     f"o{ident}_{cycle}",
                     "",
-                    col_x[cycle],
+                    bcol_x[cycle],
                     y,
-                    col_w[cycle],
+                    bcol_w[cycle],
                     tile_h,
                     (BLUE[0], "none"),
                 )
@@ -613,9 +654,9 @@ def main() -> None:
                 out += cell(
                     f"t{ident}_{cycle}",
                     "",
-                    col_x[cycle],
+                    bcol_x[cycle],
                     y,
-                    col_w[cycle],
+                    bcol_w[cycle],
                     tile_h,
                     part_color(part),
                 )
@@ -623,9 +664,9 @@ def main() -> None:
             f"nb{ident}",
             f"{int(sizes['refit_cultures']):,} refit, "
             f"{int(sizes['test_cultures'])} test",
-            GRID_X + GRID_W + 6,
+            B_GRID_X + B_GRID_W + 5,
             y - 1,
-            NUM_W,
+            B_RIGHT - B_GRID_X - B_GRID_W - 5,
             tile_h + 2,
         )
         return out
@@ -650,35 +691,29 @@ def main() -> None:
     b_bottom = y_grouped + tile_h
 
     # ---------------- panel c: the two gene-generalization families ----------
-    c_top = b_bottom + 7.0
-    body += text("lc", "c", 0, c_top, 14, 13, font=LETTER, bold=True)
-    body += text("tc", "Gene generalization", PAD, c_top, WIDTH - PAD, 13, bold=True)
+    c_top = b_top
+    c_x = B_RIGHT + 20.0
+    body += text("lc", "c", c_x, c_top, 14, 13, font=LETTER, bold=True)
+    left_x = c_x + PAD
+    body += text(
+        "tc", "Gene generalization", left_x, c_top, WIDTH - left_x, 13, bold=True
+    )
     c_sub_y = c_top + 14.0
-    left_w = 396.0
-    right_x = PAD + left_w + 20.0
+    left_w = 144.0
+    right_x = left_x + left_w + 10.0
     right_w = WIDTH - right_x
     body += text(
         "tc_left",
-        f"[b]combo_lgo[/b]: {len(combo_genes)} leave-gene-out folds, "
-        "test cultures per fold",
-        PAD,
+        f"[b]combo_lgo[/b]: {len(combo_genes)} folds, test cultures",
+        left_x,
         c_sub_y,
         left_w,
         10,
         font=SMALL,
     )
-    body += text(
-        "tc_right",
-        "[b]screen_gene_similarity[/b]: cycle 0, held out by protein cluster",
-        right_x,
-        c_sub_y,
-        right_w,
-        10,
-        font=SMALL,
-    )
-    c_body_y = c_sub_y + 12.0
+    c_body_y = c_sub_y + 11.0
 
-    # Row pitch shared by the cluster histogram on the right.
+    # Row pitch of the cluster histogram on the right.
     fold_pitch = 9.0
     clust_bar_h = 6.0
     # c left: the sixteen folds as ONE range strip. Sixteen named bars spent a
@@ -689,24 +724,16 @@ def main() -> None:
     )
     lo, hi = fold_sizes[0], fold_sizes[-1]
     mid = fold_sizes[len(fold_sizes) // 2]
-    strip_w = left_w - 10.0
+    strip_w = left_w
     strip_h = 7.0
-    body += cell("cl_bar", "", PAD, c_body_y, strip_w, strip_h, RED)
-    for ident, value in (("lo", lo), ("mid", mid), ("hi", hi)):
-        frac = (value - lo) / (hi - lo) if hi > lo else 0.0
-        body += line(
-            f"cl_t{ident}",
-            PAD + frac * strip_w,
-            c_body_y,
-            PAD + frac * strip_w,
-            c_body_y + strip_h,
-            width=1.0,
-        )
-    body += text("cl_lo", f"{lo}", PAD, c_body_y + strip_h + 1, 40, 10, font=SMALL)
+    body += cell("cl_bar", "", left_x, c_body_y, strip_w, strip_h, RED)
+    mid_x = left_x + (mid - lo) / (hi - lo) * strip_w
+    body += line("cl_tmid", mid_x, c_body_y, mid_x, c_body_y + strip_h, width=1.0)
+    body += text("cl_lo", f"{lo}", left_x, c_body_y + strip_h + 1, 30, 10, font=SMALL)
     body += text(
         "cl_mid",
         f"median {mid}",
-        PAD + (mid - lo) / (hi - lo) * strip_w - 30,
+        mid_x - 30,
         c_body_y + strip_h + 1,
         60,
         10,
@@ -716,16 +743,15 @@ def main() -> None:
     body += text(
         "cl_hi",
         f"{hi}",
-        PAD + strip_w - 40,
+        left_x + strip_w - 30,
         c_body_y + strip_h + 1,
-        40,
+        30,
         10,
         align="right",
         font=SMALL,
     )
-    c_left_bottom = c_body_y + strip_h + 3
 
-    # c right: the screen split as one bar, and the clusters the genes fall in.
+    # c left, below: the screen split as one bar.
     screen = summary.loc["screen_gene_similarity_s0"]
     screen_total = (
         int(screen["train_cultures"])
@@ -733,8 +759,18 @@ def main() -> None:
         + int(screen["test_cultures"])
     )
     stack_h = 10.0
-    screen_y = c_left_bottom + 12.0
-    x = PAD
+    screen_sub_y = c_body_y + strip_h + 15.0
+    body += text(
+        "tc_screen",
+        "[b]screen_gene_similarity[/b]: cycle 0, seed 0",
+        left_x,
+        screen_sub_y,
+        left_w,
+        10,
+        font=SMALL,
+    )
+    screen_y = screen_sub_y + 11.0
+    x = left_x
     for tag, part in (("train", "train"), ("val", "val"), ("test", "test")):
         size = int(screen[f"{tag}_cultures"])
         width = left_w * size / screen_total
@@ -751,29 +787,30 @@ def main() -> None:
         x += width
     body += text(
         "cs_note",
-        f"seed 0 of five; the {int(screen['unused_cultures']):,} cultures of "
-        "cycles 1 to 6 are outside",
-        PAD,
+        f"cycles 1 to 6 ({int(screen['unused_cultures']):,} cultures) outside",
+        left_x,
         screen_y + stack_h + 1,
         left_w,
         10,
         font=SMALL,
     )
-    c_left_bottom2 = screen_y + stack_h + 10.0
-    clust_y = c_body_y
+    c_left_bottom2 = screen_y + stack_h + 11.0
+
+    # c right: the protein clusters the screen genes fall in.
+    clust_y = c_sub_y
     body += text(
         "cc_t",
-        f"[b]{n_screen_clusters}[/b] of the genome's {n_genome_clusters:,} "
-        f"protein clusters hold the {n_screen_genes} screen genes",
+        f"[b]{n_screen_genes}[/b] screen genes in [b]{n_screen_clusters}[/b] of "
+        f"{n_genome_clusters:,} clusters",
         right_x,
         clust_y,
         right_w,
         10,
         font=SMALL,
     )
-    clust_rows = clust_y + 11.0
-    clust_name_w = 42.0
-    clust_value_w = 20.0
+    clust_rows = clust_y + 12.0
+    clust_name_w = 34.0
+    clust_value_w = 18.0
     clust_bar_max = right_w - clust_name_w - clust_value_w - 10.0
     widest_size = max(cluster_sizes.values())
     for order, (size, n_clusters) in enumerate(cluster_sizes.items()):
@@ -800,7 +837,7 @@ def main() -> None:
         body += text(
             f"ckv{order}",
             f"{n_clusters}",
-            right_x + clust_name_w + 10 + clust_bar_max * n_clusters / widest_size,
+            right_x + clust_name_w + 8 + clust_bar_max * n_clusters / widest_size,
             y - 2,
             clust_value_w,
             clust_bar_h + 4,
@@ -808,14 +845,16 @@ def main() -> None:
         )
     body += text(
         "ck_x",
-        "clusters holding that many screen genes",
+        "clusters holding that many genes",
         right_x + clust_name_w + 5,
         clust_rows + len(cluster_sizes) * fold_pitch - 1,
         right_w - clust_name_w - 5,
         10,
         font=SMALL,
     )
-    c_bottom = max(c_left_bottom2, clust_rows + len(cluster_sizes) * fold_pitch + 9)
+    c_bottom = max(
+        b_bottom, c_left_bottom2, clust_rows + len(cluster_sizes) * fold_pitch + 9
+    )
 
     # ---------------- the legend ----------------
     # The protocol chain that used to stand here as panel d is one sentence of

@@ -49,8 +49,8 @@ round 6, the four pretrained sequence encoders all score below the ridge floor,
 and gene identity scores highest. The predicted interval covers 0.456 to 0.770 of
 held-out labels against a nominal 0.80, so the median is quotable today and the
 interval is not. The task, its 43 pinned splits, and the ridge rows on every one
-of them are published for download and comparison, with the code to load them in
-Section~7.
+of them ship in torchcell 1.9.0 and on the benchmark site, with the code to load
+them in Section~7.
 \end{quote}
 
 \section*{One titer per strain, over three families of split}
@@ -381,23 +381,23 @@ identical runs of it differ by 1.163 in design $R^2$, and that either fit places
 gene the campaign never combined, which the leave-gene-out folds refute for
 both.
 
-The task is the deliverable alongside those numbers. It holds the 1,416 cultures,
-the genome they are written against, and the 43 splits pinned by sha256, so a
-model trained anywhere is scored on the same designs under the same protocol.
+The task is the deliverable alongside those numbers: the 1,416 cultures, the
+genome they are written against, and the 43 splits pinned by sha256, so a model
+trained anywhere is scored on the same designs under the same protocol.
 
 
 The test part is locked and warns when it is read, because the protocol
-reads it once. \texttt{load\_task} ships today for the \emph{E.\ coli} tasks, and
-this task and its split file land in the next patch release of torchcell, loaded
-until then from the experiment's branch. The ridge floor is posted with its
-validation and test predictions on 31 of the 43 boards. The other 12 have no
-linear floor for an arithmetic reason, since a gene indicator has no column active
-for a gene outside its fit, so on the two round-1 splits and the ten screen splits
-the linear prediction is constant and its correlation is undefined. Reading a
+reads it once. \texttt{load\_task} and the split file ship in torchcell 1.9.0.
+The ridge floor is posted with its
+validation and test predictions on 31 of the 43 boards. The other 12 have none for
+an arithmetic reason: a gene indicator has no column active for a gene outside its
+fit, so on the two round-1 splits and the ten screen splits the linear prediction
+is constant. Reading a
 board needs no account, and the 43 differ only in the split named in the
-address:\\
-{\footnotesize\texttt{torchcell-database.ncsa.illinois.edu/staging/benchmark/leaderboard/\\
-?dataset=pputida-isoprenol-titer-carruthers2025-dbtl-r6-temporal}}
+address, the task's page first:\\
+{\footnotesize\texttt{torchcell-database.ncsa.illinois.edu/staging/benchmark/\\
+datasets/pputida/isoprenol-titer-carruthers2025\\
+leaderboard/?dataset=pputida-isoprenol-titer-carruthers2025-dbtl-r6-temporal}}
 
 \begin{lstlisting}[language=Python]
 from torchcell.tasks import load_task, leaderboard

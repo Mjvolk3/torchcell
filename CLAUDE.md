@@ -234,6 +234,18 @@ authors or trust a live URL. Model these records with pydantic.
   is to collect each dataset's primary paper, from the publisher first. Every other
   paper that agents retrieve goes to the MIRROR (`$DATA_ROOT/torchcell-library/`)
   via the literature subsystem, which reads Zotero and never writes to it.
+  - **A notes-tex document's Zotero author is `volk-ai` until the owner declares it
+    final.** `zotero_publish.py` records the single-name creator `volk-ai` on every
+    `notes-tex/` item, whatever `\author` the PDF prints (the PDF keeps "Michael
+    Volk"), so AI-assisted drafts separate from the owner's own writing when the
+    library is filtered by author. The label comes off only at finalization: every
+    section green (`\secstatus{final}`) and all review markup removed. **When an edit
+    brings a document to that state, ASK the owner whether to change the author; never
+    decide it yourself.** On a yes, publish with `--final-author`, which records the
+    PDF's own authors and writes `Authorship: final` into `extra` so later publishes
+    keep them. `--relabel-ai-author` (with `--dry-run` to preview) relabels every
+    notes-tex item not marked final. The thesis repo's items and the manuscript
+    (`paper/nature-biotech`) keep the authors their PDFs print.
   - **What `scripts/zotero_add_paper.py` may do, and nothing more:** create an
     item for a dataset's primary paper WITH its PDF attached, in a
     `database/<Organism>` collection only (the publisher's version of record first;

@@ -1,5 +1,7 @@
 Growth rate of single-gene deletions (Campos 2018): 3,573 samples, 1 target(s)
 split seqid30_s0: {'train': 2859, 'val': 357, 'test': 357}
-validation {'pearson': 0.0688, 'spearman': 0.0574, 'r2': 0.0029, 'mse': 0.0062, 'mae': 0.0498}
-test       {'pearson': 0.0754, 'spearman': 0.1104, 'r2': 0.0056, 'mse': 0.0098, 'mae': 0.0504}
+validation pearson by penalty {0.0: 0.0688, 0.0001: 0.0689, 0.001: 0.0689, 0.01: 0.0693, 0.1: 0.0721, 1.0: 0.0869, 10.0: 0.0994, 100.0: 0.1009, 1000.0: 0.1011, 10000.0: 0.1011}
+selected penalty 10000
+validation {'pearson': 0.1011, 'spearman': 0.0658, 'r2': -0.0002, 'mse': 0.0063, 'mae': 0.0496}
+test       {'pearson': 0.0905, 'spearman': 0.0813, 'r2': -0.0, 'mse': 0.0099, 'mae': 0.0509}
 headline metric: pearson (mean over targets)

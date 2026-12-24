@@ -1,5 +1,7 @@
 Metabolome of single-gene deletions (Fuhrer 2017): 3,624 samples, 7,534 target(s)
 split seqid30_s0: {'train': 2903, 'val': 359, 'test': 362}
+validation pearson by penalty {0.0: 0.0029, 0.0001: 0.0029, 0.001: 0.0029, 0.01: 0.0029, 0.1: 0.0028, 1.0: 0.0028, 10.0: 0.0028, 100.0: 0.0029, 1000.0: 0.0029, 10000.0: 0.0029}
+selected penalty 0
 validation {'pearson': 0.0029, 'spearman': 0.0015, 'r2': -0.013, 'mse': 0.97, 'mae': 0.7202}
 test       {'pearson': -0.0005, 'spearman': 0.0015, 'r2': -0.0171, 'mse': 0.9871, 'mae': 0.7359}
 headline metric: pearson (mean over targets)

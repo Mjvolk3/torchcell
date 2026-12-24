@@ -55,7 +55,7 @@ Each family has several seeds. The name of a split is the family, `_s` and the s
 
 ## Example script
 
-[`ecoli_morphology_campos2018.py`](https://github.com/Mjvolk3/torchcell/blob/main/examples/benchmark/ecoli_morphology_campos2018.py) is a complete run in one file: it loads this task, builds 21 features from the protein of each deleted gene, fits ordinary least squares, reports the validation score and scores the test part once. Replace `protein_features` and `fit_predict_least_squares` with your model and keep the rest.
+[`ecoli_morphology_campos2018.py`](https://github.com/Mjvolk3/torchcell/blob/main/examples/benchmark/ecoli_morphology_campos2018.py) is a complete run in one file: it loads this task, builds 21 features from the protein of each deleted gene, fits ridge regression at each penalty of the standard grid, selects the penalty with the highest validation Pearson correlation and scores the test part once. Replace `protein_features` and `fit_predict_ridge` with your model and keep the rest.
 
 ```bash
 pip install "torchcell>=1.8.8"
@@ -67,8 +67,9 @@ python ecoli_morphology_campos2018.py
 """Cell shape and cell cycle of *E. coli* deletions (Campos 2018), seqid30 split.
 
 A complete benchmark run in one file: load the standardized task, describe each deleted
-gene by the composition of its protein, fit ordinary least squares on the training
-part, report the validation score, and score the test part once.
+gene by the composition of its protein, fit ridge regression on the training part at
+each penalty of the benchmark's standard grid, choose the penalty on validation, and
+score the test part once.
 
 Needs only ``pip install "torchcell>=1.8.8"``. Run it in an empty directory::
 
@@ -92,6 +93,8 @@ TASK = "ecoli-morphology-campos2018"
 # reported hit to a training protein at or above 30% identity.
 SPLIT = "seqid30_s0"  # <family>_s<seed>; task.split_names lists every split
 AMINO_ACIDS = "ACDEFGHIKLMNPQRSTVWY"
+# The standard ridge grid of the benchmark baselines; 0 is ordinary least squares.
+RIDGE_LAMBDAS = (0.0, 1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0, 100.0, 1e3, 1e4)
 
 
 def protein_features(genome: Any, locus_tag: str) -> np.ndarray:
@@ -101,14 +104,16 @@ def protein_features(genome: Any, locus_tag: str) -> np.ndarray:
     return np.array([*fractions, np.log(len(protein))])
 
 
-def fit_predict_least_squares(
-    x_fit: np.ndarray, y_fit: np.ndarray, x_new: np.ndarray
+def fit_predict_ridge(
+    x_fit: np.ndarray, y_fit: np.ndarray, x_new: np.ndarray, penalty: float
 ) -> np.ndarray:
-    """Fit ordinary least squares per target on ``x_fit`` and predict ``x_new``.
+    """Fit ridge regression per target on ``x_fit`` and predict ``x_new``.
 
     Features are standardized with the fitting rows' mean and spread, and the model has
-    an intercept. Each target is fit only on the rows where it was measured (``y_fit``
-    is ``nan`` elsewhere). There is no hyperparameter and no random step.
+    an intercept. The weights minimize ``||y - z w||^2 + penalty * n * ||w||^2`` over
+    the ``n`` rows where the target was measured (``y_fit`` is ``nan`` elsewhere), so
+    ``penalty`` is relative to unit feature variance. ``penalty`` 0 is ordinary least
+    squares, minimum norm when the fit is not unique. There is no random step.
     """
     mean = x_fit.mean(axis=0)
     spread = x_fit.std(axis=0)
@@ -118,7 +123,11 @@ def fit_predict_least_squares(
     for target in range(y_fit.shape[1]):
         measured = ~np.isnan(y_fit[:, target])
         z, y = z_fit[measured], y_fit[measured, target]
-        weights = np.linalg.lstsq(z, y - y.mean(), rcond=None)[0]  # minimum norm
+        u, s, vt = np.linalg.svd(z, full_matrices=False)
+        kept = s > s.max() * max(z.shape) * np.finfo(float).eps  # rank of z
+        gain = np.zeros_like(s)
+        gain[kept] = s[kept] / (s[kept] ** 2 + penalty * len(z))
+        weights = vt.T @ (gain * (u.T @ (y - y.mean())))
         predictions[:, target] = z_new @ weights + y.mean()
     return predictions
 
@@ -142,15 +151,29 @@ by_gene = {tag: protein_features(task.genome, tag) for tag in np.unique(task.gen
 features = np.array([sum(by_gene[tag] for tag in tags) for tags in task.genes])
 labels = task.y  # (n_samples, n_targets); nan where a target was not measured
 
-# Fit on train and score on validation. Least squares has nothing to tune; with a
-# model that does, choose it here, on validation, while the test part stays locked.
+# Fit on train at every penalty and choose the penalty on validation, by the mean
+# Pearson correlation over targets, while the test part stays locked. A tie goes to
+# the larger penalty.
 x_train, y_train = features[split.train], labels[split.train]
-val_prediction = fit_predict_least_squares(x_train, y_train, features[split.val])
-print("validation", rounded(task.score(labels[split.val], val_prediction)))
+headline = task.spec.headline_metric
+val_scores = {}
+for penalty in RIDGE_LAMBDAS:
+    prediction = fit_predict_ridge(x_train, y_train, features[split.val], penalty)
+    val_scores[penalty] = task.score(labels[split.val], prediction)
+print(
+    f"validation {headline} by penalty",
+    {p: round(s[headline], 4) for p, s in val_scores.items()},
+)
+defined = [p for p in RIDGE_LAMBDAS if not np.isnan(val_scores[p][headline])]
+best = max(defined, key=lambda p: (val_scores[p][headline], p))
+print(f"selected penalty {best:g}")
+print("validation", rounded(val_scores[best]))
 
-# One final evaluation; unlock_test warns by design.
-test = split.unlock_test(reason="final evaluation of the least-squares fit")
-test_prediction = fit_predict_least_squares(x_train, y_train, features[test])
+# One final evaluation of the selected penalty; unlock_test warns by design.
+test = split.unlock_test(
+    reason="final evaluation of the penalty selected on validation"
+)
+test_prediction = fit_predict_ridge(x_train, y_train, features[test], best)
 print("test      ", rounded(task.score(labels[test], test_prediction)))
 print(f"headline metric: {task.spec.headline_metric} (mean over targets)")
 ```
@@ -160,6 +183,8 @@ Output of one run:
 ```text
 Cell shape and cell cycle of single-gene deletions (Campos 2018): 3,573 samples, 15 target(s)
 split seqid30_s0: {'train': 2859, 'val': 357, 'test': 357}
+validation pearson by penalty {0.0: -0.0331, 0.0001: -0.0332, 0.001: -0.0332, 0.01: -0.0332, 0.1: -0.0335, 1.0: -0.0353, 10.0: -0.0389, 100.0: -0.04, 1000.0: -0.0401, 10000.0: -0.0401}
+selected penalty 0
 validation {'pearson': -0.0331, 'spearman': -0.0227, 'r2': -0.0162, 'mse': 0.0476, 'mae': 0.0948}
 test       {'pearson': 0.0142, 'spearman': -0.0166, 'r2': -0.0104, 'mse': 0.0333, 'mae': 0.09}
 headline metric: pearson (mean over targets)
@@ -167,91 +192,123 @@ headline metric: pearson (mean over targets)
 
 ## Linear-probe baselines
 
-A frozen representation of each deleted gene with ordinary least squares on top, for every split of this task. The representations and the fitting procedure are described in the [overview](./index.mdx#linear-probe-baselines).
+A frozen representation of each deleted gene with ridge regression on top, for every split of this task. The penalty λ is selected on validation from the standard grid (0, 10⁻⁴, 10⁻³, 10⁻², 10⁻¹, 1, 10, 10², 10³ and 10⁴), the same grid for every task; λ = 0 is ordinary least squares (OLS), shown as a reference. The representations and the fitting procedure are described in the [overview](./index.mdx#linear-probe-baselines).
 
 ### Pearson correlation
 
 <img src={require("./linear_probes_pearson_morphology-campos2018.png").default} alt="Linear-probe test Pearson correlation for Cell shape and cell cycle (Campos 2018)" style={{display: "block", width: "100%", maxWidth: "180mm", maxHeight: "170mm", height: "auto", objectFit: "contain"}} />
 
-**Test Pearson correlation of each linear probe on Cell shape and cell cycle (Campos 2018).** The Pearson correlation is the linear correlation between predicted and measured values. Each panel is one split family and each bar is one gene representation. A bar is the mean over the seeds of that family (five seeds for random splits and three for every other family) and its whisker is the sample standard deviation over those seeds. The correlation is computed on the test part from one least-squares fit on the training part, separately for each target, and then averaged over the targets. Random features carry no biology and mark the level a representation must exceed. A representation with no bar has an undefined correlation: one-hot features predict the training mean for a gene that was not in training. The other panels hold out whole protein clusters (30% identity is the stricter cut) or whole chromosome blocks.
+**Test Pearson correlation of each linear probe on Cell shape and cell cycle (Campos 2018).** The Pearson correlation is the linear correlation between predicted and measured values. Each panel is one split family and each bar is one gene representation. A bar is the mean over the seeds of that family (five seeds for random splits and three for every other family) and its whisker is the sample standard deviation over those seeds. The correlation is computed on the test part from one ridge fit on the training part, at the penalty with the highest validation Pearson correlation, separately for each target, and then averaged over the targets. A black tick marks the mean of ordinary least squares (λ = 0) on the same splits. Random features carry no biology and mark the level a representation must exceed. A representation with no bar has an undefined correlation: one-hot features predict the training mean for a gene that was not in training. The other panels hold out whole protein clusters (30% identity is the stricter cut) or whole chromosome blocks.
 
-The table gives the same numbers: mean ± sample standard deviation of the test Pearson correlation over the seeds of each split family. The highest mean of each row is in bold. `undefined` marks a constant prediction.
+The table gives the same numbers: mean ± sample standard deviation of the test Pearson correlation over the seeds of each split family, for ridge with the selected penalty and, in the row below, for OLS (λ = 0). The highest mean of each row is in bold. `undefined` marks a constant prediction.
 
-| Split family | Random | One-hot | Codon frequency | CaLM | GenSLM 25M | GenSLM 250M | NT v1 2.5B | NT v2 500M | ESM-2 650M | ProtT5-XL |
+| Split family and fit | Random, test Pearson correlation | One-hot, test Pearson correlation | Codon frequency, test Pearson correlation | CaLM, test Pearson correlation | GenSLM 25M, test Pearson correlation | GenSLM 250M, test Pearson correlation | NT v1 2.5B, test Pearson correlation | NT v2 500M, test Pearson correlation | ESM-2 650M, test Pearson correlation | ProtT5-XL, test Pearson correlation |
 | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| Random | 0.020 ± 0.018 | undefined | 0.037 ± 0.027 | 0.030 ± 0.034 | 0.024 ± 0.059 | 0.001 ± 0.016 | 0.018 ± 0.042 | 0.004 ± 0.029 | 0.019 ± 0.033 | **0.040 ± 0.021** |
-| Sequence identity 30% | 0.024 ± 0.011 | undefined | -0.009 ± 0.015 | 0.023 ± 0.013 | 0.009 ± 0.028 | 0.016 ± 0.022 | 0.007 ± 0.067 | 0.004 ± 0.017 | 0.017 ± 0.032 | **0.038 ± 0.014** |
-| Sequence identity 50% | 0.021 ± 0.017 | undefined | 0.044 ± 0.028 | 0.001 ± 0.008 | 0.043 ± 0.019 | -0.011 ± 0.006 | -0.023 ± 0.037 | 0.013 ± 0.026 | **0.063 ± 0.007** | 0.043 ± 0.020 |
-| Chromosome position | 0.020 ± 0.008 | undefined | 0.006 ± 0.038 | -0.001 ± 0.011 | -0.002 ± 0.020 | 0.013 ± 0.036 | 0.006 ± 0.003 | -0.014 ± 0.013 | 0.019 ± 0.008 | **0.033 ± 0.015** |
+| Random | 0.021 ± 0.019 | undefined | 0.036 ± 0.027 | 0.049 ± 0.019 | 0.008 ± 0.039 | 0.003 ± 0.030 | 0.019 ± 0.030 | 0.018 ± 0.022 | 0.008 ± 0.028 | **0.049 ± 0.030** |
+| Random, OLS reference (λ = 0) | 0.020 ± 0.018 | undefined | 0.037 ± 0.027 | 0.030 ± 0.034 | 0.024 ± 0.059 | 0.001 ± 0.016 | 0.018 ± 0.042 | 0.004 ± 0.029 | 0.019 ± 0.033 | **0.040 ± 0.021** |
+| Sequence identity 30% | 0.024 ± 0.011 | undefined | -0.016 ± 0.019 | -0.007 ± 0.029 | 0.009 ± 0.028 | 0.021 ± 0.040 | 0.014 ± 0.028 | -0.012 ± 0.046 | -0.002 ± 0.027 | **0.051 ± 0.014** |
+| Sequence identity 30%, OLS reference (λ = 0) | 0.024 ± 0.011 | undefined | -0.009 ± 0.015 | 0.023 ± 0.013 | 0.009 ± 0.028 | 0.016 ± 0.022 | 0.007 ± 0.067 | 0.004 ± 0.017 | 0.017 ± 0.032 | **0.038 ± 0.014** |
+| Sequence identity 50% | 0.025 ± 0.003 | undefined | **0.046 ± 0.046** | 0.018 ± 0.015 | 0.015 ± 0.020 | 0.002 ± 0.006 | -0.020 ± 0.033 | 0.030 ± 0.041 | 0.017 ± 0.072 | 0.012 ± 0.042 |
+| Sequence identity 50%, OLS reference (λ = 0) | 0.021 ± 0.017 | undefined | 0.044 ± 0.028 | 0.001 ± 0.008 | 0.043 ± 0.019 | -0.011 ± 0.006 | -0.023 ± 0.037 | 0.013 ± 0.026 | **0.063 ± 0.007** | 0.043 ± 0.020 |
+| Chromosome position | **0.027 ± 0.013** | undefined | 0.004 ± 0.035 | 0.007 ± 0.019 | -0.002 ± 0.020 | 0.005 ± 0.043 | 0.006 ± 0.003 | 0.004 ± 0.015 | 0.026 ± 0.003 | 0.026 ± 0.021 |
+| Chromosome position, OLS reference (λ = 0) | 0.020 ± 0.008 | undefined | 0.006 ± 0.038 | -0.001 ± 0.011 | -0.002 ± 0.020 | 0.013 ± 0.036 | 0.006 ± 0.003 | -0.014 ± 0.013 | 0.019 ± 0.008 | **0.033 ± 0.015** |
 
 ### Spearman correlation
 
 <img src={require("./linear_probes_spearman_morphology-campos2018.png").default} alt="Linear-probe test Spearman correlation for Cell shape and cell cycle (Campos 2018)" style={{display: "block", width: "100%", maxWidth: "180mm", maxHeight: "170mm", height: "auto", objectFit: "contain"}} />
 
-**Test Spearman correlation of each linear probe on Cell shape and cell cycle (Campos 2018).** The Spearman correlation is the correlation between the ranks of predicted and measured values, which does not depend on the scale of the predictions and is not moved by a few extreme strains. Each panel is one split family and each bar is one gene representation. A bar is the mean over the seeds of that family (five seeds for random splits and three for every other family) and its whisker is the sample standard deviation over those seeds. The correlation is computed on the test part from one least-squares fit on the training part, separately for each target, and then averaged over the targets. Random features carry no biology and mark the level a representation must exceed. A representation with no bar has an undefined correlation: one-hot features predict the training mean for a gene that was not in training. The other panels hold out whole protein clusters (30% identity is the stricter cut) or whole chromosome blocks.
+**Test Spearman correlation of each linear probe on Cell shape and cell cycle (Campos 2018).** The Spearman correlation is the correlation between the ranks of predicted and measured values, which does not depend on the scale of the predictions and is not moved by a few extreme strains. Each panel is one split family and each bar is one gene representation. A bar is the mean over the seeds of that family (five seeds for random splits and three for every other family) and its whisker is the sample standard deviation over those seeds. The correlation is computed on the test part from one ridge fit on the training part, at the penalty with the highest validation Pearson correlation, separately for each target, and then averaged over the targets. A black tick marks the mean of ordinary least squares (λ = 0) on the same splits. Random features carry no biology and mark the level a representation must exceed. A representation with no bar has an undefined correlation: one-hot features predict the training mean for a gene that was not in training. The other panels hold out whole protein clusters (30% identity is the stricter cut) or whole chromosome blocks.
 
-The table gives the same numbers: mean ± sample standard deviation of the test Spearman correlation over the seeds of each split family. The highest mean of each row is in bold. `undefined` marks a constant prediction.
+The table gives the same numbers: mean ± sample standard deviation of the test Spearman correlation over the seeds of each split family, for ridge with the selected penalty and, in the row below, for OLS (λ = 0). The highest mean of each row is in bold. `undefined` marks a constant prediction.
 
-| Split family | Random | One-hot | Codon frequency | CaLM | GenSLM 25M | GenSLM 250M | NT v1 2.5B | NT v2 500M | ESM-2 650M | ProtT5-XL |
+| Split family and fit | Random, test Spearman correlation | One-hot, test Spearman correlation | Codon frequency, test Spearman correlation | CaLM, test Spearman correlation | GenSLM 25M, test Spearman correlation | GenSLM 250M, test Spearman correlation | NT v1 2.5B, test Spearman correlation | NT v2 500M, test Spearman correlation | ESM-2 650M, test Spearman correlation | ProtT5-XL, test Spearman correlation |
 | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| Random | 0.024 ± 0.031 | undefined | 0.028 ± 0.019 | 0.028 ± 0.029 | 0.006 ± 0.058 | -0.005 ± 0.017 | 0.011 ± 0.028 | -0.005 ± 0.034 | 0.011 ± 0.035 | **0.029 ± 0.014** |
-| Sequence identity 30% | **0.033 ± 0.008** | undefined | -0.017 ± 0.007 | 0.019 ± 0.013 | 0.002 ± 0.035 | 0.011 ± 0.023 | 0.020 ± 0.056 | -0.005 ± 0.019 | -0.005 ± 0.007 | 0.015 ± 0.018 |
-| Sequence identity 50% | 0.015 ± 0.027 | undefined | 0.025 ± 0.026 | -0.016 ± 0.004 | 0.027 ± 0.007 | -0.011 ± 0.010 | -0.021 ± 0.037 | 0.002 ± 0.020 | **0.040 ± 0.007** | 0.021 ± 0.024 |
-| Chromosome position | 0.018 ± 0.013 | undefined | 0.018 ± 0.047 | 0.003 ± 0.028 | 0.001 ± 0.006 | 0.013 ± 0.035 | 0.007 ± 0.009 | -0.007 ± 0.018 | 0.005 ± 0.023 | **0.021 ± 0.018** |
+| Random | 0.026 ± 0.027 | undefined | 0.026 ± 0.016 | **0.038 ± 0.017** | -0.011 ± 0.034 | -0.008 ± 0.027 | 0.013 ± 0.020 | 0.003 ± 0.028 | -0.003 ± 0.015 | 0.033 ± 0.027 |
+| Random, OLS reference (λ = 0) | 0.024 ± 0.031 | undefined | 0.028 ± 0.019 | 0.028 ± 0.029 | 0.006 ± 0.058 | -0.005 ± 0.017 | 0.011 ± 0.028 | -0.005 ± 0.034 | 0.011 ± 0.035 | **0.029 ± 0.014** |
+| Sequence identity 30% | **0.033 ± 0.008** | undefined | -0.020 ± 0.010 | -0.007 ± 0.027 | 0.002 ± 0.035 | 0.016 ± 0.035 | 0.011 ± 0.031 | -0.010 ± 0.051 | -0.000 ± 0.011 | 0.016 ± 0.020 |
+| Sequence identity 30%, OLS reference (λ = 0) | **0.033 ± 0.008** | undefined | -0.017 ± 0.007 | 0.019 ± 0.013 | 0.002 ± 0.035 | 0.011 ± 0.023 | 0.020 ± 0.056 | -0.005 ± 0.019 | -0.005 ± 0.007 | 0.015 ± 0.018 |
+| Sequence identity 50% | 0.013 ± 0.006 | undefined | **0.030 ± 0.031** | -0.006 ± 0.012 | 0.012 ± 0.018 | 0.000 ± 0.023 | -0.009 ± 0.027 | 0.006 ± 0.023 | 0.001 ± 0.057 | -0.003 ± 0.030 |
+| Sequence identity 50%, OLS reference (λ = 0) | 0.015 ± 0.027 | undefined | 0.025 ± 0.026 | -0.016 ± 0.004 | 0.027 ± 0.007 | -0.011 ± 0.010 | -0.021 ± 0.037 | 0.002 ± 0.020 | **0.040 ± 0.007** | 0.021 ± 0.024 |
+| Chromosome position | 0.018 ± 0.006 | undefined | 0.008 ± 0.030 | **0.024 ± 0.017** | 0.001 ± 0.006 | 0.019 ± 0.031 | 0.022 ± 0.012 | 0.006 ± 0.031 | 0.020 ± 0.002 | 0.023 ± 0.012 |
+| Chromosome position, OLS reference (λ = 0) | 0.018 ± 0.013 | undefined | 0.018 ± 0.047 | 0.003 ± 0.028 | 0.001 ± 0.006 | 0.013 ± 0.035 | 0.007 ± 0.009 | -0.007 ± 0.018 | 0.005 ± 0.023 | **0.021 ± 0.018** |
+
+### Selected penalty
+
+The penalty λ selected on validation for each seed of each split family, in seed order. The grid is 0, 10⁻⁴, 10⁻³, 10⁻², 10⁻¹, 1, 10, 10², 10³ and 10⁴; a value at an end of the grid means validation preferred the end. When the validation Pearson correlation is undefined at every λ (a constant prediction), the largest λ is listed.
+
+| Split family | Random, selected λ by seed | One-hot, selected λ by seed | Codon frequency, selected λ by seed | CaLM, selected λ by seed | GenSLM 25M, selected λ by seed | GenSLM 250M, selected λ by seed | NT v1 2.5B, selected λ by seed | NT v2 500M, selected λ by seed | ESM-2 650M, selected λ by seed | ProtT5-XL, selected λ by seed |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| Random | 10, 10, 10000, 10000, 0 | 10000, 10000, 10000, 10000, 10000 | 0, 0, 10000, 0, 10000 | 0, 0.1, 100, 0.1, 10000 | 10000, 0.01, 0, 10000, 100 | 0.01, 10000, 0.0001, 1, 1000 | 0.001, 1, 10000, 0.1, 10000 | 0, 1, 1000, 0.01, 0 | 0.01, 10, 0, 10, 0 | 1, 1, 0.01, 0.1, 0 |
+| Sequence identity 30% | 0, 0, 0 | 10000, 10000, 10000 | 0, 10000, 10000 | 10000, 10000, 100 | 0, 0, 0 | 0.001, 0.001, 0.1 | 0.01, 1000, 10000 | 0.1, 0.1, 1 | 10000, 0, 0.001 | 0.001, 0, 0.1 |
+| Sequence identity 50% | 10000, 10000, 10000 | 10000, 10000, 10000 | 0, 10000, 10000 | 0, 10, 100 | 0, 100, 1 | 0.01, 0, 1 | 0, 0.0001, 0.1 | 0, 10, 1 | 0.01, 0.01, 100 | 0, 1, 10 |
+| Chromosome position | 0, 10000, 0.1 | 10000, 10000, 10000 | 10000, 0, 0 | 100, 0, 0.01 | 0, 0.0001, 0 | 0, 1, 0 | 10000, 0.1, 0 | 10, 1, 1 | 0, 0, 10 | 0, 1, 0.01 |
 
 ### R2, MSE and MAE
 
-The other three standard metrics (R2, mean squared error and mean absolute error), as tables. Each cell is the mean ± sample standard deviation over the seeds of the split family, and the best mean of each row is in bold: the highest for R2 and the lowest for MSE and MAE.
+The other three standard metrics (R2, mean squared error and mean absolute error), as tables, for ridge with the selected penalty and for OLS (λ = 0). Each cell is the mean ± sample standard deviation over the seeds of the split family, and the best mean of each row is in bold: the highest for R2 and the lowest for MSE and MAE.
 
 <details>
 <summary>R2: one minus the squared error divided by the variance of the measured values; 0 is the score of predicting the test mean and it is negative for a worse model</summary>
 
-| Split family | Random | One-hot | Codon frequency | CaLM | GenSLM 25M | GenSLM 250M | NT v1 2.5B | NT v2 500M | ESM-2 650M | ProtT5-XL |
+| Split family and fit | Random, test R2 | One-hot, test R2 | Codon frequency, test R2 | CaLM, test R2 | GenSLM 25M, test R2 | GenSLM 250M, test R2 | NT v1 2.5B, test R2 | NT v2 500M, test R2 | ESM-2 650M, test R2 | ProtT5-XL, test R2 |
 | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| Random | -0.868 ± 0.137 | **-0.005 ± 0.005** | -0.022 ± 0.014 | -0.457 ± 0.100 | -0.278 ± 0.097 | -2.471 ± 0.264 | -21.058 ± 2.240 | -0.655 ± 0.142 | -1.070 ± 0.276 | -0.842 ± 0.287 |
-| Sequence identity 30% | -0.895 ± 0.090 | **-0.003 ± 0.001** | -0.038 ± 0.010 | -0.560 ± 0.088 | -0.325 ± 0.073 | -2.557 ± 0.519 | -22.208 ± 5.262 | -0.665 ± 0.091 | -1.368 ± 0.324 | -0.859 ± 0.132 |
-| Sequence identity 50% | -0.825 ± 0.051 | **-0.004 ± 0.003** | -0.017 ± 0.010 | -0.499 ± 0.044 | -0.242 ± 0.041 | -2.554 ± 0.059 | -19.473 ± 3.045 | -0.583 ± 0.076 | -0.953 ± 0.012 | -0.706 ± 0.056 |
-| Chromosome position | -1.059 ± 0.233 | **-0.007 ± 0.006** | -0.042 ± 0.016 | -0.595 ± 0.104 | -0.314 ± 0.024 | -2.646 ± 0.635 | -19.976 ± 1.640 | -0.822 ± 0.155 | -1.218 ± 0.284 | -0.917 ± 0.216 |
+| Random | -0.219 ± 0.478 | **-0.005 ± 0.005** | -0.014 ± 0.012 | -0.105 ± 0.136 | -0.091 ± 0.123 | -0.544 ± 0.865 | -0.521 ± 1.038 | -0.319 ± 0.354 | -0.579 ± 0.642 | -0.362 ± 0.453 |
+| Random, OLS reference (λ = 0) | -0.868 ± 0.137 | **-0.005 ± 0.005** | -0.022 ± 0.014 | -0.457 ± 0.100 | -0.278 ± 0.097 | -2.471 ± 0.264 | -21.058 ± 2.240 | -0.655 ± 0.142 | -1.070 ± 0.276 | -0.842 ± 0.287 |
+| Sequence identity 30% | -0.895 ± 0.090 | -0.003 ± 0.001 | -0.016 ± 0.023 | **-0.003 ± 0.001** | -0.325 ± 0.073 | -1.244 ± 0.932 | -0.307 ± 0.527 | -0.069 ± 0.031 | -0.791 ± 0.744 | -0.634 ± 0.453 |
+| Sequence identity 30%, OLS reference (λ = 0) | -0.895 ± 0.090 | **-0.003 ± 0.001** | -0.038 ± 0.010 | -0.560 ± 0.088 | -0.325 ± 0.073 | -2.557 ± 0.519 | -22.208 ± 5.262 | -0.665 ± 0.091 | -1.368 ± 0.324 | -0.859 ± 0.132 |
+| Sequence identity 50% | **-0.004 ± 0.003** | -0.004 ± 0.003 | -0.009 ± 0.012 | -0.177 ± 0.303 | -0.098 ± 0.153 | -1.116 ± 1.295 | -9.867 ± 11.687 | -0.207 ± 0.341 | -0.337 ± 0.289 | -0.266 ± 0.427 |
+| Sequence identity 50%, OLS reference (λ = 0) | -0.825 ± 0.051 | **-0.004 ± 0.003** | -0.017 ± 0.010 | -0.499 ± 0.044 | -0.242 ± 0.041 | -2.554 ± 0.059 | -19.473 ± 3.045 | -0.583 ± 0.076 | -0.953 ± 0.012 | -0.706 ± 0.056 |
+| Chromosome position | -0.616 ± 0.541 | **-0.007 ± 0.006** | -0.036 ± 0.023 | -0.311 ± 0.261 | -0.312 ± 0.023 | -1.907 ± 1.688 | -6.099 ± 10.406 | -0.023 ± 0.009 | -0.704 ± 0.605 | -0.494 ± 0.389 |
+| Chromosome position, OLS reference (λ = 0) | -1.059 ± 0.233 | **-0.007 ± 0.006** | -0.042 ± 0.016 | -0.595 ± 0.104 | -0.314 ± 0.024 | -2.646 ± 0.635 | -19.976 ± 1.640 | -0.822 ± 0.155 | -1.218 ± 0.284 | -0.917 ± 0.216 |
 
 </details>
 
 <details>
 <summary>MSE: mean squared error, the mean of the squared errors in squared label units</summary>
 
-| Split family | Random | One-hot | Codon frequency | CaLM | GenSLM 25M | GenSLM 250M | NT v1 2.5B | NT v2 500M | ESM-2 650M | ProtT5-XL |
+| Split family and fit | Random, test MSE | One-hot, test MSE | Codon frequency, test MSE | CaLM, test MSE | GenSLM 25M, test MSE | GenSLM 250M, test MSE | NT v1 2.5B, test MSE | NT v2 500M, test MSE | ESM-2 650M, test MSE | ProtT5-XL, test MSE |
 | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| Random | 0.076 ± 0.011 | **0.042 ± 0.011** | 0.042 ± 0.009 | 0.061 ± 0.011 | 0.052 ± 0.012 | 0.139 ± 0.020 | 0.593 ± 0.057 | 0.066 ± 0.011 | 0.084 ± 0.012 | 0.074 ± 0.007 |
-| Sequence identity 30% | 0.071 ± 0.009 | **0.038 ± 0.010** | 0.040 ± 0.010 | 0.058 ± 0.011 | 0.050 ± 0.008 | 0.123 ± 0.007 | 0.563 ± 0.105 | 0.061 ± 0.009 | 0.089 ± 0.006 | 0.067 ± 0.011 |
-| Sequence identity 50% | 0.080 ± 0.008 | **0.046 ± 0.004** | 0.046 ± 0.004 | 0.068 ± 0.003 | 0.058 ± 0.002 | 0.141 ± 0.018 | 0.583 ± 0.053 | 0.067 ± 0.006 | 0.084 ± 0.008 | 0.073 ± 0.004 |
-| Chromosome position | 0.068 ± 0.009 | **0.034 ± 0.009** | 0.035 ± 0.008 | 0.056 ± 0.012 | 0.045 ± 0.010 | 0.120 ± 0.006 | 0.518 ± 0.101 | 0.062 ± 0.005 | 0.073 ± 0.007 | 0.062 ± 0.004 |
+| Random | 0.049 ± 0.010 | **0.042 ± 0.011** | 0.042 ± 0.010 | 0.046 ± 0.016 | 0.046 ± 0.014 | 0.067 ± 0.044 | 0.064 ± 0.052 | 0.053 ± 0.013 | 0.065 ± 0.025 | 0.054 ± 0.010 |
+| Random, OLS reference (λ = 0) | 0.076 ± 0.011 | **0.042 ± 0.011** | 0.042 ± 0.009 | 0.061 ± 0.011 | 0.052 ± 0.012 | 0.139 ± 0.020 | 0.593 ± 0.057 | 0.066 ± 0.011 | 0.084 ± 0.012 | 0.074 ± 0.007 |
+| Sequence identity 30% | 0.071 ± 0.009 | 0.038 ± 0.010 | 0.039 ± 0.010 | **0.038 ± 0.010** | 0.050 ± 0.008 | 0.079 ± 0.021 | 0.050 ± 0.018 | 0.041 ± 0.009 | 0.067 ± 0.030 | 0.058 ± 0.006 |
+| Sequence identity 30%, OLS reference (λ = 0) | 0.071 ± 0.009 | **0.038 ± 0.010** | 0.040 ± 0.010 | 0.058 ± 0.011 | 0.050 ± 0.008 | 0.123 ± 0.007 | 0.563 ± 0.105 | 0.061 ± 0.009 | 0.089 ± 0.006 | 0.067 ± 0.011 |
+| Sequence identity 50% | **0.046 ± 0.004** | 0.046 ± 0.004 | 0.046 ± 0.004 | 0.054 ± 0.009 | 0.051 ± 0.004 | 0.094 ± 0.059 | 0.334 ± 0.289 | 0.053 ± 0.007 | 0.060 ± 0.012 | 0.056 ± 0.011 |
+| Sequence identity 50%, OLS reference (λ = 0) | 0.080 ± 0.008 | **0.046 ± 0.004** | 0.046 ± 0.004 | 0.068 ± 0.003 | 0.058 ± 0.002 | 0.141 ± 0.018 | 0.583 ± 0.053 | 0.067 ± 0.006 | 0.084 ± 0.008 | 0.073 ± 0.004 |
+| Chromosome position | 0.054 ± 0.020 | **0.034 ± 0.009** | 0.035 ± 0.008 | 0.044 ± 0.014 | 0.045 ± 0.010 | 0.092 ± 0.043 | 0.162 ± 0.208 | 0.034 ± 0.008 | 0.057 ± 0.029 | 0.049 ± 0.012 |
+| Chromosome position, OLS reference (λ = 0) | 0.068 ± 0.009 | **0.034 ± 0.009** | 0.035 ± 0.008 | 0.056 ± 0.012 | 0.045 ± 0.010 | 0.120 ± 0.006 | 0.518 ± 0.101 | 0.062 ± 0.005 | 0.073 ± 0.007 | 0.062 ± 0.004 |
 
 </details>
 
 <details>
 <summary>MAE: mean absolute error, the mean of the absolute errors in label units</summary>
 
-| Split family | Random | One-hot | Codon frequency | CaLM | GenSLM 25M | GenSLM 250M | NT v1 2.5B | NT v2 500M | ESM-2 650M | ProtT5-XL |
+| Split family and fit | Random, test MAE | One-hot, test MAE | Codon frequency, test MAE | CaLM, test MAE | GenSLM 25M, test MAE | GenSLM 250M, test MAE | NT v1 2.5B, test MAE | NT v2 500M, test MAE | ESM-2 650M, test MAE | ProtT5-XL, test MAE |
 | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| Random | 0.138 ± 0.006 | **0.093 ± 0.005** | 0.094 ± 0.004 | 0.119 ± 0.005 | 0.109 ± 0.008 | 0.194 ± 0.011 | 0.426 ± 0.010 | 0.129 ± 0.007 | 0.144 ± 0.007 | 0.133 ± 0.007 |
-| Sequence identity 30% | 0.137 ± 0.004 | **0.090 ± 0.005** | 0.093 ± 0.006 | 0.120 ± 0.006 | 0.109 ± 0.003 | 0.186 ± 0.005 | 0.416 ± 0.035 | 0.126 ± 0.005 | 0.153 ± 0.005 | 0.133 ± 0.007 |
-| Sequence identity 50% | 0.141 ± 0.003 | **0.094 ± 0.002** | 0.096 ± 0.003 | 0.125 ± 0.004 | 0.111 ± 0.002 | 0.193 ± 0.006 | 0.420 ± 0.016 | 0.127 ± 0.003 | 0.144 ± 0.001 | 0.133 ± 0.004 |
-| Chromosome position | 0.136 ± 0.008 | **0.087 ± 0.007** | 0.089 ± 0.006 | 0.117 ± 0.012 | 0.103 ± 0.007 | 0.181 ± 0.001 | 0.395 ± 0.037 | 0.126 ± 0.005 | 0.138 ± 0.002 | 0.127 ± 0.002 |
+| Random | 0.102 ± 0.017 | **0.093 ± 0.005** | 0.094 ± 0.005 | 0.101 ± 0.013 | 0.099 ± 0.012 | 0.122 ± 0.045 | 0.116 ± 0.047 | 0.110 ± 0.016 | 0.122 ± 0.028 | 0.111 ± 0.017 |
+| Random, OLS reference (λ = 0) | 0.138 ± 0.006 | **0.093 ± 0.005** | 0.094 ± 0.004 | 0.119 ± 0.005 | 0.109 ± 0.008 | 0.194 ± 0.011 | 0.426 ± 0.010 | 0.129 ± 0.007 | 0.144 ± 0.007 | 0.133 ± 0.007 |
+| Sequence identity 30% | 0.137 ± 0.004 | **0.090 ± 0.005** | 0.091 ± 0.005 | 0.090 ± 0.005 | 0.109 ± 0.003 | 0.143 ± 0.030 | 0.105 ± 0.026 | 0.095 ± 0.004 | 0.129 ± 0.034 | 0.122 ± 0.014 |
+| Sequence identity 30%, OLS reference (λ = 0) | 0.137 ± 0.004 | **0.090 ± 0.005** | 0.093 ± 0.006 | 0.120 ± 0.006 | 0.109 ± 0.003 | 0.186 ± 0.005 | 0.416 ± 0.035 | 0.126 ± 0.005 | 0.153 ± 0.005 | 0.133 ± 0.007 |
+| Sequence identity 50% | **0.094 ± 0.002** | 0.094 ± 0.002 | 0.094 ± 0.002 | 0.104 ± 0.017 | 0.101 ± 0.010 | 0.143 ± 0.050 | 0.279 ± 0.164 | 0.105 ± 0.017 | 0.115 ± 0.016 | 0.109 ± 0.022 |
+| Sequence identity 50%, OLS reference (λ = 0) | 0.141 ± 0.003 | **0.094 ± 0.002** | 0.096 ± 0.003 | 0.125 ± 0.004 | 0.111 ± 0.002 | 0.193 ± 0.006 | 0.420 ± 0.016 | 0.127 ± 0.003 | 0.144 ± 0.001 | 0.133 ± 0.004 |
+| Chromosome position | 0.116 ± 0.029 | **0.087 ± 0.007** | 0.089 ± 0.006 | 0.102 ± 0.011 | 0.103 ± 0.007 | 0.151 ± 0.052 | 0.182 ± 0.148 | 0.088 ± 0.007 | 0.119 ± 0.034 | 0.109 ± 0.018 |
+| Chromosome position, OLS reference (λ = 0) | 0.136 ± 0.008 | **0.087 ± 0.007** | 0.089 ± 0.006 | 0.117 ± 0.012 | 0.103 ± 0.007 | 0.181 ± 0.001 | 0.395 ± 0.037 | 0.126 ± 0.005 | 0.138 ± 0.002 | 0.127 ± 0.002 |
 
 </details>
 
 ### Reading these numbers
 
-- This task has 140 probe runs, one per split and representation. Each is one ordinary least squares fit, which has no hyperparameter and no random step, so a rerun gives the same numbers.
-- In 112 of them the features do not determine a unique fit (at least as many features as training samples, or collinear features), and the minimum-norm solution is used.
-- Least squares is not restrained when a representation is wide relative to the number of training samples, so a wide representation can score below a narrow one, or below random features, for that reason alone.
+- This task has 140 probe runs, one per split and representation. Each is fit at the 10 penalties of the grid with no random step, so a rerun gives the same numbers, and the penalty with the highest validation Pearson correlation (mean over targets) is the reported one; a tie goes to the larger penalty. Validation selected λ = 0 (OLS) in 39 runs and the largest penalty of the grid in 38, 14 of them because no penalty gave a defined validation correlation.
+- In 112 runs the features do not determine a unique least squares fit (at least as many features as training samples, or collinear features); there OLS is the minimum-norm solution, and any positive penalty gives a unique fit.
+- OLS is not restrained when a representation is wide relative to the number of training samples, so under OLS a wide representation can score below a narrow one, or below random features, for that reason alone. The penalty restrains it, and the gap between a bar and its tick shows how much that matters for each representation.
+- The penalty is chosen on the validation part of the same split, so the test numbers of ridge carry one selection out of the grid; OLS carries none.
 - Differences smaller than the standard deviations shown are not resolved by three to five seeds.
 - These are frozen, mean-pooled representations with a linear readout. They are a floor for models that are fine-tuned, nonlinear or use the cell graph, and they say nothing about what such models reach.
 
-Every run, with validation scores and all five metrics, is in [`linear_probes.csv`](https://github.com/Mjvolk3/torchcell/blob/main/experiments/050-ecoli-benchmark/results/linear_probes.csv).
+Every run at every penalty of the grid, with validation and test scores for all five metrics and a `selected` column marking the penalty chosen on validation, is in [`linear_probes.csv`](https://github.com/Mjvolk3/torchcell/blob/main/experiments/050-ecoli-benchmark/results/linear_probes.csv).
 
 ## Boards
 
-The [leaderboard](../../leaderboard.mdx) has one board per split family of this task, on the seed-0 split. The linear probes above are its baseline rows. The other seeds are in the package for your own experiments and have no board.
+The [leaderboard](../../leaderboard.mdx) has one board per split family of this task, on the seed-0 split. The linear probes above are its baseline rows: ridge with the penalty selected on validation, and OLS (λ = 0) as a reference row. The other seeds are in the package for your own experiments and have no board.
 
 | Open the board | Board name | Split |
 | :-- | :-- | :-- |

@@ -9,132 +9,78 @@ split, each cell ``train``, ``val``, ``test`` or ``unused``. The unit that never
 straddles a split is the DESIGN WITHIN A CYCLE: every culture of one construct in
 one cycle is in one part.
 
-EVERY FAMILY IS BUILT TWICE, AND THE SUFFIX SAYS WHICH DATA IT IS OVER.
+THE RECOMMENDED SET IS THREE QUESTIONS, EACH POSED THE SAME WAY. Every one of
+them holds out a test set, deals the rest into five cross-validation folds, and
+ships in two flavors. A model is selected over the five folds, fit once on
+``split.train_and_val``, and evaluated once on ``split.unlock_test(...)``.
 
-``<name>``
-    All campaign cultures. These are the splits the task has always shipped and
-    their membership is unchanged by this revision.
+The form comes from the campaign itself, stated in Methods under Machine
+learning: "We first tested models using 5-fold cross-validation to evaluate
+predictive performance. During cross-validation, we randomly split the data,
+ensuring that replicates from the same strain were all included in the same
+split. Finally, we trained a model on the full dataset to make recommendations."
+Every fold here is GROUPED BY STRAIN, which is that sentence's requirement taken
+one step further: the group is the construct across ALL its cycles, so neither
+the replicates of one culture nor a design re-measured on the repaired vector can
+straddle train and validation. Every fold is also STRATIFIED BY CYCLE, so each
+fold holds a fifth of each cycle in the pool rather than landing in one of them.
 
-``<name>_qc``
-    The same family over the strains the authors' proteomics filter keeps. A
-    culture whose ``passed_crispri_filter`` is false is ``unused`` in every part
-    of a ``_qc`` split, and the family's membership rule is recomputed on the
-    passing subset rather than inherited.
+``dbtl_r1_cv1`` to ``dbtl_r6_cv5`` -- can the next round be predicted?
+    Test is cycle *k*. The pool is cycles 0 to *k - 1*, and the cycles after *k*
+    are ``unused``, because they are data the lab did not have at that point.
+    This is the campaign's forward question, asked six times.
 
-Both flavors ship because they answer different questions and the paper asks
-both. The filter is the authors', stated in Methods under Multiguide CRISPRi
-validation: "we discarded strains with dCas9 expression below 25% of the control
-in any of the replicates... Strains were discarded if any individual POI level
-was above 50% that of the control in any of the replicates... This proteomics
-filter was applied to the data collected in each DBTL cycle." A strain that fails
-it is one whose intended knockdown did not happen, so under ``_qc`` a titer is a
-reading of the genotype the split names. But the same paper reports its own
-analysis unfiltered, "Data used to train the active learning model was filtered
-according to the method above; however, no data was excluded in our analysis", so
-the unfiltered flavor is what reproduces the published figures. The filter removes
-more than half the campaign (642 of 1,416 cultures pass), which is why neither
-flavor can stand in for the other and why a result names the split it used.
+``gene_similarity_cv1`` to ``gene_similarity_cv5`` -- can an unseen gene be placed?
+    Test is every design-cycle, in any cycle, that knocks down a gene of a
+    held-out protein cluster, so no design the model fits on contains any gene
+    similar to a test gene. The clusters are MMseqs2 at 30% identity over the
+    campaign's 121 target genes, which fall into 106 clusters. The held-out set
+    is :data:`GENE_SIMILARITY_SEED` of a seeded cluster permutation, grown until
+    it tests at least :data:`MIN_TEST_SHARE` of the design-cycles, and the seed
+    is the one whose unfiltered test share lands closest to
+    :data:`TARGET_TEST_SHARE`.
 
-THE FIVE FAMILIES, AND WHAT EACH ASKS.
+``random_cv1`` to ``random_cv5`` -- the in-distribution ceiling.
+    Test is a fifth of the strains, held out whole and stratified by cycle. The
+    order of the cycles is ignored on purpose: this is the easiest question the
+    data supports and the number every other split is read against.
 
-``design_random_s0`` to ``design_random_s4`` (and ``_qc``)
-    All eligible cultures, 80/10/10 by CONSTRUCT, every cycle in every part.
-    The in-distribution ceiling every other split is read against. The group is
-    the construct across all its cycles, which is stricter than the design within
-    a cycle: a construct re-measured after the vector repair would otherwise put
-    the same guide array in train and in test.
+THE TWO FLAVORS. A split without a suffix is over all campaign cultures; a
+``_qc`` split is the same question over the strains the authors' proteomics
+filter keeps, with every other culture ``unused``. The test SET of a question is
+chosen once and shared by both flavors (the same cycle, the same held-out
+clusters, the same held-out strains), so the two differ only in which cultures of
+it are eligible, and a filtered score is read against its unfiltered twin.
 
-``dbtl_r1_temporal`` to ``dbtl_r6_temporal``, the ``_grouped`` twins (and ``_qc``)
-    The forward rounds. Test is every eligible culture of cycle *k*; train and
-    validation are everything eligible measured before it; the cycles after *k*
-    are ``unused``, because they are data the lab did not have. ``_temporal``
-    validates on cycle *k - 1*, so selection faces the same one-cycle
-    extrapolation the test does; ``_grouped`` validates on a fifth of the designs
-    of every earlier cycle, dealt within each cycle. Round 1 has no earlier cycle
-    to validate on, so its temporal variant validates on a fifth of the cycle-0
-    designs, which is the same rule its grouped twin uses and is recorded as such.
+Both flavors ship because the paper asks both. The filter is the authors', under
+Multiguide CRISPRi validation: "we discarded strains with dCas9 expression below
+25% of the control in any of the replicates... Strains were discarded if any
+individual POI level was above 50% that of the control in any of the
+replicates... This proteomics filter was applied to the data collected in each
+DBTL cycle." A strain that fails it is one whose intended knockdown did not
+happen, so under ``_qc`` a titer is a reading of the genotype the split names.
+But the same paper reports its own analysis unfiltered, "Data used to train the
+active learning model was filtered according to the method above; however, no
+data was excluded in our analysis", so the unfiltered flavor is what reproduces
+the published figures. 642 of the 1,416 cultures and 208 of the 465
+design-cycles pass, so neither flavor substitutes for the other.
 
-``dbtl_r1_cv1`` to ``dbtl_r6_cv5`` (and ``_qc``)
-    The collaborators' own protocol: a forward round scored by cross-validation,
-    stated in Methods under Machine learning. "We first tested models using
-    5-fold cross-validation to evaluate predictive performance. During
-    cross-validation, we randomly split the data, ensuring that replicates from
-    the same strain were all included in the same split. Finally, we trained a
-    model on the full dataset to make recommendations."
-
-    Test is the eligible cultures of cycle *k*, the pool is the eligible cultures
-    of the cycles before it, and ``dbtl_r<k>_cv<j>`` validates on the pool's fold
-    *j* and trains on the other four. The five folds of one round therefore hold
-    the SAME ``train_and_val`` rows, which is what makes the one final fit of the
-    paper's last sentence a single model rather than five, and is what
-    :meth:`torchcell.tasks.task.BenchmarkTask.cv_folds` checks before it returns a
-    family.
-
-    The group dealt whole is the CONSTRUCT ACROSS CYCLES, the group
-    ``design_random_split`` uses and one step stricter than the paper's "same
-    strain": a construct re-measured on the repaired vector would otherwise put
-    one guide array in two folds. Dealing runs within each cycle, so every fold
-    sees every earlier cycle.
-
-    FOLD 1 COINCIDES WITH THE ``_grouped`` TWIN ON THE EARLY ROUNDS, and the file
-    therefore holds columns that are equal to each other. ``_grouped`` holds out
-    :data:`VAL_FRACTION` of the design-cycle groups under :data:`VAL_SEED`, and
-    fold 1 holds out a fifth of the construct groups under :data:`CV_SEED`; where
-    no construct of the pool spans two cycles the two groupings are the same
-    groups and the two deals are the same deal. That is true of
-    ``dbtl_r1_cv1``, ``dbtl_r2_cv1``, ``dbtl_r1_cv1_qc``, ``dbtl_r2_cv1_qc`` and
-    ``dbtl_r3_cv1_qc``, each equal to its ``_grouped`` twin, and of
-    ``dbtl_r1_temporal`` and ``dbtl_r1_grouped``, which the task already shipped
-    equal because round 1 has no earlier cycle. From round 4 unfiltered and round
-    4 ``_qc`` on, constructs repeat across cycles and the columns diverge. The
-    duplicates are left as they fall rather than perturbed with a different seed:
-    the equality is a fact about the two definitions on this campaign, and a seed
-    chosen to hide it would be arbitrary.
-
-``screen_gene_similarity_s0`` to ``_s4``, and ``screen_random_s0`` to ``_s4``
-    The cycle-0 screen alone: 121 single-target knockdowns over 121 genes,
-    80/10/10 by whole MMseqs2 cluster at 30% identity, against the control that
-    splits the same genes at random. Everything outside cycle 0 is ``unused``.
-    The only family that asks whether a model places an UNSEEN gene.
-
-``combo_lgo_<gene>`` (and ``_qc``)
-    One fold per gene carrying :data:`MIN_COMBO_DESIGNS` or more eligible
-    combination design-cycles. Test is every eligible culture of every
-    combination design containing that gene; train and validation are the other
-    eligible combination designs plus the eligible cycle-0 singles, with that
-    gene's OWN single knockdown held out, so the model has never seen the gene
-    perturbed. The held-out single is ``unused``.
-
-WHAT THE FILTER COSTS, MEASURED HERE AND PRINTED BY THIS SCRIPT. 642 of the 1,416
-cultures pass and 208 of the 465 design-cycles do; per cycle 0 to 6 the passing
-designs are 68, 29, 12, 20, 22, 42 and 15, so a ``_qc`` round tests between 12
-designs (round 2) and 42 (round 5). Two families are thinner in the ``_qc``
-flavor than in the unfiltered one:
-
-- ``combo_lgo_<gene>_qc`` runs over 11 genes, not 16. PP_1506, PP_1769, PP_4120,
-  PP_4191 and PP_4192 carry ten or more combination design-cycles unfiltered but
-  fewer than ten passing ones, so they get no ``_qc`` fold. Their unfiltered
-  folds are unaffected.
-- ``screen_gene_similarity_s*_qc`` and ``screen_random_s*_qc`` are NOT SHIPPED.
-  The cycle-0 screen is 121 single-gene designs, of which 68 pass, and an
-  80/10/10 over them leaves a test part of 5 to 7 designs depending on the seed,
-  against the :data:`MIN_TEST_DESIGNS` floor of 10. :func:`drop_thin` removes
-  them and prints each one's count, and :func:`check` then holds every column
-  that does ship to that floor. A rank correlation over six designs is not a
-  measurement, so the gene-generalization question has no filtered flavor; it is
-  asked only by the ten unfiltered screen splits, over cultures that include
-  strains whose knockdown is unproven.
-
-WHY THE GENE SPLITS ARE NOT PAIRED WITH THE ROUNDS. Measured here and printed by
-``campaign_cycle_audit.py``: rounds 1 to 6 introduce no gene that cycle 0 did not
-screen alone, so a round cannot ask a gene-generalization question. Pairing the
-two would produce a split whose test genes are all in its train set.
+THE 43 LEGACY SPLITS. ``design_random_s*``, ``dbtl_r<k>_temporal``,
+``dbtl_r<k>_grouped``, ``screen_gene_similarity_s*``, ``screen_random_s*`` and
+``combo_lgo_<gene>`` are kept in the file, byte-identical, so a result already
+reported against one of them still loads. They are NOT the recommended set and
+they have no ``_qc`` twin:
+:data:`torchcell.tasks.pputida.RECOMMENDED_SPLITS` lists the three families
+above and nothing else. Each legacy family is answered by one of them:
+``design_random`` and ``screen_random`` by ``random_cv``,
+``screen_gene_similarity`` and ``combo_lgo`` by ``gene_similarity_cv``, and
+``dbtl_r<k>_temporal`` and ``_grouped`` by ``dbtl_r<k>_cv``, which replaces one
+hand-picked validation part with five.
 
 Also writes ``results/splits_summary.csv`` (the inventory: every split, its
-flavor, its family, its round, and its sizes in cultures and in design-cycles,
-the final-fit set included), ``results/splits_sha256.json`` and
-``results/dbtl_test_strata.csv`` (every test culture of every forward round, with
-``novel_design`` and ``n_targets``), and prints the sha256 that is pinned in
+family, flavor and fold, its sizes in cultures and in design-cycles, and the
+held-out genes of the similarity family), ``results/splits_sha256.json`` and
+``results/dbtl_test_strata.csv``, and prints the sha256 that is pinned in
 ``torchcell.tasks.pputida.SPLIT_SHA256``.
 
     python experiments/048-pputida-isoprenol-cgt/scripts/build_splits.py
@@ -151,7 +97,12 @@ import pandas as pd
 from dotenv import load_dotenv
 
 from torchcell.tasks.ecoli import write_splits
-from torchcell.tasks.pputida import PPUTIDA_TASKS, SPLITS_REVISION, build_task
+from torchcell.tasks.pputida import (
+    PPUTIDA_TASKS,
+    RECOMMENDED_SPLITS,
+    SPLITS_REVISION,
+    build_task,
+)
 from torchcell.tasks.splits import (
     CV_FOLDS,
     TEST,
@@ -171,37 +122,45 @@ DESIGN_SEEDS = range(5)
 SCREEN_SEEDS = range(5)
 ROUNDS = range(1, 7)
 
-#: The two flavors every family is built in. The empty suffix is over all
-#: campaign cultures and names the splits the task already shipped; ``_qc`` is
-#: the same family over the strains the proteomics filter keeps.
-#: :func:`eligible` turns a suffix into the mask it is over, so the flavor is
-#: read in exactly one place and a family is written once.
+#: The two flavors every recommended family is built in. The empty suffix is over
+#: all campaign cultures; ``_qc`` is the same question over the strains the
+#: proteomics filter keeps. :func:`eligible` turns a suffix into the mask it is
+#: over, so the flavor is read in one place and a family is written once.
 FLAVORS = ("", "_qc")
 
-#: Share of the earlier cycles' designs that validates a forward round, and the
-#: seed that chooses them. One value for every round and both variants, so a
-#: round's two variants differ only in WHICH designs validate, not how many.
+#: Seed of the cross-validation dealing, for every recommended family.
+CV_SEED = 0
+
+#: Seeds searched for the similarity family's held-out clusters, the share of
+#: design-cycles the held-out set must reach, and the share the chosen seed is
+#: the closest to. Growing to 15% and then choosing the seed nearest 20% is how
+#: a hold-out that can only grow in whole clusters lands near a fifth.
+GENE_SIMILARITY_SEEDS = range(5)
+MIN_TEST_SHARE = 0.15
+TARGET_TEST_SHARE = 0.20
+
+#: Share of the strains ``random_cv`` holds out as its test set, and the seed of
+#: the deal that picks them. The share is one of :data:`CV_FOLDS` folds, so the
+#: test set is chosen by exactly the dealing the folds use.
+RANDOM_TEST_FRACTION = 1.0 / CV_FOLDS
+RANDOM_TEST_SEED = 0
+
+#: Share of the earlier cycles' designs that validates a LEGACY forward round,
+#: and the seed that chooses them.
 VAL_FRACTION = 0.2
 VAL_SEED = 0
 
-#: Seed of the cross-validation dealing. Fold *j* is dealt under
-#: ``CV_SEED + j - 1``, so the whole family is reproduced from this one number.
-CV_SEED = 0
-
-#: Share of the remaining designs that validates a leave-gene-out fold.
+#: Share of the remaining designs that validates a LEGACY leave-gene-out fold.
 COMBO_VAL_FRACTION = 0.1
 
-#: A gene gets its own leave-gene-out fold when it carries at least this many
-#: eligible combination design-cycles. Below it a fold's test set is a handful of
-#: designs, where a rank correlation is not a measurement.
+#: A gene gets its own legacy leave-gene-out fold when it carries at least this
+#: many combination designs.
 MIN_COMBO_DESIGNS = 10
 
-#: The smallest test part, in design-cycles, that is worth shipping as a split.
-#: :func:`drop_thin` removes a ``_qc`` column under it and :func:`check` holds
-#: every column that ships to it, so a family the filter has thinned past the
-#: point of measurement is named and dropped instead of shipping a correlation
-#: over a handful of designs. It is :data:`MIN_COMBO_DESIGNS` by the same
-#: argument, applied to every family rather than one.
+#: A test part under this many design-cycles is reported by :func:`main`, which
+#: is all: nothing is dropped for it. A rank correlation over a handful of
+#: designs is weak evidence, and the honest way to say so is to print the count
+#: beside the split rather than to withhold the split.
 MIN_TEST_DESIGNS = 10
 
 
@@ -226,8 +185,8 @@ def eligible(samples: pd.DataFrame, flavor: str) -> np.ndarray:
         flavor: A member of :data:`FLAVORS`.
 
     Returns:
-        A mask over the samples: every culture for the unfiltered flavor, and the
-        cultures whose ``passed_crispri_filter`` is true for ``_qc``.
+        A mask over the samples: every culture for the unfiltered flavor, and
+        the cultures whose ``passed_crispri_filter`` is true for ``_qc``.
 
     Raises:
         ValueError: ``flavor`` is not one of :data:`FLAVORS`.
@@ -252,126 +211,212 @@ def clusters(genes: list[str]) -> dict[str, str]:
     missing = [g for g in genes if g not in cluster]
     if missing:
         raise SystemExit(
-            f"{len(missing)} cycle-0 target genes have no protein cluster "
+            f"{len(missing)} target genes have no protein cluster "
             f"({missing[:5]}); run cluster_kt2440_proteins.py first"
         )
     return {g: cluster[g] for g in genes}
 
 
-def design_random_split(
-    samples: pd.DataFrame, seed: int, keep: np.ndarray
-) -> np.ndarray:
-    """80/10/10 over the eligible cultures' constructs, every cycle in every part."""
-    parts = np.full(len(samples), UNUSED, dtype="<U6")
-    parts[keep] = assign_groups(samples["construct"].astype(str).to_numpy()[keep], seed)
-    return parts
+def campaign_genes(samples: pd.DataFrame) -> list[str]:
+    """Every gene the campaign knocks down, in any cycle."""
+    genes: set[str] = set()
+    for tags in samples["locus_tag"].astype(str):
+        genes.update(tags.split("|"))
+    return sorted(genes)
 
 
-def dbtl_split(
-    samples: pd.DataFrame, round_k: int, variant: str, keep: np.ndarray
+def deal_folds(groups: np.ndarray, strata: np.ndarray, seed: int) -> np.ndarray:
+    """Deal members into :data:`CV_FOLDS` folds: whole groups, a fifth of a stratum.
+
+    Grouped and stratified at once. A group goes to exactly one fold, so no
+    construct is in two folds and no replicate is divided; within each stratum
+    the groups are shuffled under ``seed`` and each is given to the fold holding
+    the FEWEST members of that stratum so far, so each fold ends with about a
+    fifth of every cycle. A group spanning two strata is dealt by the first of
+    them in sorted order, like :func:`torchcell.tasks.splits.holdout_groups`, and
+    its members in the later strata are counted against the fold it went to, so
+    the later strata balance around a decision already made.
+
+    THE LEAST-LOADED STEP IS WHY THIS IS NOT ``holdout_groups`` CALLED FIVE
+    TIMES. That reading of "a fifth of each cycle" was built and measured first:
+    holding out a fifth, then a quarter of the remainder, and so on, overshoots
+    each stratum by up to a group and takes a multi-cycle construct's later
+    design-cycles without counting them, and both errors run one way. It dealt
+    round 4 unfiltered into folds of 77, 70, 56, 46 and 42 design-cycles against
+    an even 58.2, so the first fold was 1.8 times the last. Reading the load
+    before each choice removes both errors.
+
+    Args:
+        groups: The group of each member, one entry per member.
+        strata: The stratum of each member, aligned with ``groups``.
+        seed: Seed of the shuffle; the same seed gives the same folds.
+
+    Returns:
+        The fold index of each member, 0 to ``CV_FOLDS - 1``.
+
+    Raises:
+        ValueError: ``groups`` and ``strata`` are different lengths.
+    """
+    group_labels = np.asarray(groups, dtype=str)
+    stratum_labels = np.asarray(strata, dtype=str)
+    if len(group_labels) != len(stratum_labels):
+        raise ValueError(
+            f"{len(group_labels)} groups and {len(stratum_labels)} strata; they "
+            "describe the same members and must be the same length"
+        )
+    size: dict[tuple[str, str], int] = {}
+    for group, stratum in zip(group_labels.tolist(), stratum_labels.tolist()):
+        size[(group, stratum)] = size.get((group, stratum), 0) + 1
+    stratum_names = sorted(set(stratum_labels.tolist()))
+    load = {name: np.zeros(CV_FOLDS, dtype=np.int64) for name in stratum_names}
+    fold_of: dict[str, int] = {}
+    rng = np.random.default_rng(seed)
+    for stratum in stratum_names:
+        inside = sorted(set(group_labels[stratum_labels == stratum].tolist()))
+        for index in rng.permutation(len(inside)):
+            group = inside[int(index)]
+            if group in fold_of:
+                continue
+            chosen = int(np.argmin(load[stratum]))
+            fold_of[group] = chosen
+            for other in stratum_names:
+                load[other][chosen] += size.get((group, other), 0)
+    return np.array([fold_of[group] for group in group_labels.tolist()], dtype=np.int64)
+
+
+def cv_columns(
+    samples: pd.DataFrame, base: str, flavor: str, pool: np.ndarray, test: np.ndarray
+) -> dict[str, np.ndarray]:
+    """The five folds of one question in one flavor.
+
+    ``test`` is the same rows in all five columns and ``pool`` is the same rows
+    in all five, so the folds share one ``train_and_val`` set and differ only in
+    which fifth of it validates. Anything in neither mask is ``unused``.
+
+    Args:
+        samples: The task's benchmark samples.
+        base: The family name up to the fold number, ``"dbtl_r6_cv"``.
+        flavor: What follows the fold number, ``""`` or ``"_qc"``.
+        pool: The eligible cultures a fold trains or validates on.
+        test: The eligible cultures of the held-out test set.
+
+    Returns:
+        Five columns, ``<base>1<flavor>`` to ``<base>5<flavor>``.
+    """
+    cycle = samples["cycle"].to_numpy(dtype=np.int64)
+    constructs = samples["construct"].astype(str).to_numpy()
+    fold = deal_folds(constructs[pool], cycle[pool].astype(str), CV_SEED)
+    columns: dict[str, np.ndarray] = {}
+    for index in range(CV_FOLDS):
+        parts = np.full(len(samples), UNUSED, dtype="<U6")
+        parts[pool] = np.where(fold == index, VAL, TRAIN)
+        parts[test] = TEST
+        columns[f"{base}{index + 1}{flavor}"] = parts
+    return columns
+
+
+def design_clusters(
+    samples: pd.DataFrame, cluster_of: dict[str, str]
+) -> list[set[str]]:
+    """The protein clusters each sample's design knocks down."""
+    return [
+        {cluster_of[gene] for gene in str(tags).split("|")}
+        for tags in samples["locus_tag"]
+    ]
+
+
+def held_out_clusters(
+    samples: pd.DataFrame, cluster_of: dict[str, str]
+) -> tuple[int, list[str], dict[int, int]]:
+    """The similarity family's held-out clusters, and how each seed scored.
+
+    A seed's hold-out is grown from its own permutation of the clusters, one
+    cluster at a time, until the design-cycles it tests reach
+    :data:`MIN_TEST_SHARE`. Because a cluster can carry many designs, where that
+    lands is not controllable, so all of :data:`GENE_SIMILARITY_SEEDS` are grown
+    and the one whose share is nearest :data:`TARGET_TEST_SHARE` is the one the
+    file ships. The search is over the UNFILTERED design-cycles, and the chosen
+    clusters are then used in both flavors, so a filtered score and an unfiltered
+    score are about the same held-out genes.
+
+    Returns:
+        The chosen seed, its held-out clusters sorted, and the tested
+        design-cycle count of every seed searched.
+    """
+    designs = samples.drop_duplicates(["construct", "cycle"])
+    per_design = design_clusters(designs, cluster_of)
+    names = sorted(set(cluster_of.values()))
+    floor = MIN_TEST_SHARE * len(designs)
+    scores: dict[int, int] = {}
+    chosen: dict[int, list[str]] = {}
+    for seed in GENE_SIMILARITY_SEEDS:
+        held: set[str] = set()
+        tested = 0
+        for index in np.random.default_rng(seed).permutation(len(names)):
+            if tested >= floor:
+                break
+            held.add(names[int(index)])
+            tested = sum(1 for one in per_design if one & held)
+        scores[int(seed)] = tested
+        chosen[int(seed)] = sorted(held)
+    best = min(scores, key=lambda s: abs(scores[s] / len(designs) - TARGET_TEST_SHARE))
+    return best, chosen[best], scores
+
+
+def similarity_test_mask(
+    samples: pd.DataFrame, cluster_of: dict[str, str], held: list[str]
 ) -> np.ndarray:
-    """One forward round: test is eligible cycle ``round_k``, later cycles unused."""
+    """Every culture whose design knocks down a gene of a held-out cluster."""
+    held_set = set(held)
+    return np.array(
+        [bool(one & held_set) for one in design_clusters(samples, cluster_of)]
+    )
+
+
+def random_test_mask(samples: pd.DataFrame) -> np.ndarray:
+    """A fifth of the strains, held out whole and dealt within each cycle.
+
+    One fold of a :func:`deal_folds` deal over every construct, rather than a
+    :func:`torchcell.tasks.splits.holdout_groups` hold-out of
+    :data:`RANDOM_TEST_FRACTION`. The hold-out was built first and took 116 of
+    the 465 design-cycles, 25% rather than the fifth it is meant to be, because
+    it overshoots a stratum by up to one group and takes a multi-cycle
+    construct's later design-cycles without counting them. A fifth of a balanced
+    five-way deal IS a fifth, and it is the same dealing the folds themselves
+    use.
+    """
+    cycle = samples["cycle"].to_numpy(dtype=np.int64)
+    fold = deal_folds(
+        samples["construct"].astype(str).to_numpy(), cycle.astype(str), RANDOM_TEST_SEED
+    )
+    return fold == 0
+
+
+def design_random_split(samples: pd.DataFrame, seed: int) -> np.ndarray:
+    """LEGACY. 80/10/10 over constructs, every cycle in every part."""
+    return assign_groups(samples["construct"].astype(str).tolist(), seed)
+
+
+def dbtl_split(samples: pd.DataFrame, round_k: int, variant: str) -> np.ndarray:
+    """LEGACY. One forward round: test is cycle ``round_k``, later cycles unused."""
     cycle = samples["cycle"].to_numpy(dtype=np.int64)
     groups = design_cycle(samples)
     parts = np.full(len(samples), UNUSED, dtype="<U6")
-    parts[keep & (cycle == round_k)] = TEST
-    pool = keep & (cycle < round_k)
+    parts[cycle == round_k] = TEST
+    pool = cycle < round_k
     if variant == "temporal" and round_k > 1:
         parts[pool] = TRAIN
-        parts[keep & (cycle == round_k - 1)] = VAL
+        parts[cycle == round_k - 1] = VAL
         return parts
     held = holdout_groups(groups[pool], cycle[pool].astype(str), VAL_FRACTION, VAL_SEED)
     parts[pool] = np.where(held, VAL, TRAIN)
     return parts
 
 
-def deal_folds(groups: np.ndarray, strata: np.ndarray) -> np.ndarray:
-    """Deal members into :data:`CV_FOLDS` folds, whole groups, within each stratum.
-
-    Built out of :func:`torchcell.tasks.splits.holdout_groups`, so the
-    randomization is the one every other split of the task uses rather than a
-    second one: fold 0 is a fifth of every stratum, fold 1 a quarter of what is
-    left of every stratum, fold 2 a third, fold 3 a half, and fold 4 the
-    remainder. A held group leaves the remainder with all of its members, so no
-    group reaches two folds.
-
-    THE FOLDS ARE NOT EQUAL IN SIZE, AND THE IMBALANCE RUNS ONE WAY. Two
-    mechanisms, both inflating the earlier folds at the expense of the later.
-    ``holdout_groups`` overshoots a stratum's share by up to one group, and it
-    holds a group in EVERY stratum it appears in, including strata it has not
-    dealt yet, so a construct measured in two cycles is taken whole by the first
-    cycle that reaches it and its later design-cycles never count against their
-    own cycle's share. The second mechanism dominates, so the spread grows with
-    how often the campaign repeated a construct across cycles. Measured, in
-    design-cycles per fold:
-
-    - round 1 unfiltered 24, 24, 25, 24, 24 of 121 (even would be 24.2),
-    - round 4 unfiltered 77, 70, 56, 46, 42 of 291 (even 58.2),
-    - round 6 unfiltered 103, 91, 78, 71, 63 of 406 (even 81.2),
-    - round 6 ``_qc`` 46, 42, 38, 35, 32 of 193 (even 38.6).
-
-    So the first fold of round 4 unfiltered is 1.8 times the last. The
-    cross-validation contract is unaffected (the folds partition the pool, the
-    five share one ``train_and_val``, and no construct is in two of them), but a
-    mean over the five folds is not a mean over equal parts, and a per-fold score
-    is read with that fold's own size beside it, which
-    ``results/splits_summary.csv`` carries. Evening the folds out would mean
-    counting a group's members across strata before taking it, which is a
-    different dealing rule than the one the rest of the task's splits use.
-
-    Args:
-        groups: The group of each member, one entry per member.
-        strata: The stratum of each member, aligned with ``groups``.
-
-    Returns:
-        The fold index of each member, 0 to ``CV_FOLDS - 1``.
-    """
-    fold = np.full(len(groups), CV_FOLDS - 1, dtype=np.int64)
-    remaining = np.ones(len(groups), dtype=bool)
-    for index in range(CV_FOLDS - 1):
-        held = holdout_groups(
-            groups[remaining],
-            strata[remaining],
-            1.0 / (CV_FOLDS - index),
-            CV_SEED + index,
-        )
-        taken = np.flatnonzero(remaining)[held]
-        fold[taken] = index
-        remaining[taken] = False
-    return fold
-
-
-def dbtl_cv_splits(
-    samples: pd.DataFrame, round_k: int, keep: np.ndarray, flavor: str
-) -> dict[str, np.ndarray]:
-    """The five cross-validation folds of one forward round, one flavor.
-
-    Test is the eligible cultures of cycle ``round_k`` in all five, and the pool
-    is the eligible cultures of the earlier cycles in all five, so the folds share
-    one ``train_and_val`` set and differ only in which fifth of it validates. The
-    group dealt whole is the construct across cycles; the stratum is the cycle, so
-    every fold spans every earlier cycle.
-    """
+def screen_split(samples: pd.DataFrame, by: str, seed: int) -> np.ndarray:
+    """LEGACY. 80/10/10 over the cycle-0 screen, by protein cluster or by gene."""
     cycle = samples["cycle"].to_numpy(dtype=np.int64)
-    constructs = samples["construct"].astype(str).to_numpy()
-    pool = keep & (cycle < round_k)
-    test = keep & (cycle == round_k)
-    fold = deal_folds(constructs[pool], cycle[pool].astype(str))
-    columns: dict[str, np.ndarray] = {}
-    for index in range(CV_FOLDS):
-        parts = np.full(len(samples), UNUSED, dtype="<U6")
-        parts[pool] = np.where(fold == index, VAL, TRAIN)
-        parts[test] = TEST
-        columns[f"dbtl_r{round_k}_cv{index + 1}{flavor}"] = parts
-    return columns
-
-
-def screen_split(
-    samples: pd.DataFrame, by: str, seed: int, keep: np.ndarray
-) -> np.ndarray:
-    """80/10/10 over the eligible cycle-0 screen, by protein cluster or by gene."""
-    cycle = samples["cycle"].to_numpy(dtype=np.int64)
-    inside = keep & (cycle == 0)
+    inside = cycle == 0
     genes = samples["locus_tag"].astype(str).to_numpy()
     cluster_of = clusters(sorted(set(genes[inside].tolist())))
     key = [cluster_of[g] if by == "cluster" else g for g in genes[inside]]
@@ -380,15 +425,16 @@ def screen_split(
     return parts
 
 
-def combo_split(samples: pd.DataFrame, gene: str, keep: np.ndarray) -> np.ndarray:
-    """Leave one gene out of every eligible combination design it appears in."""
+def combo_split(samples: pd.DataFrame, gene: str) -> np.ndarray:
+    """LEGACY. Leave one gene out of every combination design it appears in."""
     cycle = samples["cycle"].to_numpy(dtype=np.int64)
     groups = design_cycle(samples)
     targets = [set(str(t).split("|")) for t in samples["locus_tag"]]
     carries = np.array([gene in t for t in targets])
+    combination = cycle > 0
     parts = np.full(len(samples), UNUSED, dtype="<U6")
-    parts[keep & carries & (cycle > 0)] = TEST
-    pool = keep & ~carries
+    parts[combination & carries] = TEST
+    pool = (combination & ~carries) | ((cycle == 0) & ~carries)
     held = holdout_groups(
         groups[pool], cycle[pool].astype(str), COMBO_VAL_FRACTION, VAL_SEED
     )
@@ -396,17 +442,9 @@ def combo_split(samples: pd.DataFrame, gene: str, keep: np.ndarray) -> np.ndarra
     return parts
 
 
-def combination_design_counts(samples: pd.DataFrame, keep: np.ndarray) -> pd.Series:
-    """Distinct eligible combination design-cycles each gene appears in.
-
-    Counted over design-cycles, which is the unit a fold's test part is measured
-    in. On the unfiltered flavor the construct unit and the design-cycle unit
-    select the same 16 genes, so this one rule reproduces the family the task
-    already ships and recomputes it honestly under ``_qc``, where a design whose
-    cultures all failed the filter contributes no test sample.
-    """
-    combination = samples[keep & (samples["cycle"] > 0)]
-    combination = combination.drop_duplicates(["construct", "cycle"])
+def combination_design_counts(samples: pd.DataFrame) -> pd.Series:
+    """LEGACY. Number of distinct combination designs each gene appears in."""
+    combination = samples[samples["cycle"] > 0].drop_duplicates("construct")
     counts: dict[str, int] = {}
     for tags in combination["locus_tag"]:
         for gene in set(str(tags).split("|")):
@@ -414,92 +452,198 @@ def combination_design_counts(samples: pd.DataFrame, keep: np.ndarray) -> pd.Ser
     return pd.Series(counts).sort_values(ascending=False)
 
 
-def all_splits(task: BenchmarkTask) -> pd.DataFrame:
-    """Every candidate split, one column each, both flavors, in reading order.
+def legacy_splits(samples: pd.DataFrame) -> dict[str, np.ndarray]:
+    """The 43 splits the task shipped before the recommended families.
 
-    The unfiltered flavor of every family comes first and holds the splits the
-    task already ships, then the ``_qc`` flavor of the same families in the same
-    order. A column here is a candidate: :func:`drop_thin` decides which ship.
+    Kept byte-identical and over all cultures, so a result already reported
+    against one of them still loads. They have no ``_qc`` twin.
     """
-    samples = task.samples
+    columns: dict[str, np.ndarray] = {}
+    for seed in DESIGN_SEEDS:
+        columns[f"design_random_s{seed}"] = design_random_split(samples, seed)
+    for round_k in ROUNDS:
+        for variant in ("temporal", "grouped"):
+            columns[f"dbtl_r{round_k}_{variant}"] = dbtl_split(
+                samples, round_k, variant
+            )
+    for seed in SCREEN_SEEDS:
+        columns[f"screen_gene_similarity_s{seed}"] = screen_split(
+            samples, "cluster", seed
+        )
+    for seed in SCREEN_SEEDS:
+        columns[f"screen_random_s{seed}"] = screen_split(samples, "gene", seed)
+    counts = combination_design_counts(samples)
+    for gene in sorted(counts[counts >= MIN_COMBO_DESIGNS].index):
+        columns[f"combo_lgo_{gene}"] = combo_split(samples, gene)
+    return columns
+
+
+def recommended_splits(
+    samples: pd.DataFrame, held: list[str], cluster_of: dict[str, str]
+) -> dict[str, np.ndarray]:
+    """The three recommended families, both flavors: 80 columns.
+
+    Each question's test SET is chosen once over all cultures and shared by both
+    flavors, so a ``_qc`` column tests the eligible subset of exactly the rows
+    its unfiltered twin tests.
+    """
+    cycle = samples["cycle"].to_numpy(dtype=np.int64)
+    similarity = similarity_test_mask(samples, cluster_of, held)
+    random_held = random_test_mask(samples)
     columns: dict[str, np.ndarray] = {}
     for flavor in FLAVORS:
         keep = eligible(samples, flavor)
-        for seed in DESIGN_SEEDS:
-            columns[f"design_random_s{seed}{flavor}"] = design_random_split(
-                samples, seed, keep
-            )
         for round_k in ROUNDS:
-            for variant in ("temporal", "grouped"):
-                columns[f"dbtl_r{round_k}_{variant}{flavor}"] = dbtl_split(
-                    samples, round_k, variant, keep
+            columns.update(
+                cv_columns(
+                    samples,
+                    f"dbtl_r{round_k}_cv",
+                    flavor,
+                    keep & (cycle < round_k),
+                    keep & (cycle == round_k),
                 )
-        for round_k in ROUNDS:
-            columns.update(dbtl_cv_splits(samples, round_k, keep, flavor))
-        for seed in SCREEN_SEEDS:
-            columns[f"screen_gene_similarity_s{seed}{flavor}"] = screen_split(
-                samples, "cluster", seed, keep
             )
-        for seed in SCREEN_SEEDS:
-            columns[f"screen_random_s{seed}{flavor}"] = screen_split(
-                samples, "gene", seed, keep
+        columns.update(
+            cv_columns(
+                samples,
+                "gene_similarity_cv",
+                flavor,
+                keep & ~similarity,
+                keep & similarity,
             )
-        counts = combination_design_counts(samples, keep)
-        for gene in sorted(counts[counts >= MIN_COMBO_DESIGNS].index):
-            columns[f"combo_lgo_{gene}{flavor}"] = combo_split(samples, gene, keep)
+        )
+        columns.update(
+            cv_columns(
+                samples, "random_cv", flavor, keep & ~random_held, keep & random_held
+            )
+        )
+    return columns
+
+
+def all_splits(
+    task: BenchmarkTask, held: list[str], cluster_of: dict[str, str]
+) -> pd.DataFrame:
+    """Every split of the task: the 43 legacy columns, then the 80 recommended."""
+    samples = task.samples
+    columns = legacy_splits(samples)
+    columns.update(recommended_splits(samples, held, cluster_of))
     return pd.DataFrame(columns)
 
 
-def drop_thin(
-    task: BenchmarkTask, splits: pd.DataFrame
-) -> tuple[pd.DataFrame, dict[str, int]]:
-    """Remove ``_qc`` columns whose test part is under :data:`MIN_TEST_DESIGNS`.
+def cv_failures(
+    samples: pd.DataFrame,
+    splits: pd.DataFrame,
+    base: str,
+    flavor: str,
+    pool: np.ndarray,
+    test: np.ndarray,
+) -> list[str]:
+    """Everything one cross-validation family has to hold, as failure messages.
 
-    Only the ``_qc`` flavor is dropped here. An unfiltered column under the floor
-    would mean the task's own long-standing splits no longer measure anything,
-    which is not something to absorb quietly, so :func:`check` fails the build on
-    it instead.
-
-    Returns:
-        The columns that ship, and the dropped names with their test
-        design-cycle counts.
+    The two equalities that matter most come first. ``split.train_and_val`` is
+    the set the ONE reported fit reads, so if the five folds disagreed about it
+    there would be five final fits and no single model; and the test part has to
+    be the same rows in all five, or the five validation scores would be
+    selecting between models judged on different questions.
     """
-    groups = design_cycle(task.samples)
-    dropped: dict[str, int] = {}
-    for name in splits.columns:
-        if not str(name).endswith("_qc"):
-            continue
-        parts = splits[name].to_numpy(dtype=str)
-        tested = len(set(groups[parts == TEST].tolist()))
-        if tested < MIN_TEST_DESIGNS:
-            dropped[str(name)] = tested
-    return splits.drop(columns=list(dropped)), dropped
+    names = [f"{base}{fold}{flavor}" for fold in range(1, CV_FOLDS + 1)]
+    absent = [name for name in names if name not in splits.columns]
+    if absent:
+        return [f"{base}*{flavor}: {len(absent)} folds are absent ({absent})"]
+    columns = {name: splits[name].to_numpy(dtype=str) for name in names}
+    constructs = samples["construct"].astype(str).to_numpy()
+    wanted_pool = frozenset(np.flatnonzero(pool).tolist())
+    wanted_test = frozenset(np.flatnonzero(test).tolist())
+    failures: list[str] = []
+
+    tests = {
+        name: frozenset(np.flatnonzero(parts == TEST).tolist())
+        for name, parts in columns.items()
+    }
+    if len(set(tests.values())) != 1:
+        failures.append(
+            f"{base}*{flavor}: the {CV_FOLDS} folds hold "
+            f"{len(set(tests.values()))} different test parts"
+        )
+    for name, tested in tests.items():
+        if tested != wanted_test:
+            failures.append(
+                f"{name}: the test part is {len(tested)} cultures, not the "
+                f"{len(wanted_test)} eligible cultures of this question's test set"
+            )
+
+    fits = {
+        name: frozenset(np.flatnonzero((parts == TRAIN) | (parts == VAL)).tolist())
+        for name, parts in columns.items()
+    }
+    if len(set(fits.values())) != 1:
+        failures.append(
+            f"{base}*{flavor}: the {CV_FOLDS} folds hold {len(set(fits.values()))} "
+            f"different train_and_val sets, so one final fit cannot stand for all"
+        )
+    for name, fit in fits.items():
+        if fit != wanted_pool:
+            failures.append(
+                f"{name}: train and val together are {len(fit)} cultures, not the "
+                f"{len(wanted_pool)} of this question's pool"
+            )
+
+    validations = [
+        frozenset(np.flatnonzero(parts == VAL).tolist()) for parts in columns.values()
+    ]
+    placed = sum(len(part) for part in validations)
+    union: frozenset[int] = frozenset().union(*validations)
+    if placed != len(union):
+        failures.append(
+            f"{base}*{flavor}: the {CV_FOLDS} validation parts hold {placed} "
+            f"cultures over {len(union)} distinct ones, so they overlap"
+        )
+    if union != wanted_pool:
+        failures.append(
+            f"{base}*{flavor}: the validation parts cover {len(union)} cultures, "
+            f"not the {len(wanted_pool)} of the pool"
+        )
+
+    folds_of: dict[str, set[int]] = {}
+    for index, part in enumerate(validations):
+        if not part:
+            failures.append(f"{names[index]}: the validation part is empty")
+        for row in part:
+            folds_of.setdefault(constructs[row], set()).add(index)
+    straddling = sorted(name for name, folds in folds_of.items() if len(folds) > 1)
+    if straddling:
+        failures.append(
+            f"{base}*{flavor}: {len(straddling)} constructs are in two folds "
+            f"({straddling[:5]})"
+        )
+    return failures
 
 
-def check(task: BenchmarkTask, splits: pd.DataFrame) -> None:
+def check(
+    task: BenchmarkTask,
+    splits: pd.DataFrame,
+    held: list[str],
+    cluster_of: dict[str, str],
+) -> None:
     """Refuse a split file that does not mean what the task card says it means.
 
-    Held of EVERY column: no design within a cycle is in two parts; at least one
-    sample is placed; the test part holds at least :data:`MIN_TEST_DESIGNS`
-    design-cycles.
+    Held of EVERY column: no design within a cycle is in two parts, and at least
+    one sample is placed.
 
-    Held of every ``_qc`` column: no culture that fails the proteomics filter is
-    in any part.
+    Held of every ``_qc`` column: a culture that fails the proteomics filter is
+    in no part but ``unused``.
 
-    Held of a forward round: every eligible culture of cycles 0 to *k* is placed,
-    no culture after *k* is, and test is exactly the eligible cultures of cycle
-    *k*.
+    Held of every recommended family: the five folds hold one test part and one
+    ``train_and_val`` set, those are this question's test set and pool, the five
+    validation parts are pairwise disjoint and their union is the pool, no
+    construct reaches two folds, and no fold's validation part is empty.
 
-    Held of a cross-validation family: the five folds hold ONE ``train_and_val``
-    set, that set is exactly the eligible pool, the five validation parts are
-    disjoint and their union is that pool, no construct reaches two folds, no
-    fold's validation part is empty, and every test culture is eligible.
+    Held of ``dbtl_r<k>_cv*``: the cycles after *k* are in no part.
 
-    Held of a similarity split: no protein cluster is in two parts and nothing
-    outside cycle 0 is placed.
+    Held of ``gene_similarity_cv*``: no design the family fits on knocks down a
+    gene of a held-out cluster, which is the whole point of the question.
 
-    Held of a leave-gene-out fold: its training and validation parts do not carry
-    the held-out gene, and its test part is not empty.
+    Held of the legacy families: what they were already held to.
 
     Raises:
         SystemExit: Any of the above fails; the message lists every failure.
@@ -507,7 +651,6 @@ def check(task: BenchmarkTask, splits: pd.DataFrame) -> None:
     samples = task.samples
     groups = design_cycle(samples)
     cycle = samples["cycle"].to_numpy(dtype=np.int64)
-    constructs = samples["construct"].astype(str).to_numpy()
     targets = [set(str(t).split("|")) for t in samples["locus_tag"]]
     failures: list[str] = []
 
@@ -525,101 +668,121 @@ def check(task: BenchmarkTask, splits: pd.DataFrame) -> None:
             )
         if not (parts != UNUSED).any():
             failures.append(f"{name}: every sample is unused")
-        tested = len(set(groups[parts == TEST].tolist()))
-        if tested < MIN_TEST_DESIGNS:
-            failures.append(
-                f"{name}: the test part is {tested} design-cycles, under the "
-                f"{MIN_TEST_DESIGNS} this build ships"
-            )
 
-    qc = eligible(samples, "_qc")
+    passing = eligible(samples, "_qc")
     for name in [c for c in splits.columns if str(c).endswith("_qc")]:
         parts = splits[name].to_numpy(dtype=str)
-        if (parts[~qc] != UNUSED).any():
+        if (parts[~passing] != UNUSED).any():
             failures.append(
-                f"{name}: {int((parts[~qc] != UNUSED).sum())} cultures that fail "
-                f"the proteomics filter are in a part"
+                f"{name}: {int((parts[~passing] != UNUSED).sum())} cultures that "
+                f"fail the proteomics filter are in a part"
             )
 
+    similarity = similarity_test_mask(samples, cluster_of, held)
+    random_held = random_test_mask(samples)
+    held_genes = {gene for gene, name in cluster_of.items() if name in set(held)}
     for flavor in FLAVORS:
         keep = eligible(samples, flavor)
         for round_k in ROUNDS:
-            for variant in ("temporal", "grouped"):
-                name = f"dbtl_r{round_k}_{variant}{flavor}"
-                if name not in splits.columns:
-                    continue
-                parts = splits[name].to_numpy(dtype=str)
-                universe = keep & (cycle <= round_k)
-                if (parts[universe] == UNUSED).any():
-                    failures.append(
-                        f"{name}: {int((parts[universe] == UNUSED).sum())} eligible "
-                        f"cultures of cycles 0 to {round_k} are in no part"
-                    )
-                if not (parts[cycle > round_k] == UNUSED).all():
-                    failures.append(
-                        f"{name}: a culture after cycle {round_k} is in a part"
-                    )
-                if not (parts[keep & (cycle == round_k)] == TEST).all():
-                    failures.append(
-                        f"{name}: an eligible culture of cycle {round_k} is not test"
-                    )
-                if (parts[cycle != round_k] == TEST).any():
-                    failures.append(
-                        f"{name}: a culture outside cycle {round_k} is test"
-                    )
+            name = f"dbtl_r{round_k}_cv"
             failures.extend(
                 cv_failures(
+                    samples,
                     splits,
-                    f"dbtl_r{round_k}_cv",
+                    name,
                     flavor,
-                    keep,
-                    cycle,
-                    constructs,
-                    round_k,
+                    keep & (cycle < round_k),
+                    keep & (cycle == round_k),
                 )
             )
+            for fold in range(1, CV_FOLDS + 1):
+                parts = splits[f"{name}{fold}{flavor}"].to_numpy(dtype=str)
+                if not (parts[cycle > round_k] == UNUSED).all():
+                    failures.append(
+                        f"{name}{fold}{flavor}: a culture after cycle {round_k} "
+                        f"is in a part"
+                    )
+        failures.extend(
+            cv_failures(
+                samples,
+                splits,
+                "gene_similarity_cv",
+                flavor,
+                keep & ~similarity,
+                keep & similarity,
+            )
+        )
+        for fold in range(1, CV_FOLDS + 1):
+            parts = splits[f"gene_similarity_cv{fold}{flavor}"].to_numpy(dtype=str)
+            fit = (parts == TRAIN) | (parts == VAL)
+            leaked = [
+                str(samples["key"].iloc[int(row)])
+                for row in np.flatnonzero(fit)
+                if targets[int(row)] & held_genes
+            ]
+            if leaked:
+                failures.append(
+                    f"gene_similarity_cv{fold}{flavor}: {len(leaked)} fitted "
+                    f"designs knock down a held-out gene ({leaked[:3]})"
+                )
+        failures.extend(
+            cv_failures(
+                samples,
+                splits,
+                "random_cv",
+                flavor,
+                keep & ~random_held,
+                keep & random_held,
+            )
+        )
 
-    for flavor in FLAVORS:
-        names = [f"screen_gene_similarity_s{s}{flavor}" for s in SCREEN_SEEDS]
-        if not any(name in splits.columns for name in names):
-            continue
-        keep = eligible(samples, flavor)
-        inside = keep & (cycle == 0)
-        cluster_of = clusters(sorted(set(samples["locus_tag"].astype(str)[inside])))
-        for name in names:
-            if name not in splits.columns:
-                continue
+    for round_k in ROUNDS:
+        for variant in ("temporal", "grouped"):
+            name = f"dbtl_r{round_k}_{variant}"
             parts = splits[name].to_numpy(dtype=str)
-            frame = pd.DataFrame(
-                {
-                    "cluster": [
-                        cluster_of[g] for g in samples["locus_tag"].astype(str)[inside]
-                    ],
-                    "part": parts[inside],
-                }
+            universe = cycle <= round_k
+            if (parts[universe] == UNUSED).any():
+                failures.append(
+                    f"{name}: {int((parts[universe] == UNUSED).sum())} cultures of "
+                    f"cycles 0 to {round_k} are in no part"
+                )
+            if not (parts[~universe] == UNUSED).all():
+                failures.append(f"{name}: a culture after cycle {round_k} is in a part")
+            if not (parts[cycle == round_k] == TEST).all():
+                failures.append(f"{name}: a culture of cycle {round_k} is not test")
+            if (parts[cycle < round_k] == TEST).any():
+                failures.append(f"{name}: a culture before cycle {round_k} is test")
+
+    screen_clusters = clusters(
+        sorted(set(samples["locus_tag"].astype(str)[cycle == 0]))
+    )
+    for seed in SCREEN_SEEDS:
+        name = f"screen_gene_similarity_s{seed}"
+        parts = splits[name].to_numpy(dtype=str)
+        inside = cycle == 0
+        frame = pd.DataFrame(
+            {
+                "cluster": [
+                    screen_clusters[g] for g in samples["locus_tag"].astype(str)[inside]
+                ],
+                "part": parts[inside],
+            }
+        )
+        shared = frame.groupby("cluster")["part"].nunique()
+        if int(shared.max()) != 1:
+            failures.append(
+                f"{name}: {int((shared > 1).sum())} protein clusters are in more "
+                f"than one part"
             )
-            shared = frame.groupby("cluster")["part"].nunique()
-            if int(shared.max()) != 1:
-                failures.append(
-                    f"{name}: {int((shared > 1).sum())} protein clusters are in more "
-                    f"than one part"
-                )
-            if not (parts[~inside] == UNUSED).all():
-                failures.append(
-                    f"{name}: a culture outside the eligible cycle 0 is in a part"
-                )
+        if not (parts[~inside] == UNUSED).all():
+            failures.append(f"{name}: a culture outside cycle 0 is in a part")
 
     for name in [c for c in splits.columns if str(c).startswith("combo_lgo_")]:
-        bare = str(name)[len("combo_lgo_") :]
-        flavor = "_qc" if bare.endswith("_qc") else ""
-        gene = bare[: -len("_qc")] if flavor else bare
-        keep = eligible(samples, flavor)
+        gene = str(name)[len("combo_lgo_") :]
         parts = splits[name].to_numpy(dtype=str)
         carries = np.array([gene in t for t in targets])
-        if (parts[keep & carries & (cycle > 0)] != TEST).any():
-            failures.append(
-                f"{name}: an eligible combination design with {gene} is not test"
-            )
+        if (parts[carries & (cycle > 0)] != TEST).any():
+            failures.append(f"{name}: a combination design with {gene} is not test")
         if (parts[carries] == TRAIN).any() or (parts[carries] == VAL).any():
             failures.append(
                 f"{name}: {gene} appears in a training or validation design"
@@ -629,87 +792,6 @@ def check(task: BenchmarkTask, splits: pd.DataFrame) -> None:
 
     if failures:
         raise SystemExit("the splits do not hold:\n  " + "\n  ".join(failures))
-
-
-def cv_failures(
-    splits: pd.DataFrame,
-    base: str,
-    flavor: str,
-    keep: np.ndarray,
-    cycle: np.ndarray,
-    constructs: np.ndarray,
-    round_k: int,
-) -> list[str]:
-    """Everything one cross-validation family has to hold, as failure messages.
-
-    The equality that matters most is the first one. ``split.train_and_val`` is
-    the set a final fit reads, and the protocol selects over five folds and then
-    fits ONE model, so if the five folds disagreed about that set there would be
-    five different final fits and no single model to report.
-    """
-    names = [f"{base}{fold}{flavor}" for fold in range(1, CV_FOLDS + 1)]
-    if any(name not in splits.columns for name in names):
-        return []
-    columns = {name: splits[name].to_numpy(dtype=str) for name in names}
-    pool = frozenset(np.flatnonzero(keep & (cycle < round_k)).tolist())
-    wanted_test = frozenset(np.flatnonzero(keep & (cycle == round_k)).tolist())
-    failures: list[str] = []
-
-    fits = {
-        name: frozenset(np.flatnonzero((parts == TRAIN) | (parts == VAL)).tolist())
-        for name, parts in columns.items()
-    }
-    if len(set(fits.values())) != 1:
-        failures.append(
-            f"{base}*{flavor}: the {CV_FOLDS} folds hold {len(set(fits.values()))} "
-            f"different train_and_val sets, so one final fit cannot stand for all"
-        )
-    for name, fit in fits.items():
-        if fit != pool:
-            failures.append(
-                f"{name}: train and val together are {len(fit)} cultures, not the "
-                f"{len(pool)} eligible cultures of the cycles under {round_k}"
-            )
-
-    validations = [
-        frozenset(np.flatnonzero(parts == VAL).tolist()) for parts in columns.values()
-    ]
-    placed = sum(len(part) for part in validations)
-    union: frozenset[int] = frozenset().union(*validations)
-    if placed != len(union):
-        failures.append(
-            f"{base}*{flavor}: the {CV_FOLDS} validation parts hold {placed} "
-            f"cultures over {len(union)} distinct ones, so they overlap"
-        )
-    if union != pool:
-        failures.append(
-            f"{base}*{flavor}: the validation parts cover {len(union)} cultures, "
-            f"not the {len(pool)} of the pool"
-        )
-
-    folds_of: dict[str, set[int]] = {}
-    for index, part in enumerate(validations):
-        if not part:
-            failures.append(f"{names[index]}: the validation part is empty")
-        for row in part:
-            folds_of.setdefault(constructs[row], set()).add(index)
-    straddling = sorted(name for name, folds in folds_of.items() if len(folds) > 1)
-    if straddling:
-        failures.append(
-            f"{base}*{flavor}: {len(straddling)} constructs are in two folds "
-            f"({straddling[:5]})"
-        )
-
-    for name, parts in columns.items():
-        tested = frozenset(np.flatnonzero(parts == TEST).tolist())
-        if tested != wanted_test:
-            failures.append(
-                f"{name}: the test part is {len(tested)} cultures, not the "
-                f"{len(wanted_test)} eligible cultures of cycle {round_k}"
-            )
-        if not keep[parts == TEST].all():
-            failures.append(f"{name}: a test culture is not eligible for this flavor")
-    return failures
 
 
 def family_of(name: str) -> str:
@@ -723,6 +805,10 @@ def family_of(name: str) -> str:
         return "screen_gene_similarity"
     if bare.startswith("screen_random_s"):
         return "screen_random"
+    if bare.startswith("gene_similarity_cv"):
+        return "gene_similarity_cv"
+    if bare.startswith("random_cv"):
+        return "random_cv"
     for suffix in ("temporal", "grouped"):
         if bare.endswith(f"_{suffix}"):
             return f"dbtl_{suffix}"
@@ -732,18 +818,25 @@ def family_of(name: str) -> str:
 
 
 def round_of(name: str) -> int:
-    """The forward round of a split name, or 0 when it names no round.
-
-    The rounds are 1 to 6, so 0 is unambiguous: a ``design_random``,
-    ``screen_*`` or ``combo_lgo`` split tests no single cycle.
-    """
+    """The forward round of a split name, or 0 when it names no round."""
     if not name.startswith("dbtl_r"):
         return 0
     return int(name[len("dbtl_r")])
 
 
-def summary(task: BenchmarkTask, splits: pd.DataFrame) -> pd.DataFrame:
-    """The inventory: every split, its flavor and its sizes in both units.
+def fold_of(name: str) -> int:
+    """The cross-validation fold of a split name, or 0 for a legacy split."""
+    bare = name[: -len("_qc")] if name.endswith("_qc") else name
+    marker = bare.rfind("_cv")
+    if marker < 0:
+        return 0
+    return int(bare[marker + len("_cv") :])
+
+
+def summary(
+    task: BenchmarkTask, splits: pd.DataFrame, held_genes: list[str]
+) -> pd.DataFrame:
+    """The inventory: every split, what it is, and its sizes in both units.
 
     Two different units are counted and they are named apart. A
     ``<part>_design_cycles`` count is the number of (construct, cycle) groups,
@@ -751,24 +844,26 @@ def summary(task: BenchmarkTask, splits: pd.DataFrame) -> pd.DataFrame:
     CONSTRUCTS, because what makes a test design novel is that its guide array
     was never measured, in any cycle the split fits on.
 
-    ``family``, ``flavor`` and ``round`` are carried so the table groups without
-    parsing the names again, and ``splits_revision`` because a split name is only
-    half of what identifies a result. ``final_fit_cultures`` and
-    ``final_fit_design_cycles`` size ``split.train_and_val``, the rows the one
-    reported fit reads; they are equal across the five folds of a
-    cross-validation family by construction, which :func:`cv_failures` proves.
+    ``final_fit_cultures`` and ``final_fit_design_cycles`` size
+    ``split.train_and_val``, the rows the one reported fit reads; they are equal
+    across the five folds of a family by construction, which :func:`cv_failures`
+    proves. ``held_out_genes`` is filled for the similarity family only, where
+    the question is defined by which genes are held out.
     """
     samples = task.samples
     groups = design_cycle(samples)
     rows = []
     for name in splits.columns:
         parts = splits[name].to_numpy(dtype=str)
+        family = family_of(str(name))
         row: dict[str, object] = {
             "task": TASK,
             "splits_revision": SPLITS_REVISION,
-            "family": family_of(str(name)),
+            "family": family,
             "flavor": "qc_filtered" if str(name).endswith("_qc") else "unfiltered",
+            "recommended": str(name) in RECOMMENDED_SPLITS,
             "round": round_of(str(name)),
+            "fold": fold_of(str(name)),
             "split": name,
         }
         for part in (TRAIN, VAL, TEST, UNUSED):
@@ -798,6 +893,9 @@ def summary(task: BenchmarkTask, splits: pd.DataFrame) -> pd.DataFrame:
             f"{t}:{n}"
             for t, n in sorted(samples["n_targets"][test].value_counts().items())
         )
+        row["held_out_genes"] = (
+            "|".join(held_genes) if family == "gene_similarity_cv" else ""
+        )
         rows.append(row)
     return pd.DataFrame(rows)
 
@@ -812,35 +910,32 @@ def test_strata(task: BenchmarkTask, splits: pd.DataFrame) -> pd.DataFrame:
     """
     samples = task.samples
     rows = []
-    for flavor in FLAVORS:
-        for round_k in ROUNDS:
-            for variant in ("temporal", "grouped"):
-                name = f"dbtl_r{round_k}_{variant}{flavor}"
-                if name not in splits.columns:
-                    continue
-                parts = splits[name].to_numpy(dtype=str)
-                earlier = {
-                    str(c)
-                    for c, part in zip(samples["construct"], parts)
-                    if part in (TRAIN, VAL)
+    names = [
+        f"dbtl_r{k}_{variant}" for k in ROUNDS for variant in ("temporal", "grouped")
+    ]
+    names += [f"dbtl_r{k}_cv1{flavor}" for flavor in FLAVORS for k in ROUNDS]
+    for name in names:
+        parts = splits[name].to_numpy(dtype=str)
+        earlier = {
+            str(c)
+            for c, part in zip(samples["construct"], parts)
+            if part in (TRAIN, VAL)
+        }
+        for index in np.flatnonzero(parts == TEST):
+            sample = samples.iloc[int(index)]
+            rows.append(
+                {
+                    "split": name,
+                    "record_index": int(sample["record_index"]),
+                    "key": str(sample["key"]),
+                    "construct": str(sample["construct"]),
+                    "cycle": int(sample["cycle"]),
+                    "n_targets": int(sample["n_targets"]),
+                    "passed_crispri_filter": bool(sample["passed_crispri_filter"]),
+                    "novel_design": str(sample["construct"]) not in earlier,
+                    "titer": float(sample["titer"]),
                 }
-                for index in np.flatnonzero(parts == TEST):
-                    sample = samples.iloc[int(index)]
-                    rows.append(
-                        {
-                            "split": name,
-                            "record_index": int(sample["record_index"]),
-                            "key": str(sample["key"]),
-                            "construct": str(sample["construct"]),
-                            "cycle": int(sample["cycle"]),
-                            "n_targets": int(sample["n_targets"]),
-                            "passed_crispri_filter": bool(
-                                sample["passed_crispri_filter"]
-                            ),
-                            "novel_design": str(sample["construct"]) not in earlier,
-                            "titer": float(sample["titer"]),
-                        }
-                    )
+            )
     return pd.DataFrame(rows)
 
 
@@ -851,43 +946,47 @@ def main() -> None:
     os.makedirs(out, exist_ok=True)
     task = build_task(TASK)
     print(f"{len(task)} benchmark samples, {len(task.excluded)} records set aside")
-    candidates = all_splits(task)
-    splits, dropped = drop_thin(task, candidates)
-    check(task, splits)
+
+    cluster_of = clusters(campaign_genes(task.samples))
+    seed, held, scores = held_out_clusters(task.samples, cluster_of)
+    held_genes = sorted(g for g, name in cluster_of.items() if name in set(held))
+    designs = task.samples.drop_duplicates(["construct", "cycle"])
+    print(
+        f"{len(cluster_of)} target genes in {len(set(cluster_of.values()))} clusters "
+        f"at {SEQID_THRESHOLD}% identity"
+    )
+    print(
+        f"similarity hold-out: seed {seed} of {dict(scores)} tested design-cycles "
+        f"out of {len(designs)}; {len(held)} clusters, {len(held_genes)} genes"
+    )
+
+    splits = all_splits(task, held, cluster_of)
+    check(task, splits, held, cluster_of)
     digest = write_splits(osp.join(DATA, f"{TASK}.splits.csv.gz"), task, splits)
-    summary(task, splits).to_csv(osp.join(out, "splits_summary.csv"), index=False)
+    table = summary(task, splits, held_genes)
+    table.to_csv(osp.join(out, "splits_summary.csv"), index=False)
     test_strata(task, splits).to_csv(osp.join(out, "dbtl_test_strata.csv"), index=False)
-    counts = combination_design_counts(task.samples, eligible(task.samples, ""))
+    counts = combination_design_counts(task.samples)
     counts.to_csv(osp.join(out, "combination_design_counts.csv"), header=["designs"])
     with open(osp.join(out, "splits_sha256.json"), "w", encoding="utf-8") as handle:
         json.dump({TASK: digest}, handle, indent=2)
         handle.write("\n")
 
-    keep = eligible(task.samples, "_qc")
-    designs = task.samples.drop_duplicates(["construct", "cycle"])
+    passing = eligible(task.samples, "_qc")
     print(
-        f"{int(keep.sum())} of {len(task)} cultures and "
+        f"{int(passing.sum())} of {len(task)} cultures and "
         f"{int(designs['passed_crispri_filter'].sum())} of {len(designs)} "
         f"design-cycles pass the proteomics filter"
     )
     print(f"revision {SPLITS_REVISION}, {len(splits.columns)} splits")
-    inventory = pd.DataFrame(
-        {
-            "family": [family_of(str(c)) for c in splits.columns],
-            "flavor": [
-                "qc_filtered" if str(c).endswith("_qc") else "unfiltered"
-                for c in splits.columns
-            ],
-        }
-    )
-    for (family, flavor), size in inventory.value_counts().sort_index().items():
+    for (family, flavor), size in (
+        table.groupby(["family", "flavor"]).size().sort_index().items()
+    ):
         print(f"    {family} [{flavor}]: {size}")
-    if dropped:
-        print(
-            f"{len(dropped)} candidates dropped under {MIN_TEST_DESIGNS} test designs"
-        )
-        for name, tested in sorted(dropped.items()):
-            print(f"    {name}: {tested} test design-cycles")
+    thin = table[table["test_design_cycles"] < MIN_TEST_DESIGNS]
+    print(f"{len(thin)} splits test under {MIN_TEST_DESIGNS} design-cycles")
+    for _, row in thin.iterrows():
+        print(f"    {row['split']}: {row['test_design_cycles']} test design-cycles")
     print(f'    "{TASK}": "{digest}",')
     print(f"results -> {out}")
     print(PPUTIDA_TASKS[TASK].title)

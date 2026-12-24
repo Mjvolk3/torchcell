@@ -19,99 +19,100 @@ that walks through them one at a time and :func:`load_task` run the same code:
    after checking the file's sha256 and that its sample keys equal the built
    samples.
 
-THE CAMPAIGN IS A DESIGN-BUILD-TEST-LEARN LOOP, SO THE SPLITS ARE FORWARD ONES.
-Six rounds of automated CRISPRi design were run on an isoprenol-producing
-chassis, each round choosing its constructs from the previous rounds' results.
-The question the task asks is the one the campaign itself asked: given every
-culture measured up to round *k*, how well is round *k* predicted? That is what
-the ``dbtl_r<k>`` splits are, and it is why they carry a fourth part: the cycles
-after *k* are not train, not validation and not test, they are data the lab did
-not have, and :attr:`torchcell.tasks.task.Split.unused` names them.
+THE RECOMMENDED SET IS THREE QUESTIONS, EACH POSED THE SAME WAY. Every one holds
+out a test set, deals the rest into five cross-validation folds, and ships in two
+flavors; :data:`RECOMMENDED_SPLITS` lists all 80 of them and
+``task.recommended_splits`` serves that list.
 
-TWO FITS, AND NO PART BEYOND THE ONES ABOVE. What this protocol adds to
-``train``, ``val`` and ``test`` is a second fit, not another part:
+The form is the campaign's own, stated in Methods under Machine learning: "We
+first tested models using 5-fold cross-validation to evaluate predictive
+performance. During cross-validation, we randomly split the data, ensuring that
+replicates from the same strain were all included in the same split. Finally, we
+trained a model on the full dataset to make recommendations." Every fold is
+GROUPED BY STRAIN, that sentence's requirement taken one step further: the group
+is the construct across ALL its cycles, so neither the replicates of one culture
+nor a design re-measured on the repaired vector can straddle train and
+validation. Every fold is also STRATIFIED BY CYCLE, so a fold holds a fifth of
+each cycle of the pool rather than landing in one of them.
 
-1. the SELECTION FIT, on ``split.train``, choosing the hyperparameters and the
-   stopping rule on ``split.val``,
-2. the FINAL FIT, the model whose score is reported, on
-   ``split.train_and_val``, which is those two parts together and is everything
-   measured before the test cycle,
+``dbtl_r<k>_cv<j>``, k 1 to 6
+    Can the next round be predicted? Test is cycle *k*, the pool is cycles 0 to
+    *k - 1*, and the cycles after *k* are ``unused``: they are data the lab did
+    not have. This is the campaign's forward question, asked six times.
+
+``gene_similarity_cv<j>``
+    Can an unseen gene be placed? Test is every design-cycle, in any cycle, that
+    knocks down a gene of a held-out protein cluster, so no design the model fits
+    on contains a gene similar to a test gene. The clusters are MMseqs2 at 30%
+    identity over the campaign's 121 target genes, which fall into 106 clusters,
+    and the held-out set is a seeded cluster permutation grown until it tests
+    about a fifth of the design-cycles. ``build_splits.py`` prints the clusters
+    and the summary table records the genes.
+
+``random_cv<j>``
+    The in-distribution ceiling. Test is a fifth of the strains, held out whole
+    and stratified by cycle; the order of the cycles is ignored on purpose. This
+    is the easiest question the data supports and the number the other two are
+    read against.
+
+TWO FITS, AND NO PART BEYOND THE FOUR. What the protocol adds to ``train``,
+``val``, ``test`` and ``unused`` is a second fit, not another part:
+
+1. the SELECTION FIT, on ``split.train`` of each of the five folds, choosing the
+   hyperparameters and the stopping rule on that fold's ``split.val``,
+2. the FINAL FIT, the model whose score is reported, ONCE on
+   ``split.train_and_val``, which is those two parts together and is the same
+   rows for all five folds of the family,
 3. one prediction of ``split.unlock_test(...)``.
 
-Reporting the selection fit instead scores a model that was denied the most
-recent cycle, which no lab would do. ``split.refit`` is the earlier name of
-``split.train_and_val`` and still returns the same rows.
+Reporting a selection fit instead scores a model denied a fifth of the data it
+would have had, which no lab would do.
+:meth:`torchcell.tasks.task.BenchmarkTask.cv_folds` reads a family and checks
+that the five agree on ``train_and_val`` before returning them, because that
+equality is what makes step 2 one model rather than five. ``split.refit`` is the
+earlier name of ``split.train_and_val`` and still returns the same rows.
 
-THE TWO VALIDATION VARIANTS ARE BOTH SHIPPED BECAUSE THEY ASK DIFFERENT
-QUESTIONS. ``dbtl_r<k>_temporal`` validates on cycle *k - 1*, so selection faces
-the same one-cycle extrapolation the test does. ``dbtl_r<k>_grouped`` validates
-on a fifth of the designs of every earlier cycle, so selection sees more data and
-an easier problem. A configuration chosen under one and scored under the other is
-not comparable, so a result names its variant.
+THE ``_qc`` SUFFIX SAYS WHICH DATA A SPLIT IS OVER. Without it a split is over
+all campaign cultures; with it, the same question runs over the strains the
+authors' proteomics filter keeps and every other culture is ``unused``. A
+question's test SET is chosen once and shared by both flavors (the same cycle,
+the same held-out clusters, the same held-out strains), so the two differ only in
+which cultures of it are eligible and a filtered score is read against its
+unfiltered twin. ``passed_crispri_filter`` stays a column on every sample and no
+record is dropped; the split file is where the filter is applied.
 
-``dbtl_r<k>_cv<j>`` IS THE CAMPAIGN'S OWN PROTOCOL, and the third way of
-validating a forward round. Carruthers et al. state it in Methods, under Machine
-learning: "We first tested models using 5-fold cross-validation to evaluate
-predictive performance. During cross-validation, we randomly split the data,
-ensuring that replicates from the same strain were all included in the same
-split. Finally, we trained a model on the full dataset to make recommendations."
-So for round *k* the pool is cycles 0 to *k - 1*, ``dbtl_r<k>_cv<j>`` validates on
-its fold *j* and trains on the other four, and all five hold the SAME
-``train_and_val`` rows, which is what makes the paper's final sentence one model
-rather than five. :meth:`torchcell.tasks.task.BenchmarkTask.cv_folds` reads a
-family and checks that equality before returning it. The group dealt whole is the
-construct across cycles, one step stricter than "the same strain", so a construct
-re-measured on the repaired vector cannot reach two folds; dealing runs within
-each cycle, so every fold spans every earlier cycle.
-
-EVERY FAMILY SHIPS IN TWO FLAVORS, AND THE ``_qc`` SUFFIX SAYS WHICH DATA IT IS
-OVER. A split without the suffix is over all campaign cultures and is exactly the
-split the task has always shipped. A ``_qc`` split is the same family over the
-strains the authors' proteomics filter keeps: a culture whose
-``passed_crispri_filter`` is false is ``unused`` in every part of it, and the
-family's membership rule is recomputed on the passing subset rather than
-inherited. ``passed_crispri_filter`` stays a column on every sample and no record
-is dropped; the split file is where the filter is applied.
-
-Both flavors ship because the paper asks both questions. The filter is the
-authors', under Multiguide CRISPRi validation: "we discarded strains with dCas9
-expression below 25% of the control in any of the replicates... Strains were
-discarded if any individual POI level was above 50% that of the control in any of
-the replicates... This proteomics filter was applied to the data collected in each
+Both flavors ship because the paper asks both. The filter is the authors', under
+Multiguide CRISPRi validation: "we discarded strains with dCas9 expression below
+25% of the control in any of the replicates... Strains were discarded if any
+individual POI level was above 50% that of the control in any of the
+replicates... This proteomics filter was applied to the data collected in each
 DBTL cycle." A strain that fails it is one whose intended knockdown did not
-happen, so under ``_qc`` a titer is a reading of the genotype the split names. But
-the same paper reports its own analysis unfiltered, "Data used to train the active
-learning model was filtered according to the method above; however, no data was
-excluded in our analysis", so the unfiltered flavor is what reproduces the
-published figures. The filter removes more than half the campaign, so neither
-flavor substitutes for the other.
+happen, so under ``_qc`` a titer is a reading of the genotype the split names.
+But the same paper reports its own analysis unfiltered, "Data used to train the
+active learning model was filtered according to the method above; however, no
+data was excluded in our analysis", so the unfiltered flavor is what reproduces
+the published figures. 642 of the 1,416 cultures and 208 of the 465
+design-cycles pass, so neither flavor substitutes for the other. The smallest
+filtered test parts are round 2 at 12 design-cycles and round 6 at 15, which are
+thin enough to read with their size beside them.
 
-WHAT THE FILTER COSTS. 642 of the 1,416 cultures pass and 208 of the 465
-design-cycles do; per cycle 0 to 6 the passing designs are 68, 29, 12, 20, 22, 42
-and 15, so a ``_qc`` round tests between 12 designs (round 2) and 42 (round 5).
-Two families are thinner in the ``_qc`` flavor:
+THE 43 LEGACY SPLITS STILL LOAD AND ARE NOT RECOMMENDED. ``design_random_s*``,
+``dbtl_r<k>_temporal``, ``dbtl_r<k>_grouped``, ``screen_gene_similarity_s*``,
+``screen_random_s*`` and ``combo_lgo_<gene>`` keep their names and their exact
+membership, so a result already reported against one of them is still
+reproducible, and they have no ``_qc`` twin. A new result belongs on a
+recommended family instead, each of which answers one of them:
+``design_random`` and ``screen_random`` by ``random_cv``,
+``screen_gene_similarity`` and ``combo_lgo`` by ``gene_similarity_cv``, and
+``dbtl_r<k>_temporal`` and ``_grouped`` by ``dbtl_r<k>_cv``, which replaces one
+hand-picked validation part with five.
 
-- ``combo_lgo_<gene>_qc`` covers 11 genes, not 16. PP_1506, PP_1769, PP_4120,
-  PP_4191 and PP_4192 carry ten or more combination design-cycles unfiltered but
-  fewer than ten passing ones, so they get no ``_qc`` fold. Their unfiltered
-  folds are unchanged.
-- **The gene-generalization family has no filtered flavor.** The cycle-0 screen
-  is 121 single-gene designs, of which 68 pass, and an 80/10/10 over them leaves
-  a test part of 5 to 7 designs depending on the seed.
-  ``screen_gene_similarity_s*_qc`` and ``screen_random_s*_qc`` are therefore not
-  shipped: a rank correlation over six designs is not a measurement. The question
-  of whether a model places an unseen gene is asked only by the ten unfiltered
-  screen splits, over cultures that include strains whose knockdown is unproven,
-  and that limit belongs in any result read off them.
-
-THE GENE SPLITS ARE DELIBERATELY NOT PAIRED WITH THE ROUNDS. Measured on the
-released campaign: cycle 0 is 121 single-target knockdowns over 121 genes, and
-rounds 1 to 6 introduce NO further gene. Every later design is a new combination
-of genes already screened alone, drawn from 57 genes of which 16 carry ten or
-more combination designs. A round therefore cannot ask whether a model
-generalizes to an unseen gene, and the splits that do ask it are built over the
-cycle-0 screen (``screen_gene_similarity``, ``screen_random``) and over the
-combination designs of one held-out gene (``combo_lgo_<gene>``).
+THE GENE QUESTION IS NOT PAIRED WITH THE ROUNDS. Measured on the released
+campaign: cycle 0 is 121 single-target knockdowns over 121 genes, and rounds 1 to
+6 introduce NO further gene. Every later design is a new combination of genes
+already screened alone. A forward round therefore cannot ask whether a model
+generalizes to an unseen gene, which is why ``gene_similarity_cv`` holds out
+clusters across the whole campaign instead of being a variant of a round.
 
 CAVEATS A RESULT ON THIS TASK HAS TO CARRY.
 
@@ -120,16 +121,15 @@ CAVEATS A RESULT ON THIS TASK HAS TO CARRY.
   raised fidelity 25%, and that DBTL3 repeated DBTL2's sgRNA arrays. Cycles 0 to
   2 are therefore pre-repair measurements of the same kind of edit.
 - **Round 3 is mostly a repeat.** 51 of its 54 designs are cycle-2 designs on the
-  repaired vector, so ``dbtl_r3`` measures reproducibility across a vector
+  repaired vector, so ``dbtl_r3_cv*`` measures reproducibility across a vector
   change far more than design generalization, and its headline is read that way.
-- **The combination space is 16 genes wide**, and 11 under ``_qc``. A model that
-  places those genes well has not been shown to place the other 5,713 loci of
-  KT2440.
+- **The campaign perturbs 121 loci.** A model that places those genes well has
+  not been shown to place the other 5,713 loci of KT2440.
 - **The authors' pass filter is a column AND a flavor.**
   ``passed_crispri_filter`` is carried on every sample and no culture is dropped
-  for it. Which flavor of a family a result used is part of what the result says,
-  along with :data:`SPLITS_REVISION`: a score on a split is comparable only to
-  another score on the same split name, flavor and revision.
+  for it. Which flavor a result used is part of what the result says, along with
+  :data:`SPLITS_REVISION`: a score on a split is comparable only to another score
+  on the same split name, flavor and revision.
 """
 
 from __future__ import annotations
@@ -181,19 +181,48 @@ PPUTIDA_TASKS: dict[str, TaskSpec] = {
 
 #: sha256 of each pinned split file in ``torchcell/tasks/data`` (the gzip bytes).
 SPLIT_SHA256: dict[str, str] = {
-    TASK_NAME: "62a5bf13e1d84285d1c443f0e1abb57986894a8e2147aba86162757bd3cfc131"
+    TASK_NAME: "e930f1246dc743897ed2e87dfb8c2bf4d8113b3570f57e010ac702a2c475fe30"
 }
 
 #: Which revision of the split file is shipped, served as ``task.splits_revision``.
 #:
 #: This revision ADDS; it changes no split that the task already shipped. The 43
-#: original splits keep their names and their exact membership, the forward rounds
-#: gain the campaign's own cross-validation protocol as ``dbtl_r<k>_cv<j>``, and
-#: every family gains a ``_qc`` flavor built over the QC-passing strains alone. A
-#: result names the revision beside the split because a later revision may change
-#: what a name selects without changing the name, and a score is only comparable
-#: to another score of the same name AND the same revision.
+#: original splits keep their names and their exact membership and are now the
+#: LEGACY set, and the 80 splits of :data:`RECOMMENDED_SPLITS` are added beside
+#: them. A result names the revision beside the split because a later revision
+#: may change what a name selects without changing the name, and a score is only
+#: comparable to another score of the same name AND the same revision.
 SPLITS_REVISION = "2026-12-24-qc-filtered"
+
+#: The three questions the task recommends, as the base of their fold names.
+#: Each is posed the same way: hold out a test set, deal the rest into
+#: :data:`torchcell.tasks.splits.CV_FOLDS` folds grouped by strain and stratified
+#: by cycle, select over the folds, fit once on ``split.train_and_val``, evaluate
+#: once. ``dbtl_r<k>_cv`` asks whether the next round is predicted,
+#: ``gene_similarity_cv`` whether an unseen gene is placed, and ``random_cv`` is
+#: the in-distribution ceiling the other two are read against.
+RECOMMENDED_FAMILIES: tuple[str, ...] = (
+    *(f"dbtl_r{round_k}_cv" for round_k in range(1, 7)),
+    "gene_similarity_cv",
+    "random_cv",
+)
+
+#: The flavors each recommended family ships in. ``""`` is over all campaign
+#: cultures; ``"_qc"`` is the same question over the strains the proteomics
+#: filter keeps, with every other culture ``unused``. The flavor follows the fold
+#: number, so a family is read with
+#: ``task.cv_folds("random_cv", "_qc")``.
+RECOMMENDED_FLAVORS: tuple[str, ...] = ("", "_qc")
+
+#: Every recommended split by name, served as ``task.recommended_splits``. The
+#: legacy splits are deliberately absent: they still load, and a new result
+#: should not be reported on them.
+RECOMMENDED_SPLITS: tuple[str, ...] = tuple(
+    f"{base}{fold}{flavor}"
+    for flavor in RECOMMENDED_FLAVORS
+    for base in RECOMMENDED_FAMILIES
+    for fold in range(1, 6)
+)
 
 #: The campaign's shape, measured from the released workbook and asserted by
 #: :func:`match_records`. Keys are DBTL cycles, values are released cultures.
@@ -226,9 +255,23 @@ class CampaignCulture(BaseModel):
         cycle: The DBTL cycle the culture was grown in, 0 to 6.
         replicate_id: The released label of this culture.
         n_targets: How many genes the construct targets.
-        passed_crispri_filter: The authors' own QC flag for the strain. It is
-            carried, never applied: the paper is explicit that the filter shaped
-            only its own model training.
+        passed_crispri_filter: The authors' own proteomics QC flag for the
+            strain, true when its dCas9 and its targeted proteins both came out
+            where the paper requires: "we discarded strains with dCas9 expression
+            below 25% of the control in any of the replicates... Strains were
+            discarded if any individual POI level was above 50% that of the
+            control in any of the replicates... This proteomics filter was
+            applied to the data collected in each DBTL cycle."
+
+            It is carried on every sample and never drops a record, because the
+            paper's own analysis keeps everything: "Data used to train the active
+            learning model was filtered according to the method above; however,
+            no data was excluded in our analysis." Where it IS applied is the
+            split file, and only there: each recommended family ships a ``_qc``
+            flavor in which a culture with this false is ``unused`` in every
+            part, beside an unfiltered flavor of the same question. 642 of the
+            1,416 cultures are true, so which flavor a result used is part of
+            what the result says.
     """
 
     construct_name: str
@@ -522,6 +565,13 @@ def load_task(name: str, root: str | None = None) -> BenchmarkTask:
         )
     task._splits = pinned.drop(columns=["record_index", "key"])
     task.splits_revision = SPLITS_REVISION
+    task.recommended_splits = RECOMMENDED_SPLITS
+    absent = [name for name in RECOMMENDED_SPLITS if name not in task.split_names]
+    if absent:
+        raise ValueError(
+            f"the pinned split file of {name} is missing {len(absent)} of the "
+            f"{len(RECOMMENDED_SPLITS)} recommended splits ({absent[:5]})"
+        )
     return task
 
 

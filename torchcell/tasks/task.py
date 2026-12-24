@@ -192,6 +192,11 @@ class BenchmarkTask:
             outlive a change to the rows under it; where that has happened, the
             revision is the rest of the answer to "which split" and a result
             reports both.
+        recommended_splits: The splits a NEW result should be reported on, or
+            ``None`` where every split of the task is equally recommended. A
+            task that has outgrown a split keeps it, so that results already
+            reported against it still load; this list is how it says which
+            splits those are not.
     """
 
     def __init__(
@@ -205,6 +210,7 @@ class BenchmarkTask:
         genome: Any,
         splits: pd.DataFrame | None = None,
         splits_revision: str | None = None,
+        recommended_splits: tuple[str, ...] | None = None,
     ) -> None:
         """Assemble a task; ``splits`` has one column of parts per split name."""
         self.spec = spec
@@ -216,6 +222,7 @@ class BenchmarkTask:
         self.genome = genome
         self._splits = splits
         self.splits_revision = splits_revision
+        self.recommended_splits = recommended_splits
 
     def __len__(self) -> int:
         """Number of benchmark samples."""

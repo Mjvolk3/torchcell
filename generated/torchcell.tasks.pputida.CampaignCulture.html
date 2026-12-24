@@ -196,9 +196,22 @@ non-targeting filler guide that perturbs no gene.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="torchcell.tasks.pputida.CampaignCulture.passed_crispri_filter">
 <span class="sig-name descname"><span class="pre">passed_crispri_filter</span></span><a class="headerlink" href="#torchcell.tasks.pputida.CampaignCulture.passed_crispri_filter" title="Link to this definition"></a></dt>
-<dd><p>The authors’ own QC flag for the strain. It is
-carried, never applied: the paper is explicit that the filter shaped
-only its own model training.</p>
+<dd><p>The authors’ own proteomics QC flag for the
+strain, true when its dCas9 and its targeted proteins both came out
+where the paper requires: “we discarded strains with dCas9 expression
+below 25% of the control in any of the replicates… Strains were
+discarded if any individual POI level was above 50% that of the
+control in any of the replicates… This proteomics filter was
+applied to the data collected in each DBTL cycle.”</p>
+<p>It is carried on every sample and never drops a record, because the
+paper’s own analysis keeps everything: “Data used to train the active
+learning model was filtered according to the method above; however,
+no data was excluded in our analysis.” Where it IS applied is the
+split file, and only there: each recommended family ships a <code class="docutils literal notranslate"><span class="pre">_qc</span></code>
+flavor in which a culture with this false is <code class="docutils literal notranslate"><span class="pre">unused</span></code> in every
+part, beside an unfiltered flavor of the same question. 642 of the
+1,416 cultures are true, so which flavor a result used is part of
+what the result says.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>

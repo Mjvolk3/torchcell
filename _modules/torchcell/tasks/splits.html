@@ -143,6 +143,14 @@
 <span class="c1">#: task and the reason a sample is absent is readable from the file.</span>
 <span class="n">UNUSED</span> <span class="o">=</span> <span class="s2">"unused"</span>
 
+<span class="c1">#: Folds of a cross-validation family. A family is the splits ``&lt;base&gt;1`` to</span>
+<span class="c1">#: ``&lt;base&gt;5``: five splits over one pool, each validating on a different fifth</span>
+<span class="c1">#: of it and training on the other four fifths, so the five agree on which</span>
+<span class="c1">#: samples are fit at all and differ only in which of them are selected on.</span>
+<span class="c1">#: :meth:`torchcell.tasks.task.BenchmarkTask.cv_folds` reads a family by this</span>
+<span class="c1">#: count, and a build that writes one writes this many columns per family.</span>
+<span class="n">CV_FOLDS</span> <span class="o">=</span> <span class="mi">5</span>
+
 <span class="n">StrArray</span> <span class="o">=</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">str_</span><span class="p">]</span>
 
 

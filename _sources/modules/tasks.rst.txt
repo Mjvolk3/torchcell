@@ -52,12 +52,41 @@ E. coli tasks
 P. putida task
 --------------
 
-One task, whose splits are the campaign's own forward design-build-test-learn
-rounds: test is a whole DBTL cycle and the cycles after it are in no part at all.
-The protocol fits twice: the selection fit on :attr:`~torchcell.tasks.task.Split.train`
-chooses on :attr:`~torchcell.tasks.task.Split.val`, and the final fit, the model whose
-score is reported, is on :attr:`~torchcell.tasks.task.Split.train_and_val`, those two
-parts together.
+One task, with three recommended questions. Each holds out a test set, deals the
+rest into five cross-validation folds grouped by strain and stratified by DBTL
+cycle, and ships in two flavors:
+
+``dbtl_r<k>_cv<j>``, k 1 to 6
+   Can the next round be predicted? Test is cycle *k*, the pool is cycles 0 to
+   *k - 1*, and the cycles after *k* are in no part at all.
+
+``gene_similarity_cv<j>``
+   Can an unseen gene be placed? Test is every design, in any cycle, that knocks
+   down a gene of a held-out protein cluster (MMseqs2, 30% identity).
+
+``random_cv<j>``
+   The in-distribution ceiling. Test is a fifth of the strains, held out whole.
+
+A ``_qc`` suffix on any of them runs the same question over the strains the
+campaign's proteomics filter keeps, with every other culture ``unused``; the test
+set is the same rows in both flavors. :data:`RECOMMENDED_SPLITS` lists all 80 and
+``task.recommended_splits`` serves the list.
+
+The protocol fits twice. The selection fit runs on each fold's
+:attr:`~torchcell.tasks.task.Split.train` and chooses on that fold's
+:attr:`~torchcell.tasks.task.Split.val`;
+:meth:`~torchcell.tasks.task.BenchmarkTask.cv_folds` returns the five. The final
+fit, the model whose score is reported, is ONE fit on
+:attr:`~torchcell.tasks.task.Split.train_and_val`, which is the same rows for all
+five folds, followed by one call to
+:meth:`~torchcell.tasks.task.Split.unlock_test`.
+
+Forty-three LEGACY splits also ship (``design_random_s*``,
+``dbtl_r<k>_temporal``, ``dbtl_r<k>_grouped``, ``screen_gene_similarity_s*``,
+``screen_random_s*``, ``combo_lgo_<gene>``). They keep their exact membership so
+results already reported against them still load, and they have no ``_qc`` twin.
+A new result belongs on a recommended question. A score names the split, the
+flavor and :data:`SPLITS_REVISION`.
 
 .. currentmodule:: torchcell.tasks.pputida
 

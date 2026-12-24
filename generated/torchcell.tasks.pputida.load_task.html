@@ -145,8 +145,9 @@
 <p>Opens the dataset (downloading the built store when <code class="docutils literal notranslate"><span class="pre">TC_DATA_URL</span></code> is set,
 building it from the publisher’s files otherwise), loads the genome its
 records name, joins each culture to its construct and DBTL cycle, reads the
-titers and attaches the pinned splits. The samples built here must equal the
-samples the split file was written for, row for row, or this raises.</p>
+titers and attaches the pinned splits and <code class="xref py py-data docutils literal notranslate"><span class="pre">SPLITS_REVISION</span></code>. The samples
+built here must equal the samples the split file was written for, row for row,
+or this raises.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

@@ -134,44 +134,100 @@
 <span class="sd">   after checking the file's sha256 and that its sample keys equal the built</span>
 <span class="sd">   samples.</span>
 
-<span class="sd">THE CAMPAIGN IS A DESIGN-BUILD-TEST-LEARN LOOP, SO THE SPLITS ARE FORWARD ONES.</span>
-<span class="sd">Six rounds of automated CRISPRi design were run on an isoprenol-producing</span>
-<span class="sd">chassis, each round choosing its constructs from the previous rounds' results.</span>
-<span class="sd">The question the task asks is the one the campaign itself asked: given every</span>
-<span class="sd">culture measured up to round *k*, how well is round *k* predicted? That is what</span>
-<span class="sd">the ``dbtl_r&lt;k&gt;`` splits are, and it is why they carry a fourth part: the cycles</span>
-<span class="sd">after *k* are not train, not validation and not test, they are data the lab did</span>
-<span class="sd">not have, and :attr:`torchcell.tasks.task.Split.unused` names them.</span>
+<span class="sd">THE RECOMMENDED SET IS THREE QUESTIONS, EACH POSED THE SAME WAY. Every one holds</span>
+<span class="sd">out a test set, deals the rest into five cross-validation folds, and ships in two</span>
+<span class="sd">flavors; :data:`RECOMMENDED_SPLITS` lists all 80 of them and</span>
+<span class="sd">``task.recommended_splits`` serves that list.</span>
 
-<span class="sd">TWO FITS, AND NO PART BEYOND THE ONES ABOVE. What this protocol adds to</span>
-<span class="sd">``train``, ``val`` and ``test`` is a second fit, not another part:</span>
+<span class="sd">The form is the campaign's own, stated in Methods under Machine learning: "We</span>
+<span class="sd">first tested models using 5-fold cross-validation to evaluate predictive</span>
+<span class="sd">performance. During cross-validation, we randomly split the data, ensuring that</span>
+<span class="sd">replicates from the same strain were all included in the same split. Finally, we</span>
+<span class="sd">trained a model on the full dataset to make recommendations." Every fold is</span>
+<span class="sd">GROUPED BY STRAIN, that sentence's requirement taken one step further: the group</span>
+<span class="sd">is the construct across ALL its cycles, so neither the replicates of one culture</span>
+<span class="sd">nor a design re-measured on the repaired vector can straddle train and</span>
+<span class="sd">validation. Every fold is also STRATIFIED BY CYCLE, so a fold holds a fifth of</span>
+<span class="sd">each cycle of the pool rather than landing in one of them.</span>
 
-<span class="sd">1. the SELECTION FIT, on ``split.train``, choosing the hyperparameters and the</span>
-<span class="sd">   stopping rule on ``split.val``,</span>
-<span class="sd">2. the FINAL FIT, the model whose score is reported, on</span>
-<span class="sd">   ``split.train_and_val``, which is those two parts together and is everything</span>
-<span class="sd">   measured before the test cycle,</span>
+<span class="sd">``dbtl_r&lt;k&gt;_cv&lt;j&gt;``, k 1 to 6</span>
+<span class="sd">    Can the next round be predicted? Test is cycle *k*, the pool is cycles 0 to</span>
+<span class="sd">    *k - 1*, and the cycles after *k* are ``unused``: they are data the lab did</span>
+<span class="sd">    not have. This is the campaign's forward question, asked six times.</span>
+
+<span class="sd">``gene_similarity_cv&lt;j&gt;``</span>
+<span class="sd">    Can an unseen gene be placed? Test is every design-cycle, in any cycle, that</span>
+<span class="sd">    knocks down a gene of a held-out protein cluster, so no design the model fits</span>
+<span class="sd">    on contains a gene similar to a test gene. The clusters are MMseqs2 at 30%</span>
+<span class="sd">    identity over the campaign's 121 target genes, which fall into 106 clusters,</span>
+<span class="sd">    and the held-out set is a seeded cluster permutation grown until it tests</span>
+<span class="sd">    about a fifth of the design-cycles. ``build_splits.py`` prints the clusters</span>
+<span class="sd">    and the summary table records the genes.</span>
+
+<span class="sd">``random_cv&lt;j&gt;``</span>
+<span class="sd">    The in-distribution ceiling. Test is a fifth of the strains, held out whole</span>
+<span class="sd">    and stratified by cycle; the order of the cycles is ignored on purpose. This</span>
+<span class="sd">    is the easiest question the data supports and the number the other two are</span>
+<span class="sd">    read against.</span>
+
+<span class="sd">TWO FITS, AND NO PART BEYOND THE FOUR. What the protocol adds to ``train``,</span>
+<span class="sd">``val``, ``test`` and ``unused`` is a second fit, not another part:</span>
+
+<span class="sd">1. the SELECTION FIT, on ``split.train`` of each of the five folds, choosing the</span>
+<span class="sd">   hyperparameters and the stopping rule on that fold's ``split.val``,</span>
+<span class="sd">2. the FINAL FIT, the model whose score is reported, ONCE on</span>
+<span class="sd">   ``split.train_and_val``, which is those two parts together and is the same</span>
+<span class="sd">   rows for all five folds of the family,</span>
 <span class="sd">3. one prediction of ``split.unlock_test(...)``.</span>
 
-<span class="sd">Reporting the selection fit instead scores a model that was denied the most</span>
-<span class="sd">recent cycle, which no lab would do. ``split.refit`` is the earlier name of</span>
-<span class="sd">``split.train_and_val`` and still returns the same rows.</span>
+<span class="sd">Reporting a selection fit instead scores a model denied a fifth of the data it</span>
+<span class="sd">would have had, which no lab would do.</span>
+<span class="sd">:meth:`torchcell.tasks.task.BenchmarkTask.cv_folds` reads a family and checks</span>
+<span class="sd">that the five agree on ``train_and_val`` before returning them, because that</span>
+<span class="sd">equality is what makes step 2 one model rather than five. ``split.refit`` is the</span>
+<span class="sd">earlier name of ``split.train_and_val`` and still returns the same rows.</span>
 
-<span class="sd">THE TWO VALIDATION VARIANTS ARE BOTH SHIPPED BECAUSE THEY ASK DIFFERENT</span>
-<span class="sd">QUESTIONS. ``dbtl_r&lt;k&gt;_temporal`` validates on cycle *k - 1*, so selection faces</span>
-<span class="sd">the same one-cycle extrapolation the test does. ``dbtl_r&lt;k&gt;_grouped`` validates</span>
-<span class="sd">on a fifth of the designs of every earlier cycle, so selection sees more data and</span>
-<span class="sd">an easier problem. A configuration chosen under one and scored under the other is</span>
-<span class="sd">not comparable, so a result names its variant.</span>
+<span class="sd">THE ``_qc`` SUFFIX SAYS WHICH DATA A SPLIT IS OVER. Without it a split is over</span>
+<span class="sd">all campaign cultures; with it, the same question runs over the strains the</span>
+<span class="sd">authors' proteomics filter keeps and every other culture is ``unused``. A</span>
+<span class="sd">question's test SET is chosen once and shared by both flavors (the same cycle,</span>
+<span class="sd">the same held-out clusters, the same held-out strains), so the two differ only in</span>
+<span class="sd">which cultures of it are eligible and a filtered score is read against its</span>
+<span class="sd">unfiltered twin. ``passed_crispri_filter`` stays a column on every sample and no</span>
+<span class="sd">record is dropped; the split file is where the filter is applied.</span>
 
-<span class="sd">THE GENE-GENERALIZATION SPLITS ARE DELIBERATELY NOT PAIRED WITH THE ROUNDS.</span>
-<span class="sd">Measured on the released campaign: cycle 0 is 121 single-target knockdowns over</span>
-<span class="sd">121 genes, and rounds 1 to 6 introduce NO further gene. Every later design is a</span>
-<span class="sd">new combination of genes already screened alone, drawn from 57 genes of which 16</span>
-<span class="sd">carry ten or more combination designs. A round therefore cannot ask whether a</span>
-<span class="sd">model generalizes to an unseen gene, and the splits that do ask it are built over</span>
-<span class="sd">the cycle-0 screen (``screen_gene_similarity``, ``screen_random``) and over the</span>
-<span class="sd">combination designs of one held-out gene (``combo_lgo_&lt;gene&gt;``).</span>
+<span class="sd">Both flavors ship because the paper asks both. The filter is the authors', under</span>
+<span class="sd">Multiguide CRISPRi validation: "we discarded strains with dCas9 expression below</span>
+<span class="sd">25% of the control in any of the replicates... Strains were discarded if any</span>
+<span class="sd">individual POI level was above 50% that of the control in any of the</span>
+<span class="sd">replicates... This proteomics filter was applied to the data collected in each</span>
+<span class="sd">DBTL cycle." A strain that fails it is one whose intended knockdown did not</span>
+<span class="sd">happen, so under ``_qc`` a titer is a reading of the genotype the split names.</span>
+<span class="sd">But the same paper reports its own analysis unfiltered, "Data used to train the</span>
+<span class="sd">active learning model was filtered according to the method above; however, no</span>
+<span class="sd">data was excluded in our analysis", so the unfiltered flavor is what reproduces</span>
+<span class="sd">the published figures. 642 of the 1,416 cultures and 208 of the 465</span>
+<span class="sd">design-cycles pass, so neither flavor substitutes for the other. The smallest</span>
+<span class="sd">filtered test parts are round 2 at 12 design-cycles and round 6 at 15, which are</span>
+<span class="sd">thin enough to read with their size beside them.</span>
+
+<span class="sd">THE 43 LEGACY SPLITS STILL LOAD AND ARE NOT RECOMMENDED. ``design_random_s*``,</span>
+<span class="sd">``dbtl_r&lt;k&gt;_temporal``, ``dbtl_r&lt;k&gt;_grouped``, ``screen_gene_similarity_s*``,</span>
+<span class="sd">``screen_random_s*`` and ``combo_lgo_&lt;gene&gt;`` keep their names and their exact</span>
+<span class="sd">membership, so a result already reported against one of them is still</span>
+<span class="sd">reproducible, and they have no ``_qc`` twin. A new result belongs on a</span>
+<span class="sd">recommended family instead, each of which answers one of them:</span>
+<span class="sd">``design_random`` and ``screen_random`` by ``random_cv``,</span>
+<span class="sd">``screen_gene_similarity`` and ``combo_lgo`` by ``gene_similarity_cv``, and</span>
+<span class="sd">``dbtl_r&lt;k&gt;_temporal`` and ``_grouped`` by ``dbtl_r&lt;k&gt;_cv``, which replaces one</span>
+<span class="sd">hand-picked validation part with five.</span>
+
+<span class="sd">THE GENE QUESTION IS NOT PAIRED WITH THE ROUNDS. Measured on the released</span>
+<span class="sd">campaign: cycle 0 is 121 single-target knockdowns over 121 genes, and rounds 1 to</span>
+<span class="sd">6 introduce NO further gene. Every later design is a new combination of genes</span>
+<span class="sd">already screened alone. A forward round therefore cannot ask whether a model</span>
+<span class="sd">generalizes to an unseen gene, which is why ``gene_similarity_cv`` holds out</span>
+<span class="sd">clusters across the whole campaign instead of being a variant of a round.</span>
 
 <span class="sd">CAVEATS A RESULT ON THIS TASK HAS TO CARRY.</span>
 
@@ -180,14 +236,15 @@
 <span class="sd">  raised fidelity 25%, and that DBTL3 repeated DBTL2's sgRNA arrays. Cycles 0 to</span>
 <span class="sd">  2 are therefore pre-repair measurements of the same kind of edit.</span>
 <span class="sd">- **Round 3 is mostly a repeat.** 51 of its 54 designs are cycle-2 designs on the</span>
-<span class="sd">  repaired vector, so ``dbtl_r3`` measures reproducibility across a vector</span>
+<span class="sd">  repaired vector, so ``dbtl_r3_cv*`` measures reproducibility across a vector</span>
 <span class="sd">  change far more than design generalization, and its headline is read that way.</span>
-<span class="sd">- **The combination space is 16 genes wide.** A model that places those 16 genes</span>
-<span class="sd">  well has not been shown to place the other 5,713 loci of KT2440.</span>
-<span class="sd">- **The authors' pass filter is a column, not a filter.** ``passed_crispri_filter``</span>
-<span class="sd">  is carried on every sample and no culture is dropped for it, because the paper</span>
-<span class="sd">  is explicit that the filter shaped only its own model training. A result reports</span>
-<span class="sd">  every metric on all cultures and on the passing ones.</span>
+<span class="sd">- **The campaign perturbs 121 loci.** A model that places those genes well has</span>
+<span class="sd">  not been shown to place the other 5,713 loci of KT2440.</span>
+<span class="sd">- **The authors' pass filter is a column AND a flavor.**</span>
+<span class="sd">  ``passed_crispri_filter`` is carried on every sample and no culture is dropped</span>
+<span class="sd">  for it. Which flavor a result used is part of what the result says, along with</span>
+<span class="sd">  :data:`SPLITS_REVISION`: a score on a split is comparable only to another score</span>
+<span class="sd">  on the same split name, flavor and revision.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
@@ -239,8 +296,48 @@
 
 <span class="c1">#: sha256 of each pinned split file in ``torchcell/tasks/data`` (the gzip bytes).</span>
 <span class="n">SPLIT_SHA256</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="n">TASK_NAME</span><span class="p">:</span> <span class="s2">"698dd3ff388b2ae36c513814ee51d36ae4e73b0047785cbbad6cecc88312a76d"</span>
+    <span class="n">TASK_NAME</span><span class="p">:</span> <span class="s2">"e930f1246dc743897ed2e87dfb8c2bf4d8113b3570f57e010ac702a2c475fe30"</span>
 <span class="p">}</span>
+
+<span class="c1">#: Which revision of the split file is shipped, served as ``task.splits_revision``.</span>
+<span class="c1">#:</span>
+<span class="c1">#: This revision ADDS; it changes no split that the task already shipped. The 43</span>
+<span class="c1">#: original splits keep their names and their exact membership and are now the</span>
+<span class="c1">#: LEGACY set, and the 80 splits of :data:`RECOMMENDED_SPLITS` are added beside</span>
+<span class="c1">#: them. A result names the revision beside the split because a later revision</span>
+<span class="c1">#: may change what a name selects without changing the name, and a score is only</span>
+<span class="c1">#: comparable to another score of the same name AND the same revision.</span>
+<span class="n">SPLITS_REVISION</span> <span class="o">=</span> <span class="s2">"2026-12-24-qc-filtered"</span>
+
+<span class="c1">#: The three questions the task recommends, as the base of their fold names.</span>
+<span class="c1">#: Each is posed the same way: hold out a test set, deal the rest into</span>
+<span class="c1">#: :data:`torchcell.tasks.splits.CV_FOLDS` folds grouped by strain and stratified</span>
+<span class="c1">#: by cycle, select over the folds, fit once on ``split.train_and_val``, evaluate</span>
+<span class="c1">#: once. ``dbtl_r&lt;k&gt;_cv`` asks whether the next round is predicted,</span>
+<span class="c1">#: ``gene_similarity_cv`` whether an unseen gene is placed, and ``random_cv`` is</span>
+<span class="c1">#: the in-distribution ceiling the other two are read against.</span>
+<span class="n">RECOMMENDED_FAMILIES</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="o">*</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dbtl_r</span><span class="si">{</span><span class="n">round_k</span><span class="si">}</span><span class="s2">_cv"</span> <span class="k">for</span> <span class="n">round_k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">)),</span>
+    <span class="s2">"gene_similarity_cv"</span><span class="p">,</span>
+    <span class="s2">"random_cv"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1">#: The flavors each recommended family ships in. ``""`` is over all campaign</span>
+<span class="c1">#: cultures; ``"_qc"`` is the same question over the strains the proteomics</span>
+<span class="c1">#: filter keeps, with every other culture ``unused``. The flavor follows the fold</span>
+<span class="c1">#: number, so a family is read with</span>
+<span class="c1">#: ``task.cv_folds("random_cv", "_qc")``.</span>
+<span class="n">RECOMMENDED_FLAVORS</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"_qc"</span><span class="p">)</span>
+
+<span class="c1">#: Every recommended split by name, served as ``task.recommended_splits``. The</span>
+<span class="c1">#: legacy splits are deliberately absent: they still load, and a new result</span>
+<span class="c1">#: should not be reported on them.</span>
+<span class="n">RECOMMENDED_SPLITS</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="si">}{</span><span class="n">fold</span><span class="si">}{</span><span class="n">flavor</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">for</span> <span class="n">flavor</span> <span class="ow">in</span> <span class="n">RECOMMENDED_FLAVORS</span>
+    <span class="k">for</span> <span class="n">base</span> <span class="ow">in</span> <span class="n">RECOMMENDED_FAMILIES</span>
+    <span class="k">for</span> <span class="n">fold</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
+<span class="p">)</span>
 
 <span class="c1">#: The campaign's shape, measured from the released workbook and asserted by</span>
 <span class="c1">#: :func:`match_records`. Keys are DBTL cycles, values are released cultures.</span>
@@ -275,9 +372,23 @@
 <span class="sd">        cycle: The DBTL cycle the culture was grown in, 0 to 6.</span>
 <span class="sd">        replicate_id: The released label of this culture.</span>
 <span class="sd">        n_targets: How many genes the construct targets.</span>
-<span class="sd">        passed_crispri_filter: The authors' own QC flag for the strain. It is</span>
-<span class="sd">            carried, never applied: the paper is explicit that the filter shaped</span>
-<span class="sd">            only its own model training.</span>
+<span class="sd">        passed_crispri_filter: The authors' own proteomics QC flag for the</span>
+<span class="sd">            strain, true when its dCas9 and its targeted proteins both came out</span>
+<span class="sd">            where the paper requires: "we discarded strains with dCas9 expression</span>
+<span class="sd">            below 25% of the control in any of the replicates... Strains were</span>
+<span class="sd">            discarded if any individual POI level was above 50% that of the</span>
+<span class="sd">            control in any of the replicates... This proteomics filter was</span>
+<span class="sd">            applied to the data collected in each DBTL cycle."</span>
+
+<span class="sd">            It is carried on every sample and never drops a record, because the</span>
+<span class="sd">            paper's own analysis keeps everything: "Data used to train the active</span>
+<span class="sd">            learning model was filtered according to the method above; however,</span>
+<span class="sd">            no data was excluded in our analysis." Where it IS applied is the</span>
+<span class="sd">            split file, and only there: each recommended family ships a ``_qc``</span>
+<span class="sd">            flavor in which a culture with this false is ``unused`` in every</span>
+<span class="sd">            part, beside an unfiltered flavor of the same question. 642 of the</span>
+<span class="sd">            1,416 cultures are true, so which flavor a result used is part of</span>
+<span class="sd">            what the result says.</span>
 <span class="sd">    """</span>
 
     <span class="n">construct_name</span><span class="p">:</span> <span class="nb">str</span>
@@ -570,8 +681,9 @@
 <span class="sd">    Opens the dataset (downloading the built store when ``TC_DATA_URL`` is set,</span>
 <span class="sd">    building it from the publisher's files otherwise), loads the genome its</span>
 <span class="sd">    records name, joins each culture to its construct and DBTL cycle, reads the</span>
-<span class="sd">    titers and attaches the pinned splits. The samples built here must equal the</span>
-<span class="sd">    samples the split file was written for, row for row, or this raises.</span>
+<span class="sd">    titers and attaches the pinned splits and :data:`SPLITS_REVISION`. The samples</span>
+<span class="sd">    built here must equal the samples the split file was written for, row for row,</span>
+<span class="sd">    or this raises.</span>
 
 <span class="sd">    Raises:</span>
 <span class="sd">        KeyError: ``name`` is not a task.</span>
@@ -587,6 +699,14 @@
             <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">built</span><span class="p">)</span><span class="si">}</span><span class="s2"> built, </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pinned</span><span class="p">)</span><span class="si">}</span><span class="s2"> pinned)"</span>
         <span class="p">)</span>
     <span class="n">task</span><span class="o">.</span><span class="n">_splits</span> <span class="o">=</span> <span class="n">pinned</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"record_index"</span><span class="p">,</span> <span class="s2">"key"</span><span class="p">])</span>
+    <span class="n">task</span><span class="o">.</span><span class="n">splits_revision</span> <span class="o">=</span> <span class="n">SPLITS_REVISION</span>
+    <span class="n">task</span><span class="o">.</span><span class="n">recommended_splits</span> <span class="o">=</span> <span class="n">RECOMMENDED_SPLITS</span>
+    <span class="n">absent</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">RECOMMENDED_SPLITS</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">task</span><span class="o">.</span><span class="n">split_names</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">absent</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"the pinned split file of </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> is missing </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">absent</span><span class="p">)</span><span class="si">}</span><span class="s2"> of the "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">RECOMMENDED_SPLITS</span><span class="p">)</span><span class="si">}</span><span class="s2"> recommended splits (</span><span class="si">{</span><span class="n">absent</span><span class="p">[:</span><span class="mi">5</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="p">)</span>
     <span class="k">return</span> <span class="n">task</span></div>
 
 

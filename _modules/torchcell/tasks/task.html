@@ -129,7 +129,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">rankdata</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.tasks.splits</span><span class="w"> </span><span class="kn">import</span> <span class="n">TEST</span><span class="p">,</span> <span class="n">TRAIN</span><span class="p">,</span> <span class="n">UNUSED</span><span class="p">,</span> <span class="n">VAL</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.tasks.splits</span><span class="w"> </span><span class="kn">import</span> <span class="n">CV_FOLDS</span><span class="p">,</span> <span class="n">TEST</span><span class="p">,</span> <span class="n">TRAIN</span><span class="p">,</span> <span class="n">UNUSED</span><span class="p">,</span> <span class="n">VAL</span>
 
 <span class="n">IntArray</span> <span class="o">=</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">]</span>
 <span class="n">FloatArray</span> <span class="o">=</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
@@ -321,6 +321,17 @@
 <span class="sd">        excluded: Records of the source dataset that are not benchmark samples, each</span>
 <span class="sd">            with its ``exclusion_reason``. Nothing is dropped without a row here.</span>
 <span class="sd">        genome: The genome the records are written against.</span>
+<span class="sd">        splits_revision: Which revision of the pinned split file is attached, or</span>
+<span class="sd">            ``None`` for a task whose splits have only ever meant one thing. A</span>
+<span class="sd">            split family is named for the question it asks, so its name can</span>
+<span class="sd">            outlive a change to the rows under it; where that has happened, the</span>
+<span class="sd">            revision is the rest of the answer to "which split" and a result</span>
+<span class="sd">            reports both.</span>
+<span class="sd">        recommended_splits: The splits a NEW result should be reported on, or</span>
+<span class="sd">            ``None`` where every split of the task is equally recommended. A</span>
+<span class="sd">            task that has outgrown a split keeps it, so that results already</span>
+<span class="sd">            reported against it still load; this list is how it says which</span>
+<span class="sd">            splits those are not.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -333,6 +344,8 @@
         <span class="n">excluded</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
         <span class="n">genome</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
         <span class="n">splits</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">splits_revision</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">recommended_splits</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Assemble a task; ``splits`` has one column of parts per split name."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">spec</span> <span class="o">=</span> <span class="n">spec</span>
@@ -343,6 +356,8 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">excluded</span> <span class="o">=</span> <span class="n">excluded</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">genome</span> <span class="o">=</span> <span class="n">genome</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_splits</span> <span class="o">=</span> <span class="n">splits</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">splits_revision</span> <span class="o">=</span> <span class="n">splits_revision</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">recommended_splits</span> <span class="o">=</span> <span class="n">recommended_splits</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Number of benchmark samples."""</span>
@@ -364,6 +379,66 @@
                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">spec</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> has no split </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">split_names</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
         <span class="k">return</span> <span class="n">Split</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">spec</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_splits</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">str</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="BenchmarkTask.cv_folds">
+<a class="viewcode-back" href="../../../generated/torchcell.tasks.task.BenchmarkTask.html#torchcell.tasks.task.BenchmarkTask.cv_folds">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cv_folds</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">base</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Split</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The cross-validation family: the splits ``&lt;base&gt;1&lt;suffix&gt;`` to ``&lt;base&gt;5``.</span>
+
+<span class="sd">        A family is :data:`torchcell.tasks.splits.CV_FOLDS` splits over ONE pool</span>
+<span class="sd">        of samples. Each one validates on a different fifth of that pool and</span>
+<span class="sd">        trains on the other four fifths, so the five agree on which samples are</span>
+<span class="sd">        fit at all and differ only in which of them are selected on. The</span>
+<span class="sd">        protocol is two steps:</span>
+
+<span class="sd">        1. SELECT over the folds. Fit every candidate configuration on each</span>
+<span class="sd">           fold's ``train``, score it on that fold's ``val``, and read one</span>
+<span class="sd">           number per configuration off the five.</span>
+<span class="sd">        2. FIT ONCE, with the configuration step 1 chose, on</span>
+<span class="sd">           ``split.train_and_val``, which is the whole pool and is the same</span>
+<span class="sd">           rows for every fold. Then call ``unlock_test`` once and report that</span>
+<span class="sd">           one evaluation.</span>
+
+<span class="sd">        Step 2 is only valid when the five folds really do share one</span>
+<span class="sd">        ``train_and_val`` set, so that is what this checks before returning</span>
+<span class="sd">        them: a family whose folds disagree about it has five different final</span>
+<span class="sd">        fits and no single model to report.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            base: The family's name up to the fold number, ``"dbtl_r6_cv"`` for</span>
+<span class="sd">                the splits ``dbtl_r6_cv1`` to ``dbtl_r6_cv5``.</span>
+<span class="sd">            suffix: What follows the fold number, when a task qualifies a split</span>
+<span class="sd">                after it rather than before. The *P. putida* task marks the</span>
+<span class="sd">                flavor of a family there, so its filtered round 6 is</span>
+<span class="sd">                ``cv_folds("dbtl_r6_cv", "_qc")`` for ``dbtl_r6_cv1_qc`` to</span>
+<span class="sd">                ``dbtl_r6_cv5_qc``.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            The five splits of the family, fold 1 first.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            KeyError: One or more of the five fold names is not a split of this</span>
+<span class="sd">                task; the message names the absent ones.</span>
+<span class="sd">            ValueError: The folds do not share one ``train_and_val`` set.</span>
+<span class="sd">        """</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="si">}{</span><span class="n">fold</span><span class="si">}{</span><span class="n">suffix</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">fold</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">CV_FOLDS</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>
+        <span class="n">absent</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">split_names</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">absent</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">spec</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> has no cross-validation family "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">suffix</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">absent</span><span class="p">)</span><span class="si">}</span><span class="s2"> of its </span><span class="si">{</span><span class="n">CV_FOLDS</span><span class="si">}</span><span class="s2"> folds are "</span>
+                <span class="sa">f</span><span class="s2">"absent (</span><span class="si">{</span><span class="n">absent</span><span class="si">}</span><span class="s2">)"</span>
+            <span class="p">)</span>
+        <span class="n">folds</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">]</span>
+        <span class="n">pools</span> <span class="o">=</span> <span class="p">{</span><span class="nb">tuple</span><span class="p">(</span><span class="n">fold</span><span class="o">.</span><span class="n">train_and_val</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span> <span class="k">for</span> <span class="n">fold</span> <span class="ow">in</span> <span class="n">folds</span><span class="p">}</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">pools</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"the </span><span class="si">{</span><span class="n">CV_FOLDS</span><span class="si">}</span><span class="s2"> folds of </span><span class="si">{</span><span class="n">base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">suffix</span><span class="si">!r}</span><span class="s2"> hold </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pools</span><span class="p">)</span><span class="si">}</span><span class="s2"> "</span>
+                <span class="s2">"different train_and_val sets, so one final fit cannot stand for "</span>
+                <span class="s2">"all of them; they are not a cross-validation family"</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">folds</span></div>
 
 
 <div class="viewcode-block" id="BenchmarkTask.score">

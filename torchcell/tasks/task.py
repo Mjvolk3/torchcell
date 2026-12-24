@@ -14,7 +14,7 @@ import pandas as pd
 from pydantic import BaseModel
 from scipy.stats import rankdata
 
-from torchcell.tasks.splits import TEST, TRAIN, UNUSED, VAL
+from torchcell.tasks.splits import CV_FOLDS, TEST, TRAIN, UNUSED, VAL
 
 IntArray = npt.NDArray[np.int64]
 FloatArray = npt.NDArray[np.float64]
@@ -186,6 +186,12 @@ class BenchmarkTask:
         excluded: Records of the source dataset that are not benchmark samples, each
             with its ``exclusion_reason``. Nothing is dropped without a row here.
         genome: The genome the records are written against.
+        splits_revision: Which revision of the pinned split file is attached, or
+            ``None`` for a task whose splits have only ever meant one thing. A
+            split family is named for the question it asks, so its name can
+            outlive a change to the rows under it; where that has happened, the
+            revision is the rest of the answer to "which split" and a result
+            reports both.
     """
 
     def __init__(
@@ -198,6 +204,7 @@ class BenchmarkTask:
         excluded: pd.DataFrame,
         genome: Any,
         splits: pd.DataFrame | None = None,
+        splits_revision: str | None = None,
     ) -> None:
         """Assemble a task; ``splits`` has one column of parts per split name."""
         self.spec = spec
@@ -208,6 +215,7 @@ class BenchmarkTask:
         self.excluded = excluded
         self.genome = genome
         self._splits = splits
+        self.splits_revision = splits_revision
 
     def __len__(self) -> int:
         """Number of benchmark samples."""
@@ -227,6 +235,63 @@ class BenchmarkTask:
                 f"{self.spec.name} has no split {name!r}: {self.split_names}"
             )
         return Split(self.spec.name, name, self._splits[name].to_numpy(dtype=str))
+
+    def cv_folds(self, base: str, suffix: str = "") -> list[Split]:
+        """The cross-validation family: the splits ``<base>1<suffix>`` to ``<base>5``.
+
+        A family is :data:`torchcell.tasks.splits.CV_FOLDS` splits over ONE pool
+        of samples. Each one validates on a different fifth of that pool and
+        trains on the other four fifths, so the five agree on which samples are
+        fit at all and differ only in which of them are selected on. The
+        protocol is two steps:
+
+        1. SELECT over the folds. Fit every candidate configuration on each
+           fold's ``train``, score it on that fold's ``val``, and read one
+           number per configuration off the five.
+        2. FIT ONCE, with the configuration step 1 chose, on
+           ``split.train_and_val``, which is the whole pool and is the same
+           rows for every fold. Then call ``unlock_test`` once and report that
+           one evaluation.
+
+        Step 2 is only valid when the five folds really do share one
+        ``train_and_val`` set, so that is what this checks before returning
+        them: a family whose folds disagree about it has five different final
+        fits and no single model to report.
+
+        Args:
+            base: The family's name up to the fold number, ``"dbtl_r6_cv"`` for
+                the splits ``dbtl_r6_cv1`` to ``dbtl_r6_cv5``.
+            suffix: What follows the fold number, when a task qualifies a split
+                after it rather than before. The *P. putida* task marks the
+                flavor of a family there, so its filtered round 6 is
+                ``cv_folds("dbtl_r6_cv", "_qc")`` for ``dbtl_r6_cv1_qc`` to
+                ``dbtl_r6_cv5_qc``.
+
+        Returns:
+            The five splits of the family, fold 1 first.
+
+        Raises:
+            KeyError: One or more of the five fold names is not a split of this
+                task; the message names the absent ones.
+            ValueError: The folds do not share one ``train_and_val`` set.
+        """
+        names = [f"{base}{fold}{suffix}" for fold in range(1, CV_FOLDS + 1)]
+        absent = [name for name in names if name not in self.split_names]
+        if absent:
+            raise KeyError(
+                f"{self.spec.name} has no cross-validation family "
+                f"{base + suffix!r}: {len(absent)} of its {CV_FOLDS} folds are "
+                f"absent ({absent})"
+            )
+        folds = [self.split(name) for name in names]
+        pools = {tuple(fold.train_and_val.tolist()) for fold in folds}
+        if len(pools) != 1:
+            raise ValueError(
+                f"the {CV_FOLDS} folds of {base + suffix!r} hold {len(pools)} "
+                "different train_and_val sets, so one final fit cannot stand for "
+                "all of them; they are not a cross-validation family"
+            )
+        return folds
 
     def score(self, y_true: FloatArray, y_pred: FloatArray) -> dict[str, float]:
         """Mean over targets of each metric; see :func:`regression_metrics`.

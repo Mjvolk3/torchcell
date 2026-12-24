@@ -9,8 +9,11 @@ resolves three locus tags: ``PP_0001`` and ``PP_0002`` to themselves with
 proteins, and ``PP_0003`` to itself with no protein.
 
 The shipped split file is read through ``read_splits``, so its sha256, its row
-count, its 43 split columns and the shape of one split of every family are pinned
-to the file that ``build_splits.py`` wrote.
+count, its 131 split columns and the shape of one split of every family are
+pinned to the file that ``build_splits.py`` wrote. Every family ships twice, once
+over all campaign cultures and once over the QC-passing strains under a ``_qc``
+suffix, except the two screen families, whose filtered flavor is dropped for
+having 5 to 7 test designs.
 """
 
 from __future__ import annotations
@@ -32,6 +35,7 @@ from torchcell.tasks import pputida
 from torchcell.tasks.pputida import (
     CYCLE_CULTURES,
     SPLIT_SHA256,
+    SPLITS_REVISION,
     TASK_NAME,
     CampaignCulture,
     design_means,
@@ -43,38 +47,68 @@ from torchcell.tasks.splits import TEST, TRAIN, UNUSED, VAL
 from torchcell.tasks.task import BenchmarkTask, Split, TaskSpec
 
 ASSEMBLY = "pputida_KT2440_ASM756v2"
-#: Every split column of the shipped file, in the order build_splits writes them.
-SPLIT_COLUMNS = [
-    *(f"design_random_s{s}" for s in range(5)),
-    *(
-        f"dbtl_r{k}_{variant}"
-        for k in range(1, 7)
-        for variant in ("temporal", "grouped")
-    ),
-    *(f"screen_gene_similarity_s{s}" for s in range(5)),
-    *(f"screen_random_s{s}" for s in range(5)),
-    *(
-        f"combo_lgo_{gene}"
-        for gene in (
-            "PP_0368",
-            "PP_0437",
-            "PP_0528",
-            "PP_0751",
-            "PP_0812",
-            "PP_0813",
-            "PP_0814",
-            "PP_0815",
-            "PP_1317",
-            "PP_1506",
-            "PP_1769",
-            "PP_2136",
-            "PP_4120",
-            "PP_4191",
-            "PP_4192",
-            "PP_4189",
-        )
-    ),
-]
+
+#: The 16 genes carrying ten or more combination design-cycles over all cultures.
+COMBO_GENES = (
+    "PP_0368",
+    "PP_0437",
+    "PP_0528",
+    "PP_0751",
+    "PP_0812",
+    "PP_0813",
+    "PP_0814",
+    "PP_0815",
+    "PP_1317",
+    "PP_1506",
+    "PP_1769",
+    "PP_2136",
+    "PP_4120",
+    "PP_4189",
+    "PP_4191",
+    "PP_4192",
+)
+
+#: The 11 of them that carry ten or more PASSING combination design-cycles, so
+#: only these get a filtered leave-gene-out fold.
+COMBO_GENES_QC = tuple(
+    gene
+    for gene in COMBO_GENES
+    if gene not in ("PP_1506", "PP_1769", "PP_4120", "PP_4191", "PP_4192")
+)
+
+
+def family_columns(flavor: str) -> list[str]:
+    """Every split name of one flavor, in the order build_splits writes them.
+
+    The screen families have no filtered flavor: 68 of the 121 single-gene
+    designs pass, which leaves 5 to 7 test designs, under the 10 the build ships.
+    """
+    genes = COMBO_GENES if flavor == "" else COMBO_GENES_QC
+    return [
+        *(f"design_random_s{s}{flavor}" for s in range(5)),
+        *(
+            f"dbtl_r{k}_{variant}{flavor}"
+            for k in range(1, 7)
+            for variant in ("temporal", "grouped")
+        ),
+        *(f"dbtl_r{k}_cv{j}{flavor}" for k in range(1, 7) for j in range(1, 6)),
+        *(
+            f"{name}_s{s}{flavor}"
+            for name in ("screen_gene_similarity", "screen_random")
+            for s in range(5)
+            if flavor == ""
+        ),
+        *(f"combo_lgo_{gene}{flavor}" for gene in sorted(genes)),
+    ]
+
+
+#: Every split column of the shipped file: 73 unfiltered and 58 filtered.
+SPLIT_COLUMNS = family_columns("") + family_columns("_qc")
+
+#: The splits the task shipped before the cv family and the ``_qc`` flavor were
+#: added. Their membership is unchanged, which is what makes this revision
+#: additive, so the test that reads them is the test that proves it.
+LEGACY_COLUMNS = [name for name in family_columns("") if "_cv" not in name]
 
 
 class FakeProtein:
@@ -403,7 +437,60 @@ def test_shipped_split_file_matches_its_pinned_sha256() -> None:
 def test_shipped_split_file_holds_every_split_once() -> None:
     columns = [c for c in shipped_splits().columns if c not in ("record_index", "key")]
     assert sorted(columns) == sorted(SPLIT_COLUMNS)
-    assert len(columns) == 43
+    assert len(columns) == 131
+    assert len([c for c in columns if c.endswith("_qc")]) == 58
+    assert len([c for c in columns if not c.endswith("_qc")]) == 73
+
+
+def test_the_splits_revision_is_the_one_the_task_serves() -> None:
+    assert SPLITS_REVISION == "2026-12-24-qc-filtered"
+
+
+def test_the_screen_families_have_no_filtered_flavor() -> None:
+    # 68 of the 121 cycle-0 single-gene designs pass, which leaves 5 to 7 test
+    # designs, so build_splits.drop_thin removes these ten candidates.
+    columns = set(shipped_splits().columns)
+    absent = [
+        f"{name}_s{seed}_qc"
+        for name in ("screen_gene_similarity", "screen_random")
+        for seed in range(5)
+    ]
+    assert [name for name in absent if name in columns] == []
+    assert len(absent) == 10
+
+
+def test_the_qc_flavor_keeps_exactly_the_passing_cultures() -> None:
+    # design_random places every eligible culture of its flavor in a part, so its
+    # two flavors count the campaign and the passing subset of it.
+    frame = shipped_splits()
+    assert int((frame["design_random_s0"] != UNUSED).sum()) == 1416
+    assert int((frame["design_random_s0_qc"] != UNUSED).sum()) == 642
+
+
+def test_no_qc_split_places_a_culture_the_filter_rejected() -> None:
+    frame = shipped_splits()
+    rejected = (frame["design_random_s0_qc"] == UNUSED).to_numpy()
+    assert int(rejected.sum()) == 774
+    for column in [c for c in frame.columns if c.endswith("_qc")]:
+        assert set(frame[column].to_numpy()[rejected]) == {UNUSED}, column
+
+
+def test_every_legacy_split_keeps_the_membership_it_shipped_with() -> None:
+    # The revision is additive: the 43 names the task shipped before it select
+    # the same rows, which is why a result on one of them is still comparable.
+    frame = shipped_splits()
+    assert len(LEGACY_COLUMNS) == 43
+    assert [name for name in LEGACY_COLUMNS if name not in frame.columns] == []
+    counts = {name: frame[name].value_counts().to_dict() for name in LEGACY_COLUMNS}
+    assert counts["dbtl_r6_temporal"] == {TRAIN: 1065, VAL: 174, TEST: 177}
+    assert counts["design_random_s0"] == {TRAIN: 1134, VAL: 141, TEST: 141}
+    assert counts["screen_gene_similarity_s0"] == {
+        UNUSED: 1041,
+        TRAIN: 300,
+        VAL: 39,
+        TEST: 36,
+    }
+    assert counts["combo_lgo_PP_2136"] == {TRAIN: 1191, VAL: 144, TEST: 78, UNUSED: 3}
 
 
 def test_every_sample_key_is_a_replicate_label_and_a_cycle() -> None:
@@ -451,11 +538,15 @@ def test_the_committed_test_strata_cover_every_forward_round() -> None:
     strata = pd.read_csv(
         Path("experiments/048-pputida-isoprenol-cgt/results/dbtl_test_strata.csv")
     )
-    assert len(strata) == 2082
-    assert int(strata["novel_design"].sum()) == 1698
+    assert len(strata) == 2934
+    assert int(strata["novel_design"].sum()) == 2490
+    assert strata["split"].nunique() == 24
     round_three = strata[strata["split"] == "dbtl_r3_temporal"]
     assert int(round_three["novel_design"].sum()) == 9
     assert len(round_three) == 162
+    filtered = strata[strata["split"] == "dbtl_r3_temporal_qc"]
+    assert len(filtered) == 60
+    assert filtered["passed_crispri_filter"].tolist() == [True] * 60
 
 
 def test_no_design_in_a_cycle_is_in_two_parts_of_one_split() -> None:
@@ -474,6 +565,203 @@ def test_a_leave_gene_out_fold_holds_its_gene_out_of_training() -> None:
     assert set(parts[carries]) == {TEST, UNUSED}
     assert int((parts == TEST).sum()) == 78
     assert int((parts == UNUSED).sum()) == 3
+
+
+def test_the_filtered_leave_gene_out_fold_holds_the_gene_out_as_well() -> None:
+    frame = shipped_splits()
+    parts = frame["combo_lgo_PP_2136_qc"]
+    carries = frame["key"].str.contains("PP_2136")
+    assert set(parts[carries]) == {TEST, UNUSED}
+    assert parts.value_counts().to_dict() == {
+        UNUSED: 777,
+        TRAIN: 519,
+        VAL: 69,
+        TEST: 51,
+    }
+
+
+def test_five_genes_lose_their_fold_to_the_filter() -> None:
+    # Ten or more combination design-cycles unfiltered, fewer than ten passing.
+    columns = set(shipped_splits().columns)
+    thinned = ("PP_1506", "PP_1769", "PP_4120", "PP_4191", "PP_4192")
+    for gene in thinned:
+        assert f"combo_lgo_{gene}" in columns, gene
+        assert f"combo_lgo_{gene}_qc" not in columns, gene
+    assert len([c for c in columns if c.startswith("combo_lgo_")]) == 27
+    assert sorted(COMBO_GENES_QC) == sorted(set(COMBO_GENES) - set(thinned))
+
+
+def shipped_columns() -> pd.DataFrame:
+    """Just the split columns of the shipped file, without the two key columns."""
+    return shipped_splits().drop(columns=["record_index", "key"])
+
+
+def shipped_task(splits: pd.DataFrame | None = None) -> BenchmarkTask:
+    """A task carrying split columns, for reading a family through the API.
+
+    Args:
+        splits: The split columns to attach, for a test that needs a family
+            the shipped file does not hold. Default: every shipped column.
+    """
+    frame = shipped_splits()
+    columns = frame.drop(columns=["record_index", "key"]) if splits is None else splits
+    samples = pd.DataFrame(
+        {
+            "record_index": frame["record_index"].astype(int),
+            "key": frame["key"].astype(str),
+            "construct": frame["key"].str.rsplit("-R", n=1).str[0],
+            "cycle": frame["key"].str.rsplit("@", n=1).str[1].astype(int),
+        }
+    )
+    spec = TaskSpec(
+        name=TASK_NAME,
+        title="shipped",
+        dataset_slug="toy",
+        dataset_module="toy",
+        dataset_class="Toy",
+        assembly_set=ASSEMBLY,
+        kind="gene_combination",
+        label="titer",
+        n_targets_note="1 target",
+    )
+    return BenchmarkTask(
+        spec,
+        samples,
+        np.zeros((len(frame), 1), dtype=str),
+        np.zeros((len(frame), 1)),
+        ["titer"],
+        pd.DataFrame(),
+        None,
+        splits=columns,
+        splits_revision=SPLITS_REVISION,
+    )
+
+
+@pytest.mark.parametrize("flavor", ["", "_qc"])
+@pytest.mark.parametrize("round_k", [1, 2, 3, 4, 5, 6])
+def test_the_five_folds_of_a_round_share_one_final_fit_set(
+    round_k: int, flavor: str
+) -> None:
+    # split.train_and_val is the set the ONE reported fit reads, so the five
+    # folds agreeing about it is what makes a single final model well defined.
+    folds = shipped_task().cv_folds(f"dbtl_r{round_k}_cv", flavor)
+    first = folds[0].train_and_val.tolist()
+    for fold in folds:
+        assert fold.train_and_val.tolist() == first
+        assert fold.refit.tolist() == first
+    # The pool is every eligible culture of the cycles before the test cycle.
+    expected = {
+        "": [375, 555, 732, 894, 1065, 1239],
+        "_qc": [216, 309, 345, 405, 471, 597],
+    }
+    assert len(first) == expected[flavor][round_k - 1]
+
+
+@pytest.mark.parametrize("flavor", ["", "_qc"])
+@pytest.mark.parametrize("round_k", [1, 2, 3, 4, 5, 6])
+def test_the_five_validation_parts_partition_the_pool(
+    round_k: int, flavor: str
+) -> None:
+    folds = shipped_task().cv_folds(f"dbtl_r{round_k}_cv", flavor)
+    pool = set(folds[0].train_and_val.tolist())
+    parts = [set(fold.val.tolist()) for fold in folds]
+    assert sum(len(part) for part in parts) == len(pool)
+    assert set().union(*parts) == pool
+    for left in range(len(parts)):
+        for right in range(left + 1, len(parts)):
+            assert parts[left] & parts[right] == set()
+
+
+@pytest.mark.parametrize("flavor", ["", "_qc"])
+@pytest.mark.parametrize("round_k", [1, 2, 3, 4, 5, 6])
+def test_no_construct_straddles_two_folds_of_a_round(round_k: int, flavor: str) -> None:
+    frame = shipped_splits()
+    construct = frame["key"].str.rsplit("-R", n=1).str[0].to_numpy()
+    fold_of: dict[str, set[int]] = {}
+    for index in range(1, 6):
+        parts = frame[f"dbtl_r{round_k}_cv{index}{flavor}"].to_numpy()
+        for row in np.flatnonzero(parts == VAL):
+            fold_of.setdefault(str(construct[row]), set()).add(index)
+    assert [name for name, folds in fold_of.items() if len(folds) > 1] == []
+    assert len(fold_of) > 0
+
+
+@pytest.mark.parametrize("round_k", [1, 2, 3, 4, 5, 6])
+def test_every_placed_sample_of_a_qc_cv_split_passed_the_filter(round_k: int) -> None:
+    frame = shipped_splits()
+    rejected = (frame["design_random_s0_qc"] == UNUSED).to_numpy()
+    for index in range(1, 6):
+        parts = frame[f"dbtl_r{round_k}_cv{index}_qc"].to_numpy()
+        for part in (TRAIN, VAL, TEST):
+            assert not rejected[parts == part].any(), f"r{round_k}_cv{index} {part}"
+
+
+@pytest.mark.parametrize("flavor", ["", "_qc"])
+@pytest.mark.parametrize("round_k", [1, 2, 3, 4, 5, 6])
+def test_a_cv_round_tests_its_own_cycle_and_nothing_else(
+    round_k: int, flavor: str
+) -> None:
+    frame = shipped_splits()
+    cycle = frame["key"].str.rsplit("@", n=1).str[1].astype(int).to_numpy()
+    # Cultures per cycle, and the passing ones, from CYCLE_CULTURES.
+    sizes = {"": [180, 177, 162, 171, 174, 177], "_qc": [93, 36, 60, 66, 126, 45]}
+    # Cycles after the test cycle are data the lab did not have; round 6 is the
+    # last cycle, so it has none and the count below is 0.
+    after = sum(CYCLE_CULTURES[c] for c in range(round_k + 1, 7))
+    for index in range(1, 6):
+        parts = frame[f"dbtl_r{round_k}_cv{index}{flavor}"].to_numpy()
+        tested = cycle[parts == TEST]
+        assert set(tested.tolist()) == {round_k}
+        assert len(tested) == sizes[flavor][round_k - 1]
+        later = parts[cycle > round_k].tolist()
+        assert later == [UNUSED] * after
+
+
+def test_cv_folds_returns_the_five_folds_in_order() -> None:
+    folds = shipped_task().cv_folds("dbtl_r6_cv", "_qc")
+    assert [fold.name for fold in folds] == [
+        "dbtl_r6_cv1_qc",
+        "dbtl_r6_cv2_qc",
+        "dbtl_r6_cv3_qc",
+        "dbtl_r6_cv4_qc",
+        "dbtl_r6_cv5_qc",
+    ]
+    assert [len(fold.val) for fold in folds] == [144, 126, 117, 108, 102]
+    assert [fold.task for fold in folds] == [TASK_NAME] * 5
+
+
+def test_cv_folds_raises_on_a_base_name_that_is_not_a_family() -> None:
+    with pytest.raises(KeyError) as info:
+        shipped_task().cv_folds("dbtl_r9_cv")
+    assert info.value.args[0] == (
+        f"{TASK_NAME} has no cross-validation family 'dbtl_r9_cv': 5 of its 5 "
+        "folds are absent (['dbtl_r9_cv1', 'dbtl_r9_cv2', 'dbtl_r9_cv3', "
+        "'dbtl_r9_cv4', 'dbtl_r9_cv5'])"
+    )
+
+
+def test_cv_folds_raises_when_a_fold_of_the_family_is_missing() -> None:
+    columns = shipped_columns().drop(columns=["dbtl_r6_cv3", "dbtl_r6_cv4"])
+    with pytest.raises(KeyError) as info:
+        shipped_task(columns).cv_folds("dbtl_r6_cv")
+    assert info.value.args[0] == (
+        f"{TASK_NAME} has no cross-validation family 'dbtl_r6_cv': 2 of its 5 "
+        "folds are absent (['dbtl_r6_cv3', 'dbtl_r6_cv4'])"
+    )
+
+
+def test_cv_folds_refuses_a_family_whose_folds_fit_on_different_rows() -> None:
+    # dbtl_r6_cv1 and dbtl_r5_cv1 are both real splits, but they pool different
+    # cycles, so renaming one into the other's family must not pass the check.
+    columns = shipped_columns()
+    columns = columns.assign(dbtl_r6_cv3=columns["dbtl_r5_cv3"])
+    with pytest.raises(ValueError) as info:
+        shipped_task(columns).cv_folds("dbtl_r6_cv")
+    assert str(info.value) == (
+        "the 5 folds of 'dbtl_r6_cv' hold 2 different train_and_val sets, so one "
+        "final fit cannot stand for all of them; they are not a cross-validation "
+        "family"
+    )
 
 
 def test_the_screen_splits_cover_cycle_zero_only() -> None:

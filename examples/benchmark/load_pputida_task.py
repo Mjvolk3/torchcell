@@ -36,8 +36,12 @@ print(f"  labels   task.y {task.y.shape} in ug/mL, first {task.y[:3, 0].tolist()
 print(f"  samples  columns {list(task.samples.columns)}")
 print(f"  cycles   {task.samples['cycle'].value_counts().sort_index().to_dict()}")
 
-families = sorted({name.rsplit("_", 1)[0] for name in task.split_names})
-print(f"  splits   {len(task.split_names)} in {len(families)} families")
+# Every family ships twice: once over all campaign cultures, and once over the
+# strains the authors' proteomics filter keeps, under a "_qc" suffix. A split
+# name alone does not identify a result; the revision is the other half.
+filtered = [name for name in task.split_names if name.endswith("_qc")]
+print(f"  splits   {len(task.split_names)}, of which {len(filtered)} are _qc")
+print(f"  revision {task.splits_revision}")
 
 # One forward round has the usual three parts and two fits: the selection fit on
 # train picks the stopping epoch on val, and the final fit, the model whose score
@@ -50,6 +54,14 @@ print(f"  val      {len(split.val)} rows, selection fit")
 print(f"  final    train_and_val {len(split.train_and_val)} rows, the two together")
 # split.test raises. For one final evaluation, and nothing else, call:
 # test = split.unlock_test(reason="final evaluation of the model chosen on val")
+
+# The campaign's own protocol is 5-fold cross-validation over the pool, then one
+# fit on the whole pool. task.cv_folds reads the five and refuses to return them
+# unless they agree on train_and_val, which is what makes that one fit a single
+# model: select over the folds, fit once on train_and_val, unlock_test once.
+folds = task.cv_folds("dbtl_r3_cv")
+print(f"\n  dbtl_r3_cv: val sizes {[len(fold.val) for fold in folds]}")
+print(f"  final    train_and_val {len(folds[0].train_and_val)} rows, same for all five")
 
 # The headline metric averages observed and predicted titer within each design,
 # because the campaign plates every design in triplicate.

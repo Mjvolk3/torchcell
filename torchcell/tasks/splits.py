@@ -28,6 +28,14 @@ FRACTIONS = (0.8, 0.1, 0.1)
 #: task and the reason a sample is absent is readable from the file.
 UNUSED = "unused"
 
+#: Folds of a cross-validation family. A family is the splits ``<base>1`` to
+#: ``<base>5``: five splits over one pool, each validating on a different fifth
+#: of it and training on the other four fifths, so the five agree on which
+#: samples are fit at all and differ only in which of them are selected on.
+#: :meth:`torchcell.tasks.task.BenchmarkTask.cv_folds` reads a family by this
+#: count, and a build that writes one writes this many columns per family.
+CV_FOLDS = 5
+
 StrArray = npt.NDArray[np.str_]
 
 

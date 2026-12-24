@@ -140,6 +140,123 @@ def test_task_without_splits() -> None:
     assert info.value.args[0] == "toy-task has no split 'random_s0': []"
 
 
+def cv_family(columns: dict[str, list[str]]) -> BenchmarkTask:
+    """A task whose splits are exactly ``columns``, name to part of every row."""
+    rows = len(next(iter(columns.values())))
+    samples = pd.DataFrame(
+        {"record_index": range(rows), "key": [f"b{i}" for i in range(rows)]}
+    )
+    return BenchmarkTask(
+        spec=make_spec(),
+        samples=samples,
+        genes=np.array([["g"]] * rows, dtype=str),
+        y=np.zeros((rows, 1)),
+        targets=["fitness"],
+        excluded=pd.DataFrame(),
+        genome=None,
+        splits=pd.DataFrame(columns),
+    )
+
+
+# Five folds over a pool of rows 0 to 4, with row 5 the test sample: fold j
+# validates on row j - 1 and trains on the rest of the pool.
+EVEN_FOLDS = {
+    f"fam{fold + 1}": [
+        "val" if row == fold else "train" if row < 5 else "test" for row in range(6)
+    ]
+    for fold in range(5)
+}
+
+
+def test_cv_folds_returns_five_splits_in_fold_order() -> None:
+    folds = cv_family(EVEN_FOLDS).cv_folds("fam")
+    assert [fold.name for fold in folds] == ["fam1", "fam2", "fam3", "fam4", "fam5"]
+    assert [fold.val.tolist() for fold in folds] == [[0], [1], [2], [3], [4]]
+    assert [fold.train.tolist() for fold in folds] == [
+        [1, 2, 3, 4],
+        [0, 2, 3, 4],
+        [0, 1, 3, 4],
+        [0, 1, 2, 4],
+        [0, 1, 2, 3],
+    ]
+
+
+def test_cv_folds_agree_on_train_and_val_which_is_the_final_fit_set() -> None:
+    folds = cv_family(EVEN_FOLDS).cv_folds("fam")
+    for fold in folds:
+        assert fold.train_and_val.tolist() == [0, 1, 2, 3, 4]
+        assert fold.refit.tolist() == [0, 1, 2, 3, 4]
+
+
+def test_cv_folds_raises_when_the_family_is_absent() -> None:
+    with pytest.raises(KeyError) as info:
+        cv_family(EVEN_FOLDS).cv_folds("other")
+    assert info.value.args[0] == (
+        "toy-task has no cross-validation family 'other': 5 of its 5 folds are "
+        "absent (['other1', 'other2', 'other3', 'other4', 'other5'])"
+    )
+
+
+def test_cv_folds_raises_when_one_fold_is_absent() -> None:
+    columns = {name: parts for name, parts in EVEN_FOLDS.items() if name != "fam4"}
+    with pytest.raises(KeyError) as info:
+        cv_family(columns).cv_folds("fam")
+    assert info.value.args[0] == (
+        "toy-task has no cross-validation family 'fam': 1 of its 5 folds are "
+        "absent (['fam4'])"
+    )
+
+
+def test_cv_folds_reads_a_family_whose_suffix_follows_the_fold_number() -> None:
+    columns = {f"{name}_qc": parts for name, parts in EVEN_FOLDS.items()}
+    folds = cv_family(columns).cv_folds("fam", "_qc")
+    assert [fold.name for fold in folds] == [
+        "fam1_qc",
+        "fam2_qc",
+        "fam3_qc",
+        "fam4_qc",
+        "fam5_qc",
+    ]
+    assert [fold.val.tolist() for fold in folds] == [[0], [1], [2], [3], [4]]
+
+
+def test_cv_folds_names_the_suffixed_family_it_cannot_find() -> None:
+    with pytest.raises(KeyError) as info:
+        cv_family(EVEN_FOLDS).cv_folds("fam", "_qc")
+    assert info.value.args[0] == (
+        "toy-task has no cross-validation family 'fam_qc': 5 of its 5 folds are "
+        "absent (['fam1_qc', 'fam2_qc', 'fam3_qc', 'fam4_qc', 'fam5_qc'])"
+    )
+
+
+def test_cv_folds_raises_when_the_folds_fit_on_different_rows() -> None:
+    columns = {name: list(parts) for name, parts in EVEN_FOLDS.items()}
+    # Fold 3 drops row 4 out of its pool, so its final fit is a different model.
+    columns["fam3"][4] = "unused"
+    with pytest.raises(ValueError) as info:
+        cv_family(columns).cv_folds("fam")
+    assert str(info.value) == (
+        "the 5 folds of 'fam' hold 2 different train_and_val sets, so one final "
+        "fit cannot stand for all of them; they are not a cross-validation family"
+    )
+
+
+def test_splits_revision_defaults_to_none_and_is_carried_when_given() -> None:
+    assert make_task(None).splits_revision is None
+    task = BenchmarkTask(
+        spec=make_spec(),
+        samples=pd.DataFrame({"record_index": [0], "key": ["b1"]}),
+        genes=np.array([["b1"]], dtype=str),
+        y=np.array([[0.1]]),
+        targets=["fitness"],
+        excluded=pd.DataFrame(),
+        genome=None,
+        splits=pd.DataFrame({"random_s0": ["train"]}),
+        splits_revision="2026-12-24-qc-filtered",
+    )
+    assert task.splits_revision == "2026-12-24-qc-filtered"
+
+
 def test_regression_metrics_hand_computed() -> None:
     y_true = np.array([[1.0, np.nan], [2.0, 1.0], [3.0, 2.0], [4.0, 3.0]])
     y_pred = np.array([[1.0, 100.0], [3.0, 1.0], [2.0, 2.0], [4.0, 4.0]])

@@ -123,10 +123,12 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.path</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.axes</span><span class="w"> </span><span class="kn">import</span> <span class="n">Axes</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.figure</span><span class="w"> </span><span class="kn">import</span> <span class="n">Figure</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.patches</span><span class="w"> </span><span class="kn">import</span> <span class="n">Patch</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">Text</span>
 
 <span class="c1"># --- Repo-wide figure/plotting standards. See CLAUDE.md "Figure &amp; Plotting</span>
@@ -490,6 +492,246 @@
 
     <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sign</span><span class="si">}{</span><span class="n">mantissa_str</span><span class="si">}</span><span class="s2">e</span><span class="si">{</span><span class="n">exponent</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span></div>
 
+
+
+<span class="c1"># --- Text clearance: no glyph may touch or cross a line -----------------------</span>
+<span class="c1"># The rule (owner, 2026-10-25): no text may intersect any line of a box, a rule</span>
+<span class="c1"># or an edge, and a glyph closer than 0.4 mm to one counts as touching. The</span>
+<span class="c1"># thesis repo enforces it for draw.io sources by reading the .drawio XML</span>
+<span class="c1"># (common/drawio_text_clearance.py), which a matplotlib figure has none of.</span>
+<span class="c1"># This is the matplotlib half of the same rule, measured on the drawn figure.</span>
+<span class="c1">#</span>
+<span class="c1"># What it catches, and why eyeballing does not: a label inside a box is placed</span>
+<span class="c1"># by matplotlib from the text's own extent, so the gap looks safe at the size</span>
+<span class="c1"># the panel is authored and fails at print size. Mathtext is the usual offender,</span>
+<span class="c1"># because a superscript raises the ink well above the line the padding was</span>
+<span class="c1"># budgeted for: `ARO7$^{G141S}$` in a round label box clears its own frame by</span>
+<span class="c1"># 0.07 mm at 6 pt, which prints as the superscript sitting on the rule.</span>
+<span class="n">TEXT_CLEARANCE_MM</span> <span class="o">=</span> <span class="mf">0.4</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">text_clearance_findings</span><span class="p">(</span>
+    <span class="n">fig</span><span class="p">:</span> <span class="s2">"Figure"</span><span class="p">,</span> <span class="n">min_mm</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">TEXT_CLEARANCE_MM</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Report every glyph box that comes within ``min_mm`` of a drawn line.</span>
+
+<span class="sd">    Each text's ink box is grown by ``min_mm`` on all sides and tested against</span>
+<span class="sd">    the outline of every stroked patch in the figure: a patch whose outline</span>
+<span class="sd">    crosses the grown box is either closer than the clearance or already</span>
+<span class="sd">    crossed. The text's OWN frame is tested too, which is the case that fails</span>
+<span class="sd">    most often; a legend frame is not, because a legend's entries are placed</span>
+<span class="sd">    inside their frame by matplotlib with its own padding and would report</span>
+<span class="sd">    every entry.</span>
+
+<span class="sd">    Returns one line per finding, empty when the figure is clean. It reports</span>
+<span class="sd">    rather than raises so a caller can print the findings beside the figure it</span>
+<span class="sd">    just wrote, and ``assert_text_clearance`` is the raising form.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.patches</span><span class="w"> </span><span class="kn">import</span> <span class="n">Patch</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">Text</span> <span class="k">as</span> <span class="n">_Text</span>
+
+    <span class="n">fig</span><span class="o">.</span><span class="n">canvas</span><span class="o">.</span><span class="n">draw</span><span class="p">()</span>
+    <span class="n">renderer</span> <span class="o">=</span> <span class="n">fig</span><span class="o">.</span><span class="n">canvas</span><span class="o">.</span><span class="n">get_renderer</span><span class="p">()</span>  <span class="c1"># type: ignore[attr-defined]</span>
+    <span class="n">pad</span> <span class="o">=</span> <span class="n">min_mm</span> <span class="o">/</span> <span class="mf">25.4</span> <span class="o">*</span> <span class="n">fig</span><span class="o">.</span><span class="n">dpi</span>  <span class="c1"># mm -&gt; display units (pixels at fig.dpi)</span>
+
+    <span class="c1"># Everything a legend draws is excluded: matplotlib lays an entry's label out</span>
+    <span class="c1"># inside the frame with its own padding, so a framed legend reports every</span>
+    <span class="c1"># entry and says nothing about the panel.</span>
+    <span class="n">legends</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">fig</span><span class="o">.</span><span class="n">legends</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="n">lg</span> <span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">fig</span><span class="o">.</span><span class="n">axes</span> <span class="k">if</span> <span class="p">(</span><span class="n">lg</span> <span class="o">:=</span> <span class="n">ax</span><span class="o">.</span><span class="n">get_legend</span><span class="p">()))]</span>
+    <span class="n">in_legend</span> <span class="o">=</span> <span class="p">{</span><span class="nb">id</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">lg</span> <span class="ow">in</span> <span class="n">legends</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">lg</span><span class="o">.</span><span class="n">findobj</span><span class="p">()}</span>
+
+    <span class="c1"># An axes with its frame turned off draws neither its background patch nor</span>
+    <span class="c1"># its spines, however visible those artists report themselves to be, and a</span>
+    <span class="c1"># panel drawn in polar coordinates (a circular map, a radar) turns the frame</span>
+    <span class="c1"># off while keeping a full-circle spine. Counting those draws a line that is</span>
+    <span class="c1"># not on the page.</span>
+    <span class="n">hidden</span> <span class="o">=</span> <span class="p">{</span><span class="nb">id</span><span class="p">(</span><span class="n">ax</span><span class="o">.</span><span class="n">patch</span><span class="p">)</span> <span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">fig</span><span class="o">.</span><span class="n">axes</span><span class="p">}</span>
+    <span class="n">hidden</span> <span class="o">|=</span> <span class="p">{</span><span class="nb">id</span><span class="p">(</span><span class="n">sp</span><span class="p">)</span> <span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">fig</span><span class="o">.</span><span class="n">axes</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">ax</span><span class="o">.</span><span class="n">axison</span> <span class="k">for</span> <span class="n">sp</span> <span class="ow">in</span> <span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="o">.</span><span class="n">values</span><span class="p">()}</span>
+
+    <span class="n">patches</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Patch</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">artist</span>
+        <span class="k">for</span> <span class="n">artist</span> <span class="ow">in</span> <span class="n">fig</span><span class="o">.</span><span class="n">findobj</span><span class="p">(</span><span class="n">Patch</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">_draws_a_line</span><span class="p">(</span><span class="n">artist</span><span class="p">)</span>
+        <span class="ow">and</span> <span class="nb">id</span><span class="p">(</span><span class="n">artist</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">in_legend</span>
+        <span class="ow">and</span> <span class="nb">id</span><span class="p">(</span><span class="n">artist</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">hidden</span>
+    <span class="p">]</span>
+
+    <span class="c1"># Same reasoning for text: the tick labels of a frameless axes are not drawn.</span>
+    <span class="n">hidden_text</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="nb">id</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">fig</span><span class="o">.</span><span class="n">axes</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">ax</span><span class="o">.</span><span class="n">axison</span>
+        <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="o">*</span><span class="n">ax</span><span class="o">.</span><span class="n">get_xticklabels</span><span class="p">(),</span> <span class="o">*</span><span class="n">ax</span><span class="o">.</span><span class="n">get_yticklabels</span><span class="p">())</span>
+    <span class="p">}</span>
+
+    <span class="n">findings</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">fig</span><span class="o">.</span><span class="n">findobj</span><span class="p">(</span><span class="n">_Text</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">text</span><span class="o">.</span><span class="n">get_visible</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">text</span><span class="o">.</span><span class="n">get_text</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="nb">id</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="ow">in</span> <span class="n">in_legend</span> <span class="ow">or</span> <span class="nb">id</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="ow">in</span> <span class="n">hidden_text</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">ink</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">get_window_extent</span><span class="p">(</span><span class="n">renderer</span><span class="o">=</span><span class="n">renderer</span><span class="p">)</span>
+        <span class="n">rect</span> <span class="o">=</span> <span class="p">(</span><span class="n">ink</span><span class="o">.</span><span class="n">x0</span><span class="p">,</span> <span class="n">ink</span><span class="o">.</span><span class="n">y0</span><span class="p">,</span> <span class="n">ink</span><span class="o">.</span><span class="n">x1</span><span class="p">,</span> <span class="n">ink</span><span class="o">.</span><span class="n">y1</span><span class="p">)</span>
+        <span class="c1"># The text's own frame is drawn by the Text, not added to the axes, so</span>
+        <span class="c1"># findobj never returns it; it has to be put back by hand. It is also</span>
+        <span class="c1"># the case that fails most often, because `boxstyle="round"` rounds the</span>
+        <span class="c1"># corners INTO the padding: a superscript sitting in the top right</span>
+        <span class="c1"># corner is nearer the curve than the nominal pad.</span>
+        <span class="n">own</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">get_bbox_patch</span><span class="p">()</span>
+        <span class="n">candidates</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="p">[</span><span class="o">*</span><span class="n">patches</span><span class="p">,</span> <span class="n">own</span><span class="p">]</span> <span class="k">if</span> <span class="n">own</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">_draws_a_line</span><span class="p">(</span><span class="n">own</span><span class="p">)</span> <span class="k">else</span> <span class="n">patches</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">patch</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">:</span>
+            <span class="n">gap</span> <span class="o">=</span> <span class="n">_rect_to_path_px</span><span class="p">(</span><span class="n">rect</span><span class="p">,</span> <span class="n">patch</span><span class="p">,</span> <span class="n">fig</span><span class="o">.</span><span class="n">dpi</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">gap</span> <span class="o">&gt;=</span> <span class="n">pad</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">which</span> <span class="o">=</span> <span class="s2">"its own frame"</span> <span class="k">if</span> <span class="n">patch</span> <span class="ow">is</span> <span class="n">own</span> <span class="k">else</span> <span class="nb">type</span><span class="p">(</span><span class="n">patch</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span>
+            <span class="n">mm</span> <span class="o">=</span> <span class="n">gap</span> <span class="o">/</span> <span class="n">fig</span><span class="o">.</span><span class="n">dpi</span> <span class="o">*</span> <span class="mf">25.4</span>
+            <span class="n">findings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">text</span><span class="o">.</span><span class="n">get_text</span><span class="p">()</span><span class="si">!r}</span><span class="s2"> clears </span><span class="si">{</span><span class="n">which</span><span class="si">}</span><span class="s2"> by </span><span class="si">{</span><span class="n">mm</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> mm (needs </span><span class="si">{</span><span class="n">min_mm</span><span class="si">}</span><span class="s2"> mm)"</span>
+            <span class="p">)</span>
+            <span class="k">break</span>
+    <span class="k">return</span> <span class="n">findings</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_draws_a_line</span><span class="p">(</span><span class="n">patch</span><span class="p">:</span> <span class="s2">"Patch | None"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether a patch puts a visible stroke on the page.</span>
+
+<span class="sd">    A white backing patch behind a panel letter, and the background of an axes,</span>
+<span class="sd">    carry no edge: they are there to be opaque, not to be seen, and a glyph</span>
+<span class="sd">    inside one is not touching anything.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.colors</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_rgba</span>
+
+    <span class="k">if</span> <span class="n">patch</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">patch</span><span class="o">.</span><span class="n">get_visible</span><span class="p">():</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="c1"># to_rgba, not indexing: get_edgecolor can hand back the STRING "none",</span>
+    <span class="c1"># whose length is 4 and whose fourth character is "e", so a naive alpha</span>
+    <span class="c1"># test reads an edgeless backing patch as a drawn line.</span>
+    <span class="k">if</span> <span class="n">to_rgba</span><span class="p">(</span><span class="n">patch</span><span class="o">.</span><span class="n">get_edgecolor</span><span class="p">())[</span><span class="mi">3</span><span class="p">]</span> <span class="o">==</span> <span class="mf">0.0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="n">patch</span><span class="o">.</span><span class="n">get_linewidth</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_segment_gap</span><span class="p">(</span>
+    <span class="n">ax0</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">ay0</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">ax1</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">ay1</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">bx0</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">by0</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">bx1</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">by1</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Shortest distance between two line segments, 0 when they cross."""</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+    <span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">ax1</span> <span class="o">-</span> <span class="n">ax0</span><span class="p">,</span> <span class="n">ay1</span> <span class="o">-</span> <span class="n">ay0</span><span class="p">])</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">bx1</span> <span class="o">-</span> <span class="n">bx0</span><span class="p">,</span> <span class="n">by1</span> <span class="o">-</span> <span class="n">by0</span><span class="p">])</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">bx0</span> <span class="o">-</span> <span class="n">ax0</span><span class="p">,</span> <span class="n">by0</span> <span class="o">-</span> <span class="n">ay0</span><span class="p">])</span>
+    <span class="n">denom</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">b</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">b</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">denom</span> <span class="o">!=</span> <span class="mf">0.0</span><span class="p">:</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">b</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">c</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">b</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="n">denom</span>
+        <span class="n">u</span> <span class="o">=</span> <span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">c</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="n">denom</span>
+        <span class="k">if</span> <span class="mf">0.0</span> <span class="o">&lt;=</span> <span class="n">t</span> <span class="o">&lt;=</span> <span class="mf">1.0</span> <span class="ow">and</span> <span class="mf">0.0</span> <span class="o">&lt;=</span> <span class="n">u</span> <span class="o">&lt;=</span> <span class="mf">1.0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mf">0.0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">point_gap</span><span class="p">(</span>
+        <span class="n">px</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">py</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">qx0</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">qy0</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">qx1</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">qy1</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">qx1</span> <span class="o">-</span> <span class="n">qx0</span><span class="p">,</span> <span class="n">qy1</span> <span class="o">-</span> <span class="n">qy0</span><span class="p">])</span>
+        <span class="n">length2</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">d</span> <span class="o">@</span> <span class="n">d</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">length2</span> <span class="o">==</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">px</span> <span class="o">-</span> <span class="n">qx0</span><span class="p">,</span> <span class="n">py</span> <span class="o">-</span> <span class="n">qy0</span><span class="p">))</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">px</span> <span class="o">-</span> <span class="n">qx0</span><span class="p">,</span> <span class="n">py</span> <span class="o">-</span> <span class="n">qy0</span><span class="p">])</span> <span class="o">@</span> <span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="n">length2</span><span class="p">))</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">px</span> <span class="o">-</span> <span class="p">(</span><span class="n">qx0</span> <span class="o">+</span> <span class="n">t</span> <span class="o">*</span> <span class="n">d</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">py</span> <span class="o">-</span> <span class="p">(</span><span class="n">qy0</span> <span class="o">+</span> <span class="n">t</span> <span class="o">*</span> <span class="n">d</span><span class="p">[</span><span class="mi">1</span><span class="p">])))</span>
+
+    <span class="k">return</span> <span class="nb">min</span><span class="p">(</span>
+        <span class="n">point_gap</span><span class="p">(</span><span class="n">ax0</span><span class="p">,</span> <span class="n">ay0</span><span class="p">,</span> <span class="n">bx0</span><span class="p">,</span> <span class="n">by0</span><span class="p">,</span> <span class="n">bx1</span><span class="p">,</span> <span class="n">by1</span><span class="p">),</span>
+        <span class="n">point_gap</span><span class="p">(</span><span class="n">ax1</span><span class="p">,</span> <span class="n">ay1</span><span class="p">,</span> <span class="n">bx0</span><span class="p">,</span> <span class="n">by0</span><span class="p">,</span> <span class="n">bx1</span><span class="p">,</span> <span class="n">by1</span><span class="p">),</span>
+        <span class="n">point_gap</span><span class="p">(</span><span class="n">bx0</span><span class="p">,</span> <span class="n">by0</span><span class="p">,</span> <span class="n">ax0</span><span class="p">,</span> <span class="n">ay0</span><span class="p">,</span> <span class="n">ax1</span><span class="p">,</span> <span class="n">ay1</span><span class="p">),</span>
+        <span class="n">point_gap</span><span class="p">(</span><span class="n">bx1</span><span class="p">,</span> <span class="n">by1</span><span class="p">,</span> <span class="n">ax0</span><span class="p">,</span> <span class="n">ay0</span><span class="p">,</span> <span class="n">ax1</span><span class="p">,</span> <span class="n">ay1</span><span class="p">),</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_rect_gap</span><span class="p">(</span>
+    <span class="n">edges</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="o">...</span><span class="p">],</span>
+    <span class="n">a</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
+    <span class="n">b</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Shortest distance from a rectangle's four edges to the segment a-b."""</span>
+    <span class="k">return</span> <span class="nb">min</span><span class="p">(</span>
+        <span class="n">_segment_gap</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">ex0</span><span class="p">,</span> <span class="n">ey0</span><span class="p">,</span> <span class="n">ex1</span><span class="p">,</span> <span class="n">ey1</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">ex0</span><span class="p">,</span> <span class="n">ey0</span><span class="p">,</span> <span class="n">ex1</span><span class="p">,</span> <span class="n">ey1</span> <span class="ow">in</span> <span class="n">edges</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_rect_to_path_px</span><span class="p">(</span>
+    <span class="n">rect</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="n">patch</span><span class="p">:</span> <span class="s2">"Patch"</span><span class="p">,</span> <span class="n">dpi</span><span class="p">:</span> <span class="nb">float</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Shortest distance in pixels from a rectangle to a patch's drawn outline.</span>
+
+<span class="sd">    The outline is flattened to a polyline in display coordinates first</span>
+<span class="sd">    (``cleaned(curves=False)`` after the patch's own transform), because a path</span>
+<span class="sd">    under a polar transform has no meaningful control points: moving an arc's</span>
+<span class="sd">    vertices alone implies a straight chord across the panel, which is what made</span>
+<span class="sd">    an earlier version of this check report every label of a circular map.</span>
+<span class="sd">    Half the stroke width is taken off the distance, so a thick line counts from</span>
+<span class="sd">    its edge rather than its center. A rectangle INSIDE a closed outline and far</span>
+<span class="sd">    from it is clear, which is the ordinary case of a label in a box.</span>
+<span class="sd">    """</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+    <span class="n">path</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">get_transform</span><span class="p">()</span><span class="o">.</span><span class="n">transform_path</span><span class="p">(</span><span class="n">patch</span><span class="o">.</span><span class="n">get_path</span><span class="p">())</span>
+    <span class="n">flat</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">cleaned</span><span class="p">(</span><span class="n">curves</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span> <span class="o">=</span> <span class="n">rect</span>
+    <span class="n">edges</span> <span class="o">=</span> <span class="p">((</span><span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">x1</span><span class="p">,</span> <span class="n">y0</span><span class="p">),</span> <span class="p">(</span><span class="n">x1</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span><span class="p">),</span> <span class="p">(</span><span class="n">x1</span><span class="p">,</span> <span class="n">y1</span><span class="p">,</span> <span class="n">x0</span><span class="p">,</span> <span class="n">y1</span><span class="p">),</span> <span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">y1</span><span class="p">,</span> <span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">))</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)</span>
+    <span class="n">previous</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">start</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">vertices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">flat</span><span class="o">.</span><span class="n">vertices</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">raw_codes</span> <span class="o">=</span> <span class="n">flat</span><span class="o">.</span><span class="n">codes</span>
+    <span class="n">codes</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">vertices</span><span class="p">),</span> <span class="n">Path</span><span class="o">.</span><span class="n">LINETO</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">raw_codes</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">raw_codes</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">vertices</span><span class="p">)):</span>
+        <span class="n">vx</span><span class="p">,</span> <span class="n">vy</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">vertices</span><span class="p">[</span><span class="n">index</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">vertices</span><span class="p">[</span><span class="n">index</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+        <span class="n">code</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">codes</span><span class="p">[</span><span class="n">index</span><span class="p">])</span>
+        <span class="n">point</span> <span class="o">=</span> <span class="p">(</span><span class="n">vx</span><span class="p">,</span> <span class="n">vy</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">code</span> <span class="o">==</span> <span class="n">Path</span><span class="o">.</span><span class="n">MOVETO</span><span class="p">:</span>
+            <span class="n">previous</span> <span class="o">=</span> <span class="n">point</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">vx</span><span class="p">)</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">vy</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+            <span class="n">start</span> <span class="o">=</span> <span class="n">previous</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">code</span> <span class="o">==</span> <span class="n">Path</span><span class="o">.</span><span class="n">CLOSEPOLY</span><span class="p">:</span>
+            <span class="c1"># CLOSEPOLY carries a placeholder vertex, usually (0, 0). Taken at</span>
+            <span class="c1"># face value it draws a segment from the end of the subpath to the</span>
+            <span class="c1"># bottom-left corner of the figure, which crosses nearly every label</span>
+            <span class="c1"># on the page. The closing segment runs back to the subpath's start.</span>
+            <span class="k">if</span> <span class="n">previous</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">start</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">best</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">_rect_gap</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">previous</span><span class="p">,</span> <span class="n">start</span><span class="p">))</span>
+            <span class="n">previous</span> <span class="o">=</span> <span class="n">start</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">code</span> <span class="o">==</span> <span class="n">Path</span><span class="o">.</span><span class="n">STOP</span> <span class="ow">or</span> <span class="ow">not</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">vx</span><span class="p">)</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">vy</span><span class="p">)):</span>
+            <span class="n">previous</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">previous</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">best</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">_rect_gap</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">previous</span><span class="p">,</span> <span class="n">point</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">start</span> <span class="o">=</span> <span class="n">point</span>
+        <span class="n">previous</span> <span class="o">=</span> <span class="n">point</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">best</span> <span class="o">-</span> <span class="n">patch</span><span class="o">.</span><span class="n">get_linewidth</span><span class="p">()</span> <span class="o">/</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">dpi</span> <span class="o">/</span> <span class="mf">72.0</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">assert_text_clearance</span><span class="p">(</span><span class="n">fig</span><span class="p">:</span> <span class="s2">"Figure"</span><span class="p">,</span> <span class="n">min_mm</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">TEXT_CLEARANCE_MM</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Raise when any glyph touches or crosses a line. Call before saving."""</span>
+    <span class="n">findings</span> <span class="o">=</span> <span class="n">text_clearance_findings</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">min_mm</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">findings</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">findings</span><span class="p">)</span><span class="si">}</span><span class="s2"> label(s) within </span><span class="si">{</span><span class="n">min_mm</span><span class="si">}</span><span class="s2"> mm of a line:</span><span class="se">\n</span><span class="s2">  "</span>
+            <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">  "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">findings</span><span class="p">)</span>
+        <span class="p">)</span>
 </pre></div>
 
            </div>

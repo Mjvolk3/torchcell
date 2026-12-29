@@ -13,8 +13,10 @@
 %%   si/plasmids/pBTX002.gb              sha256 63f89c1eaa13f888...
 %% Nothing here is retyped from memory. Coordinates come off the GenBank maps.
 %%
-%% ONE PAGE is the design constraint: this is a bench sheet, meant to print and
-%% sit beside the pipettes. That is why the title block is set by hand rather
+%% ONE PAGE OF TEXT is the design constraint: this is a bench sheet, meant to
+%% print and sit beside the pipettes. The plasmid maps are a second page, put
+%% there by \clearpage in sections/2-maps.tex, so the part numbers still fit on
+%% one sheet and the two pages lie side by side on the bench. That is why the title block is set by hand rather
 %% than with \maketitle, and why the headings are run-in (\notesec) rather than
 %% numbered \section: \maketitle plus five numbered headings cost about 105 mm
 %% of vertical space, which is the difference between one page and two. Adding
@@ -77,5 +79,6 @@ Coordinates and plasmid sizes measured on the deposited GenBank maps, not retype
 \input{tables/t1-cassette}
 \input{tables/t2-parts}
 \input{sections/1-routes}
+\input{sections/2-maps}
 
 \end{document}

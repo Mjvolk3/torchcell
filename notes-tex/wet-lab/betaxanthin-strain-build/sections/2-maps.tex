@@ -1,0 +1,34 @@
+%% notes-tex/wet-lab/betaxanthin-strain-build/sections/2-maps.tex
+%% The plasmid maps. Page two of the bench sheet: page one is the part numbers
+%% to order from, this is the picture to check a digest and a junction PCR
+%% against. Both pages print and sit side by side.
+%%
+%% SOURCE: experiments/020-cachera-betaxanthin/scripts/plasmid_maps.py
+%%   -> notes/assets/images/020-cachera-betaxanthin/plasmid_maps.svg
+%%   -> figures/plasmid_maps.pdf  (make plots)
+
+\clearpage
+
+\tcfig{figures/plasmid_maps.pdf}{%
+\textbf{The two plasmids differ by the marker, the guide and the yeast origin,
+not by the pathway.}
+(\textbf{a}) \gene{pBTX1}, 15{,}098\,bp, the CRI-SPA donor: the four genes, plus
+\gene{natMX} between \gene{loxP} sites, both \gene{XII-5} arms, the \gene{XII-5}
+guide under \gene{pSNR52}, and a 2 micron origin with \gene{URA3}, so it
+replicates and selects in yeast.
+(\textbf{b}) \gene{pBTX2}, 12{,}096\,bp: the same four genes between the same
+arms, with no marker, no guide and no yeast origin.
+(\textbf{c}) The \gene{NotI} fragment of \gene{pBTX2}, 9{,}270\,bp, drawn to
+scale: the piece transformed into \gene{BY4741}. Four promoters and three
+terminators serve four genes because the promoters work as two divergent pairs
+and \gene{tTDH3} is bidirectional.
+Color marks the role a part plays, not where it came from. Every coordinate,
+strand and length, and both \gene{NotI} positions, are computed from the
+deposited GenBank maps rather than read from the paper; \gene{pBTX1} has no
+\gene{NotI} site at all, which is why the two strains are built by different
+routes. Two labels are the paper's rather than the map's, \gene{BvCYP76AD1} and
+\gene{MjDOD}, which the maps name by activity. The deposited \gene{pBTX2} map
+annotates its \gene{pUC} origin across all 12{,}096\,bp, so panel \textbf{b}
+leaves that one feature out.}{fig:plasmid-maps}
+
+\src{experiments/020-cachera-betaxanthin/scripts/plasmid\_maps.py}

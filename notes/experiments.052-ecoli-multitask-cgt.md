@@ -441,3 +441,10 @@ temperatures. Unverified, meaning nobody has opened the release: Kadoya 2017 and
 Dokwal 2026.
 
 ![](./assets/images/052-ecoli-multitask-cgt/kim2013_candidate.svg)
+
+## 2026.12.29 - Report Published, Target Changed to Pantothenate
+
+- The measured ranking (`results/target_reliability_052.json`) puts `pntoR[M+H]+` first among the 272 features with an iML1515 exchange reaction (reliability 0.929) and `succ[M-H]-` 114th of 1,077 (0.804). The report takes pantothenate as the target and keeps succinate and tyrosine as sibling targets. This supersedes the target line of the design section above and waits on owner review.
+- Report: `notes-tex/multimodal/052-ecoli-multitask-cgt/`, 16 pages, published to Zotero as item `8E6T8HC8` (collection `torchcell/notes-tex/multimodal/052-ecoli-multitask-cgt`), built from commit `b15d43738`.
+- Not built yet: the training store from the query, the multi-head trainer, the five inductive folds. Nothing is trained and nothing is queued.
+- The captions of the target, media, media-exchange and additions tables are written by their generating scripts and have not had the prose pass the section text had.

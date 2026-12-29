@@ -11,12 +11,15 @@ from .utils import (
     PLOT_PALETTE_FILL,
     PLOT_PALETTE_NAMES,
     REPRESENTATION_DISPLAY_NAMES,
+    TEXT_CLEARANCE_MM,
     apply_paper_style,
+    assert_text_clearance,
     display_label,
     format_scientific_notation,
     mm_to_in,
     panel_label,
     savefig_true_size_svg,
+    text_clearance_findings,
 )
 
 __all__ = [
@@ -38,4 +41,7 @@ __all__ = [
     "apply_paper_style",
     "display_label",
     "panel_label",
+    "TEXT_CLEARANCE_MM",
+    "text_clearance_findings",
+    "assert_text_clearance",
 ]

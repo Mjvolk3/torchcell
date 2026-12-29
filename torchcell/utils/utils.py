@@ -8,10 +8,12 @@ import re
 from typing import TYPE_CHECKING, Any
 
 import matplotlib
+from matplotlib.path import Path
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
+    from matplotlib.patches import Patch
     from matplotlib.text import Text
 
 # --- Repo-wide figure/plotting standards. See CLAUDE.md "Figure & Plotting
@@ -357,3 +359,243 @@ def format_scientific_notation(num: float) -> str:
     mantissa_str = mantissa_str.rstrip("0").rstrip(".")
 
     return f"{sign}{mantissa_str}e{exponent:02d}"
+
+
+# --- Text clearance: no glyph may touch or cross a line -----------------------
+# The rule (owner, 2026-10-25): no text may intersect any line of a box, a rule
+# or an edge, and a glyph closer than 0.4 mm to one counts as touching. The
+# thesis repo enforces it for draw.io sources by reading the .drawio XML
+# (common/drawio_text_clearance.py), which a matplotlib figure has none of.
+# This is the matplotlib half of the same rule, measured on the drawn figure.
+#
+# What it catches, and why eyeballing does not: a label inside a box is placed
+# by matplotlib from the text's own extent, so the gap looks safe at the size
+# the panel is authored and fails at print size. Mathtext is the usual offender,
+# because a superscript raises the ink well above the line the padding was
+# budgeted for: `ARO7$^{G141S}$` in a round label box clears its own frame by
+# 0.07 mm at 6 pt, which prints as the superscript sitting on the rule.
+TEXT_CLEARANCE_MM = 0.4
+
+
+def text_clearance_findings(
+    fig: "Figure", min_mm: float = TEXT_CLEARANCE_MM
+) -> list[str]:
+    """Report every glyph box that comes within ``min_mm`` of a drawn line.
+
+    Each text's ink box is grown by ``min_mm`` on all sides and tested against
+    the outline of every stroked patch in the figure: a patch whose outline
+    crosses the grown box is either closer than the clearance or already
+    crossed. The text's OWN frame is tested too, which is the case that fails
+    most often; a legend frame is not, because a legend's entries are placed
+    inside their frame by matplotlib with its own padding and would report
+    every entry.
+
+    Returns one line per finding, empty when the figure is clean. It reports
+    rather than raises so a caller can print the findings beside the figure it
+    just wrote, and ``assert_text_clearance`` is the raising form.
+    """
+    from matplotlib.patches import Patch
+    from matplotlib.text import Text as _Text
+
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()  # type: ignore[attr-defined]
+    pad = min_mm / 25.4 * fig.dpi  # mm -> display units (pixels at fig.dpi)
+
+    # Everything a legend draws is excluded: matplotlib lays an entry's label out
+    # inside the frame with its own padding, so a framed legend reports every
+    # entry and says nothing about the panel.
+    legends = [*fig.legends, *(lg for ax in fig.axes if (lg := ax.get_legend()))]
+    in_legend = {id(a) for lg in legends for a in lg.findobj()}
+
+    # An axes with its frame turned off draws neither its background patch nor
+    # its spines, however visible those artists report themselves to be, and a
+    # panel drawn in polar coordinates (a circular map, a radar) turns the frame
+    # off while keeping a full-circle spine. Counting those draws a line that is
+    # not on the page.
+    hidden = {id(ax.patch) for ax in fig.axes}
+    hidden |= {id(sp) for ax in fig.axes if not ax.axison for sp in ax.spines.values()}
+
+    patches: list[Patch] = [
+        artist
+        for artist in fig.findobj(Patch)
+        if _draws_a_line(artist)
+        and id(artist) not in in_legend
+        and id(artist) not in hidden
+    ]
+
+    # Same reasoning for text: the tick labels of a frameless axes are not drawn.
+    hidden_text = {
+        id(t)
+        for ax in fig.axes
+        if not ax.axison
+        for t in (*ax.get_xticklabels(), *ax.get_yticklabels())
+    }
+
+    findings = []
+    for text in fig.findobj(_Text):
+        if not text.get_visible() or not text.get_text().strip():
+            continue
+        if id(text) in in_legend or id(text) in hidden_text:
+            continue
+        ink = text.get_window_extent(renderer=renderer)
+        rect = (ink.x0, ink.y0, ink.x1, ink.y1)
+        # The text's own frame is drawn by the Text, not added to the axes, so
+        # findobj never returns it; it has to be put back by hand. It is also
+        # the case that fails most often, because `boxstyle="round"` rounds the
+        # corners INTO the padding: a superscript sitting in the top right
+        # corner is nearer the curve than the nominal pad.
+        own = text.get_bbox_patch()
+        candidates = (
+            [*patches, own] if own is not None and _draws_a_line(own) else patches
+        )
+        for patch in candidates:
+            gap = _rect_to_path_px(rect, patch, fig.dpi)
+            if gap >= pad:
+                continue
+            which = "its own frame" if patch is own else type(patch).__name__
+            mm = gap / fig.dpi * 25.4
+            findings.append(
+                f"{text.get_text()!r} clears {which} by {mm:.2f} mm (needs {min_mm} mm)"
+            )
+            break
+    return findings
+
+
+def _draws_a_line(patch: "Patch | None") -> bool:
+    """Whether a patch puts a visible stroke on the page.
+
+    A white backing patch behind a panel letter, and the background of an axes,
+    carry no edge: they are there to be opaque, not to be seen, and a glyph
+    inside one is not touching anything.
+    """
+    from matplotlib.colors import to_rgba
+
+    if patch is None or not patch.get_visible():
+        return False
+    # to_rgba, not indexing: get_edgecolor can hand back the STRING "none",
+    # whose length is 4 and whose fourth character is "e", so a naive alpha
+    # test reads an edgeless backing patch as a drawn line.
+    if to_rgba(patch.get_edgecolor())[3] == 0.0:
+        return False
+    return patch.get_linewidth() > 0
+
+
+def _segment_gap(
+    ax0: float,
+    ay0: float,
+    ax1: float,
+    ay1: float,
+    bx0: float,
+    by0: float,
+    bx1: float,
+    by1: float,
+) -> float:
+    """Shortest distance between two line segments, 0 when they cross."""
+    import numpy as np
+
+    a = np.array([ax1 - ax0, ay1 - ay0])
+    b = np.array([bx1 - bx0, by1 - by0])
+    c = np.array([bx0 - ax0, by0 - ay0])
+    denom = a[0] * b[1] - a[1] * b[0]
+    if denom != 0.0:
+        t = (c[0] * b[1] - c[1] * b[0]) / denom
+        u = (c[0] * a[1] - c[1] * a[0]) / denom
+        if 0.0 <= t <= 1.0 and 0.0 <= u <= 1.0:
+            return 0.0
+
+    def point_gap(
+        px: float, py: float, qx0: float, qy0: float, qx1: float, qy1: float
+    ) -> float:
+        d = np.array([qx1 - qx0, qy1 - qy0])
+        length2 = float(d @ d)
+        if length2 == 0.0:
+            return float(np.hypot(px - qx0, py - qy0))
+        t = min(1.0, max(0.0, float(np.array([px - qx0, py - qy0]) @ d) / length2))
+        return float(np.hypot(px - (qx0 + t * d[0]), py - (qy0 + t * d[1])))
+
+    return min(
+        point_gap(ax0, ay0, bx0, by0, bx1, by1),
+        point_gap(ax1, ay1, bx0, by0, bx1, by1),
+        point_gap(bx0, by0, ax0, ay0, ax1, ay1),
+        point_gap(bx1, by1, ax0, ay0, ax1, ay1),
+    )
+
+
+def _rect_gap(
+    edges: tuple[tuple[float, float, float, float], ...],
+    a: tuple[float, float],
+    b: tuple[float, float],
+) -> float:
+    """Shortest distance from a rectangle's four edges to the segment a-b."""
+    return min(
+        _segment_gap(a[0], a[1], b[0], b[1], ex0, ey0, ex1, ey1)
+        for ex0, ey0, ex1, ey1 in edges
+    )
+
+
+def _rect_to_path_px(
+    rect: tuple[float, float, float, float], patch: "Patch", dpi: float
+) -> float:
+    """Shortest distance in pixels from a rectangle to a patch's drawn outline.
+
+    The outline is flattened to a polyline in display coordinates first
+    (``cleaned(curves=False)`` after the patch's own transform), because a path
+    under a polar transform has no meaningful control points: moving an arc's
+    vertices alone implies a straight chord across the panel, which is what made
+    an earlier version of this check report every label of a circular map.
+    Half the stroke width is taken off the distance, so a thick line counts from
+    its edge rather than its center. A rectangle INSIDE a closed outline and far
+    from it is clear, which is the ordinary case of a label in a box.
+    """
+    import numpy as np
+
+    path = patch.get_transform().transform_path(patch.get_path())
+    flat = path.cleaned(curves=False)
+    x0, y0, x1, y1 = rect
+    edges = ((x0, y0, x1, y0), (x1, y0, x1, y1), (x1, y1, x0, y1), (x0, y1, x0, y0))
+    best = float("inf")
+    previous: tuple[float, float] | None = None
+    start: tuple[float, float] | None = None
+    vertices = np.asarray(flat.vertices, dtype=float)
+    raw_codes = flat.codes
+    codes = (
+        np.full(len(vertices), Path.LINETO, dtype=np.uint8)
+        if raw_codes is None
+        else np.asarray(raw_codes, dtype=np.uint8)
+    )
+    for index in range(len(vertices)):
+        vx, vy = float(vertices[index, 0]), float(vertices[index, 1])
+        code = int(codes[index])
+        point = (vx, vy)
+        if code == Path.MOVETO:
+            previous = point if np.isfinite(vx) and np.isfinite(vy) else None
+            start = previous
+            continue
+        if code == Path.CLOSEPOLY:
+            # CLOSEPOLY carries a placeholder vertex, usually (0, 0). Taken at
+            # face value it draws a segment from the end of the subpath to the
+            # bottom-left corner of the figure, which crosses nearly every label
+            # on the page. The closing segment runs back to the subpath's start.
+            if previous is not None and start is not None:
+                best = min(best, _rect_gap(edges, previous, start))
+            previous = start
+            continue
+        if code == Path.STOP or not (np.isfinite(vx) and np.isfinite(vy)):
+            previous = None
+            continue
+        if previous is not None:
+            best = min(best, _rect_gap(edges, previous, point))
+        else:
+            start = point
+        previous = point
+    return max(0.0, best - patch.get_linewidth() / 2.0 * dpi / 72.0)
+
+
+def assert_text_clearance(fig: "Figure", min_mm: float = TEXT_CLEARANCE_MM) -> None:
+    """Raise when any glyph touches or crosses a line. Call before saving."""
+    findings = text_clearance_findings(fig, min_mm)
+    if findings:
+        raise ValueError(
+            f"{len(findings)} label(s) within {min_mm} mm of a line:\n  "
+            + "\n  ".join(findings)
+        )

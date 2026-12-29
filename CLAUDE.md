@@ -755,6 +755,14 @@ them to the best of the plot's ability (some plots legitimately deviate — say 
   must stay `<= MAX_HEIGHT_MM` (170 mm). Convert with `mm_to_in(...)` for `figsize`.
 - **Box the plot:** full black border — all four spines visible, ~0.5 pt (not the
   top/right-despined look).
+- **No glyph within 0.4 mm of a line, and this is measured, not eyeballed.** Call
+  `text_clearance_findings(fig)` (or `assert_text_clearance(fig)`) from `torchcell.utils`
+  after the last artist is drawn and before saving; it measures every label's ink against
+  the outline of every stroked patch, the label's own frame included, and reports the gap
+  in millimeters. A mathtext superscript is the usual offender: `boxstyle="round"` rounds
+  the corners into the padding, so `ARO7$^{G141S}$` sits on its own box at the default pad.
+  Widen the box, push the label off the line, or use `panel_label` for a panel letter;
+  never shrink the type below 5 pt to make room.
 - **Type:** Arial, 6 pt everywhere; set `svg.fonttype: "none"` so text stays
   real/editable in the SVG. Nature's band is **5 pt minimum, 7 pt maximum** for figure
   text, plus **8 pt bold lowercase for panel letters only** — a maximum as well as a

@@ -67,8 +67,11 @@ from torchcell.utils import (  # noqa: E402
     PANEL_WIDTHS_MM,
     PLOT_PALETTE,
     PLOT_PALETTE_FILL,
+    TEXT_CLEARANCE_MM,
     mm_to_in,
+    panel_label,
     savefig_true_size_svg,
+    text_clearance_findings,
 )
 
 load_dotenv()
@@ -253,12 +256,15 @@ def circular_panel(
         lw=0.4,
         ec="#333333",
     )
+    # label_margin, not the 0.5 default: a coordinate label sits inside the
+    # ring here, and at the default it lands on the ring's own line.
     track.xticks_by_interval(
         2000,
         outer=False,
         label_formatter=lambda v: f"{v / 1000:.0f} kb" if v else "",
         label_size=5,
         tick_length=1.0,
+        label_margin=8.0,
         line_kws={"lw": 0.3},
     )
     for f, _, label in feats:
@@ -266,9 +272,14 @@ def circular_panel(
             continue
         start, end, _ = span(f)
         mid = (start + end) / 2
+        # The leader runs from just outside the ring to r = 93, so the text
+        # itself starts beyond that and clears the ring's line. At the default
+        # the label is set right against the track and fails the 0.4 mm rule.
         track.annotate(
             mid,
             label,
+            min_r=86,
+            max_r=95,
             label_size=6,
             shorten=None,
             line_kws={"lw": 0.4, "color": "#333333"},
@@ -305,7 +316,7 @@ def main() -> None:
     print(f"NotI fragment of pBTX2: {cut_a}..{cut_b - 1}, {frag_len} bp")
 
     width_mm = PANEL_WIDTHS_MM["full"]
-    fig = plt.figure(figsize=(mm_to_in(width_mm), mm_to_in(112.0)))
+    fig = plt.figure(figsize=(mm_to_in(width_mm), mm_to_in(122.0)))
     gs = fig.add_gridspec(
         2,
         2,
@@ -316,8 +327,10 @@ def main() -> None:
         # tick sit outside the axes and are clipped at left=0.
         left=0.018,
         right=0.982,
-        top=1.0,
-        bottom=0.12,
+        # Room above the circular panels for their outermost labels and for
+        # the panel letters, which sit above the cell.
+        top=0.94,
+        bottom=0.11,
     )
     # cast: add_subplot is typed as returning Axes, but polar=True gives the
     # PolarAxes that pycirclize requires and checks for at runtime.
@@ -336,6 +349,14 @@ def main() -> None:
         sequence_length=frag_len, features=graphic_features(frag, label_all=True)
     )
     rec_c.plot(ax=ax_c, with_ruler=True, annotate_inline=False)
+    # dna_features_viewer frames each label in a rounded box at matplotlib's
+    # default padding, which a mathtext superscript overruns: its ink reaches
+    # above the line the padding was budgeted for, and `ARO7$^{G141S}$` ends up
+    # sitting on the top of its own frame. Widen the padding for every label.
+    for text in ax_c.texts:
+        frame = text.get_bbox_patch()
+        if frame is not None:
+            frame.set_boxstyle("round", pad=0.55)
     ax_c.set_xlabel(
         f"NotI fragment of pBTX2 transformed into BY4741, {frag_len:,} bp",
         fontsize=6,
@@ -347,7 +368,10 @@ def main() -> None:
         text.set_fontsize(6)
         text.set_fontfamily("Arial")
 
-    for ax, letter in ((ax_a, "a"), (ax_b, "b"), (ax_c, "c")):
+    # Panel c is an ordinary axes with a drawn box, so its letter goes through
+    # the repo helper, which raises it clear of the spine and the tick labels.
+    panel_label(ax_c, "c")
+    for ax, letter in ((ax_a, "a"), (ax_b, "b")):
         ax.text(
             0.0,
             1.0,
@@ -357,7 +381,7 @@ def main() -> None:
             fontweight="bold",
             family="Arial",
             ha="left",
-            va="top",
+            va="bottom",
         )
 
     handles = [
@@ -384,7 +408,15 @@ def main() -> None:
     # so the tight box is larger than the figure and the SVG came out 205 mm
     # wide instead of 179 mm. Width is the strict quantity in the standard, so
     # the saves are made with the rcParams the rest of the repo uses.
-    fig.set_size_inches(mm_to_in(width_mm), mm_to_in(112.0))
+    fig.set_size_inches(mm_to_in(width_mm), mm_to_in(122.0))
+
+    # The clearance rule, measured rather than eyeballed: no glyph within
+    # 0.4 mm of a line. This is what caught the superscripts sitting on their
+    # own label frames in panel c.
+    findings = text_clearance_findings(fig, TEXT_CLEARANCE_MM)
+    for finding in findings:
+        print(f"  CLEARANCE {finding}")
+    print(f"text clearance: {len(findings)} finding(s) at {TEXT_CLEARANCE_MM} mm")
 
     stem = osp.join(OUT_DIR, "plasmid_maps")
     with plt.rc_context({"savefig.bbox": "standard", "savefig.pad_inches": 0.01}):

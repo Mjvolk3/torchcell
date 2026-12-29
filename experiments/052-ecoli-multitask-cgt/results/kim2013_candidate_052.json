@@ -1,0 +1,273 @@
+{
+ "generated_by": "experiments/052-ecoli-multitask-cgt/scripts/kim2013_candidate_052.py",
+ "what_this_is": "a candidate assessment for a proposal, not a loader and not an admission; no store is written and no schema is touched",
+ "citation_key": "kimGenomewideAnalysisRedox2013",
+ "doi": "10.1016/j.ymben.2013.03.004",
+ "retrieval": {
+  "citation_key": "kimGenomewideAnalysisRedox2013",
+  "doi": "10.1016/j.ymben.2013.03.004",
+  "elsevier_pii": "S1096717613000359",
+  "note": "A candidate assessment's cache, not a raw-data mirror. If this dataset is admitted, these files are deposited in $DATA_ROOT/torchcell-raw/<citation_key>/ with a manifest, and the loader reads them from there.",
+  "files": [
+   {
+    "file": "mmc1.xlsx",
+    "source_url": "https://ars.els-cdn.com/content/image/1-s2.0-S1096717613000359-mmc1.xlsx",
+    "retrieval_method": "direct_url",
+    "retrieval_command": "curl -o mmc1.xlsx https://ars.els-cdn.com/content/image/1-s2.0-S1096717613000359-mmc1.xlsx",
+    "sha256": "c942294663dd0b9d6dfdac894a1b17aea4a1ac2327124041061c67fbb5b28677",
+    "nbytes": 313129,
+    "retrieved_at": "2026-12-29",
+    "holds": "Supplementary Table 1: fermentation profiles of the 472 single-gene knockout strains and the BW25113 parent"
+   },
+   {
+    "file": "mmc2.xls",
+    "source_url": "https://ars.els-cdn.com/content/image/1-s2.0-S1096717613000359-mmc2.xls",
+    "retrieval_method": "direct_url",
+    "retrieval_command": "curl -o mmc2.xls https://ars.els-cdn.com/content/image/1-s2.0-S1096717613000359-mmc2.xls",
+    "sha256": "48f170ed48937b7f83880a542f00a86af69956707c3086b38025695855f9e6a4",
+    "nbytes": 193024,
+    "retrieved_at": "2026-12-29",
+    "holds": "Supplementary Table 2: the wet-lab screen against iJO1366 in-silico predictions"
+   },
+   {
+    "file": "mmc3.xlsx",
+    "source_url": "https://ars.els-cdn.com/content/image/1-s2.0-S1096717613000359-mmc3.xlsx",
+    "retrieval_method": "direct_url",
+    "retrieval_command": "curl -o mmc3.xlsx https://ars.els-cdn.com/content/image/1-s2.0-S1096717613000359-mmc3.xlsx",
+    "sha256": "a895d409b1da06c14ff1baf4f01f88f1a47d4d4bb73c6f25b8c2f8547ca58c76",
+    "nbytes": 259589,
+    "retrieved_at": "2026-12-29",
+    "holds": "Supplementary Table 3: enantiomeric purity of the released lactate"
+   },
+   {
+    "file": "mmc4.xlsx",
+    "source_url": "https://ars.els-cdn.com/content/image/1-s2.0-S1096717613000359-mmc4.xlsx",
+    "retrieval_method": "direct_url",
+    "retrieval_command": "curl -o mmc4.xlsx https://ars.els-cdn.com/content/image/1-s2.0-S1096717613000359-mmc4.xlsx",
+    "sha256": "61ebc05b2342145985889b81ee4062a46782e06cbf3928de9f85c60dbf4ffab2",
+    "nbytes": 13879,
+    "retrieved_at": "2026-12-29",
+    "holds": "Supplementary Table 4: the six selected single mutants in triplicate"
+   }
+  ]
+ },
+ "cache": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/052-ecoli-multitask-cgt/kim2013_candidate",
+ "n_strains": 472,
+ "n_unique_jw_ids": 472,
+ "n_unique_b_numbers": 472,
+ "wild_type": {
+  "od600": 4.6,
+  "glucose": "ND",
+  "lactate": 13.95,
+  "succinate": 10.05,
+  "acetate": 37.0,
+  "formate": 61.4,
+  "ethanol": 34.91
+ },
+ "replicates": {
+  "n_per_strain": 1,
+  "quote": "All of the constructed mutant cells were grown in triplicate for metabolite analyses and other assays, with the exceptions of the primary fermentations of the 472 mutant strains.",
+  "source": "/scratch/projects/torchcell-scratch/torchcell-library/kimGenomewideAnalysisRedox2013/ocr/mineru-4.2.3-standard/paper.md"
+ },
+ "products": [
+  {
+   "product": "lactate",
+   "n_strains": 472,
+   "wild_type_mm": 13.95,
+   "minimum_mm": 0.865,
+   "median_mm": 12.9305,
+   "maximum_mm": 88.48,
+   "fold_range": 102.28901734104046,
+   "sd_log2": 0.43161974092319305,
+   "pearson_with_od600": -0.3299334191263309,
+   "pearson_log2_with_od600": -0.0669384448377368,
+   "spearman_with_od600": 0.11884011302893516,
+   "bigg_metabolite": "lac__D",
+   "iml1515_exchange": "EX_lac__D_e"
+  },
+  {
+   "product": "succinate",
+   "n_strains": 472,
+   "wild_type_mm": 10.05,
+   "minimum_mm": 0.589,
+   "median_mm": 8.208,
+   "maximum_mm": 16.54,
+   "fold_range": 28.081494057724957,
+   "sd_log2": 0.3808902868119738,
+   "pearson_with_od600": 0.16861304713243813,
+   "pearson_log2_with_od600": 0.20374652864723833,
+   "spearman_with_od600": 0.2828114759897073,
+   "bigg_metabolite": "succ",
+   "iml1515_exchange": "EX_succ_e"
+  },
+  {
+   "product": "acetate",
+   "n_strains": 472,
+   "wild_type_mm": 37.0,
+   "minimum_mm": 1.13,
+   "median_mm": 39.534,
+   "maximum_mm": 44.803,
+   "fold_range": 39.64867256637168,
+   "sd_log2": 0.3876129556464229,
+   "pearson_with_od600": 0.5115180535994421,
+   "pearson_log2_with_od600": 0.4204611582189461,
+   "spearman_with_od600": -0.011230699501219884,
+   "bigg_metabolite": "ac",
+   "iml1515_exchange": "EX_ac_e"
+  },
+  {
+   "product": "formate",
+   "n_strains": 472,
+   "wild_type_mm": 61.4,
+   "minimum_mm": 0.0,
+   "median_mm": 77.647,
+   "maximum_mm": 91.833,
+   "fold_range": 28.519565217391303,
+   "sd_log2": 0.3710673664879906,
+   "pearson_with_od600": 0.4819312997293066,
+   "pearson_log2_with_od600": 0.4463442689859498,
+   "spearman_with_od600": -0.04543815956693415,
+   "bigg_metabolite": "for",
+   "iml1515_exchange": "EX_for_e"
+  },
+  {
+   "product": "ethanol",
+   "n_strains": 472,
+   "wild_type_mm": 34.91,
+   "minimum_mm": 0.0,
+   "median_mm": 30.3645,
+   "maximum_mm": 41.981,
+   "fold_range": 16.927822580645163,
+   "sd_log2": 0.23645911012076387,
+   "pearson_with_od600": 0.2234251198702305,
+   "pearson_log2_with_od600": 0.26513626830123443,
+   "spearman_with_od600": -0.14295902434010452,
+   "bigg_metabolite": "etoh",
+   "iml1515_exchange": "EX_etoh_e"
+  }
+ ],
+ "carbon_recovery": {
+  "formula": "(2*acetate + 2*ethanol + 1*formate + 3*lactate + 4*succinate) / (6 * 50.0 mM)",
+  "glucose_quote": "D-glucose = 9 g (final 50 mM)",
+  "assumption": "the glucose charge is fully consumed; yeast extract at 5 g/L is a second carbon source the denominator ignores, so a recovery slightly above 1 is expected",
+  "n_strains": 472,
+  "mean": 0.9593263276836158,
+  "sd": 0.04282413489318077,
+  "median": 0.9609300000000001,
+  "q1": 0.9477475,
+  "q3": 0.9748591666666666,
+  "n_between_0_90_and_1_20": 450,
+  "n_strains_with_residual_glucose_not_detected": 469,
+  "n_strains_with_a_numeric_residual_glucose": 3
+ },
+ "gene_overlap": {
+  "n_kim_strains": 472,
+  "n_kim_b_numbers": 472,
+  "n_kim_b_numbers_with_a_bw25113_locus": 470,
+  "datasets": {
+   "MetabolomeRapp2026Dataset": {
+    "store": "metabolome_rapp2026",
+    "namespace": "b_number",
+    "n_genes_in_store": 1497,
+    "n_shared_with_kim": 321,
+    "of_kim_genes_joinable": 472
+   },
+   "GrowthAucRapp2026Dataset": {
+    "store": "growth_auc_rapp2026",
+    "namespace": "b_number",
+    "n_genes_in_store": 1515,
+    "n_shared_with_kim": 325,
+    "of_kim_genes_joinable": 472
+   },
+   "TargetedMetabolomeRapp2026Dataset": {
+    "store": "targeted_metabolome_rapp2026",
+    "namespace": "b_number",
+    "n_genes_in_store": 407,
+    "n_shared_with_kim": 85,
+    "of_kim_genes_joinable": 472
+   },
+   "CrispriGeneFitnessWang2018Dataset": {
+    "store": "crispri_gene_fitness_wang2018",
+    "namespace": "b_number",
+    "n_genes_in_store": 4223,
+    "n_shared_with_kim": 469,
+    "of_kim_genes_joinable": 472
+   },
+   "MetabolomeFuhrer2017Dataset": {
+    "store": "metabolome_fuhrer2017",
+    "namespace": "jw_id",
+    "n_genes_in_store": 3830,
+    "n_shared_with_kim": 465,
+    "of_kim_genes_joinable": 472
+   },
+   "GrowthRateCampos2018Dataset": {
+    "store": "ecoli_growth_rate_campos2018",
+    "namespace": "bw25113_locus",
+    "n_genes_in_store": 3720,
+    "n_shared_with_kim": 457,
+    "of_kim_genes_joinable": 470
+   },
+   "MorphologyCampos2018Dataset": {
+    "store": "ecoli_morphology_campos2018",
+    "namespace": "bw25113_locus",
+    "n_genes_in_store": 3720,
+    "n_shared_with_kim": 457,
+    "of_kim_genes_joinable": 470
+   },
+   "GrowthYieldBaba2006Dataset": {
+    "store": "growth_yield_baba2006",
+    "namespace": "b_number",
+    "n_genes_in_store": 3909,
+    "n_shared_with_kim": 472,
+    "of_kim_genes_joinable": 472
+   },
+   "GeneEssentialityBaba2006Dataset": {
+    "store": "gene_essentiality_baba2006",
+    "namespace": "jw_id",
+    "n_genes_in_store": 4288,
+    "n_shared_with_kim": 472,
+    "of_kim_genes_joinable": 472
+   }
+  },
+  "mg1655_genome": {
+   "n_genes": 4506,
+   "n_kim_b_numbers_in_genome": 469
+  }
+ },
+ "iml1515": {
+  "sha256": "b0f9199f048779bb08a14dfa6c09ec56d35b8750d2f99681980d0f098355fbf5",
+  "n_kim_b_numbers_in_gpr_genes": 325,
+  "product_exchanges": {
+   "lactate": "EX_lac__D_e",
+   "succinate": "EX_succ_e",
+   "acetate": "EX_ac_e",
+   "formate": "EX_for_e",
+   "ethanol": "EX_etoh_e"
+  }
+ },
+ "fuhrer2017_released_growth_rates": {
+  "file": "/scratch/projects/torchcell-scratch/torchcell-raw/fuhrerGenomewideLandscapeGene2017/data/si2.xlsx",
+  "sha256": "cda4dc215a2026b0d63eae587fb3573b2b1375e9cfe1ae6de274bda231b27320",
+  "sheet": "Table EV1A",
+  "n_rows_with_a_jw_id": 4321,
+  "n_with_a_growth_rate_mean": 4319,
+  "n_with_a_growth_rate_sd": 3995
+ },
+ "verified_quotes": [
+  {
+   "path": "/scratch/projects/torchcell-scratch/torchcell-library/anglada-girottoCombiningCRISPRiMetabolomics2022/ocr/mineru-4.2.3-standard/paper.md",
+   "quote": "a reference map of metabolic changes from CRISPR interference (CRISPRi) with 352 genes in all major essential biological processes",
+   "sha256": "f9ebf082c734036ad731c9b83dc14b9be93b41cf319240ea9f132ffcef90481b"
+  },
+  {
+   "path": "/scratch/projects/torchcell-scratch/torchcell-library/mateusFunctionalProteomeLandscape2020/ocr/mineru-4.2.3-standard/paper.md",
+   "quote": "2,420 samples (121 mutants \u00d7 2 replicates \u00d7 10 temperatures)",
+   "sha256": "86406db07d1b8525ef941c207b6c589c38e204ea319b15bcf9bb25709893153e"
+  },
+  {
+   "path": "/home/michaelvolk/Documents/projects/torchcell.worktrees/exp/052-ecoli-multitask-cgt/torchcell/datasets/ecoli/rapp2026_platforms.py",
+   "quote": "Table S2 releases 4,545 strain",
+   "sha256": "db55ec4367b4edb83e58565521d93a3c8802d1d2b3cdbc4a8bc045d17347a631"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+%% SOURCE: experiments/052-ecoli-multitask-cgt/scripts/report_tables_query_052.py
+{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{18mm}>{\raggedright\arraybackslash}p{24mm}>{\raggedright\arraybackslash}p{12mm}>{\raggedright\arraybackslash}p{17mm}>{\raggedright\arraybackslash}p{21mm}>{\raggedright\arraybackslash}p{23mm}rrrrr@{}}
+\toprule
+Dataset & Citation key & Layer & Phenotype class & Label, width & Medium, temperature & Served & \shortstack[r]{Single\\gene} & \shortstack[r]{Wild\\type} & Genes & \shortstack[r]{In\\iML1515} \\
+\midrule
+Rapp 2026 metabolome & \texttt{rapp\hspace{0pt}Metabolome\hspace{0pt}ColiCRISP\hspace{0pt}Ri\hspace{0pt}2026} & CRISPRi & Metabolite & metabolite\_\hspace{0pt}level, 1321 & M9 glucose, 37 C & 3{,}024 & 2{,}994 & 30 & 1{,}495 & 1{,}495 \\
+Rapp 2026 growth AUC & \texttt{rapp\hspace{0pt}Metabolome\hspace{0pt}ColiCRISP\hspace{0pt}Ri\hspace{0pt}2026} & CRISPRi & Fitness & fitness, 1 & M9 glucose, 37 C & 1{,}515 & 1{,}515 & 0 & 1{,}513 & 1{,}513 \\
+Rapp 2026 targeted & \texttt{rapp\hspace{0pt}Metabolome\hspace{0pt}ColiCRISP\hspace{0pt}Ri\hspace{0pt}2026} & CRISPRi & Metabolite & metabolite\_\hspace{0pt}level, 1--5 & M9 glucose, 37 C & 482 & 477 & 5 & 406 & 406 \\
+Wang 2018 fitness & \texttt{wang\hspace{0pt}PooledCRISPR\hspace{0pt}Interference\hspace{0pt}2018} & CRISPRi & Environment response & environment\_\hspace{0pt}response, 1 & LB, Miller, liquid, 37 C & 20{,}158 & 20{,}073 & 0 & 4{,}113 & 1{,}510 \\
+Fuhrer 2017 metabolome & \texttt{fuhrer\hspace{0pt}Genomewide\hspace{0pt}Landscape\hspace{0pt}Gene\hspace{0pt}2017} & Keio deletion & Metabolite & metabolite\_\hspace{0pt}level, 7534 & glucose M9 minimal medium with casein hydrolysate, 37 C & 11{,}570 & 11{,}363 & 96 & 3{,}623 & 1{,}344 \\
+Campos 2018 growth & \texttt{campos\hspace{0pt}Genomewide\hspace{0pt}Phenotypic\hspace{0pt}Analysis\hspace{0pt}2018} & Keio deletion & Environment response & environment\_\hspace{0pt}response, 1 & M9 with 0.1\% casamino acids and 0.2\% glucose, 30 C & 4{,}024 & 3{,}784 & 240 & 3{,}584 & 1{,}328 \\
+Campos 2018 morphology & \texttt{campos\hspace{0pt}Genomewide\hspace{0pt}Phenotypic\hspace{0pt}Analysis\hspace{0pt}2018} & Keio deletion & Bacterial morphology & morphology, 9--15 & M9 with 0.1\% casamino acids and 0.2\% glucose, 30 C & 4{,}024 & 3{,}784 & 240 & 3{,}584 & 1{,}328 \\
+Baba 2006 yield & \texttt{baba\hspace{0pt}Construction\hspace{0pt}Escherichia\hspace{0pt}Coli\hspace{0pt}2006} & Keio deletion & Environment response & environment\_\hspace{0pt}response, 1 & 0.4\% glucose MOPS medium with 2 mM Pi; LB, Lennox amounts, liquid, 37 C & 11{,}735 & 11{,}735 & 0 & 3{,}758 & 1{,}386 \\
+Baba 2006 essentiality & \texttt{baba\hspace{0pt}Construction\hspace{0pt}Escherichia\hspace{0pt}Coli\hspace{0pt}2006} & Keio deletion & Gene essentiality & is\_\hspace{0pt}essential, 1 & LB agar, Lennox amounts, 37 C & 4{,}288 & 4{,}288 & 0 & 4{,}003 & 1{,}505 \\
+\midrule
+Union &  &  &  &  &  & 60{,}820 & 60{,}013 & 611 & 4{,}190 & 1{,}513 \\
+\bottomrule
+\end{tabular}}

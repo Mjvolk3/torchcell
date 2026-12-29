@@ -1,0 +1,26 @@
+%% notes-tex/multimodal/052-ecoli-multitask-cgt/sections/0-abstract.tex
+%% SOURCE: numbers from experiments/052-ecoli-multitask-cgt/results/
+%% (query_census_052.json, cell_structure_052.json, target_reliability_052.json,
+%% media_fba_052.json, kim2013_candidate_052.json).
+
+\begin{abstract}
+\noindent
+Experiment 052 is the \textit{Escherichia coli} counterpart of the yeast betaxanthin
+program: a cell graph transformer with a metabolic module, trained on several phenotypes
+of the same single-gene perturbations and judged on one target. The cell structure is
+assembled and measured: 4{,}290 gene tokens of K-12 MG1655, six STRING v12.5 graphs with
+407{,}201 edges in their union, the iML1515 metabolic model with 2{,}712 reactions, and
+eight sequence embeddings that each cover every token. The target is the pantothenate
+level of the CRISPR interference metabolome of Rapp et al.\ (2026), chosen for a
+replicate reliability of 0.929 over 1{,}497 strains, with succinate and tyrosine as
+sibling targets. The training set is one query over the served knowledge graph. It
+returns 60{,}624 records in nine label sets over 4{,}190 genes, in a knockdown layer and
+a Keio deletion layer that share 3{,}984 genes, and it covers all 1{,}513 iML1515 genes
+of the gene index. Each of the nine stored media is mapped to exchange bounds of
+iML1515, under which the model calls 106 to 196 single-gene deletions lethal. No model
+has been trained. The training design carries over the three objectives of the yeast
+program: gain on the target, fewer sick strains among nominations, and no loss on any
+co-target. One new dataset is proposed, the fermentation screen of Kim et al.\ (2013),
+which measures five secreted products in 472 Keio deletion strains and would give the
+experiment a titer as its target.
+\end{abstract}

@@ -1,0 +1,11 @@
+{
+ "generated_by": {
+  "genome_table.tex": "experiments/052-ecoli-multitask-cgt/scripts/report_tables_structure_052.py",
+  "string_table.tex": "experiments/052-ecoli-multitask-cgt/scripts/report_tables_structure_052.py",
+  "gem_table.tex": "experiments/052-ecoli-multitask-cgt/scripts/report_tables_structure_052.py",
+  "embedding_table.tex": "experiments/052-ecoli-multitask-cgt/scripts/report_tables_structure_052.py"
+ },
+ "inputs_sha256": {
+  "experiments/052-ecoli-multitask-cgt/results/cell_structure_052.json": "3f195f7cbcd3c493f569051aa813470687727f1498aab39e99845dd3b9b13c62"
+ }
+}

@@ -1,0 +1,54 @@
+%% notes-tex/multimodal/052-ecoli-multitask-cgt/052-ecoli-multitask-cgt.tex
+%% [[experiments.052-ecoli-multitask-cgt]]
+%% https://github.com/Mjvolk3/torchcell/tree/main/notes-tex/multimodal/052-ecoli-multitask-cgt/052-ecoli-multitask-cgt.tex
+%%
+%% Experiment 052: the E. coli counterpart of the yeast betaxanthin program. The cell
+%% structure (genome, STRING graphs, iML1515, node embeddings), the target, the query
+%% that defines the training set with its census, the media as model bounds, the training
+%% design with its three objectives, and the proposed dataset additions.
+%%
+%% Build:  make            -> 052-ecoli-multitask-cgt.pdf
+%%         make check      -> gate
+%%         make tables     -> rerun the table scripts
+%%         make plots      -> re-convert the panels from ASSET_IMAGES_DIR
+%%         make publish    -> upload the build to Zotero
+%%
+%% Every table and figure is written by a script in
+%% experiments/052-ecoli-multitask-cgt/scripts/ from the result files beside it.
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[draft]{tcdoc}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\emergencystretch=3.5em
+\pdfstringdefDisableCommands{\def\secstatus#1{}}
+
+\title{\vspace{-1.5em}Experiment 052: A Multitask Cell Graph Transformer for
+  \textit{Escherichia coli}\\
+  {\large Cell structure, the queried training set, media, and proposed dataset
+  additions for the counterpart of the yeast betaxanthin program}}
+\author{Michael Volk}
+\date{\today}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\input{sections/0-abstract}
+
+\vspace{0.5em}
+\tccontents
+\clearpage
+
+\input{sections/1-precedent}
+\input{sections/2-structure}
+\input{sections/3-target}
+\input{sections/4-query}
+\input{sections/5-media}
+\input{sections/6-design}
+\input{sections/7-additions}
+\input{sections/8-handover}
+
+\end{document}

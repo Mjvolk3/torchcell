@@ -27,6 +27,7 @@ from torchcell.tasks.task import (
     TaskSpec,
     TestSplitLocked,
     TestSplitWarning,
+    classification_metrics,
     regression_metrics,
 )
 
@@ -334,3 +335,115 @@ def test_score_is_nanmean_over_targets() -> None:
     assert out["mse"] == pytest.approx((0.5 + 1.5) / 2)
     assert out["mae"] == pytest.approx((0.5 + 1.0) / 2)
     assert out["r2"] == pytest.approx((0.6 + (1 - 6 / 5)) / 2)
+
+
+# --------------------------------------------------------------------------- #
+# Classification metrics
+#
+# Hand-computed case: truth [0, 0, 1, 1], score [0.1, 0.4, 0.35, 0.8]. The two
+# positives outrank the first negative and one of them outranks the second, so 3 of
+# the 4 positive-negative pairs are ordered right and AUROC = 3/4. Taken in
+# decreasing score: 0.8 (positive) gives precision 1 at recall 1/2, 0.4 (negative)
+# precision 1/2 at recall 1/2, 0.35 (positive) precision 2/3 at recall 1, 0.1
+# precision 1/2 at recall 1; average precision = 1/2 * 1 + 0 * 1/2 + 1/2 * 2/3 + 0 =
+# 5/6. The squared errors are [0.01, 0.16, 0.4225, 0.04], so Brier = 0.158125.
+# --------------------------------------------------------------------------- #
+BINARY_TRUTH = np.array([0.0, 0.0, 1.0, 1.0])
+BINARY_SCORE = np.array([0.1, 0.4, 0.35, 0.8])
+
+
+def test_classification_metrics_hand_computed() -> None:
+    out = classification_metrics(BINARY_TRUTH, BINARY_SCORE)
+    assert sorted(out) == ["auroc", "average_precision", "brier"]
+    np.testing.assert_allclose(out["auroc"], [0.75])
+    np.testing.assert_allclose(out["average_precision"], [5 / 6])
+    np.testing.assert_allclose(out["brier"], [0.158125])
+
+
+def test_classification_metrics_reads_only_the_order_for_auroc() -> None:
+    """Any increasing map of the scores gives the same AUROC and average precision."""
+    out = classification_metrics(BINARY_TRUTH, BINARY_SCORE)
+    rescaled = classification_metrics(BINARY_TRUTH, 7.0 * BINARY_SCORE - 3.0)
+    np.testing.assert_allclose(out["auroc"], rescaled["auroc"])
+    np.testing.assert_allclose(out["average_precision"], rescaled["average_precision"])
+    # The Brier score does read the values, so it moves.
+    assert out["brier"][0] != pytest.approx(rescaled["brier"][0])
+
+
+def test_classification_metrics_ties_count_as_half_a_pair() -> None:
+    """Two tied scores of opposite class are half an ordered pair, so AUROC is 0.5."""
+    out = classification_metrics(
+        np.array([0.0, 1.0, 0.0, 1.0]), np.array([0.5, 0.5, 0.5, 0.5])
+    )
+    np.testing.assert_allclose(out["auroc"], [0.5])
+    # One threshold holds every sample: precision 1/2 at recall 1.
+    np.testing.assert_allclose(out["average_precision"], [0.5])
+
+
+def test_classification_metrics_perfect_and_reversed_scores() -> None:
+    truth = np.array([0.0, 0.0, 1.0, 1.0])
+    perfect = classification_metrics(truth, np.array([0.1, 0.2, 0.8, 0.9]))
+    reversed_scores = classification_metrics(truth, np.array([0.9, 0.8, 0.2, 0.1]))
+    np.testing.assert_allclose(perfect["auroc"], [1.0])
+    np.testing.assert_allclose(perfect["average_precision"], [1.0])
+    np.testing.assert_allclose(reversed_scores["auroc"], [0.0])
+    # Reversed, the two negatives come first, so precision is 0 until the third
+    # sample, then 1/3 at recall 1/2 and 1/2 at recall 1: 1/2 * 1/3 + 1/2 * 1/2.
+    np.testing.assert_allclose(reversed_scores["average_precision"], [5 / 12])
+
+
+def test_classification_metrics_nan_truth_is_left_out() -> None:
+    out = classification_metrics(
+        np.array([np.nan, 0.0, 1.0, 1.0]), np.array([100.0, 0.1, 0.2, 0.3])
+    )
+    np.testing.assert_allclose(out["auroc"], [1.0])
+    np.testing.assert_allclose(out["average_precision"], [1.0])
+    # Squared errors of the three measured rows: [0.01, 0.64, 0.49].
+    np.testing.assert_allclose(out["brier"], [(0.01 + 0.64 + 0.49) / 3])
+
+
+def test_classification_metrics_one_class_has_no_auroc_but_has_a_brier() -> None:
+    out = classification_metrics(np.array([1.0, 1.0, 1.0]), np.array([0.2, 0.5, 0.9]))
+    assert np.isnan(out["auroc"][0])
+    assert np.isnan(out["average_precision"][0])
+    np.testing.assert_allclose(out["brier"], [(0.64 + 0.25 + 0.01) / 3])
+
+
+def test_classification_metrics_all_nan_target_is_all_nan() -> None:
+    out = classification_metrics(np.array([np.nan, np.nan]), np.array([1.0, 2.0]))
+    assert {name: bool(np.isnan(v[0])) for name, v in out.items()} == {
+        "auroc": True,
+        "average_precision": True,
+        "brier": True,
+    }
+
+
+def test_classification_metrics_two_targets_are_scored_apart() -> None:
+    truth = np.column_stack([BINARY_TRUTH, np.array([1.0, 1.0, 0.0, 0.0])])
+    score = np.column_stack([BINARY_SCORE, BINARY_SCORE])
+    out = classification_metrics(truth, score)
+    np.testing.assert_allclose(out["auroc"], [0.75, 0.25])
+
+
+def test_classification_metrics_rejects_a_label_that_is_not_binary() -> None:
+    with pytest.raises(ValueError) as info:
+        classification_metrics(np.array([0.0, 1.0, 2.0]), np.zeros(3))
+    assert str(info.value) == ("a binary label holds values that are not 0 or 1: [2.0]")
+
+
+def test_classification_metrics_shape_mismatch_raises() -> None:
+    with pytest.raises(ValueError, match=r"^shape mismatch: \(3, 1\) and \(2, 1\)$"):
+        classification_metrics(np.zeros(3), np.zeros(2))
+
+
+def test_score_of_a_binary_task_is_the_classification_metrics() -> None:
+    """A task whose headline metric is AUROC is scored as a classification."""
+    task = make_task(None)
+    task.spec = make_spec().model_copy(
+        update={"headline_metric": "auroc", "label": "is_essential"}
+    )
+    out = task.score(BINARY_TRUTH.reshape(-1, 1), BINARY_SCORE.reshape(-1, 1))
+    assert sorted(out) == ["auroc", "average_precision", "brier"]
+    assert out["auroc"] == pytest.approx(0.75)
+    assert out["average_precision"] == pytest.approx(5 / 6)
+    assert out["brier"] == pytest.approx(0.158125)

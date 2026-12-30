@@ -2,5 +2,17 @@
   "ecoli-growth-rate-campos2018": "610640d6bcc07d9ae386502c0e8da25c4e38400b29ff8901eba910c12da8f7ae",
   "ecoli-morphology-campos2018": "610640d6bcc07d9ae386502c0e8da25c4e38400b29ff8901eba910c12da8f7ae",
   "ecoli-gene-interaction-babu2014": "57f69cbc513b3b610e4cd620755df221d64ce53a84dee0db314df94279aaaa99",
-  "ecoli-metabolome-fuhrer2017": "eb984703fd287706f8160d5e2dc10267368ba018b9a711ac0f4521a4ed0dfe73"
+  "ecoli-metabolome-fuhrer2017": "eb984703fd287706f8160d5e2dc10267368ba018b9a711ac0f4521a4ed0dfe73",
+  "ecoli-metabolome-rapp2026": "02d8532eadf04d9f06443d5296b86616f3da4b7511204828241cb80a8ee9c411",
+  "ecoli-growth-auc-rapp2026": "958856fb3ea497805af5b180a6e8b29689ab576fe9f52e32f71914e0c7a9d7d2",
+  "ecoli-targeted-metabolome-rapp2026": "f0f36fb2964a585e09897cf9b141f2e190ed9822ac4133758c034b33c92e619f",
+  "ecoli-crispri-fitness-wang2018-essentiality": "b00d2571d3359c93cf6e51229381376d50a76d224cfcbd31c8005dbae7585176",
+  "ecoli-crispri-fitness-wang2018-auxotrophy": "3a1d065e4bc458c60f2450cc9a7e31cdfa20470076a19b22115f2d23ae7a4392",
+  "ecoli-crispri-fitness-wang2018-trp-biosynthesis": "ca26c88f5649189d0938bc62d74212907c030f2b11cbf4a49897e29a3e7f38ae",
+  "ecoli-crispri-fitness-wang2018-furfural-tolerance": "4a0ee480e1f62e5ad71b829795201e6cb5c8b25c27f22438d8ef402adda91420",
+  "ecoli-crispri-fitness-wang2018-isobutanol-tolerance": "c842ef1c7dd39b2f34410444c7f2cf6cb40b5cbe3bdf9defb451e07f4c13c9e2",
+  "ecoli-growth-yield-baba2006-lb-22h": "798ed0bca836cd83ed871e39b9ff5d50e39f925ebd50cd96088ed943615b0356",
+  "ecoli-growth-yield-baba2006-mops-24h": "774f61b9c7092a921b022bcac06b2c0eab8d857b6cbe2fe0972ce58d4da9d6c5",
+  "ecoli-growth-yield-baba2006-mops-48h": "4d686c9ff5f8be5219c8707e8d5143ffa8a4af92510bab7f30a53cbfc3c5a3ef",
+  "ecoli-gene-essentiality-baba2006": "8169ab35a0dcf2a87f88ca9c09c510c2b18c225423ede88333f5ee763bec8262"
 }

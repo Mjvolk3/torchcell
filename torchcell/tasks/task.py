@@ -46,7 +46,25 @@ class TaskSpec(BaseModel):
             ``gene_combination`` (one to several genes, perturbed together).
         label: Field of a record's phenotype that holds the label.
         n_targets_note: How many targets a sample has and what one target is.
-        headline_metric: The metric results are reported by.
+        headline_metric: The metric results are reported by. ``pearson`` for a
+            regression task and ``auroc`` for a task whose label is binary, which
+            is also what :meth:`BenchmarkTask.score` reports.
+        gene_namespace: The namespace the stored gene identifiers are in
+            (``perturbation.gene_namespace``), or ``None`` for a task that does not
+            check it. It is what says which genome an identifier belongs to, and a
+            dataset can hold identifiers of one namespace while its records name
+            another assembly: Baba 2006 growth yield releases MG1655 b-numbers for
+            Keio strains whose records name BW25113.
+        records_assembly_set: The assembly set the dataset's records name, when it
+            differs from :attr:`assembly_set`; ``None`` when they are the same.
+        condition_from: Where the condition of a record is read, for a dataset that
+            measured each gene in several conditions. ``screen_id`` is the
+            phenotype's screen, ``media_base_and_duration`` the base medium and the
+            incubation time of the environment. ``None`` for a dataset with one
+            condition.
+        condition: The one condition this task is about, as
+            :func:`torchcell.tasks.ecoli.condition_of` spells it. A record measured
+            in another condition is not a sample of this task.
     """
 
     name: str
@@ -58,7 +76,11 @@ class TaskSpec(BaseModel):
     kind: Literal["single_gene", "gene_pair", "gene_combination"]
     label: str
     n_targets_note: str
-    headline_metric: Literal["pearson"] = "pearson"
+    headline_metric: Literal["pearson", "auroc"] = "pearson"
+    gene_namespace: str | None = None
+    records_assembly_set: str | None = None
+    condition_from: Literal["screen_id", "media_base_and_duration"] | None = None
+    condition: str | None = None
 
 
 class Split:
@@ -301,22 +323,30 @@ class BenchmarkTask:
         return folds
 
     def score(self, y_true: FloatArray, y_pred: FloatArray) -> dict[str, float]:
-        """Mean over targets of each metric; see :func:`regression_metrics`.
+        """Mean over targets of each metric of this task's kind.
 
-        A target whose metric is ``nan`` (for example the correlation of a constant
-        prediction) is left out of that metric's mean.
+        A task whose ``headline_metric`` is ``pearson`` is scored by
+        :func:`regression_metrics` and one whose ``headline_metric`` is ``auroc`` by
+        :func:`classification_metrics`. A target whose metric is ``nan`` (for example
+        the correlation of a constant prediction, or a target with no negative
+        sample) is left out of that metric's mean.
 
         Args:
             y_true: True labels, ``(n_samples, n_targets)``.
-            y_pred: Predictions of the same shape.
+            y_pred: Predictions of the same shape. For a classification task they
+                are scores, higher meaning more likely positive, on any scale.
 
         Returns:
-            ``pearson``, ``spearman``, ``r2``, ``mse`` and ``mae``, each one number.
+            ``pearson``, ``spearman``, ``r2``, ``mse`` and ``mae`` for a regression
+            task; ``auroc``, ``average_precision`` and ``brier`` for a
+            classification task. Each is one number.
         """
-        return {
-            k: float(np.nanmean(v))
-            for k, v in regression_metrics(y_true, y_pred).items()
-        }
+        metrics = (
+            classification_metrics(y_true, y_pred)
+            if self.spec.headline_metric == "auroc"
+            else regression_metrics(y_true, y_pred)
+        )
+        return {k: float(np.nanmean(v)) for k, v in metrics.items()}
 
 
 def regression_metrics(y_true: FloatArray, y_pred: FloatArray) -> dict[str, FloatArray]:
@@ -364,4 +394,76 @@ def regression_metrics(y_true: FloatArray, y_pred: FloatArray) -> dict[str, Floa
         ):
             out["pearson"][j] = float(np.corrcoef(t, p)[0, 1])
             out["spearman"][j] = float(np.corrcoef(rankdata(t), rankdata(p))[0, 1])
+    return out
+
+
+def classification_metrics(
+    y_true: FloatArray, y_pred: FloatArray
+) -> dict[str, FloatArray]:
+    """AUROC, average precision and Brier score of each binary target column.
+
+    A sample whose true value is ``nan`` is left out of that target. A target whose
+    measured samples are all positive or all negative gets ``nan`` for AUROC and for
+    average precision, because neither is defined without both classes; its Brier
+    score is still defined and reported.
+
+    The predictions are scores, higher meaning more likely positive, on any scale.
+    AUROC and average precision read only their order, so a least-squares fit on a
+    0/1 label can be scored by them directly. The Brier score reads their value: it
+    is the mean squared error against the 0/1 label, which is the Brier score when a
+    prediction is a probability, and a prediction outside ``[0, 1]`` is not clipped.
+
+    Args:
+        y_true: True labels, ``(n_samples, n_targets)`` or ``(n_samples,)``. Every
+            measured value is 0 or 1.
+        y_pred: Prediction scores of the same shape.
+
+    Returns:
+        Metric name to an array with one value per target: ``auroc``,
+        ``average_precision`` and ``brier``.
+
+    Raises:
+        ValueError: The shapes differ, or a measured true value is not 0 or 1.
+    """
+    truth = np.asarray(y_true, dtype=np.float64).reshape(len(y_true), -1)
+    score = np.asarray(y_pred, dtype=np.float64).reshape(len(y_pred), -1)
+    if truth.shape != score.shape:
+        raise ValueError(f"shape mismatch: {truth.shape} and {score.shape}")
+    measured = truth[~np.isnan(truth)]
+    if not np.all((measured == 0) | (measured == 1)):
+        other = sorted(set(measured[(measured != 0) & (measured != 1)].tolist()))[:5]
+        raise ValueError(f"a binary label holds values that are not 0 or 1: {other}")
+    n_targets = truth.shape[1]
+    out: dict[str, FloatArray] = {
+        name: np.full(n_targets, np.nan, dtype=np.float64)
+        for name in ("auroc", "average_precision", "brier")
+    }
+    for j in range(n_targets):
+        keep = ~np.isnan(truth[:, j])
+        t, p = truth[keep, j], score[keep, j]
+        if len(t) == 0:
+            continue
+        out["brier"][j] = float(np.mean((t - p) ** 2))
+        positive = t == 1
+        n_positive = int(positive.sum())
+        n_negative = len(t) - n_positive
+        if n_positive == 0 or n_negative == 0:
+            continue
+        ranks = rankdata(p)
+        out["auroc"][j] = float(
+            (ranks[positive].sum() - n_positive * (n_positive + 1) / 2)
+            / (n_positive * n_negative)
+        )
+        # Average precision: the precision at every distinct score, weighted by the
+        # recall it adds. Samples are taken in decreasing score, and tied scores are
+        # one threshold, so the order within a tie does not move the number.
+        order = np.argsort(-p, kind="stable")
+        ordered, sorted_score = t[order], p[order]
+        cut = np.append(np.flatnonzero(np.diff(sorted_score)), len(ordered) - 1)
+        true_positive = np.cumsum(ordered)[cut]
+        predicted_positive = (cut + 1).astype(np.float64)
+        recall = true_positive / n_positive
+        out["average_precision"][j] = float(
+            np.sum(np.diff(recall, prepend=0.0) * (true_positive / predicted_positive))
+        )
     return out

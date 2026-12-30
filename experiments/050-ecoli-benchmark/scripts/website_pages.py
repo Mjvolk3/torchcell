@@ -124,8 +124,9 @@ FAMILIES = {
     "seqid50_gene_holdout": "Gene holdout, identity 50%",
     "position_gene_holdout": "Gene holdout, position",
 }
-# Task: page file, page title, sidebar label, example script, what was measured.
-PAGES: dict[str, tuple[str, str, str, str, str]] = {
+# Task: page file, page title, sidebar label, example script (None for a task that has
+# none of its own; its page points at the overview's), what was measured.
+PAGES: dict[str, tuple[str, str, str, str | None, str]] = {
     "ecoli-growth-rate-campos2018": (
         "growth-rate-campos2018",
         "Growth rate of single-gene deletions (Campos 2018)",
@@ -154,9 +155,113 @@ PAGES: dict[str, tuple[str, str, str, str, str]] = {
         "ecoli_metabolome_fuhrer2017",
         "Fuhrer and colleagues profiled the metabolome of each Keio deletion strain by flow-injection time-of-flight mass spectrometry. The label is 7,534 numbers per strain: the modified z-score of each detected ion (a mass feature of the negative or the positive instrument mode) relative to the other strains. A model receives the deleted gene and predicts all 7,534 z-scores.",
     ),
+    "ecoli-metabolome-rapp2026": (
+        "metabolome-rapp2026",
+        "Metabolome of CRISPRi knockdowns (Rapp 2026)",
+        "CRISPRi metabolome (Rapp 2026)",
+        None,
+        "Rapp and colleagues built a CRISPRi library of *Escherichia coli* K-12 MG1655 covering every gene of the iML1515 metabolic reconstruction, one sgRNA per gene, and profiled each knockdown strain by flow-injection mass spectrometry. The label is 1,321 numbers per strain: the fold change of each mass feature against the median of its measurement batch. Each gene was measured in two strains, which are two samples with the same deleted gene, and a split keeps both on one side. A model receives the knocked-down gene and predicts all 1,321 fold changes.",
+    ),
+    "ecoli-growth-auc-rapp2026": (
+        "growth-auc-rapp2026",
+        "Growth of CRISPRi knockdowns (Rapp 2026)",
+        "CRISPRi growth (Rapp 2026)",
+        None,
+        "Rapp and colleagues also grew each strain of the same CRISPRi library in M9 glucose and integrated its growth curve. The label is one number per strain: the area under the growth curve relative to the median of the library. A model receives the knocked-down gene and predicts that number.",
+    ),
+    "ecoli-targeted-metabolome-rapp2026": (
+        "targeted-metabolome-rapp2026",
+        "Targeted metabolome of CRISPRi knockdowns (Rapp 2026)",
+        "CRISPRi targeted metabolome (Rapp 2026)",
+        None,
+        "Rapp and colleagues re-measured a subset of the CRISPRi strains on a targeted LC-MS/MS platform, each strain for the metabolites of the gene it knocked down. The label is 339 numbers per strain of which 1 to 5 are measured and the rest are nan, so the targets are very sparse: a target was measured in 2 strains at the median and in 65 at the most. A model receives the knocked-down gene and predicts the fold change of each metabolite, and each target is scored on the strains that measured it.",
+    ),
+    "ecoli-crispri-fitness-wang2018-essentiality": (
+        "crispri-fitness-wang2018-essentiality",
+        "CRISPRi gene fitness, essentiality screen (Wang 2018)",
+        "CRISPRi fitness, essentiality (Wang 2018)",
+        None,
+        "Wang and colleagues built a pooled CRISPRi library of *Escherichia coli* K-12 MG1655 with many sgRNAs per gene and read the abundance of each sgRNA before and after a selection. The label is one number per gene: the median fitness of the gene's selected sgRNAs, a log2 ratio of selective to control reads, negative when the knockdown is depleted. This task is the essentiality screen, which grew the library in LB for about nine generations. The same library was selected in four other conditions, each its own task, because a representation of a gene cannot tell the conditions apart. A model receives the knocked-down gene and predicts that number.",
+    ),
+    "ecoli-crispri-fitness-wang2018-auxotrophy": (
+        "crispri-fitness-wang2018-auxotrophy",
+        "CRISPRi gene fitness, auxotrophy screen (Wang 2018)",
+        "CRISPRi fitness, auxotrophy (Wang 2018)",
+        None,
+        "The auxotrophy screen of the Wang 2018 pooled CRISPRi library: the library was grown in MOPS minimal medium, so a knockdown that breaks a biosynthetic pathway is depleted. The label is one number per gene, the median fitness of its selected sgRNAs as a log2 ratio of selective to control reads.",
+    ),
+    "ecoli-crispri-fitness-wang2018-trp-biosynthesis": (
+        "crispri-fitness-wang2018-trp-biosynthesis",
+        "CRISPRi gene fitness, tryptophan biosynthesis screen (Wang 2018)",
+        "CRISPRi fitness, Trp biosynthesis (Wang 2018)",
+        None,
+        "The tryptophan biosynthesis screen of the Wang 2018 pooled CRISPRi library: the library was grown in MOPS minimal medium with casamino acids, which supplies every amino acid but tryptophan, so the selection reads the tryptophan pathway in particular. The label is one number per gene, the median fitness of its selected sgRNAs as a log2 ratio of selective to control reads.",
+    ),
+    "ecoli-crispri-fitness-wang2018-furfural-tolerance": (
+        "crispri-fitness-wang2018-furfural-tolerance",
+        "CRISPRi gene fitness, furfural tolerance screen (Wang 2018)",
+        "CRISPRi fitness, furfural (Wang 2018)",
+        None,
+        "The furfural tolerance screen of the Wang 2018 pooled CRISPRi library: the library was grown in MOPS minimal medium with furfural, an inhibitor of lignocellulosic hydrolysates. The label is one number per gene, the median fitness of its selected sgRNAs as a log2 ratio of selective to control reads; a positive number is a knockdown that tolerates furfural better than the library.",
+    ),
+    "ecoli-crispri-fitness-wang2018-isobutanol-tolerance": (
+        "crispri-fitness-wang2018-isobutanol-tolerance",
+        "CRISPRi gene fitness, isobutanol tolerance screen (Wang 2018)",
+        "CRISPRi fitness, isobutanol (Wang 2018)",
+        None,
+        "The isobutanol tolerance screen of the Wang 2018 pooled CRISPRi library: the library was grown in MOPS minimal medium with isobutanol, a solvent a producing strain has to survive. The label is one number per gene, the median fitness of its selected sgRNAs as a log2 ratio of selective to control reads.",
+    ),
+    "ecoli-growth-yield-baba2006-lb-22h": (
+        "growth-yield-baba2006-lb-22h",
+        "Growth yield of Keio deletions in LB after 22 hours (Baba 2006)",
+        "Keio growth yield, LB 22 h (Baba 2006)",
+        None,
+        "Baba and colleagues grew every strain of the Keio single-gene deletion collection in a 96-well plate and read the optical density of each culture. The label is one number per strain: the OD600 of a 200-ul culture in LB after 22 hours. The same strains were read in two further medium and time points, each its own task. The collection names its strains by their MG1655 b-number, so the deleted genes resolve against MG1655 although the strains derive from BW25113. A model receives the deleted gene and predicts the OD600.",
+    ),
+    "ecoli-growth-yield-baba2006-mops-24h": (
+        "growth-yield-baba2006-mops-24h",
+        "Growth yield of Keio deletions in MOPS glucose after 24 hours (Baba 2006)",
+        "Keio growth yield, MOPS 24 h (Baba 2006)",
+        None,
+        "The second reading of the Baba 2006 Keio growth assay: the OD600 of a 200-ul culture in 0.4% glucose MOPS minimal medium with 2 mM phosphate after 24 hours, one number per strain. A minimal medium separates the auxotrophs, so the yields are lower and more spread than in LB.",
+    ),
+    "ecoli-growth-yield-baba2006-mops-48h": (
+        "growth-yield-baba2006-mops-48h",
+        "Growth yield of Keio deletions in MOPS glucose after 48 hours (Baba 2006)",
+        "Keio growth yield, MOPS 48 h (Baba 2006)",
+        None,
+        "The third reading of the Baba 2006 Keio growth assay: the OD600 of the same MOPS glucose cultures after 48 hours, one number per strain. A strain that grows slowly rather than not at all has caught up by then, so this reading and the 24-hour one are different phenotypes of the same cultures.",
+    ),
+    "ecoli-gene-essentiality-baba2006": (
+        "gene-essentiality-baba2006",
+        "Essentiality of single genes (Baba 2006)",
+        "Gene essentiality (Baba 2006)",
+        None,
+        "Baba and colleagues attempted a single-gene deletion of every gene of *Escherichia coli* K-12 BW25113 and recorded which attempts yielded no viable deletion strain after two trials. The label is one binary number per gene: 1 when no deletion strain could be constructed, so the gene is called essential, and 0 when one could. 296 of the 4,010 samples of this task are essential genes. The collection names its strains by Keio JW id, which resolves to a BW25113 locus tag. A model receives the gene and scores how likely it is to be essential; because the label is binary this task is reported by AUROC rather than by a correlation.",
+    ),
 }
+#: A board is written by ``export_boards.py`` from a task's pinned splits and the
+#: published ``tc-data`` archive of its dataset. A task listed here has none, with the
+#: reason; its results were scored offline against the same splits.
+BOARD_EXPORT_NOT_RUN = (
+    "This task has no board yet: `export_boards.py` has not been run for it, so the "
+    "service holds no board to submit to. The results above were scored offline with "
+    "the same splits, which ship in the package."
+)
 BOARDLESS = {
-    "ecoli-metabolome-fuhrer2017": "This task has no board yet. A submission to a board is one row per record and target, and with 7,534 targets one upload is about 5.4 million rows, well over the service's 16 MB upload limit. The results above were scored offline with the same splits."
+    "ecoli-metabolome-fuhrer2017": "This task has no board yet. A submission to a board is one row per record and target, and with 7,534 targets one upload is about 5.4 million rows, well over the service's 16 MB upload limit. The results above were scored offline with the same splits.",
+    "ecoli-metabolome-rapp2026": "This task has no board yet: with 1,321 targets one upload is about 790,000 rows, over the service's 16 MB upload limit. The results above were scored offline with the same splits.",
+    "ecoli-targeted-metabolome-rapp2026": "This task has no board yet: it has 339 targets, over the 100 a board accepts in one upload. The results above were scored offline with the same splits.",
+    "ecoli-gene-essentiality-baba2006": "This task has no board yet. The service grades a regression board by the five regression metrics, and this task's label is binary, so it is graded by AUROC, average precision and the Brier score instead. The results above were scored offline with the same splits.",
+    "ecoli-growth-auc-rapp2026": BOARD_EXPORT_NOT_RUN,
+    "ecoli-crispri-fitness-wang2018-essentiality": BOARD_EXPORT_NOT_RUN,
+    "ecoli-crispri-fitness-wang2018-auxotrophy": BOARD_EXPORT_NOT_RUN,
+    "ecoli-crispri-fitness-wang2018-trp-biosynthesis": BOARD_EXPORT_NOT_RUN,
+    "ecoli-crispri-fitness-wang2018-furfural-tolerance": BOARD_EXPORT_NOT_RUN,
+    "ecoli-crispri-fitness-wang2018-isobutanol-tolerance": BOARD_EXPORT_NOT_RUN,
+    "ecoli-growth-yield-baba2006-lb-22h": BOARD_EXPORT_NOT_RUN,
+    "ecoli-growth-yield-baba2006-mops-24h": BOARD_EXPORT_NOT_RUN,
+    "ecoli-growth-yield-baba2006-mops-48h": BOARD_EXPORT_NOT_RUN,
 }
 # The standard metrics of a regression task, in the order every page shows them. They
 # are the five the benchmark service grades a regression board with, so a task page and
@@ -202,6 +307,79 @@ METRICS: dict[str, tuple[str, str, str, bool, bool]] = {
         False,
     ),
 }
+# The metrics of a task whose label is binary, in the same form as METRICS. A board
+# does not grade these yet, so they are the offline report of the one such task.
+CLASSIFICATION_METRICS: dict[str, tuple[str, str, str, bool, bool]] = {
+    "auroc": (
+        "AUROC",
+        "Test AUROC",
+        "the area under the receiver operating characteristic curve, which is the "
+        "chance that a positive gene is scored above a negative one; 0.5 is the score "
+        "of a model whose order carries nothing",
+        True,
+        True,
+    ),
+    "average_precision": (
+        "average precision",
+        "Test average precision",
+        "the precision at each distinct score weighted by the recall it adds, which "
+        "unlike AUROC falls when the positives are rare and scattered; the score of a "
+        "model whose order carries nothing is the share of positive genes",
+        True,
+        True,
+    ),
+    "brier": (
+        "Brier score",
+        "Test Brier score",
+        "the mean squared error against the 0/1 label; the prediction of a linear "
+        "probe is not clipped to a probability, so it can exceed 1",
+        False,
+        False,
+    ),
+}
+
+
+#: Counts that are written as words rather than digits, as the style guide asks.
+WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
+#: Tasks whose perturbation is a CRISPRi knockdown rather than a deletion. A page says
+#: what was done to the gene, because the two are different perturbations and a reader
+#: of the essential genes of a knockdown library needs to know which.
+KNOCKDOWN_DATASETS = frozenset(
+    {
+        "MetabolomeRapp2026Dataset",
+        "GrowthAucRapp2026Dataset",
+        "TargetedMetabolomeRapp2026Dataset",
+        "CrispriGeneFitnessWang2018Dataset",
+    }
+)
+
+
+def perturbed(task: str) -> str:
+    """``deleted`` or ``knocked-down``, as this task's library perturbed its genes."""
+    if ECOLI_TASKS[task].dataset_class in KNOCKDOWN_DATASETS:
+        return "knocked-down"
+    return "deleted"
+
+
+def metrics_for(task: str) -> dict[str, tuple[str, str, str, bool, bool]]:
+    """The metric table of a task: regression, or classification for a binary label."""
+    if ECOLI_TASKS[task].headline_metric == "auroc":
+        return CLASSIFICATION_METRICS
+    return METRICS
+
+
+def sentence(text: str) -> str:
+    """``text`` with its first letter capitalized, for a heading."""
+    return text[0].upper() + text[1:]
+
+
+def listed(names: list[str]) -> str:
+    """``a``, ``a and b``, ``a, b and c``."""
+    if len(names) < 3:
+        return " and ".join(names)
+    return ", ".join(names[:-1]) + " and " + names[-1]
+
+
 PAIR_RANDOM_NOTE = (
     "Pairs assigned at random; both orders and repeats of a pair stay together."
 )
@@ -305,6 +483,72 @@ def result_table(
     return table(["Split family", *[REPRESENTATIONS[f][0] for f in features]], body)
 
 
+def best_table(
+    runs: pd.DataFrame, features: list[str], first: str, second: str
+) -> list[str]:
+    """Best representation per task and split family, by two metrics.
+
+    One row per task and split family of every task whose metric table holds both
+    ``first`` and ``second``, so the regression tasks and the binary one are two
+    tables and every column header names its statistic.
+    """
+    rows = []
+    for task, (stem, _, label, _, _) in PAGES.items():
+        if first not in metrics_for(task):
+            continue
+        group = runs[
+            (runs["task"] == task) & (runs["combine"].isin(["single", "concat"]))
+        ]
+        for family in group["family"].drop_duplicates():
+            part = group[group["family"] == family]
+            names: list[str] = []
+            values: list[str] = []
+            random_cell = ""
+            for metric in (first, second):
+                stats = {
+                    f: seed_stats(part.loc[part["feature"] == f, f"test_{metric}"])
+                    for f in features
+                }
+                defined = {f: v for f, v in stats.items() if v[2]}
+                best = max(defined, key=lambda f, d=defined: d[f][0])
+                names.append(REPRESENTATIONS[best][0])
+                values.append(f"{defined[best][0]:.3f} ± {defined[best][1]:.3f}")
+                if metric == first:
+                    random_cell = f"{stats['random'][0]:.3f} ± {stats['random'][1]:.3f}"
+            rows.append(
+                [
+                    f"[{label}](./{stem}.mdx)",
+                    FAMILIES[family],
+                    *names,
+                    *values,
+                    random_cell,
+                ]
+            )
+    first_name = next(
+        table_of_metrics[first][0]
+        for task in PAGES
+        if first in (table_of_metrics := metrics_for(task))
+    )
+    second_name = next(
+        table_of_metrics[second][0]
+        for task in PAGES
+        if second in (table_of_metrics := metrics_for(task))
+    )
+    return table(
+        [
+            "Task",
+            "Split family",
+            f"Best by {first_name}",
+            f"Best by {second_name}",
+            f"Its {first_name}",
+            f"Its {second_name}",
+            f"Random features, {first_name}",
+        ],
+        rows,
+        left=4,
+    )
+
+
 def figure(task: str, runs: pd.DataFrame, features: list[str], metric: str) -> str:
     """One panel per split family, one horizontal bar (or two) per representation.
 
@@ -380,7 +624,7 @@ def figure(task: str, runs: pd.DataFrame, features: list[str], metric: str) -> s
         left.set_yticklabels([REPRESENTATIONS[f][0] for f in features])
     grid[0, 0].invert_yaxis()
     for axis in axes[: len(families)]:
-        axis.set_xlabel(METRICS[metric][1])
+        axis.set_xlabel(metrics_for(task)[metric][1])
     if len(combines) > 1:
         handles = [
             Patch(
@@ -420,6 +664,7 @@ def task_page(
     n_samples = int(mine["samples"].iloc[0])
     n_excluded = int(mine["excluded_records"].iloc[0])
     pair = spec.kind == "gene_pair"
+    verb = perturbed(task)
     first_split = "gene_holdout_s0" if pair else "seqid30_s0"
     page = front_matter(title, label, spec.n_targets_note)
     page += [measured, ""]
@@ -431,7 +676,7 @@ def task_page(
             ["Genome", f"`{spec.assembly_set}`"],
             [
                 "One sample is",
-                "a pair of deleted genes" if pair else "one deleted gene",
+                "a pair of deleted genes" if pair else f"one {verb} gene",
             ],
             ["Label", spec.n_targets_note],
             ["Benchmark samples", f"{n_samples:,}"],
@@ -480,7 +725,7 @@ def task_page(
             [
                 (
                     "task.genes[split.train]",
-                    f"locus tags of the deleted genes, shape (n, {2 if pair else 1})",
+                    f"locus tags of the {verb} genes, shape (n, {2 if pair else 1})",
                 ),
                 ("task.y[split.train]", "labels, one column per target"),
                 ("task.genome", "sequence, protein and annotation of each gene"),
@@ -497,7 +742,7 @@ def task_page(
         ),
         "```",
         "",
-        "A sample is a benchmark sample when every deleted gene resolves to one protein-coding gene of the genome. See the [overview](./index.mdx) for what a task object holds and how the test part is locked.",
+        f"A sample is a benchmark sample when every {verb} gene resolves to one protein-coding gene of the genome. See the [overview](./index.mdx) for what a task object holds and how the test part is locked.",
         "",
         "## Splits",
         "",
@@ -529,40 +774,58 @@ def task_page(
         rows,
         left=3,
     )
+    if example is None:
+        page += [
+            "## Example script",
+            "",
+            f"This task has no example script of its own. [`load_ecoli_tasks.py`]({GITHUB}/{EXAMPLES.as_posix()}/load_ecoli_tasks.py) loads a task and prints what it holds, and the four example scripts linked from the [overview](./index.mdx) are complete runs that fit a model and score the test part once; swap the task name for `{task}` and the rest is the same.",
+            "",
+        ]
+    else:
+        page += [
+            "## Example script",
+            "",
+            f"[`{example}.py`]({GITHUB}/{EXAMPLES.as_posix()}/{example}.py) is a complete run in one file: it loads this task, builds 21 features from the protein of each deleted gene, fits ordinary least squares, reports the validation score and scores the test part once. Replace `protein_features` and `fit_predict_least_squares` with your model and keep the rest.",
+            "",
+            "```bash",
+            'pip install "torchcell>=1.8.8"',
+            f"python {example}.py",
+            "```",
+            "",
+            "```python",
+            (EXAMPLES / f"{example}.py").read_text(encoding="utf-8").rstrip("\n"),
+            "```",
+            "",
+            "Output of one run:",
+            "",
+            "```text",
+            Path(RESULTS, "examples", f"{example}.out")
+            .read_text(encoding="utf-8")
+            .rstrip("\n"),
+            "```",
+            "",
+        ]
     page += [
-        "## Example script",
-        "",
-        f"[`{example}.py`]({GITHUB}/{EXAMPLES.as_posix()}/{example}.py) is a complete run in one file: it loads this task, builds 21 features from the protein of each deleted gene, fits ordinary least squares, reports the validation score and scores the test part once. Replace `protein_features` and `fit_predict_least_squares` with your model and keep the rest.",
-        "",
-        "```bash",
-        'pip install "torchcell>=1.8.8"',
-        f"python {example}.py",
-        "```",
-        "",
-        "```python",
-        (EXAMPLES / f"{example}.py").read_text(encoding="utf-8").rstrip("\n"),
-        "```",
-        "",
-        "Output of one run:",
-        "",
-        "```text",
-        Path(RESULTS, "examples", f"{example}.out")
-        .read_text(encoding="utf-8")
-        .rstrip("\n"),
-        "```",
-        "",
         "## Linear-probe baselines",
         "",
-        "A frozen representation of each deleted gene with ordinary least squares on top, for every split of this task. The representations and the fitting procedure are described in the [overview](./index.mdx#linear-probe-baselines).",
+        f"A frozen representation of each {verb} gene with ordinary least squares on top, for every split of this task. The representations and the fitting procedure are described in the [overview](./index.mdx#linear-probe-baselines).",
         "",
     ]
     seeds = "five seeds for random splits and three for every other family"
+    table_of_metrics = metrics_for(task)
+    binary = spec.headline_metric == "auroc"
     per_target = (
         ", separately for each target, and then averaged over the targets. "
-        if not spec.n_targets_note.startswith("1 target")
+        if not spec.n_targets_note.startswith("1 ")
         else ". "
     )
-    for metric, (metric_name, _, metric_meaning, higher, drawn) in METRICS.items():
+    for metric, (
+        metric_name,
+        _,
+        metric_meaning,
+        higher,
+        drawn,
+    ) in table_of_metrics.items():
         if not drawn:
             continue
         image = figure(task, group, features, metric)
@@ -575,13 +838,17 @@ def task_page(
             )
             + ""
             f"A bar is the mean over the seeds of that family ({seeds}) and its whisker is the sample standard deviation over those seeds. "
-            "The correlation is computed on the test part from one least-squares fit on the training part"
+            + (
+                f"The {metric_name} is computed on the test part from one least-squares fit of the 0/1 label on the training part, whose prediction is the score a gene is ranked by"
+                if binary
+                else "The correlation is computed on the test part from one least-squares fit on the training part"
+            )
             + per_target
             + "Random features carry no biology and mark the level a representation must exceed. "
             + (
                 "Dark bars concatenate the representations of the two genes and light bars sum them. "
                 if pair
-                else "A representation with no bar has an undefined correlation: one-hot features predict the training mean for a gene that was not in training. "
+                else "A representation with no bar has an undefined value: one-hot features predict the training mean for a gene that was not in training, which is one number for every test gene. "
             )
             + (
                 "The gene-holdout panels split the genes first: at random, by protein cluster (30% identity is the stricter cut) or by chromosome block."
@@ -590,13 +857,15 @@ def task_page(
             )
         )
         page += [
-            f"### {metric_name}",
+            f"### {sentence(metric_name)}",
             "",
             f'<img src={{require("./{image}").default}} alt="Linear-probe test {metric_name} for {label}" style={{{{display: "block", width: "100%", maxWidth: "180mm", maxHeight: "170mm", height: "auto", objectFit: "contain"}}}} />',
             "",
             caption,
             "",
-            f"The table gives the same numbers: mean ± sample standard deviation of the test {metric_name} over the seeds of each split family. The highest mean of each row is in bold. `undefined` marks a constant prediction.",
+            f"The table gives the same numbers: mean ± sample standard deviation of the test {metric_name} over the seeds of each split family. The "
+            + ("highest" if higher else "lowest")
+            + " mean of each row is in bold. `undefined` marks a value no seed of that family defines.",
             "",
         ]
         for combine, sub in group.groupby("combine", sort=False):
@@ -613,17 +882,33 @@ def task_page(
                     (FAMILIES[f], sub[sub["family"] == f])
                     for f in sub["family"].drop_duplicates()
                 ],
+                higher_is_better=higher,
             )
+    undrawn = [name for name, entry in table_of_metrics.items() if not entry[4]]
     page += [
-        "### R2, MSE and MAE",
+        "### " + sentence(listed([table_of_metrics[m][0] for m in undrawn])),
         "",
-        "The other three standard metrics (R2, mean squared error and mean absolute error), as tables. Each cell is the mean ± sample standard deviation over the seeds of the split family, and the best mean of each row is in bold: the highest for R2 and the lowest for MSE and MAE.",
+        "The other "
+        + ("metric" if len(undrawn) == 1 else f"{WORDS[len(undrawn)]} metrics")
+        + " of this task, as "
+        + ("a table" if len(undrawn) == 1 else "tables")
+        + ". Each cell is the mean ± sample standard deviation over the seeds of the split family, and the best mean of each row is in bold: the highest where a higher value is better and the lowest where a lower one is.",
         "",
     ]
-    for metric, (metric_name, _, metric_meaning, higher, drawn) in METRICS.items():
+    for metric, (
+        metric_name,
+        _,
+        metric_meaning,
+        higher,
+        drawn,
+    ) in table_of_metrics.items():
         if drawn:
             continue
-        page += ["<details>", f"<summary>{metric_name}: {metric_meaning}</summary>", ""]
+        page += [
+            "<details>",
+            f"<summary>{sentence(metric_name)}: {metric_meaning}</summary>",
+            "",
+        ]
         for combine, sub in group.groupby("combine", sort=False):
             if combine != "single":
                 page += [
@@ -677,7 +962,7 @@ def task_page(
         "- Differences smaller than the standard deviations shown are not resolved by three to five seeds.",
         "- These are frozen, mean-pooled representations with a linear readout. They are a floor for models that are fine-tuned, nonlinear or use the cell graph, and they say nothing about what such models reach.",
         "",
-        f"Every run, with validation scores and all five metrics, is in [`linear_probes.csv`]({GITHUB}/{RESULTS}/linear_probes.csv).",
+        f"Every run, with validation scores and all {WORDS[len(table_of_metrics)]} metrics, is in [`linear_probes.csv`]({GITHUB}/{RESULTS}/linear_probes.csv).",
         "",
     ]
     page += ["## Boards", ""]
@@ -714,10 +999,10 @@ def overview(runs: pd.DataFrame, sizes: pd.DataFrame, features: list[str]) -> No
     page = front_matter(
         "E. coli tasks",
         "Overview",
-        "Four E. coli benchmark tasks, how to load them, their splits and the baseline method.",
+        f"{len(PAGES)} E. coli benchmark tasks, how to load them, their splits and the baseline method.",
     )
     page += [
-        "Four benchmark tasks built from four *Escherichia coli* K-12 datasets. Each asks a model to predict a measured phenotype of a deletion strain from the genes that were deleted. Every task has its own page with its splits, an example script and baseline results.",
+        f"{len(PAGES)} benchmark tasks built from {len({spec.dataset_slug for spec in ECOLI_TASKS.values()})} *Escherichia coli* K-12 datasets. Each asks a model to predict a measured phenotype of a strain from the genes that were deleted or knocked down. Where one dataset measured every gene in several conditions, each condition is its own task, because a representation of a gene cannot tell the conditions apart. Every task has its own page with its splits and baseline results.",
         "",
     ]
     for task, (stem, title, _, _, _) in PAGES.items():
@@ -736,7 +1021,10 @@ def overview(runs: pd.DataFrame, sizes: pd.DataFrame, features: list[str]) -> No
         "- **eSGA.** *E. coli* synthetic genetic array: double mutants are made by conjugation between an arrayed set of single mutants and a donor mutant, and scored by colony size.",
         "- **S-score.** The interaction score of a gene pair from eSGA: negative when the double mutant grows worse than expected from its single mutants, positive when it grows better.",
         "- **Modified z-score.** The level of an ion in one strain standardized across strains.",
-        "- **Target.** One number a model predicts for a sample. A task has 1, 15 or 7,534 targets.",
+        "- **CRISPRi.** CRISPR interference: a catalytically dead Cas9 is guided to a gene by an sgRNA and blocks its transcription, so the gene is knocked down rather than deleted. It reaches essential genes, which a deletion collection cannot.",
+        "- **sgRNA fitness.** In a pooled CRISPRi screen, the log2 ratio of a guide's reads after a selection to its reads in the control, so a negative number is a guide whose knockdown was depleted.",
+        "- **Condition.** The medium, time point or selection a measurement was made under. Each condition of a dataset is its own task.",
+        "- **Target.** One number a model predicts for a sample. A task has 1, 15, 339, 1,321 or 7,534 targets.",
         "- **Seed.** One random assignment of units to train, validation and test. A split family has three or five seeds.",
         "- **Representation.** A fixed vector of numbers that stands for a gene, for example a protein language model's output averaged over the positions of the sequence.",
         "- **Ordinary least squares (OLS).** The linear model that minimizes the squared error on the training samples. It has no hyperparameter. When the features do not determine a unique fit, the minimum-norm solution is taken.",
@@ -768,9 +1056,11 @@ def overview(runs: pd.DataFrame, sizes: pd.DataFrame, features: list[str]) -> No
         'morphology = load_task("ecoli-morphology-campos2018")',
         'interactions = load_task("ecoli-gene-interaction-babu2014")',
         'metabolome = load_task("ecoli-metabolome-fuhrer2017")',
+        "",
+        "from torchcell.tasks import TASKS" + "  # every task name",
         "```",
         "",
-        "`TC_DATA_URL` names the server the built dataset stores are downloaded from, and `DEFAULT_URL` is the public one; without it a store is built from the publisher's files, which is slow. `load_task` downloads the store, fetches the genome the records name when it is absent, matches each record to genes of that genome, reads the labels and attaches the pinned splits. Every task object has the same parts:",
+        "`TC_DATA_URL` names the server the built dataset stores are downloaded from, and `DEFAULT_URL` is the public one; without it a store is built from the publisher's files, which is slow. `load_task` downloads the store, fetches the genome whose namespace the stored gene identifiers are in when it is absent, matches each record to genes of that genome, reads the labels and attaches the pinned splits. Every task object has the same parts:",
         "",
         "```python",
         "task = growth",
@@ -782,7 +1072,7 @@ def overview(runs: pd.DataFrame, sizes: pd.DataFrame, features: list[str]) -> No
                 ),
                 (
                     "task.genes",
-                    "locus tags of the deleted genes, shape (n, 1) or (n, 2)",
+                    "locus tags of the perturbed genes, shape (n, 1) or (n, 2)",
                 ),
                 (
                     "task.y",
@@ -837,7 +1127,7 @@ def overview(runs: pd.DataFrame, sizes: pd.DataFrame, features: list[str]) -> No
         "",
         "## Linear-probe baselines",
         "",
-        "The first baselines are linear probes: a frozen representation of each deleted gene and ordinary least squares on top. They measure how much of a label a linear readout of a gene representation recovers under each kind of split.",
+        "The first baselines are linear probes: a frozen representation of each perturbed gene and ordinary least squares on top. They measure how much of a label a linear readout of a gene representation recovers under each kind of split.",
         "",
     ]
     single = runs[runs["combine"] == "single"]
@@ -869,55 +1159,26 @@ def overview(runs: pd.DataFrame, sizes: pd.DataFrame, features: list[str]) -> No
         + "; ".join(
             f"**{name}**, {meaning}" for name, _, meaning, _, _ in METRICS.values()
         )
-        + ". Each is computed on the test part for every target and averaged over the targets. A task page draws the two correlations and gives all five as tables.",
+        + ". A task whose label is binary reports three instead: "
+        + "; ".join(
+            f"**{name}**, {meaning}"
+            for name, _, meaning, _, _ in CLASSIFICATION_METRICS.values()
+        )
+        + ". Each is computed on the test part for every target and averaged over the targets. A task page draws its first two and gives the rest as tables.",
         "",
         "### Best representation per task and split family",
         "",
-        "The representation with the highest mean test Pearson correlation and the one with the highest mean test Spearman correlation in each split family, with the Pearson correlation of random features beside them. Means and sample standard deviations are over the seeds of the family. For the pair task the two genes are concatenated.",
+        "The representation with the highest mean test Pearson correlation and the one with the highest mean test Spearman correlation in each split family, with the Pearson correlation of random features beside them. Means and sample standard deviations are over the seeds of the family. For the pair task the two genes are concatenated. The one task with a binary label is in the table below this one, because it is scored by AUROC rather than by a correlation.",
         "",
     ]
-    rows = []
-    for task, (stem, _, label, _, _) in PAGES.items():
-        group = runs[
-            (runs["task"] == task) & (runs["combine"].isin(["single", "concat"]))
-        ]
-        for family in group["family"].drop_duplicates():
-            part = group[group["family"] == family]
-            names: list[str] = []
-            values: list[str] = []
-            for metric in ("pearson", "spearman"):
-                stats = {
-                    f: seed_stats(part.loc[part["feature"] == f, f"test_{metric}"])
-                    for f in features
-                }
-                defined = {f: v for f, v in stats.items() if v[2]}
-                best = max(defined, key=lambda f, d=defined: d[f][0])
-                names.append(REPRESENTATIONS[best][0])
-                values.append(f"{defined[best][0]:.3f} ± {defined[best][1]:.3f}")
-                if metric == "pearson":
-                    random_cell = f"{stats['random'][0]:.3f} ± {stats['random'][1]:.3f}"
-            rows.append(
-                [
-                    f"[{label}](./{stem}.mdx)",
-                    FAMILIES[family],
-                    *names,
-                    *values,
-                    random_cell,
-                ]
-            )
-    page += table(
-        [
-            "Task",
-            "Split family",
-            "Best by Pearson",
-            "Best by Spearman",
-            "Its Pearson",
-            "Its Spearman",
-            "Random features, Pearson",
-        ],
-        rows,
-        left=4,
-    )
+    page += best_table(runs, features, "pearson", "spearman")
+    page += [
+        "### Best representation on the binary task",
+        "",
+        "The same table for the task whose label is binary, by test AUROC and test average precision. 0.5 is the AUROC of a model whose order carries nothing.",
+        "",
+    ]
+    page += best_table(runs, features, "auroc", "average_precision")
     (OUT / "index.mdx").write_text("\n".join(page), encoding="utf-8")
 
 

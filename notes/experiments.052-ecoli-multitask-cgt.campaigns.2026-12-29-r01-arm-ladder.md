@@ -33,3 +33,34 @@ Not in r01: FBA as a pantothenate baseline (run for succinate only), single-bloc
 - Objective 2 is scored in every arm: the share of the top 50 validation genes by predicted pantothenate whose measured growth is below the sick threshold, beside the base rate.
 - The test folds stay locked in r01.
 - The 048 isoprenol jobs keep their place in the queue. r01 is submitted behind them and takes at most the cards they leave free.
+
+## 2026.12.30 - Preflight, measured
+
+- Store (`scripts/multitask_store_052.py`, record `results/multitask_store_052.json`): 4,112 genes on one axis, nine blocks; kept single-gene records and gene counts agree with `results/query_census_052.json` in every block. 1,495 genes carry the target.
+- Folds (`scripts/folds_052.py`, `results/gene_folds_052.csv`): 823/823/823/822/821 genes, 299 target genes in each.
+- Ridge on CaLM + ProtT5, validation, mean over five folds (`scripts/ridge_baselines_052.py`): target standardized MSE 1.0400 against 1.0426 for the train-mean constant; pantothenate Spearman 0.036. The linear row on the target is the constant. Fitness blocks: Rapp AUC Pearson 0.313, Wang fitness 0.242, Baba yield 0.205. Essentiality AUROC 0.901.
+- The 048 isoprenol queue was empty at submission (2026-12-30 12:31 CST).
+- GPU smoke, job 13418 (A6, fold 0, seed 0): 10.3 to 11.1 s per epoch. Gate output:
+
+```
+OK zhao-group/torchcell_052-ecoli-multitask-cgt/r29c8a3f: every required key is logged on >= 2 rows
+```
+
+Required and found: `train/loss`, `val/loss`, `train/lr`, `train/grad_norm`, `val/target/pnto/spearman`, and the `train/<block>/loss` and `val/<block>/loss` pair for `target` and each of the nine blocks.
+
+## 2026.12.30 - Queue
+
+Submitted from `exp/052-ecoli-multitask-cgt` at `2dffd84d7`.
+
+| jobs | what | shape |
+|---|---|---|
+| 13418 | A6, fold 0, seed 0 (the smoke, kept as a run) | 1 card, 60 epochs = 9,300 steps |
+| 13419 to 13492 | arms A2 to A6, folds 0 to 4, seeds 0 to 2, less the smoke | 1 card each, `--time=1:30:00`, `--epochs 200 --max-steps 9300`, early stop at patience 15 on `val/target/loss` |
+
+```bash
+sbatch --time=1:30:00 --job-name=052-r01-$a-f$f-s$s \
+  --export=ALL,ARM=$a,FOLD=$f,SEED=$s,TAG=r01,EXTRA="--epochs 200 --max-steps 9300" \
+  experiments/052-ecoli-multitask-cgt/scripts/gh_train_052.slurm
+```
+
+All arms are capped at the same 9,300 optimizer steps. A2 and A3 see 897 target genes per epoch on fold 0, A4 to A6 see 2,466 genes. No arm was dropped.

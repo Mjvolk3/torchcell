@@ -1,0 +1,32 @@
+{
+  "r01": {
+    "id": "n2612z9usde",
+    "name": "052 r01: all arms",
+    "url": "https://wandb.ai/zhao-group/torchcell_052-ecoli-multitask-cgt?nw=n2612z9usde"
+  },
+  "r01/r01_A2": {
+    "id": "2bu7g2fbi0u",
+    "name": "052 r01: r01_A2",
+    "url": "https://wandb.ai/zhao-group/torchcell_052-ecoli-multitask-cgt?nw=2bu7g2fbi0u"
+  },
+  "r01/r01_A3": {
+    "id": "uzjqg7yze33",
+    "name": "052 r01: r01_A3",
+    "url": "https://wandb.ai/zhao-group/torchcell_052-ecoli-multitask-cgt?nw=uzjqg7yze33"
+  },
+  "r01/r01_A4": {
+    "id": "1krlfjisel4",
+    "name": "052 r01: r01_A4",
+    "url": "https://wandb.ai/zhao-group/torchcell_052-ecoli-multitask-cgt?nw=1krlfjisel4"
+  },
+  "r01/r01_A5": {
+    "id": "htrnd75a3e5",
+    "name": "052 r01: r01_A5",
+    "url": "https://wandb.ai/zhao-group/torchcell_052-ecoli-multitask-cgt?nw=htrnd75a3e5"
+  },
+  "r01/r01_A6": {
+    "id": "sp6olz14wjv",
+    "name": "052 r01: r01_A6",
+    "url": "https://wandb.ai/zhao-group/torchcell_052-ecoli-multitask-cgt?nw=sp6olz14wjv"
+  }
+}

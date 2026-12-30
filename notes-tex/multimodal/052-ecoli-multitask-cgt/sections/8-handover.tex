@@ -30,6 +30,15 @@ graph signal. \\
 \file{scripts/media_exchange_052.py} & Maps each stored medium to iML1515 bounds and runs
 FBA, the deletion screen, and the succinate baseline. \\
 \file{scripts/kim2013_candidate_052.py} & Assesses the proposed fermentation screen. \\
+\file{queries/datasets/} & One query per dataset, nine files, from the same generator. \\
+\file{scripts/multitask_store_052.py} & Builds the training store of
+Sec.~\ref{sec:round1}, one cell per gene with a label vector per block. \\
+\file{scripts/folds_052.py} & Draws the five pinned gene folds. \\
+\file{scripts/ridge_baselines_052.py} & The linear reference of every block on the folds. \\
+\file{scripts/train_multitask_052.py} & The multi-head trainer, with
+\file{scripts/gh_train_052.slurm} as its GilaHyper job. \\
+\file{scripts/analyze_r01_052.py} & Tables and figures of round 1 from the run records. \\
+\file{scripts/wandb_view_052.py} & Writes the saved W\&B views of a round. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -38,15 +47,16 @@ The STRING files and the iML1515 file are fetched from their sources on first us
 checked against sha256 pins. The query needs read access to the served knowledge graph.
 The cached pull under \texttt{\$DATA\_ROOT} serves a reader without that access.
 
-\subsection{What remains before training\secstatus{todo}}
+\subsection{What remains\secstatus{todo}}
 
 \begin{enumerate}
-\item \textbf{Training store.} The query returns serialized records. The store that
-turns each record into a cell with its label vector and its medium is not built.
-\item \textbf{Multi-head trainer.} The experiment 051 trainer reads one task and has one
-head. The design of Sec.~\ref{sec:design} needs one head per label set, a per-label
-loss, and the layer and medium tokens.
-\item \textbf{Folds.} The five inductive folds over genes are not drawn.
+\item \textbf{Round 2.} The changes of Sec.~\ref{sec:round1}: the STRING regularization
+switched on, a fixed training budget, single-block control arms for objective 3, and a
+target with linear signal.
+\item \textbf{FBA reference for pantothenate.} Arm A1 has been run for succinate only.
+\item \textbf{Leaderboard.} The benchmark tasks of Sec.~\ref{sec:datasetqueries} are in
+open pull request 1695. Their probes are posted after the board export, the landing of
+that pull request, and a site deploy.
 \item \textbf{Landing.} Experiment 051 is an open pull request that this branch builds
 on. Both must land on the main branch before the experiment can be used from a fresh
 clone.

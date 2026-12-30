@@ -1,0 +1,16 @@
+block,block_name,query,task,samples,metric,seeds,best_feature,best,random
+rapp_met,Rapp 2026 metabolome,queries/datasets/rapp_met.cql,ecoli-metabolome-rapp2026,2990,pearson,5,genslm_25m,0.0217823070479539,0.0027737399727240197
+rapp_auc,Rapp 2026 growth AUC,queries/datasets/rapp_auc.cql,ecoli-growth-auc-rapp2026,1513,pearson,5,genslm_25m,0.13270913405479062,0.005919558697587559
+rapp_tgt,Rapp 2026 targeted,queries/datasets/rapp_tgt.cql,ecoli-targeted-metabolome-rapp2026,476,pearson,5,prot_t5,0.0912630480548692,0.06015327276784062
+wang_fit,Wang 2018 fitness,queries/datasets/wang_fit.cql,ecoli-crispri-fitness-wang2018-essentiality,4037,pearson,5,prot_t5,0.5194860562868668,-0.005969989845155678
+wang_fit,Wang 2018 fitness,queries/datasets/wang_fit.cql,ecoli-crispri-fitness-wang2018-auxotrophy,3925,pearson,5,calm,0.11066261293065635,-0.03093304405329082
+wang_fit,Wang 2018 fitness,queries/datasets/wang_fit.cql,ecoli-crispri-fitness-wang2018-trp-biosynthesis,3925,pearson,5,codon_frequency,0.09053406848723775,0.00256959708136936
+wang_fit,Wang 2018 fitness,queries/datasets/wang_fit.cql,ecoli-crispri-fitness-wang2018-furfural-tolerance,3925,pearson,5,codon_frequency,0.1447402782296719,-0.012498498280102521
+wang_fit,Wang 2018 fitness,queries/datasets/wang_fit.cql,ecoli-crispri-fitness-wang2018-isobutanol-tolerance,3925,pearson,5,codon_frequency,0.07338062287667724,-0.007886613158774902
+fuhr_met,Fuhrer 2017 metabolome,queries/datasets/fuhr_met.cql,ecoli-metabolome-fuhrer2017,3624,pearson,5,calm,0.006513924197291481,-6.649631601900012e-06
+camp_gr,Campos 2018 growth,queries/datasets/camp_gr.cql,ecoli-growth-rate-campos2018,3573,pearson,5,codon_frequency,0.07162171372303575,0.0071705232399077124
+camp_morph,Campos 2018 morphology,queries/datasets/camp_morph.cql,ecoli-morphology-campos2018,3573,pearson,5,prot_t5,0.026598861262706504,0.009119078819157621
+baba_yield,Baba 2006 yield,queries/datasets/baba_yield.cql,ecoli-growth-yield-baba2006-lb-22h,3762,pearson,5,codon_frequency,0.12597966173437317,0.01321410133761742
+baba_yield,Baba 2006 yield,queries/datasets/baba_yield.cql,ecoli-growth-yield-baba2006-mops-24h,3762,pearson,5,esm2,0.09982154040594626,-0.0015384826988820003
+baba_yield,Baba 2006 yield,queries/datasets/baba_yield.cql,ecoli-growth-yield-baba2006-mops-48h,3761,pearson,5,codon_frequency,0.059064379041009765,0.005304774122179601
+baba_ess,Baba 2006 essentiality,queries/datasets/baba_ess.cql,ecoli-gene-essentiality-baba2006,4010,auroc,5,prot_t5,0.8280791088567765,0.5075044998994327

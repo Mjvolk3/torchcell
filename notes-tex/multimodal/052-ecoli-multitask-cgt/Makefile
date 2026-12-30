@@ -23,6 +23,8 @@ tables:
 	cd $(REPO) && $(PYTHON) $(EXP)/target_reliability_052.py
 	cd $(REPO) && $(PYTHON) $(EXP)/media_exchange_052.py
 	cd $(REPO) && $(PYTHON) $(EXP)/kim2013_candidate_052.py
+	cd $(REPO) && $(PYTHON) $(EXP)/analyze_r01_052.py
+	cd $(REPO) && $(PYTHON) $(EXP)/report_tables_tasks_052.py
 
 publish: $(DOC).pdf
 	cd $(REPO) && $(PYTHON) notes-tex/common/zotero_publish.py notes-tex/multimodal/$(DOC)

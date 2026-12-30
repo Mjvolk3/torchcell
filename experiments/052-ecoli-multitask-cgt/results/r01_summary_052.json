@@ -1,0 +1,36 @@
+{
+  "runs": 75,
+  "aggregation": "seeds averaged within a fold, then mean and standard error over folds; paired differences from A2 are per fold",
+  "per_arm": {
+    "A2": {
+      "runs": 15,
+      "best_epoch_median": 1.0,
+      "epochs_run_median": 17.0,
+      "steps_run_median": 969.0
+    },
+    "A3": {
+      "runs": 15,
+      "best_epoch_median": 7.0,
+      "epochs_run_median": 23.0,
+      "steps_run_median": 1311.0
+    },
+    "A4": {
+      "runs": 15,
+      "best_epoch_median": 9.0,
+      "epochs_run_median": 25.0,
+      "steps_run_median": 3875.0
+    },
+    "A5": {
+      "runs": 15,
+      "best_epoch_median": 9.0,
+      "epochs_run_median": 25.0,
+      "steps_run_median": 3875.0
+    },
+    "A6": {
+      "runs": 15,
+      "best_epoch_median": 9.0,
+      "epochs_run_median": 25.0,
+      "steps_run_median": 3875.0
+    }
+  }
+}

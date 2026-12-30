@@ -1,7 +1,7 @@
 %% notes-tex/multimodal/052-ecoli-multitask-cgt/sections/0-abstract.tex
 %% SOURCE: numbers from experiments/052-ecoli-multitask-cgt/results/
 %% (query_census_052.json, cell_structure_052.json, target_reliability_052.json,
-%% media_fba_052.json, kim2013_candidate_052.json).
+%% media_fba_052.json, kim2013_candidate_052.json, r01_summary_052.csv).
 
 \begin{abstract}
 \noindent
@@ -17,10 +17,16 @@ sibling targets. The training set is one query over the served knowledge graph. 
 returns 60{,}624 records in nine label sets over 4{,}190 genes, in a knockdown layer and
 a Keio deletion layer that share 3{,}984 genes, and it covers all 1{,}513 iML1515 genes
 of the gene index. Each of the nine stored media is mapped to exchange bounds of
-iML1515, under which the model calls 106 to 196 single-gene deletions lethal. No model
-has been trained. The training design carries over the three objectives of the yeast
-program: gain on the target, fewer sick strains among nominations, and no loss on any
-co-target. One new dataset is proposed, the fermentation screen of Kim et al.\ (2013),
+iML1515, under which the model calls 106 to 196 single-gene deletions lethal. The
+training design carries over the three objectives of the yeast program: gain on the
+target, fewer sick strains among nominations, and no loss on any co-target. A first
+round of 75 runs trained five arms on five gene folds with three seeds, with the STRING
+regularization switched off. No arm predicts
+the target for held-out genes better than the mean of the training genes: the validation
+loss is 1.035 to 1.068 against 1.043 for the train mean, the flux layer raises it by
+$0.033 \pm 0.003$, and co-labels leave it unchanged. The co-target heads reach the
+linear reference on growth, fitness, and essentiality and do not pass it. Each dataset
+also has its own query and a benchmark task with linear probes. One new dataset is proposed, the fermentation screen of Kim et al.\ (2013),
 which measures five secreted products in 472 Keio deletion strains and would give the
 experiment a titer as its target.
 \end{abstract}

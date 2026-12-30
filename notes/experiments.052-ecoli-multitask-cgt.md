@@ -448,3 +448,11 @@ Dokwal 2026.
 - Report: `notes-tex/multimodal/052-ecoli-multitask-cgt/`, 16 pages, published to Zotero as item `8E6T8HC8` (collection `torchcell/notes-tex/multimodal/052-ecoli-multitask-cgt`), built from commit `b15d43738`.
 - Not built yet: the training store from the query, the multi-head trainer, the five inductive folds. Nothing is trained and nothing is queued.
 - The captions of the target, media, media-exchange and additions tables are written by their generating scripts and have not had the prose pass the section text had.
+
+## 2026.12.30 - Round r01 Run, Report Updated, Round r02 Queued
+
+- Round r01 (75 runs, jobs 13418 to 13492) finished. No arm predicts the target below the train mean; results in [[experiments.052-ecoli-multitask-cgt.campaigns.2026-12-29-r01-arm-ladder]].
+- r01 ran with the STRING regularization at zero. Round r02 (120 runs, jobs 13494 to 13613) switches it on at a fixed 9,300-step budget: [[experiments.052-ecoli-multitask-cgt.campaigns.2026-12-30-r02-string-regularization]].
+- Per-dataset queries are in `experiments/052-ecoli-multitask-cgt/queries/datasets/` (nine files). The matching benchmark tasks and linear probes are in open PR #1695; the board export has not run, so nothing is on the website.
+- The report gained Sec. 7 (round 1), the per-dataset query and task table in Sec. 4, and a revised abstract, design and handover. Tables from `analyze_r01_052.py` and `report_tables_tasks_052.py`.
+- Deferred by the owner: benchmark subsets inside the task object.

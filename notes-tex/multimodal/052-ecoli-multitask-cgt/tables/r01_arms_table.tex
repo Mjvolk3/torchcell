@@ -1,0 +1,16 @@
+%% notes-tex/multimodal/052-ecoli-multitask-cgt/tables/r01_arms_table.tex
+%% SOURCE: experiments/052-ecoli-multitask-cgt/scripts/analyze_r01_052.py
+%% from results/runs/r01_*.json and results/ridge_baselines_052.csv
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Row & Labels trained & Runs & Target loss $\downarrow$ & Loss minus A2 & Pantothenate $\rho$ $\uparrow$ & Sick share \\
+\midrule
+Train mean & -- & 5 & $1.043 \pm 0.071$ & -- & -- & -- \\
+Ridge, target & -- & 5 & $1.040 \pm 0.070$ & -- & $0.036 \pm 0.019$ & -- \\
+A2 & Target only & 15 & $\mathbf{1.035 \pm 0.070}$ & -- & $0.039 \pm 0.024$ & $0.073 \pm 0.013$ \\
+A3 & A2 with the flux layer & 15 & $1.068 \pm 0.070$ & $0.033 \pm 0.003$ & $0.034 \pm 0.021$ & $0.099 \pm 0.018$ \\
+A4 & A3 with fitness blocks & 15 & $1.037 \pm 0.067$ & $0.002 \pm 0.007$ & $0.071 \pm 0.023$ & $0.104 \pm 0.010$ \\
+A5 & A4 with metabolome blocks & 15 & $1.041 \pm 0.067$ & $0.005 \pm 0.004$ & $0.052 \pm 0.031$ & $0.085 \pm 0.009$ \\
+A6 & A5 with morphology and essentiality & 15 & $1.041 \pm 0.068$ & $0.006 \pm 0.004$ & $0.058 \pm 0.025$ & $0.093 \pm 0.023$ \\
+\bottomrule
+\end{tabular}

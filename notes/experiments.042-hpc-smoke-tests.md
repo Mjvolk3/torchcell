@@ -29,7 +29,7 @@ Login nodes carry scheduler commands and rsync only; every poll runs on GilaHype
 |---|---|---|---|---|
 | polaris | `/eagle/GenesisHackathonOct26/mjvolk3` | PBS Pro, `-A GenesisHackathonOct26 -l filesystems=home:eagle` | 4x A100 40 GB per node | `cu128` |
 | aurora | `/flare/GenesisHackathonOct26/mjvolk3` | PBS Pro, `-l filesystems=home:flare` | 6x Intel Max 1550 (12 tiles) per node | `xpu` |
-| perlmutter | `/global/cfs/cdirs/m5429/mjvolk3` | slurm, `-A m5429_g -C gpu` | 4x A100 per node | `cu128` |
+| perlmutter | `/global/cfs/cdirs/gen0070/mjvolk3` | slurm, `-A gen0070_g -C gpu` | 4x A100 per node | `cu128` |
 
 Under each prefix: `miniforge3/` (our own, python 3.13), `torchcell/` (the rsynced tree the
 jobs run from), `torchcell-data/` (`DATA_ROOT`). The site Python stacks are below torchcell's
@@ -128,3 +128,9 @@ exclude, fixed in `sync_code.sh`), and 8938786 died at `import torchcell.models`
 import section was made crash-proof.
 
 Result JSONs: `results/pyg_probe_polaris_7757532.json`, `results/pyg_probe_aurora_8938797.json`.
+
+## 2026.12.30 - Perlmutter moves to project gen0070
+
+NERSC project `m5429` is deleted: `sacctmgr show assoc user=mjvolk3` lists `m5429` and `m5429_g` as `deleted`, and the twenty `030-pm-*` jobs submitted under `m5429_g` on 2026-10-23 sat as `PENDING (InvalidQOS)` until they were cancelled on 2026-12-30. The one NERSC project is now `gen0070`, GPU account `gen0070_g` (25,000 GPU node-hours, 14 used on 2026-12-30). Owner, 2026-12-30: "we should only be using this one now".
+
+`scripts/perlmutter_smoke.slurm` and the `perlmutter` entry of `scripts/machines.sh` now name `-A gen0070_g` and the prefix `/global/cfs/cdirs/gen0070/mjvolk3`. The scheduler accepts the smoke job's shape under the new account (`sbatch --test-only -A gen0070_g -C gpu -q debug -N 1 --gpus-per-node=1 -c 32 -t 00:20:00`, run 2026-12-30, returned a start estimate). The smoke itself has NOT been rerun: nothing is staged under the new prefix yet, so `install_env.sh` and `sync_code.sh` have to run there first. The old prefix `/global/cfs/cdirs/m5429/mjvolk3` (`miniforge3/`, `torchcell/`, `torchcell-030/`, `torchcell-data/`) was still readable on 2026-12-30. Experiment 048 runs from scratch instead (`/pscratch/sd/m/mjvolk3/tc-048`, environment `/pscratch/sd/m/mjvolk3/tc-env`), because CFS refuses the file locks W&B and LMDB take.

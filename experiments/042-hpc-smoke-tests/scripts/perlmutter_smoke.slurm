@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH -A m5429_g
+#SBATCH -A gen0070_g
 #SBATCH -C gpu
 #SBATCH -q debug
 #SBATCH -N 1
@@ -7,13 +7,13 @@
 #SBATCH -c 32
 #SBATCH -t 00:20:00
 #SBATCH -J 042-smoke-perlmutter
-#SBATCH -o /global/cfs/cdirs/m5429/mjvolk3/torchcell/experiments/042-hpc-smoke-tests/slurm/output/%x_%j.out
+#SBATCH -o /global/cfs/cdirs/gen0070/mjvolk3/torchcell/experiments/042-hpc-smoke-tests/slurm/output/%x_%j.out
 # experiments/042-hpc-smoke-tests/scripts/perlmutter_smoke.slurm
 # [[experiments.042-hpc-smoke-tests.scripts.perlmutter_smoke]]
 # Submit from a Perlmutter login node:  sbatch <this file>   (paths match machines.sh).
 set -euo pipefail
 
-TC_PREFIX=/global/cfs/cdirs/m5429/mjvolk3
+TC_PREFIX=/global/cfs/cdirs/gen0070/mjvolk3
 TC_TREE=$TC_PREFIX/torchcell
 PY=$TC_PREFIX/miniforge3/envs/torchcell/bin/python
 

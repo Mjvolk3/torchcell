@@ -42,7 +42,7 @@ case "$machine" in
     # password prompt.
     export TC_SSH_HOST="mjvolk3@perlmutter.nersc.gov"
     export TC_SSH_OPTS="-i $HOME/.ssh/nersc -o BatchMode=yes"
-    export TC_PREFIX="/global/cfs/cdirs/m5429/mjvolk3"
+    export TC_PREFIX="/global/cfs/cdirs/gen0070/mjvolk3"
     export TC_ACCEL="cu128"
     export TC_SUBMIT="sbatch"
     export TC_JOBSCRIPT="experiments/042-hpc-smoke-tests/scripts/perlmutter_smoke.slurm"

@@ -1,0 +1,21 @@
+%% notes-tex/multimodal/052-ecoli-multitask-cgt/tables/r02_lambda_table.tex
+%% SOURCE: experiments/052-ecoli-multitask-cgt/scripts/analyze_r02_052.py
+%% from results/runs/r02-l*_*.json and results/ridge_baselines_052.csv
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Row & $\lambda$ & Runs & Window target loss $\downarrow$ & Window loss minus $\lambda=0$ & Lowest-epoch target loss $\downarrow$ & Window train target loss & Window pantothenate $\rho$ $\uparrow$ \\
+\midrule
+Train mean & -- & 5 & $1.043 \pm 0.071$ & -- & $1.043 \pm 0.071$ & -- & -- \\
+Ridge, target & -- & 5 & $1.040 \pm 0.070$ & -- & $1.040 \pm 0.070$ & -- & -- \\
+\addlinespace
+A2 & 0 & 15 & $1.480 \pm 0.077$ & -- & $\mathbf{1.035 \pm 0.070}$ & $0.042 \pm 0.000$ & $0.028 \pm 0.013$ \\
+A2 & $10^{-5}$ & 15 & $1.437 \pm 0.069$ & $-0.043 \pm 0.014$ & $1.037 \pm 0.071$ & $0.043 \pm 0.000$ & $0.032 \pm 0.011$ \\
+A2 & $10^{-4}$ & 15 & $1.373 \pm 0.063$ & $-0.107 \pm 0.024$ & $1.040 \pm 0.069$ & $0.048 \pm 0.000$ & $0.017 \pm 0.014$ \\
+A2 & $10^{-3}$ & 15 & $\mathbf{1.281 \pm 0.060}$ & $-0.199 \pm 0.019$ & $1.037 \pm 0.070$ & $0.069 \pm 0.000$ & $0.010 \pm 0.015$ \\
+\addlinespace
+A6 & 0 & 15 & $1.344 \pm 0.071$ & -- & $1.040 \pm 0.067$ & $0.680 \pm 0.038$ & $0.040 \pm 0.023$ \\
+A6 & $10^{-5}$ & 15 & $1.332 \pm 0.067$ & $-0.011 \pm 0.016$ & $1.048 \pm 0.069$ & $0.662 \pm 0.040$ & $0.038 \pm 0.027$ \\
+A6 & $10^{-4}$ & 15 & $1.345 \pm 0.066$ & $0.001 \pm 0.017$ & $1.050 \pm 0.067$ & $0.502 \pm 0.012$ & $0.017 \pm 0.024$ \\
+A6 & $10^{-3}$ & 15 & $1.304 \pm 0.063$ & $-0.040 \pm 0.021$ & $1.055 \pm 0.066$ & $0.524 \pm 0.015$ & $0.004 \pm 0.021$ \\
+\bottomrule
+\end{tabular}

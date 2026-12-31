@@ -38,6 +38,7 @@ Sec.~\ref{sec:round1}, one cell per gene with a label vector per block. \\
 \file{scripts/train_multitask_052.py} & The multi-head trainer, with
 \file{scripts/gh_train_052.slurm} as its GilaHyper job. \\
 \file{scripts/analyze_r01_052.py} & Tables and figures of round 1 from the run records. \\
+\file{scripts/analyze_r02_052.py} & Tables and figure of round 2 from the run records. \\
 \file{scripts/wandb_view_052.py} & Writes the saved W\&B views of a round. \\
 \bottomrule
 \end{tabular}
@@ -50,9 +51,9 @@ The cached pull under \texttt{\$DATA\_ROOT} serves a reader without that access.
 \subsection{What remains\secstatus{todo}}
 
 \begin{enumerate}
-\item \textbf{Round 2.} The changes of Sec.~\ref{sec:round1}: the STRING regularization
-switched on, a fixed training budget, single-block control arms for objective 3, and a
-target with linear signal.
+\item \textbf{Round 3.} The changes of Sec.~\ref{sec:round2}: larger regularization
+weights in A6, single-block control arms for objective 3, and growth AUC as a second
+target.
 \item \textbf{FBA reference for pantothenate.} Arm A1 has been run for succinate only.
 \item \textbf{Leaderboard.} The benchmark tasks of Sec.~\ref{sec:datasetqueries} are in
 open pull request 1695. Their probes are posted after the board export, the landing of

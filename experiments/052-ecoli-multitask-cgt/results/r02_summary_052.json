@@ -1,0 +1,86 @@
+{
+  "runs": 120,
+  "aggregation": "seeds averaged within a fold, then mean and standard error over folds; paired differences from lambda 0 of the same arm and from A2 at the same lambda are per fold",
+  "per_cell": [
+    {
+      "arm": "A2",
+      "lambda": "0",
+      "runs": 15,
+      "best_epoch_median": 1.0,
+      "epochs_run_median": 164.0,
+      "steps_run_min": 9300,
+      "steps_run_max": 9300,
+      "minutes_median": 6.6979276339
+    },
+    {
+      "arm": "A2",
+      "lambda": "1e-3",
+      "runs": 15,
+      "best_epoch_median": 1.0,
+      "epochs_run_median": 164.0,
+      "steps_run_min": 9300,
+      "steps_run_max": 9300,
+      "minutes_median": 16.5402133862
+    },
+    {
+      "arm": "A2",
+      "lambda": "1e-4",
+      "runs": 15,
+      "best_epoch_median": 1.0,
+      "epochs_run_median": 164.0,
+      "steps_run_min": 9300,
+      "steps_run_max": 9300,
+      "minutes_median": 16.478930223
+    },
+    {
+      "arm": "A2",
+      "lambda": "1e-5",
+      "runs": 15,
+      "best_epoch_median": 1.0,
+      "epochs_run_median": 164.0,
+      "steps_run_min": 9300,
+      "steps_run_max": 9300,
+      "minutes_median": 16.4812319358
+    },
+    {
+      "arm": "A6",
+      "lambda": "0",
+      "runs": 15,
+      "best_epoch_median": 10.0,
+      "epochs_run_median": 60.0,
+      "steps_run_min": 9300,
+      "steps_run_max": 9300,
+      "minutes_median": 10.4340101361
+    },
+    {
+      "arm": "A6",
+      "lambda": "1e-3",
+      "runs": 15,
+      "best_epoch_median": 10.0,
+      "epochs_run_median": 60.0,
+      "steps_run_min": 9300,
+      "steps_run_max": 9300,
+      "minutes_median": 20.3338776588
+    },
+    {
+      "arm": "A6",
+      "lambda": "1e-4",
+      "runs": 15,
+      "best_epoch_median": 10.0,
+      "epochs_run_median": 60.0,
+      "steps_run_min": 9300,
+      "steps_run_max": 9300,
+      "minutes_median": 20.2705294847
+    },
+    {
+      "arm": "A6",
+      "lambda": "1e-5",
+      "runs": 15,
+      "best_epoch_median": 10.0,
+      "epochs_run_median": 60.0,
+      "steps_run_min": 9300,
+      "steps_run_max": 9300,
+      "minutes_median": 20.2511390011
+    }
+  ]
+}

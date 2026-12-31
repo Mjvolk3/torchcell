@@ -25,7 +25,11 @@ regularization switched off. No arm predicts
 the target for held-out genes better than the mean of the training genes: the validation
 loss is 1.035 to 1.068 against 1.043 for the train mean, the flux layer raises it by
 $0.033 \pm 0.003$, and co-labels leave it unchanged. The co-target heads reach the
-linear reference on growth, fitness, and essentiality and do not pass it. Each dataset
+linear reference on growth, fitness, and essentiality and do not pass it. A second round
+of 120 runs switched the STRING regularization on at a fixed budget of 9{,}300 steps.
+The target stays at the train mean at every weight, and at the largest weight the
+co-target heads pass the linear reference on fitness, at a Pearson $r$ of 0.311 against
+0.242, and on essentiality, at an AUROC of 0.917 against 0.901. Each dataset
 also has its own query and a benchmark task with linear probes. One new dataset is proposed, the fermentation screen of Kim et al.\ (2013),
 which measures five secreted products in 472 Keio deletion strains and would give the
 experiment a titer as its target.

@@ -456,3 +456,7 @@ Dokwal 2026.
 - Per-dataset queries are in `experiments/052-ecoli-multitask-cgt/queries/datasets/` (nine files). The matching benchmark tasks and linear probes are in open PR #1695; the board export has not run, so nothing is on the website.
 - The report gained Sec. 7 (round 1), the per-dataset query and task table in Sec. 4, and a revised abstract, design and handover. Tables from `analyze_r01_052.py` and `report_tables_tasks_052.py`.
 - Deferred by the owner: benchmark subsets inside the task object.
+
+## 2026.12.30 - Round r02 Finished
+
+Round r02 (jobs 13494 to 13613, 120 runs, A2 and A6 at STRING regularization 0, 1e-5, 1e-4, 1e-3, 9,300 steps each) is analyzed in [[experiments.052-ecoli-multitask-cgt.campaigns.2026-12-30-r02-string-regularization]] and is Sec. 8 of the report. The target stays at the train mean at every lambda (lowest-epoch validation loss 1.035 to 1.055 against 1.043). In A6 the co-heads rise with lambda and at 1e-3 the window scores are above ridge on wang_fit (0.311 against 0.242), baba_yield, baba_ess (AUROC 0.917 against 0.901), camp_gr and camp_morph, with rapp_auc still below (0.272 against 0.313). The grid does not bracket the best lambda. Script: `experiments/052-ecoli-multitask-cgt/scripts/analyze_r02_052.py`.

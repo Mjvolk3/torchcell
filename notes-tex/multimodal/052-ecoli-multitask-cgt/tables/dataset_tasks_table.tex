@@ -1,0 +1,24 @@
+%% notes-tex/multimodal/052-ecoli-multitask-cgt/tables/dataset_tasks_table.tex
+%% SOURCE: experiments/052-ecoli-multitask-cgt/scripts/report_tables_tasks_052.py
+%% from results/multitask_store_052.json and the experiment 050 linear_probes.csv
+\begin{tabular}{@{}llrlrr@{}}
+\toprule
+Query file & Benchmark task & Samples & Best feature & Validation score $\uparrow$ & Random features \\
+\midrule
+\file{rapp_met.cql} & \texttt{ecoli-metabolome-rapp2026} & 2{,}990 & GenSLM 25M & $r$ 0.022 & 0.003 \\
+\file{rapp_auc.cql} & \texttt{ecoli-growth-auc-rapp2026} & 1{,}513 & GenSLM 25M & $r$ 0.133 & 0.006 \\
+\file{rapp_tgt.cql} & \texttt{ecoli-targeted-metabolome-rapp2026} & 476 & ProtT5 & $r$ 0.091 & 0.060 \\
+\file{wang_fit.cql} & \texttt{ecoli-crispri-fitness-wang2018-essentiality} & 4{,}037 & ProtT5 & $r$ 0.519 & -0.006 \\
+\file{wang_fit.cql} & \texttt{ecoli-crispri-fitness-wang2018-auxotrophy} & 3{,}925 & CaLM & $r$ 0.111 & -0.031 \\
+\file{wang_fit.cql} & \texttt{ecoli-crispri-fitness-wang2018-trp-biosynthesis} & 3{,}925 & Codon frequency & $r$ 0.091 & 0.003 \\
+\file{wang_fit.cql} & \texttt{ecoli-crispri-fitness-wang2018-furfural-tolerance} & 3{,}925 & Codon frequency & $r$ 0.145 & -0.012 \\
+\file{wang_fit.cql} & \texttt{ecoli-crispri-fitness-wang2018-isobutanol-tolerance} & 3{,}925 & Codon frequency & $r$ 0.073 & -0.008 \\
+\file{fuhr_met.cql} & \texttt{ecoli-metabolome-fuhrer2017} & 3{,}624 & CaLM & $r$ 0.007 & 0.000 \\
+\file{camp_gr.cql} & \texttt{ecoli-growth-rate-campos2018} & 3{,}573 & Codon frequency & $r$ 0.072 & 0.007 \\
+\file{camp_morph.cql} & \texttt{ecoli-morphology-campos2018} & 3{,}573 & ProtT5 & $r$ 0.027 & 0.009 \\
+\file{baba_yield.cql} & \texttt{ecoli-growth-yield-baba2006-lb-22h} & 3{,}762 & Codon frequency & $r$ 0.126 & 0.013 \\
+\file{baba_yield.cql} & \texttt{ecoli-growth-yield-baba2006-mops-24h} & 3{,}762 & ESM-2 & $r$ 0.100 & -0.002 \\
+\file{baba_yield.cql} & \texttt{ecoli-growth-yield-baba2006-mops-48h} & 3{,}761 & Codon frequency & $r$ 0.059 & 0.005 \\
+\file{baba_ess.cql} & \texttt{ecoli-gene-essentiality-baba2006} & 4{,}010 & ProtT5 & AUROC 0.828 & 0.508 \\
+\bottomrule
+\end{tabular}

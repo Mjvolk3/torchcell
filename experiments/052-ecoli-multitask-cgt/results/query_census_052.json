@@ -1,0 +1,6570 @@
+{
+ "experiment": "052-ecoli-multitask-cgt",
+ "query": "experiments/052-ecoli-multitask-cgt/queries/ecoli_multitask_052.cql",
+ "kg_version": "5.0",
+ "kg_release": "2026.12.18-b3a3745c",
+ "neo4j_uri": "bolt://localhost:7687",
+ "host": "gilahyper",
+ "ran_at": "2026-12-29T16:33:43-0600",
+ "query_seconds": 137.6,
+ "records_returned": 60624,
+ "bytes_streamed": 10520678423,
+ "datasets": [
+  {
+   "dataset": "MetabolomeRapp2026Dataset",
+   "layer": "crispri",
+   "short_name": "Rapp 2026 metabolome",
+   "served": 3024,
+   "returned": 3024,
+   "single_gene_records": 2994,
+   "wild_type_records": 30,
+   "excluded": {
+    "two_or_more_gene_level_perturbations": 0,
+    "non_gene_level_perturbation": 0,
+    "by_perturbation_count": {}
+   },
+   "perturbation_types": {
+    "crispr_interference": 2994
+   },
+   "gene_namespaces": {
+    "ecoli_k12_mg1655_bnumber": 2994
+   },
+   "distinct_stored_names": 1497,
+   "distinct_genes_resolved": 1495,
+   "unresolved": [
+    {
+     "stored_name": "b2092",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4583",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    }
+   ],
+   "label_name": "metabolite_level",
+   "label_width_min": 1321,
+   "label_width_max": 1321,
+   "label_width_mode": 1321,
+   "media": [
+    "M9 glucose (Rapp 2026): 7.52 g/L Na2HPO4 2H2O, 5 g/L KH2PO4, 1.5 g/L (NH4)2SO4, 0.5 g/L NaCl, 0.1 mM CaCl2, 1 mM MgSO4, 60 uM FeCl3, 2.8 uM thiamine-HCl, trace salts, 5 g/L glucose, 100 ug/mL ampicillin"
+   ],
+   "temperature_celsius": [
+    37.0
+   ],
+   "strains": [
+    "YYdCas9"
+   ],
+   "reference_assembly_sets": [
+    "ecoli_K12_MG1655_ASM584v2"
+   ],
+   "records_per_gene": {
+    "2": 1495
+   },
+   "genes_in_iml1515": 1495,
+   "genes_that_are_tokens": 1495
+  },
+  {
+   "dataset": "GrowthAucRapp2026Dataset",
+   "layer": "crispri",
+   "short_name": "Rapp 2026 growth AUC",
+   "served": 1515,
+   "returned": 1515,
+   "single_gene_records": 1515,
+   "wild_type_records": 0,
+   "excluded": {
+    "two_or_more_gene_level_perturbations": 0,
+    "non_gene_level_perturbation": 0,
+    "by_perturbation_count": {}
+   },
+   "perturbation_types": {
+    "crispr_interference": 1515
+   },
+   "gene_namespaces": {
+    "ecoli_k12_mg1655_bnumber": 1515
+   },
+   "distinct_stored_names": 1515,
+   "distinct_genes_resolved": 1513,
+   "unresolved": [
+    {
+     "stored_name": "b2092",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4583",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    }
+   ],
+   "label_name": "fitness",
+   "label_width_min": 1,
+   "label_width_max": 1,
+   "label_width_mode": 1,
+   "media": [
+    "M9 glucose (Rapp 2026): 7.52 g/L Na2HPO4 2H2O, 5 g/L KH2PO4, 1.5 g/L (NH4)2SO4, 0.5 g/L NaCl, 0.1 mM CaCl2, 1 mM MgSO4, 60 uM FeCl3, 2.8 uM thiamine-HCl, trace salts, 5 g/L glucose, 100 ug/mL ampicillin"
+   ],
+   "temperature_celsius": [
+    37.0
+   ],
+   "strains": [
+    "YYdCas9"
+   ],
+   "reference_assembly_sets": [
+    "ecoli_K12_MG1655_ASM584v2"
+   ],
+   "records_per_gene": {
+    "1": 1513
+   },
+   "genes_in_iml1515": 1513,
+   "genes_that_are_tokens": 1513
+  },
+  {
+   "dataset": "TargetedMetabolomeRapp2026Dataset",
+   "layer": "crispri",
+   "short_name": "Rapp 2026 targeted",
+   "served": 482,
+   "returned": 482,
+   "single_gene_records": 477,
+   "wild_type_records": 5,
+   "excluded": {
+    "two_or_more_gene_level_perturbations": 0,
+    "non_gene_level_perturbation": 0,
+    "by_perturbation_count": {}
+   },
+   "perturbation_types": {
+    "crispr_interference": 477
+   },
+   "gene_namespaces": {
+    "ecoli_k12_mg1655_bnumber": 477
+   },
+   "distinct_stored_names": 407,
+   "distinct_genes_resolved": 406,
+   "unresolved": [
+    {
+     "stored_name": "b4583",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    }
+   ],
+   "label_name": "metabolite_level",
+   "label_width_min": 1,
+   "label_width_max": 5,
+   "label_width_mode": 1,
+   "media": [
+    "M9 glucose (Rapp 2026): 7.52 g/L Na2HPO4 2H2O, 5 g/L KH2PO4, 1.5 g/L (NH4)2SO4, 0.5 g/L NaCl, 0.1 mM CaCl2, 1 mM MgSO4, 60 uM FeCl3, 2.8 uM thiamine-HCl, trace salts, 5 g/L glucose, 100 ug/mL ampicillin"
+   ],
+   "temperature_celsius": [
+    37.0
+   ],
+   "strains": [
+    "YYdCas9"
+   ],
+   "reference_assembly_sets": [
+    "ecoli_K12_MG1655_ASM584v2"
+   ],
+   "records_per_gene": {
+    "1": 336,
+    "2": 70
+   },
+   "genes_in_iml1515": 406,
+   "genes_that_are_tokens": 406
+  },
+  {
+   "dataset": "CrispriGeneFitnessWang2018Dataset",
+   "layer": "crispri",
+   "short_name": "Wang 2018 fitness",
+   "served": 20158,
+   "returned": 20073,
+   "single_gene_records": 20073,
+   "wild_type_records": 0,
+   "excluded": {
+    "two_or_more_gene_level_perturbations": 85,
+    "non_gene_level_perturbation": 0,
+    "by_perturbation_count": {
+     "2": 29,
+     "3": 19,
+     "4": 5,
+     "5": 11,
+     "6": 10,
+     "7": 10,
+     "8": 1
+    }
+   },
+   "perturbation_types": {
+    "crispr_interference": 20073
+   },
+   "gene_namespaces": {
+    "ecoli_k12_mg1655_bnumber": 20073
+   },
+   "distinct_stored_names": 4115,
+   "distinct_genes_resolved": 4113,
+   "unresolved": [
+    {
+     "stored_name": "b4590",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_retired"
+    },
+    {
+     "stored_name": "b4700",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_retired"
+    }
+   ],
+   "label_name": "environment_response",
+   "label_width_min": 1,
+   "label_width_max": 1,
+   "label_width_mode": 1,
+   "media": [
+    "LB, Miller (10 g/L tryptone, 5 g/L yeast extract, 10 g/L NaCl), liquid"
+   ],
+   "temperature_celsius": [
+    37.0
+   ],
+   "strains": [
+    "MG1655"
+   ],
+   "reference_assembly_sets": [
+    "ecoli_K12_MG1655_ASM584v2"
+   ],
+   "records_per_gene": {
+    "1": 125,
+    "4": 2,
+    "5": 3986
+   },
+   "genes_in_iml1515": 1510,
+   "genes_that_are_tokens": 4039
+  },
+  {
+   "dataset": "MetabolomeFuhrer2017Dataset",
+   "layer": "keio",
+   "short_name": "Fuhrer 2017 metabolome",
+   "served": 11570,
+   "returned": 11459,
+   "single_gene_records": 11363,
+   "wild_type_records": 96,
+   "excluded": {
+    "two_or_more_gene_level_perturbations": 111,
+    "non_gene_level_perturbation": 0,
+    "by_perturbation_count": {
+     "2": 90,
+     "3": 21
+    }
+   },
+   "perturbation_types": {
+    "released_identifier": 11363
+   },
+   "gene_namespaces": {
+    "ecoli_k12_bw25113_locus_tag": 11363
+   },
+   "distinct_stored_names": 3785,
+   "distinct_genes_resolved": 3623,
+   "unresolved": [
+    {
+     "stored_name": "JW0055",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0207",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0225",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0226",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0247",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW0255",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0258",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW0259",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0270",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0276",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0291",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0340",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0350",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0362",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0383",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0488",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0489",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0498",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW0526",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0527",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0530",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0551",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0552",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0620",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0621",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW0692",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0694",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW0695",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1128",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW1130",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW1135",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1137",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1162",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1311",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1360",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1361",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1451",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1453",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1466",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW1467",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1468",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1499",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1502",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW1503",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1536",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1541",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1559",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1560",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1568",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1571",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1920",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW1980",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW1988",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2110",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2232",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2334",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2335",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW2352",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2355",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2619",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2621",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW2629",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2631",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW2633",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW2655",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2818",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2824",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW2831",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2882",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3103",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3236",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3390",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3457",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW3471",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3618",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3658",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3659",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3660",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW3749",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3750",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW3755",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW3780",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW3998",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW4163",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW4182",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW4195",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW4227",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW4233",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW4242",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW4246",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW4271",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW4302",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW4313",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5001",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5002",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5037",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5049",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5051",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5078",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5094",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5095",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5145",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5169",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "no_one_to_one_eck_pair"
+    },
+    {
+     "stored_name": "JW5170",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5172",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5173",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5178",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5179",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5203",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5211",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5212",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5237",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5244",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5257",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5326",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5327",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5328",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5358",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5383",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5384",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5386",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5420",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5423",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5424",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5425",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5426",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5428",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5457",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5458",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5459",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5460",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5461",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5484",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5496",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5507",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5527",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5674",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5678",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5770",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5787",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5796",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5811",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5812",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5813",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5814",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5815",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5838",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5839",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5846",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5848",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5864",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5893",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5904",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5913",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5922",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5924",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5926",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5937",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5941",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5953",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5954",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5960",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    }
+   ],
+   "label_name": "metabolite_level",
+   "label_width_min": 7534,
+   "label_width_max": 7534,
+   "label_width_mode": 7534,
+   "media": [
+    "glucose M9 minimal medium with casein hydrolysate (Fuhrer 2017; ammonium sulfate, trace elements, thiamine)"
+   ],
+   "temperature_celsius": [
+    37.0
+   ],
+   "strains": [
+    "BW25113"
+   ],
+   "reference_assembly_sets": [
+    "ecoli_K12_BW25113_ASM75055v1"
+   ],
+   "records_per_gene": {
+    "3": 3619,
+    "5": 4
+   },
+   "genes_in_iml1515": 1344,
+   "genes_that_are_tokens": 3619
+  },
+  {
+   "dataset": "GrowthRateCampos2018Dataset",
+   "layer": "keio",
+   "short_name": "Campos 2018 growth",
+   "served": 4024,
+   "returned": 4024,
+   "single_gene_records": 3784,
+   "wild_type_records": 240,
+   "excluded": {
+    "two_or_more_gene_level_perturbations": 0,
+    "non_gene_level_perturbation": 0,
+    "by_perturbation_count": {}
+   },
+   "perturbation_types": {
+    "deletion_strain": 3784
+   },
+   "gene_namespaces": {
+    "ecoli_k12_bw25113_locus_tag": 3784
+   },
+   "distinct_stored_names": 3720,
+   "distinct_genes_resolved": 3584,
+   "unresolved": [
+    {
+     "stored_name": "BW25113_0218",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0229",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0230",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0235",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0236",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0258",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0263",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0276",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0297",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0300",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0349",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0392",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0499",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0501",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0539",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0542",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0553",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0561",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0562",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0563",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0691",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0703",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0705",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1028",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1146",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "no_one_to_one_eck_pair"
+    },
+    {
+     "stored_name": "BW25113_1152",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1157",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1172",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "no_one_to_one_eck_pair"
+    },
+    {
+     "stored_name": "BW25113_1361",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1362",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1366",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1368",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1456",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1459",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1471",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1472",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1505",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1506",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1548",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1567",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1568",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1577",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1579",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1936",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1999",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2006",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2122",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2139",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2190",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2238",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2353",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2355",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2356",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2358",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2638",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2641",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2648",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2650",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2681",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2850",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2854",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2856",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2858",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2859",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2863",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2915",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2969",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2970",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2981",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3046",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3134",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3135",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3268",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3427",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3443",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3504",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3534",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3643",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3683",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3777",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4038",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4104",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4205",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4236",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4271",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4281",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4282",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4286",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4308",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4339",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4342",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4350",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4364",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4462",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4486",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4488",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4490",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4491",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4492",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4493",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4494",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4495",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4496",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4497",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4498",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4499",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4500",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4505",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4508",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4514",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4519",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4521",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4524",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4525",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4538",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4545",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4552",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4556",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4569",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4570",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4571",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4575",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4578",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4579",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4580",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4581",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4582",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4600",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4623",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4658",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4659",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4660",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4661",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4693",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4694",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4696",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    }
+   ],
+   "label_name": "environment_response",
+   "label_width_min": 1,
+   "label_width_max": 1,
+   "label_width_mode": 1,
+   "media": [
+    "M9 with 0.1% (w/v) casamino acids and 0.2% (w/v) glucose (Campos 2018)"
+   ],
+   "temperature_celsius": [
+    30.0
+   ],
+   "strains": [
+    "BW25113"
+   ],
+   "reference_assembly_sets": [
+    "ecoli_K12_BW25113_ASM75055v1"
+   ],
+   "records_per_gene": {
+    "1": 3571,
+    "2": 13
+   },
+   "genes_in_iml1515": 1328,
+   "genes_that_are_tokens": 3580
+  },
+  {
+   "dataset": "MorphologyCampos2018Dataset",
+   "layer": "keio",
+   "short_name": "Campos 2018 morphology",
+   "served": 4024,
+   "returned": 4024,
+   "single_gene_records": 3784,
+   "wild_type_records": 240,
+   "excluded": {
+    "two_or_more_gene_level_perturbations": 0,
+    "non_gene_level_perturbation": 0,
+    "by_perturbation_count": {}
+   },
+   "perturbation_types": {
+    "deletion_strain": 3784
+   },
+   "gene_namespaces": {
+    "ecoli_k12_bw25113_locus_tag": 3784
+   },
+   "distinct_stored_names": 3720,
+   "distinct_genes_resolved": 3584,
+   "unresolved": [
+    {
+     "stored_name": "BW25113_0218",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0229",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0230",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0235",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0236",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0258",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0263",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0276",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0297",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0300",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0349",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0392",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0499",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0501",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0539",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0542",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0553",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0561",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0562",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0563",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0691",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0703",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_0705",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1028",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1146",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "no_one_to_one_eck_pair"
+    },
+    {
+     "stored_name": "BW25113_1152",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1157",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1172",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "no_one_to_one_eck_pair"
+    },
+    {
+     "stored_name": "BW25113_1361",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1362",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1366",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1368",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1456",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1459",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1471",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1472",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1505",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1506",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1548",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1567",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1568",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1577",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1579",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1936",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_1999",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2006",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2122",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2139",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2190",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2238",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2353",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2355",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2356",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2358",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2638",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2641",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2648",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2650",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2681",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2850",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2854",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2856",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2858",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2859",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2863",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2915",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2969",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2970",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_2981",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3046",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3134",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3135",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3268",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3427",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3443",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3504",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3534",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3643",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3683",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_3777",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4038",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4104",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4205",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4236",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4271",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4281",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4282",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4286",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4308",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4339",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4342",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4350",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4364",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4462",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4486",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4488",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4490",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4491",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4492",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4493",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4494",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4495",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4496",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4497",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4498",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4499",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4500",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4505",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4508",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4514",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4519",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4521",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4524",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4525",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4538",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4545",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4552",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4556",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4569",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4570",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4571",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4575",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4578",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4579",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4580",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4581",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4582",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4600",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4623",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4658",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4659",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4660",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4661",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4693",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4694",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "BW25113_4696",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    }
+   ],
+   "label_name": "morphology",
+   "label_width_min": 9,
+   "label_width_max": 15,
+   "label_width_mode": 15,
+   "media": [
+    "M9 with 0.1% (w/v) casamino acids and 0.2% (w/v) glucose (Campos 2018)"
+   ],
+   "temperature_celsius": [
+    30.0
+   ],
+   "strains": [
+    "BW25113"
+   ],
+   "reference_assembly_sets": [
+    "ecoli_K12_BW25113_ASM75055v1"
+   ],
+   "records_per_gene": {
+    "1": 3571,
+    "2": 13
+   },
+   "genes_in_iml1515": 1328,
+   "genes_that_are_tokens": 3580
+  },
+  {
+   "dataset": "GrowthYieldBaba2006Dataset",
+   "layer": "keio",
+   "short_name": "Baba 2006 yield",
+   "served": 11735,
+   "returned": 11735,
+   "single_gene_records": 11735,
+   "wild_type_records": 0,
+   "excluded": {
+    "two_or_more_gene_level_perturbations": 0,
+    "non_gene_level_perturbation": 0,
+    "by_perturbation_count": {}
+   },
+   "perturbation_types": {
+    "deletion_strain": 11735
+   },
+   "gene_namespaces": {
+    "ecoli_k12_mg1655_bnumber": 11735
+   },
+   "distinct_stored_names": 3909,
+   "distinct_genes_resolved": 3758,
+   "unresolved": [
+    {
+     "stored_name": "b0218",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0229",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0230",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0235",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0236",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0240",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0257",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0263",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0297",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0300",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0359",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0362",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0370",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_retired"
+    },
+    {
+     "stored_name": "b0371",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0374",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0392",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0499",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0500",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0510",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_retired"
+    },
+    {
+     "stored_name": "b0539",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0542",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0553",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0562",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0625",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0626",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0690",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0691",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0703",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b0705",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1016",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1017",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1028",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1152",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1157",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1169",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1170",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1173",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1318",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1362",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1371",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1401",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1405",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1416",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1417",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1456",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1458",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1459",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1470",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1506",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1509",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1510",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1577",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1579",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1720",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1721",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1933",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1934",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1935",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1936",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1964",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1965",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1966",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1979",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1980",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1995",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1998",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b1999",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2031",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2087",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2090",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2092",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2116",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2117",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2138",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2139",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2190",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2227",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2228",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2238",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2337",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2338",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2353",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2355",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2639",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2640",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2641",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2648",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2654",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2657",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2658",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2680",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2681",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2850",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2854",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2855",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2856",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2857",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2858",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2859",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2862",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2915",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b2999",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b3000",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b3046",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b3134",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b3135",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b3217",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b3268",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b3423",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b3443",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b3489",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b3490",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b3504",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b3534",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b3681",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b3767",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b3768",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b3776",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_retired"
+    },
+    {
+     "stored_name": "b3777",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4038",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4103",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4104",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4205",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4223",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_retired"
+    },
+    {
+     "stored_name": "b4236",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4271",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4274",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_retired"
+    },
+    {
+     "stored_name": "b4275",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4276",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4281",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4282",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4286",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4308",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4338",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4339",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4462",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4486",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4505",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4508",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4519",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4521",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4524",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4530",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4531",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4540",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4543",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4549",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4552",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4556",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    },
+    {
+     "stored_name": "b4560",
+     "gene_namespace": "ecoli_k12_mg1655_bnumber",
+     "b_number": null,
+     "route": "mg1655_direct",
+     "reason": "mg1655_name_non_gene_feature"
+    }
+   ],
+   "label_name": "environment_response",
+   "label_width_min": 1,
+   "label_width_max": 1,
+   "label_width_mode": 1,
+   "media": [
+    "0.4% glucose MOPS medium with 2 mM Pi (Wanner 1994) (Baba 2006 growth assay)",
+    "LB, Lennox amounts, liquid (Baba 2006 growth assay)"
+   ],
+   "temperature_celsius": [
+    37.0
+   ],
+   "strains": [
+    "BW25113"
+   ],
+   "reference_assembly_sets": [
+    "ecoli_K12_BW25113_ASM75055v1"
+   ],
+   "records_per_gene": {
+    "3": 3754,
+    "5": 1,
+    "6": 3
+   },
+   "genes_in_iml1515": 1386,
+   "genes_that_are_tokens": 3758
+  },
+  {
+   "dataset": "GeneEssentialityBaba2006Dataset",
+   "layer": "keio",
+   "short_name": "Baba 2006 essentiality",
+   "served": 4288,
+   "returned": 4288,
+   "single_gene_records": 4288,
+   "wild_type_records": 0,
+   "excluded": {
+    "two_or_more_gene_level_perturbations": 0,
+    "non_gene_level_perturbation": 0,
+    "by_perturbation_count": {}
+   },
+   "perturbation_types": {
+    "released_identifier": 4288
+   },
+   "gene_namespaces": {
+    "ecoli_k12_bw25113_locus_tag": 4288
+   },
+   "distinct_stored_names": 4288,
+   "distinct_genes_resolved": 4003,
+   "unresolved": [
+    {
+     "stored_name": "JW0032",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW0055",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0056",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW0207",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0208",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0225",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0226",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0241",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW0247",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW0255",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0258",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW0259",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0270",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0276",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0291",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0340",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0350",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0362",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0383",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0488",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0489",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0498",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW0526",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0527",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0530",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0551",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0552",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0620",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0621",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW0670",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW0681",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW0692",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0694",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW0695",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW0962",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW1000",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW1002",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1128",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW1130",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW1135",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1137",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1162",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1311",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1360",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1361",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1402",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1413",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1451",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1453",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1466",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW1467",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1468",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1499",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1502",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW1503",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1536",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1541",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1559",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1560",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1568",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1571",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1710",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1918",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1920",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW1948",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1949",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1961",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW1980",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW1988",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2012",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2016",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2074",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2102",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2110",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2207",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW2221",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2222",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2232",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2334",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2335",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW2352",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2353",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW2355",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2619",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2621",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW2629",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2631",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW2633",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW2655",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2818",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2824",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW2831",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2882",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW2908",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW3103",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3184",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3187",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3236",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3390",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3457",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW3471",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3618",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3658",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3659",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3660",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW3740",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3741",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3749",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW3750",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW3755",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW3780",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW3998",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW4016",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW4064",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW4065",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW4163",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW4182",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW4195",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW4227",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW4233",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW4234",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW4242",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW4246",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW4271",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW4296.5",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW4302",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW4313",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5001",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5002",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5015",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5025",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5028",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5029",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5032",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5037",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5047",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5049",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5051",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5064",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5068",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5069",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5075",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5078",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5094",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5095",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5101",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5115",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5140",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5141",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5145",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5148",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5163",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5167",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5169",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "no_one_to_one_eck_pair"
+    },
+    {
+     "stored_name": "JW5170",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5172",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5173",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5176",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5178",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5179",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5183",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5190",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5191",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5193",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5194",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5203",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5211",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5212",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5227",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5231",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5236",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5237",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5244",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5257",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5266",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5278",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5305",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5319",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5320",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5321",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5325",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5326",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5327",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5328",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5337",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5340",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5357",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5358",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5360",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5379",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5383",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5384",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5386",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5392",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5398",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5410",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5411",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5417",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5420",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5423",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5424",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5425",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5426",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5428",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5436",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5447",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5452",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5457",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5458",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5459",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5460",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5461",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5471",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5474",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5480",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5484",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5496",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5497",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5507",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5527",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5552",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5554",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5565",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5572",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5635",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5639",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5647",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5649",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5661",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5662",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5674",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5675",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5678",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5684",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5712",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5717",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5719",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5720",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5725",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5726",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5728",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5751",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5763",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5764",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5765",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5766",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5770",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5781",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5787",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5796",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5799",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5802",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5811",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5812",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5813",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5814",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5815",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5838",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5839",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5846",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5848",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5864",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5893",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5901",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5904",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5906",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5912",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5913",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5915",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5916",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5922",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5924",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5926",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5937",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5941",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5953",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5954",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_retired"
+    },
+    {
+     "stored_name": "JW5960",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    },
+    {
+     "stored_name": "JW5961",
+     "gene_namespace": "ecoli_k12_bw25113_locus_tag",
+     "b_number": null,
+     "route": "bw25113_then_eck",
+     "reason": "bw25113_name_non_gene_feature"
+    }
+   ],
+   "label_name": "is_essential",
+   "label_width_min": 1,
+   "label_width_max": 1,
+   "label_width_mode": 1,
+   "media": [
+    "LB agar, Lennox amounts (Baba 2006; agar amount unstated)"
+   ],
+   "temperature_celsius": [
+    37.0
+   ],
+   "strains": [
+    "BW25113"
+   ],
+   "reference_assembly_sets": [
+    "ecoli_K12_BW25113_ASM75055v1"
+   ],
+   "records_per_gene": {
+    "1": 3997,
+    "2": 6
+   },
+   "genes_in_iml1515": 1505,
+   "genes_that_are_tokens": 3999
+  }
+ ],
+ "genes_total": 4190,
+ "genes_by_n_label_sets": {
+  "1": 172,
+  "2": 181,
+  "3": 18,
+  "4": 117,
+  "5": 126,
+  "6": 2231,
+  "7": 59,
+  "8": 980,
+  "9": 306
+ },
+ "genes_by_layer": {
+  "both": 3984,
+  "crispri": 132,
+  "keio": 74
+ },
+ "iml1515_genes": 1513,
+ "iml1515_gpr_ids_not_loci": [
+  "b2092",
+  "b4104",
+  "s0001"
+ ],
+ "iml1515_covered": 1513,
+ "gene_tokens": 4290,
+ "gene_tokens_covered": 4112,
+ "target_features_present": {
+  "succ[M-H]-": true
+ },
+ "label_names_by_dataset": {
+  "CrispriGeneFitnessWang2018Dataset": 1,
+  "GeneEssentialityBaba2006Dataset": 1,
+  "GrowthAucRapp2026Dataset": 1,
+  "GrowthRateCampos2018Dataset": 1,
+  "GrowthYieldBaba2006Dataset": 1,
+  "MetabolomeFuhrer2017Dataset": 7534,
+  "MetabolomeRapp2026Dataset": 1321,
+  "MorphologyCampos2018Dataset": 15,
+  "TargetedMetabolomeRapp2026Dataset": 340
+ }
+}

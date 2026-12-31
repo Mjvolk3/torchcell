@@ -1,0 +1,379 @@
+{
+  "measured_at": "2026-12-29T22:32:38+00:00",
+  "genome": {
+    "assembly_set": "ecoli_K12_MG1655_ASM584v2",
+    "loci": 4506,
+    "protein_coding_tokens": 4290,
+    "loci_without_protein": 216,
+    "counterpart_assembly_set": "ecoli_K12_BW25113_ASM75055v1",
+    "counterpart_loci": 4303,
+    "counterpart_protein_coding": 4131,
+    "eck_crosswalk_pairs": 4423,
+    "eck_shared_synonyms": 4435,
+    "eck_mg1655_only": 192,
+    "eck_bw25113_only": 16
+  },
+  "string": {
+    "taxon": 511145,
+    "release": "12.5",
+    "mirror_dir": "/scratch/projects/torchcell-scratch/torchcell-string/v12.5/511145",
+    "above_score_exclusive": 0,
+    "sources": [
+      {
+        "asset": "protein.links.detailed",
+        "file_name": "511145.protein.links.detailed.v12.5.txt.gz",
+        "nbytes": 8040313,
+        "sha256_pin": "522bf1c0044b7417187e16c81e0f5c5956d06411808ca9c92a765994c86e185a",
+        "sha256_recorded": "522bf1c0044b7417187e16c81e0f5c5956d06411808ca9c92a765994c86e185a",
+        "pin_matches_mirror": true
+      },
+      {
+        "asset": "protein.info",
+        "file_name": "511145.protein.info.v12.5.txt.gz",
+        "nbytes": 300532,
+        "sha256_pin": "f86c3ec473f9e27f08cb8341063e8173206cd0d0970b5764623a7fe73c3b1076",
+        "sha256_recorded": "f86c3ec473f9e27f08cb8341063e8173206cd0d0970b5764623a7fe73c3b1076",
+        "pin_matches_mirror": true
+      },
+      {
+        "asset": "protein.aliases",
+        "file_name": "511145.protein.aliases.v12.5.txt.gz",
+        "nbytes": 887275,
+        "sha256_pin": "9379c356abd3c21a004edf19e5ef89a69dde9fb6dbc6e5f1f0c9275c1e323228",
+        "sha256_recorded": "9379c356abd3c21a004edf19e5ef89a69dde9fb6dbc6e5f1f0c9275c1e323228",
+        "pin_matches_mirror": true
+      }
+    ],
+    "channels": [
+      {
+        "name": "string12_5_coexpression",
+        "channel": "coexpression",
+        "nodes": 4068,
+        "edges": 186838,
+        "mean_degree": 91.8574,
+        "median_degree": 63.0,
+        "max_degree": 748,
+        "isolated_tokens": 222,
+        "min_score": 42,
+        "max_score": 999
+      },
+      {
+        "name": "string12_5_cooccurence",
+        "channel": "cooccurence",
+        "nodes": 3474,
+        "edges": 192321,
+        "mean_degree": 110.7202,
+        "median_degree": 101.0,
+        "max_degree": 399,
+        "isolated_tokens": 816,
+        "min_score": 46,
+        "max_score": 775
+      },
+      {
+        "name": "string12_5_database",
+        "channel": "database",
+        "nodes": 2123,
+        "edges": 35915,
+        "mean_degree": 33.8342,
+        "median_degree": 12.0,
+        "max_degree": 236,
+        "isolated_tokens": 2167,
+        "min_score": 46,
+        "max_score": 967
+      },
+      {
+        "name": "string12_5_experimental",
+        "channel": "experimental",
+        "nodes": 3231,
+        "edges": 51725,
+        "mean_degree": 32.018,
+        "median_degree": 10.0,
+        "max_degree": 473,
+        "isolated_tokens": 1059,
+        "min_score": 42,
+        "max_score": 999
+      },
+      {
+        "name": "string12_5_fusion",
+        "channel": "fusion",
+        "nodes": 2280,
+        "edges": 5090,
+        "mean_degree": 4.4649,
+        "median_degree": 3.0,
+        "max_degree": 48,
+        "isolated_tokens": 2010,
+        "min_score": 42,
+        "max_score": 900
+      },
+      {
+        "name": "string12_5_neighborhood",
+        "channel": "neighborhood",
+        "nodes": 4091,
+        "edges": 145736,
+        "mean_degree": 71.2471,
+        "median_degree": 41.0,
+        "max_degree": 1334,
+        "isolated_tokens": 199,
+        "min_score": 42,
+        "max_score": 854
+      }
+    ],
+    "union_nodes": 4128,
+    "union_edges": 407201,
+    "union_mean_degree": 197.2873,
+    "union_median_degree": 181.0,
+    "union_isolated_tokens": 162,
+    "union_components": 1,
+    "union_largest_component": 4128,
+    "edge_jaccard": {
+      "string12_5_coexpression": {
+        "string12_5_coexpression": 1.0,
+        "string12_5_cooccurence": 0.154122,
+        "string12_5_database": 0.0661,
+        "string12_5_experimental": 0.146998,
+        "string12_5_fusion": 0.016132,
+        "string12_5_neighborhood": 0.290352
+      },
+      "string12_5_cooccurence": {
+        "string12_5_coexpression": 0.154122,
+        "string12_5_cooccurence": 1.0,
+        "string12_5_database": 0.02596,
+        "string12_5_experimental": 0.042023,
+        "string12_5_fusion": 0.012136,
+        "string12_5_neighborhood": 0.132523
+      },
+      "string12_5_database": {
+        "string12_5_coexpression": 0.0661,
+        "string12_5_cooccurence": 0.02596,
+        "string12_5_database": 1.0,
+        "string12_5_experimental": 0.1148,
+        "string12_5_fusion": 0.044607,
+        "string12_5_neighborhood": 0.05643
+      },
+      "string12_5_experimental": {
+        "string12_5_coexpression": 0.146998,
+        "string12_5_cooccurence": 0.042023,
+        "string12_5_database": 0.1148,
+        "string12_5_experimental": 1.0,
+        "string12_5_fusion": 0.018062,
+        "string12_5_neighborhood": 0.126443
+      },
+      "string12_5_fusion": {
+        "string12_5_coexpression": 0.016132,
+        "string12_5_cooccurence": 0.012136,
+        "string12_5_database": 0.044607,
+        "string12_5_experimental": 0.018062,
+        "string12_5_fusion": 1.0,
+        "string12_5_neighborhood": 0.025295
+      },
+      "string12_5_neighborhood": {
+        "string12_5_coexpression": 0.290352,
+        "string12_5_cooccurence": 0.132523,
+        "string12_5_database": 0.05643,
+        "string12_5_experimental": 0.126443,
+        "string12_5_fusion": 0.025295,
+        "string12_5_neighborhood": 1.0
+      }
+    }
+  },
+  "gem": {
+    "model_id": "iML1515",
+    "model_path": "/scratch/projects/torchcell-scratch/torchcell-gems/iML1515/iML1515.json",
+    "sha256": "b0f9199f048779bb08a14dfa6c09ec56d35b8750d2f99681980d0f098355fbf5",
+    "sha256_pin": "b0f9199f048779bb08a14dfa6c09ec56d35b8750d2f99681980d0f098355fbf5",
+    "pin_matches_file": true,
+    "source": "BiGG Models",
+    "source_url": "https://bigg.ucsd.edu/static/models/iML1515.json",
+    "reactions": 2712,
+    "metabolites": 1877,
+    "genes": 1516,
+    "compartments": {
+      "c": "cytosol",
+      "e": "extracellular space",
+      "p": "periplasm"
+    },
+    "exchange_reactions": 331,
+    "boundary_reactions": 337,
+    "reactions_with_gpr": 2266,
+    "genes_that_are_tokens": 1513,
+    "gene_ids_not_tokens": [
+      "b2092",
+      "b4104",
+      "s0001"
+    ],
+    "string_union_nodes_metabolic": 1513,
+    "growth_reaction_ids": [
+      "BIOMASS_Ec_iML1515_core_75p37M"
+    ],
+    "genes_per_reaction": {
+      "n": 2266.0,
+      "min": 1.0,
+      "median": 1.0,
+      "mean": 2.0406,
+      "max": 17.0
+    },
+    "reactions_per_gene": {
+      "n": 1516.0,
+      "min": 1.0,
+      "median": 1.0,
+      "mean": 3.0501,
+      "max": 285.0
+    },
+    "subsystems": 40,
+    "reactions_per_subsystem": {
+      "Transport, Inner Membrane": 366,
+      "Extracellular exchange": 331,
+      "Transport, Outer Membrane Porin": 275,
+      "Glycerophospholipid Metabolism": 246,
+      "Alternate Carbon Metabolism": 233,
+      "Cofactor and Prosthetic Group Biosynthesis": 220,
+      "Nucleotide Salvage Pathway": 150,
+      "Cell Envelope Biosynthesis": 138,
+      "Inorganic Ion Transport and Metabolism": 118,
+      "Lipopolysaccharide Biosynthesis / Recycling": 72,
+      "Transport, Outer Membrane": 58,
+      "Oxidative Phosphorylation": 52,
+      "Membrane Lipid Metabolism": 43,
+      "Arginine and Proline Metabolism": 39,
+      "Murein Recycling": 38,
+      "Purine and Pyrimidine Biosynthesis": 29,
+      "Unassigned": 26,
+      "Tyrosine, Tryptophan, and Phenylalanine Metabolism": 24,
+      "Glycolysis/Gluconeogenesis": 23,
+      "Threonine and Lysine Metabolism": 20,
+      "Glycine and Serine Metabolism": 19,
+      "Methionine Metabolism": 19,
+      "Nitrogen Metabolism": 17,
+      "Valine, Leucine, and Isoleucine Metabolism": 16,
+      "Murein Biosynthesis": 15,
+      "Citric Acid Cycle": 14,
+      "Cysteine Metabolism": 14,
+      "Pentose Phosphate Pathway": 12,
+      "Histidine Metabolism": 10,
+      "Pyruvate Metabolism": 10,
+      "Alanine and Aspartate Metabolism": 9,
+      "Folate Metabolism": 9,
+      "Methylglyoxal Metabolism": 9,
+      "Anaplerotic Reactions": 8,
+      "Metabolite Repair": 8,
+      "Glutamate Metabolism": 6,
+      "Intracellular demand": 6,
+      "Glyoxylate Metabolism": 5,
+      "Biomass and maintenance functions": 4,
+      "tRNA Charging": 1
+    },
+    "bipartite_reaction_nodes": 5918,
+    "bipartite_metabolite_nodes": 1877,
+    "bipartite_edges": 19356,
+    "stoichiometric_matrix_shape": [
+      1877,
+      2712
+    ]
+  },
+  "embeddings": [
+    {
+      "name": "calm",
+      "checkpoint": "CaLM (codon language model)",
+      "sequence_read": "coding sequence as codons",
+      "dimension": 768,
+      "genes": 4290,
+      "tokens_covered": 4290,
+      "coverage": 1.0,
+      "dtype": "float32",
+      "path": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/050-ecoli-benchmark/embeddings/calm/ecoli_K12_MG1655_ASM584v2.npz",
+      "nbytes": 12249275
+    },
+    {
+      "name": "prot_t5",
+      "checkpoint": "Rostlab/prot_t5_xl_uniref50",
+      "sequence_read": "protein",
+      "dimension": 1024,
+      "genes": 4290,
+      "tokens_covered": 4290,
+      "coverage": 1.0,
+      "dtype": "float32",
+      "path": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/050-ecoli-benchmark/embeddings/prot_t5/ecoli_K12_MG1655_ASM584v2.npz",
+      "nbytes": 16333490
+    },
+    {
+      "name": "esm2",
+      "checkpoint": "facebook/esm2_t33_650M_UR50D",
+      "sequence_read": "protein",
+      "dimension": 1280,
+      "genes": 4290,
+      "tokens_covered": 4290,
+      "coverage": 1.0,
+      "dtype": "float32",
+      "path": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/050-ecoli-benchmark/embeddings/esm2/ecoli_K12_MG1655_ASM584v2.npz",
+      "nbytes": 20378341
+    },
+    {
+      "name": "nt_v1_2500m",
+      "checkpoint": "InstaDeepAI/nucleotide-transformer-2.5b-multi-species",
+      "sequence_read": "coding sequence as 6-mers",
+      "dimension": 2560,
+      "genes": 4290,
+      "tokens_covered": 4290,
+      "coverage": 1.0,
+      "dtype": "float32",
+      "path": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/050-ecoli-benchmark/embeddings/nt_v1_2500m/ecoli_K12_MG1655_ASM584v2.npz",
+      "nbytes": 40770067
+    },
+    {
+      "name": "nt_v2_500m",
+      "checkpoint": "InstaDeepAI/nucleotide-transformer-v2-500m-multi-species",
+      "sequence_read": "coding sequence as 6-mers",
+      "dimension": 1024,
+      "genes": 4290,
+      "tokens_covered": 4290,
+      "coverage": 1.0,
+      "dtype": "float32",
+      "path": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/050-ecoli-benchmark/embeddings/nt_v2_500m/ecoli_K12_MG1655_ASM584v2.npz",
+      "nbytes": 16333877
+    },
+    {
+      "name": "genslm_250m",
+      "checkpoint": "genslm_250M_patric",
+      "sequence_read": "coding sequence as codons",
+      "dimension": 1840,
+      "genes": 4290,
+      "tokens_covered": 4290,
+      "coverage": 1.0,
+      "dtype": "float32",
+      "path": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/050-ecoli-benchmark/embeddings/genslm_250m/ecoli_K12_MG1655_ASM584v2.npz",
+      "nbytes": 29393726
+    },
+    {
+      "name": "genslm_25m",
+      "checkpoint": "genslm_25M_patric",
+      "sequence_read": "coding sequence as codons",
+      "dimension": 512,
+      "genes": 4290,
+      "tokens_covered": 4290,
+      "coverage": 1.0,
+      "dtype": "float32",
+      "path": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/050-ecoli-benchmark/embeddings/genslm_25m/ecoli_K12_MG1655_ASM584v2.npz",
+      "nbytes": 8193768
+    },
+    {
+      "name": "codon_frequency",
+      "checkpoint": "none, counted here",
+      "sequence_read": "coding sequence, relative codon frequencies",
+      "dimension": 64,
+      "genes": 4290,
+      "tokens_covered": 4290,
+      "coverage": 1.0,
+      "dtype": "float32",
+      "path": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/050-ecoli-benchmark/embeddings/codon_frequency/ecoli_K12_MG1655_ASM584v2.npz",
+      "nbytes": 394118
+    }
+  ],
+  "absent": {
+    "evo2": "no Evo 2 embedding: the evo2 package is not installed in the torchcell environment on GilaHyper, so no Evo 2 vector exists for either genome",
+    "regulondb": "no RegulonDB loader, mirror or graph anywhere in the repository; the only regulatory bytes on disk are STRING's mirrored regulatory files, which no code parses",
+    "string_regulatory_channel": "the four 511145 regulatory files are mirrored and hashed, and STRING_GRAPH_ASSETS reads only the three network files, so no regulatory graph is built",
+    "ijo1366": "iJO1366 is not deposited in the GEM mirror; iML1515 is the only E. coli genome-scale model served",
+    "go_graph": "no E. coli GO graph object: torchcell.graph holds the yeast SGD GO graph only. GO annotations per gene do exist on the genome",
+    "thermodynamics": "no reaction free-energy table is sourced for iML1515, so the flux layer's thermodynamic term cannot be switched on"
+  }
+}

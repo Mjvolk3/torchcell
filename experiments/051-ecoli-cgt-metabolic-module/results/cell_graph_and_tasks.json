@@ -1,0 +1,101 @@
+{
+  "cell_graph": {
+    "assembly_set": "ecoli_K12_MG1655_ASM584v2",
+    "gene_tokens": 4290,
+    "gene_feature_width": 1792,
+    "node_types": {
+      "gene": 4290,
+      "metabolite": 1877,
+      "reaction": 5918
+    },
+    "edge_types": {
+      "gene|string12_5_coexpression|gene": 191128,
+      "gene|string12_5_cooccurence|gene": 196611,
+      "gene|string12_5_database|gene": 40205,
+      "gene|string12_5_experimental|gene": 56015,
+      "gene|string12_5_fusion|gene": 9380,
+      "gene|string12_5_neighborhood|gene": 150026,
+      "reaction|rmr|metabolite": 19356,
+      "gene|gpr|reaction": 5373
+    },
+    "gem": {
+      "model_id": "iML1515",
+      "model_path": "/scratch/projects/torchcell-scratch/torchcell-gems/iML1515/iML1515.json",
+      "sha256": "b0f9199f048779bb08a14dfa6c09ec56d35b8750d2f99681980d0f098355fbf5",
+      "reactions": 2712,
+      "metabolites": 1877,
+      "genes": 1516,
+      "growth_reaction_ids": [
+        "BIOMASS_Ec_iML1515_core_75p37M"
+      ]
+    },
+    "gem_genes_that_are_tokens": 1513,
+    "gem_gene_ids_not_tokens": [
+      "b2092",
+      "b4104",
+      "s0001"
+    ]
+  },
+  "tasks": {
+    "ecoli-growth-rate-campos2018": {
+      "benchmark_samples": 3573,
+      "model_samples": 3567,
+      "set_aside": {
+        "no_one_to_one_eck_pair": 2,
+        "mg1655_gene_not_a_token": 4
+      },
+      "targets": 1,
+      "genes_per_sample": 1,
+      "first_split": "random_s0",
+      "first_split_train_kept": 2854,
+      "first_split_train_pinned": 2859,
+      "first_split_val_kept": 357,
+      "first_split_val_pinned": 357
+    },
+    "ecoli-morphology-campos2018": {
+      "benchmark_samples": 3573,
+      "model_samples": 3567,
+      "set_aside": {
+        "no_one_to_one_eck_pair": 2,
+        "mg1655_gene_not_a_token": 4
+      },
+      "targets": 15,
+      "genes_per_sample": 1,
+      "first_split": "random_s0",
+      "first_split_train_kept": 2854,
+      "first_split_train_pinned": 2859,
+      "first_split_val_kept": 357,
+      "first_split_val_pinned": 357
+    },
+    "ecoli-gene-interaction-babu2014": {
+      "benchmark_samples": 40658,
+      "model_samples": 40658,
+      "set_aside": {
+        "no_one_to_one_eck_pair": 0,
+        "mg1655_gene_not_a_token": 0
+      },
+      "targets": 1,
+      "genes_per_sample": 2,
+      "first_split": "random_s0",
+      "first_split_train_kept": 32527,
+      "first_split_train_pinned": 32527,
+      "first_split_val_kept": 4066,
+      "first_split_val_pinned": 4066
+    },
+    "ecoli-metabolome-fuhrer2017": {
+      "benchmark_samples": 3624,
+      "model_samples": 3619,
+      "set_aside": {
+        "no_one_to_one_eck_pair": 1,
+        "mg1655_gene_not_a_token": 4
+      },
+      "targets": 7534,
+      "genes_per_sample": 1,
+      "first_split": "random_s0",
+      "first_split_train_kept": 2895,
+      "first_split_train_pinned": 2900,
+      "first_split_val_kept": 362,
+      "first_split_val_pinned": 362
+    }
+  }
+}

@@ -1,0 +1,89 @@
+%% notes-tex/multimodal/052-ecoli-multitask-cgt/sections/1-precedent.tex
+%% SOURCE: hand-authored. Yeast numbers are read from the betaxanthin program's own
+%% records: experiments/046-betaxanthin-omics-cotarget/results/build_046_store_census.json
+%% (branch exp/046-betaxanthin-omics-cotarget), experiments/027-betaxanthin-metabolic/
+%% results/target_reliability.json and notes/experiments.031-betaxanthin-module.md
+%% (branch feat/kinetics-equilibrator-datasets), and experiments/020-cachera-betaxanthin/
+%% results/merzbacher_nested_split.json (main). E. coli numbers are from
+%% experiments/052-ecoli-multitask-cgt/results/ (query_census_052.json,
+%% target_reliability_052.json, cell_structure_052.json).
+
+\section{The Betaxanthin Precedent\secstatus{todo}}
+\label{sec:precedent}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption[]{\textbf{Controlled vocabulary.} Terms are listed alphabetically and are used
+with these meanings throughout.}
+\label{tab:vocab}
+\begin{tabular}{@{}p{38mm}p{138mm}@{}}
+\toprule
+Term & Meaning \\
+\midrule
+Cell graph transformer (CGT) & A transformer over one token per gene of the reference
+genome. A strain is the reference cell with its perturbed gene tokens edited, and each
+phenotype is read from the resulting cell state by its own head. \\
+Co-target & A phenotype trained beside the target in the same model, measured on the
+same or overlapping perturbations. \\
+CRISPR interference (CRISPRi) & Transcriptional knockdown of a gene by a
+catalytically inactive Cas9 directed to it by a guide RNA. \\
+Flux balance analysis (FBA) & The linear program that maximizes one reaction flux,
+usually biomass, subject to steady state and to bounds on every reaction of a GEM. \\
+Flux Cone Learning (FCL) & The method of Merzbacher et al.\ (2025) that samples the
+feasible flux space of a GEM for each gene deletion and trains a classifier on the
+samples. \\
+Gene-protein-reaction (GPR) rule & The Boolean expression over genes that states which
+gene products a reaction requires. \\
+Genome-scale metabolic model (GEM) & The stoichiometric matrix of an organism's
+metabolic reactions with bounds, compartments, and GPR rules. \\
+Inductive split & A split by gene. Every strain that perturbs a held-out gene is absent
+from training, for every phenotype. \\
+Keio collection & The single-gene deletion library of \org{E. coli} K-12 BW25113 of
+Baba et al.\ (2006). \\
+Label set & The records of one dataset block of the query. \\
+Layer & The perturbation technology of a label set, either CRISPRi knockdown or Keio
+deletion. \\
+Target & The single phenotype whose held-out ranking is the headline readout. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The yeast betaxanthin program is the reference result for the metabolic module. Its
+target is the betaxanthin screen of Cachera et al.\ (2023), a genome-wide deletion
+library in a producer strain with one pigment readout per strain. The label has a
+reliability of 0.844, so the target is not limited by measurement noise. Three
+co-targets were joined on the same single-gene deletions by one query over the knowledge
+graph: intracellular amino acids, the knockout transcriptome, and the knockout proteome.
+The query returned 15{,}477 records over 4{,}930 single-deletion cells, of which
+1{,}302 cells have all four label sets. The comparison method is FCL, which is scored
+on the 629 metabolic genes it can predict.
+
+Three objectives judge whether joining data helps, and experiment 052 keeps them.
+\begin{enumerate}
+\item \textbf{Target gain.} The held-out rank correlation of the target improves over
+the row trained on the target alone, or over the published baseline, whichever is higher.
+\item \textbf{Viable nominations.} The share of dead or sick strains among the top
+nominations falls when fitness labels are trained beside the target. This share is
+scored in every read.
+\item \textbf{No co-target loss.} No co-target scores lower on held-out genes than in
+its matched control without the other labels.
+\end{enumerate}
+In yeast, the best cell places 34.7 of the released high producers in its top 50 against
+19 for FCL, at a held-out Spearman of 0.259 over 18 seeds. Objective 2 was met, with the
+dead share of nominations falling from 22.2\% to 15.1\%. Objective 1 was not met by the
+model trained on all labels, whose best held-out Spearman of 0.160 is below the 0.230 of
+the target-only specialist. Table~\ref{tab:analog} sets each part of the yeast program
+beside its \org{E. coli} counterpart in experiment 052.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption[]{\textbf{The yeast betaxanthin program and its \org{E. coli} counterpart.}
+Yeast counts are those of the experiment 046 build of 2026-10-23. \org{E. coli} counts
+are those of the experiment 052 query of Sec.~\ref{sec:query}. Reliability is the share
+of label variance that replicates reproduce. Yeast uses variance components over colonies
+and \org{E. coli} the two-replicate estimate of Sec.~\ref{sec:target}.}
+\label{tab:analog}
+\input{tables/analog_table}
+\end{table}

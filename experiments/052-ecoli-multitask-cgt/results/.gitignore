@@ -1,0 +1,6 @@
+# Model weights and smoke-run records: written by train_multitask_052.py, never committed.
+checkpoints/
+runs/smoke_*.json
+runs/smoketime_*.json
+runs/fullcheck_*.json
+runs/rss_*.json

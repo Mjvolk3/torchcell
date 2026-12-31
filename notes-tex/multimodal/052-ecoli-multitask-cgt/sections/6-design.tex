@@ -1,0 +1,74 @@
+%% notes-tex/multimodal/052-ecoli-multitask-cgt/sections/6-design.tex
+%% SOURCE: hand-authored design. The model facts are those of
+%% experiments/051-ecoli-cgt-metabolic-module/scripts/train_ecoli_cgt.py; nothing in
+%% this section is a training result; the results are in sections/6b-round01.tex.
+
+\section{Training Design\secstatus{todo}}
+\label{sec:design}
+
+This section states the design that the store of Sec.~\ref{sec:query} supports and the
+readouts that answer the three objectives of Sec.~\ref{sec:precedent}.
+Sec.~\ref{sec:round1} reports the first round run under it.
+
+\subsection{Model\secstatus{todo}}
+
+The cell is the 4{,}290 protein-coding gene tokens of MG1655. A gene token starts from a
+sequence embedding of Table~\ref{tab:embeddings}, and the six STRING channels of
+Table~\ref{tab:string} regularize attention, one channel per attention head. A strain
+enters as the reference cell with one gene token edited. Each label set has its own head
+on the shared cell state, so a CRISPRi knockdown and a Keio deletion of the same gene
+share the cell and differ in the head that reads it. A screen or time point of a label
+set is a column of its head.
+The metabolite heads read through the reaction and metabolite nodes of iML1515, so a
+metabolite with a model identifier is predicted at its own node. The experiment 051
+trainer holds the cell, the STRING regularization, and the flux layer for one task at a
+time, and \file{scripts/train_multitask_052.py} extends it to one head per label set.
+
+\subsection{Split\secstatus{todo}}
+
+The split is inductive and is drawn once over genes, in five folds. A held-out gene is
+absent from training in both layers and in every label set, which removes the Keio
+deletion of a gene whose knockdown is being predicted. Folds are stratified by whether a
+gene has the target, which gives 299 target genes per fold.
+
+\subsection{Arms and readouts\secstatus{todo}}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption[]{\textbf{Arms of the first campaign.} Each arm is one change from the arm
+above it. Every arm is run on the same five folds with paired seeds. A0 and A2 to A6
+were run in round 1, and A1 has been run for succinate only.}
+\label{tab:arms}
+\begin{tabular}{@{}p{8mm}p{52mm}p{116mm}@{}}
+\toprule
+Arm & Labels trained & Objective addressed \\
+\midrule
+A0 & Ridge regression on the gene embedding, target only & Linear reference for objective 1. \\
+A1 & FBA on iML1515, target only & Mechanistic reference for objective 1, with no training. Run for succinate (Sec.~\ref{sec:target}). \\
+A2 & CGT, target only & The row to beat for objective 1. \\
+A3 & A2 with the metabolic module on the forward path & Contribution of iML1515 to the target. \\
+A4 & A3 with the fitness labels of both layers & Objective 2, the sick share of nominations. \\
+A5 & A4 with the metabolome of both layers & Objectives 1 and 3 for the metabolite labels. \\
+A6 & A5 with morphology and essentiality & Objectives 1 and 3 for all nine label sets. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\notesec{Objective 1} The readout is the validation loss on the three target metabolites,
+with the Spearman correlation between predicted and measured pantothenate over held-out
+genes beside it, as the mean over folds with its standard error. A
+gain is read against A2 with folds and seeds paired.
+
+\notesec{Objective 2} The readout is the share of the top 50 nominated knockdowns whose
+measured growth is below half of the reference strain, against the share expected by
+chance. Rapp et al.\ (2026) measured growth on the same 1{,}515 strains, so every
+nomination has a growth label.
+
+\notesec{Objective 3} Each co-target head is scored on held-out genes in the joint arm
+and in a control arm that trains that label alone. The label passes when the joint score
+is not lower than the control.
+
+\notesec{Reporting} Training and validation loss are logged per label set on one axis.
+The checkpoint is chosen on the validation target, and the test folds stay locked until
+the arms are fixed.

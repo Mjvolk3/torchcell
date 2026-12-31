@@ -1,0 +1,1795 @@
+{
+ "generated_by": "experiments/052-ecoli-multitask-cgt/scripts/media_exchange_052.py",
+ "gem": {
+  "model_id": "iML1515",
+  "sha256": "b0f9199f048779bb08a14dfa6c09ec56d35b8750d2f99681980d0f098355fbf5",
+  "objective": [
+   "BIOMASS_Ec_iML1515_core_75p37M"
+  ],
+  "solver": "glpk",
+  "n_genes": 1516,
+  "n_reactions": 2712,
+  "n_exchanges": 331,
+  "shipped_medium": {
+   "EX_pi_e": 1000.0,
+   "EX_co2_e": 1000.0,
+   "EX_fe3_e": 1000.0,
+   "EX_h_e": 1000.0,
+   "EX_mn2_e": 1000.0,
+   "EX_fe2_e": 1000.0,
+   "EX_glc__D_e": 10.0,
+   "EX_zn2_e": 1000.0,
+   "EX_mg2_e": 1000.0,
+   "EX_ca2_e": 1000.0,
+   "EX_ni2_e": 1000.0,
+   "EX_cu2_e": 1000.0,
+   "EX_sel_e": 1000.0,
+   "EX_cobalt2_e": 1000.0,
+   "EX_h2o_e": 1000.0,
+   "EX_mobd_e": 1000.0,
+   "EX_so4_e": 1000.0,
+   "EX_nh4_e": 1000.0,
+   "EX_k_e": 1000.0,
+   "EX_na1_e": 1000.0,
+   "EX_cl_e": 1000.0,
+   "EX_o2_e": 1000.0,
+   "EX_tungs_e": 1000.0,
+   "EX_slnt_e": 1000.0
+  },
+  "required_exchanges_measured": [
+   "EX_ca2_e",
+   "EX_cl_e",
+   "EX_cobalt2_e",
+   "EX_cu2_e",
+   "EX_fe3_e",
+   "EX_k_e",
+   "EX_mg2_e",
+   "EX_mn2_e",
+   "EX_mobd_e",
+   "EX_nh4_e",
+   "EX_ni2_e",
+   "EX_pi_e",
+   "EX_so4_e",
+   "EX_zn2_e"
+  ]
+ },
+ "assumptions": {
+  "carbon": "carbon uptake capped at 10.0 mmol/gDW/h, iML1515's own shipped glucose bound (Monk 2017); the recipe's g/L does not convert to a rate",
+  "oxygen": "aerobic oxygen uptake capped at 20.0 mmol/gDW/h; the stored aerobicity says aerobic and names no rate",
+  "salt": "a salt of the stated recipe is supplied in excess; the bound is not what limits growth",
+  "trace": "not named by the recipe, opened in excess because the iML1515 core biomass requires it: closing it on the model's own shipped medium gives zero growth (measured by required_exchanges). Minerals carried by the salts, the water or the undefined digest are the usual justification",
+  "amino_acid": "an undefined protein hydrolysate approximated by free amino acids at 1.0 (digest) or 0.5 (casamino) mmol/gDW/h each; in LB this magnitude IS the carbon supply, so the growth rate follows the assumption",
+  "nucleobase": "yeast extract nucleic acid approximated by nucleobases at 0.5 mmol/gDW/h each",
+  "vitamin": "yeast extract vitamins approximated at 0.01 mmol/gDW/h each",
+  "solvent": "water, proton and carbon dioxide exchanges every cobra model keeps open",
+  "acid_hydrolysate": "tryptophan is destroyed and asparagine and glutamine are deamidated by acid hydrolysis of casein, so those three stay closed"
+ },
+ "environments": [
+  {
+   "dataset": "MetabolomeRapp2026Dataset",
+   "store": "metabolome_rapp2026",
+   "n_records": 3024,
+   "medium_id": "RAPP_M9_GLUCOSE",
+   "media_name": "M9 glucose (Rapp 2026): 7.52 g/L Na2HPO4 2H2O, 5 g/L KH2PO4, 1.5 g/L (NH4)2SO4, 0.5 g/L NaCl, 0.1 mM CaCl2, 1 mM MgSO4, 60 uM FeCl3, 2.8 uM thiamine-HCl, trace salts, 5 g/L glucose, 100 ug/mL ampicillin",
+   "base_medium": "M9",
+   "state": "liquid",
+   "is_synthetic": true,
+   "temperature_c": 37.0,
+   "aerobicity": "aerobic",
+   "duration_hours": 6.5,
+   "components": [
+    {
+     "name": "disodium hydrogen phosphate",
+     "role": "bulk_salt",
+     "value": 7.52,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "potassium dihydrogen phosphate",
+     "role": "bulk_salt",
+     "value": 5.0,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "ammonium sulfate",
+     "role": "nitrogen_source",
+     "value": 1.5,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "sodium chloride",
+     "role": "bulk_salt",
+     "value": 0.5,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "calcium chloride",
+     "role": "bulk_salt",
+     "value": 0.1,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "magnesium sulfate",
+     "role": "bulk_salt",
+     "value": 1.0,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "iron(III) chloride",
+     "role": "trace_element",
+     "value": 60.0,
+     "unit": "uM",
+     "definition": "defined"
+    },
+    {
+     "name": "thiamine hydrochloride",
+     "role": "vitamin",
+     "value": 2.8,
+     "unit": "uM",
+     "definition": "defined"
+    },
+    {
+     "name": "zinc sulfate",
+     "role": "trace_element",
+     "value": 1.8,
+     "unit": "ug/mL",
+     "definition": "defined"
+    },
+    {
+     "name": "copper(II) chloride",
+     "role": "trace_element",
+     "value": 1.2,
+     "unit": "ug/mL",
+     "definition": "defined"
+    },
+    {
+     "name": "manganese sulfate",
+     "role": "trace_element",
+     "value": 1.2,
+     "unit": "ug/mL",
+     "definition": "defined"
+    },
+    {
+     "name": "cobalt(II) chloride",
+     "role": "trace_element",
+     "value": 1.8,
+     "unit": "ug/mL",
+     "definition": "defined"
+    },
+    {
+     "name": "D-glucose",
+     "role": "carbon_source",
+     "value": 5.0,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "ampicillin",
+     "role": "selection_agent",
+     "value": 100.0,
+     "unit": "ug/mL",
+     "definition": "defined"
+    }
+   ],
+   "added_agents": [
+    "anhydrotetracycline"
+   ],
+   "carbon_perturbations": []
+  },
+  {
+   "dataset": "GrowthAucRapp2026Dataset",
+   "store": "growth_auc_rapp2026",
+   "n_records": 1515,
+   "medium_id": "RAPP_M9_GLUCOSE",
+   "media_name": "M9 glucose (Rapp 2026): 7.52 g/L Na2HPO4 2H2O, 5 g/L KH2PO4, 1.5 g/L (NH4)2SO4, 0.5 g/L NaCl, 0.1 mM CaCl2, 1 mM MgSO4, 60 uM FeCl3, 2.8 uM thiamine-HCl, trace salts, 5 g/L glucose, 100 ug/mL ampicillin",
+   "base_medium": "M9",
+   "state": "liquid",
+   "is_synthetic": true,
+   "temperature_c": 37.0,
+   "aerobicity": "aerobic",
+   "duration_hours": 6.5,
+   "components": [
+    {
+     "name": "disodium hydrogen phosphate",
+     "role": "bulk_salt",
+     "value": 7.52,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "potassium dihydrogen phosphate",
+     "role": "bulk_salt",
+     "value": 5.0,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "ammonium sulfate",
+     "role": "nitrogen_source",
+     "value": 1.5,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "sodium chloride",
+     "role": "bulk_salt",
+     "value": 0.5,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "calcium chloride",
+     "role": "bulk_salt",
+     "value": 0.1,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "magnesium sulfate",
+     "role": "bulk_salt",
+     "value": 1.0,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "iron(III) chloride",
+     "role": "trace_element",
+     "value": 60.0,
+     "unit": "uM",
+     "definition": "defined"
+    },
+    {
+     "name": "thiamine hydrochloride",
+     "role": "vitamin",
+     "value": 2.8,
+     "unit": "uM",
+     "definition": "defined"
+    },
+    {
+     "name": "zinc sulfate",
+     "role": "trace_element",
+     "value": 1.8,
+     "unit": "ug/mL",
+     "definition": "defined"
+    },
+    {
+     "name": "copper(II) chloride",
+     "role": "trace_element",
+     "value": 1.2,
+     "unit": "ug/mL",
+     "definition": "defined"
+    },
+    {
+     "name": "manganese sulfate",
+     "role": "trace_element",
+     "value": 1.2,
+     "unit": "ug/mL",
+     "definition": "defined"
+    },
+    {
+     "name": "cobalt(II) chloride",
+     "role": "trace_element",
+     "value": 1.8,
+     "unit": "ug/mL",
+     "definition": "defined"
+    },
+    {
+     "name": "D-glucose",
+     "role": "carbon_source",
+     "value": 5.0,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "ampicillin",
+     "role": "selection_agent",
+     "value": 100.0,
+     "unit": "ug/mL",
+     "definition": "defined"
+    }
+   ],
+   "added_agents": [
+    "anhydrotetracycline"
+   ],
+   "carbon_perturbations": []
+  },
+  {
+   "dataset": "TargetedMetabolomeRapp2026Dataset",
+   "store": "targeted_metabolome_rapp2026",
+   "n_records": 482,
+   "medium_id": "RAPP_M9_GLUCOSE",
+   "media_name": "M9 glucose (Rapp 2026): 7.52 g/L Na2HPO4 2H2O, 5 g/L KH2PO4, 1.5 g/L (NH4)2SO4, 0.5 g/L NaCl, 0.1 mM CaCl2, 1 mM MgSO4, 60 uM FeCl3, 2.8 uM thiamine-HCl, trace salts, 5 g/L glucose, 100 ug/mL ampicillin",
+   "base_medium": "M9",
+   "state": "liquid",
+   "is_synthetic": true,
+   "temperature_c": 37.0,
+   "aerobicity": "aerobic",
+   "duration_hours": 6.5,
+   "components": [
+    {
+     "name": "disodium hydrogen phosphate",
+     "role": "bulk_salt",
+     "value": 7.52,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "potassium dihydrogen phosphate",
+     "role": "bulk_salt",
+     "value": 5.0,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "ammonium sulfate",
+     "role": "nitrogen_source",
+     "value": 1.5,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "sodium chloride",
+     "role": "bulk_salt",
+     "value": 0.5,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "calcium chloride",
+     "role": "bulk_salt",
+     "value": 0.1,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "magnesium sulfate",
+     "role": "bulk_salt",
+     "value": 1.0,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "iron(III) chloride",
+     "role": "trace_element",
+     "value": 60.0,
+     "unit": "uM",
+     "definition": "defined"
+    },
+    {
+     "name": "thiamine hydrochloride",
+     "role": "vitamin",
+     "value": 2.8,
+     "unit": "uM",
+     "definition": "defined"
+    },
+    {
+     "name": "zinc sulfate",
+     "role": "trace_element",
+     "value": 1.8,
+     "unit": "ug/mL",
+     "definition": "defined"
+    },
+    {
+     "name": "copper(II) chloride",
+     "role": "trace_element",
+     "value": 1.2,
+     "unit": "ug/mL",
+     "definition": "defined"
+    },
+    {
+     "name": "manganese sulfate",
+     "role": "trace_element",
+     "value": 1.2,
+     "unit": "ug/mL",
+     "definition": "defined"
+    },
+    {
+     "name": "cobalt(II) chloride",
+     "role": "trace_element",
+     "value": 1.8,
+     "unit": "ug/mL",
+     "definition": "defined"
+    },
+    {
+     "name": "D-glucose",
+     "role": "carbon_source",
+     "value": 5.0,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "ampicillin",
+     "role": "selection_agent",
+     "value": 100.0,
+     "unit": "ug/mL",
+     "definition": "defined"
+    }
+   ],
+   "added_agents": [
+    "anhydrotetracycline"
+   ],
+   "carbon_perturbations": []
+  },
+  {
+   "dataset": "CrispriGeneFitnessWang2018Dataset",
+   "store": "crispri_gene_fitness_wang2018",
+   "n_records": 20158,
+   "medium_id": "WANG_LB_MILLER",
+   "media_name": "LB, Miller (10 g/L tryptone, 5 g/L yeast extract, 10 g/L NaCl), liquid",
+   "base_medium": "LB",
+   "state": "liquid",
+   "is_synthetic": false,
+   "temperature_c": 37.0,
+   "aerobicity": "aerobic",
+   "duration_hours": 9.0,
+   "components": [
+    {
+     "name": "tryptone",
+     "role": "complex_ingredient",
+     "value": 10.0,
+     "unit": "g/L",
+     "definition": "intrinsically_undefined"
+    },
+    {
+     "name": "yeast extract",
+     "role": "complex_ingredient",
+     "value": 5.0,
+     "unit": "g/L",
+     "definition": "intrinsically_undefined"
+    },
+    {
+     "name": "sodium chloride",
+     "role": "bulk_salt",
+     "value": 10.0,
+     "unit": "g/L",
+     "definition": "defined"
+    }
+   ],
+   "added_agents": [
+    "ampicillin",
+    "kanamycin"
+   ],
+   "carbon_perturbations": []
+  },
+  {
+   "dataset": "CrispriGeneFitnessWang2018Dataset",
+   "store": "crispri_gene_fitness_wang2018",
+   "n_records": 20158,
+   "medium_id": "WANG_MOPS_GLUCOSE",
+   "media_name": "MOPS minimal medium, no carbon source (Neidhardt 1974 formulation as tabulated by Price 2018)",
+   "base_medium": "MOPS_MINIMAL",
+   "state": "liquid",
+   "is_synthetic": true,
+   "temperature_c": 37.0,
+   "aerobicity": "aerobic",
+   "duration_hours": null,
+   "components": [
+    {
+     "name": "3-(N-morpholino)propanesulfonic acid",
+     "role": "buffer",
+     "value": 40.0,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "tricine",
+     "role": "buffer",
+     "value": 4.0,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "dipotassium hydrogen phosphate",
+     "role": "bulk_salt",
+     "value": 1.32,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "iron(II) sulfate heptahydrate",
+     "role": "trace_element",
+     "value": 0.01,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "ammonium chloride",
+     "role": "nitrogen_source",
+     "value": 9.5,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "potassium sulfate",
+     "role": "bulk_salt",
+     "value": 0.276,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "calcium chloride",
+     "role": "bulk_salt",
+     "value": 0.0005,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "magnesium chloride hexahydrate",
+     "role": "bulk_salt",
+     "value": 0.525,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "sodium chloride",
+     "role": "bulk_salt",
+     "value": 50.0,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "ammonium heptamolybdate tetrahydrate",
+     "role": "trace_element",
+     "value": 3e-09,
+     "unit": "M",
+     "definition": "defined"
+    },
+    {
+     "name": "boric acid",
+     "role": "trace_element",
+     "value": 4e-07,
+     "unit": "M",
+     "definition": "defined"
+    },
+    {
+     "name": "cobalt(II) chloride hexahydrate",
+     "role": "trace_element",
+     "value": 3e-08,
+     "unit": "M",
+     "definition": "defined"
+    },
+    {
+     "name": "copper(II) sulfate pentahydrate",
+     "role": "trace_element",
+     "value": 1e-08,
+     "unit": "M",
+     "definition": "defined"
+    },
+    {
+     "name": "manganese(II) chloride tetrahydrate",
+     "role": "trace_element",
+     "value": 8e-08,
+     "unit": "M",
+     "definition": "defined"
+    },
+    {
+     "name": "zinc sulfate heptahydrate",
+     "role": "trace_element",
+     "value": 1e-08,
+     "unit": "M",
+     "definition": "defined"
+    }
+   ],
+   "added_agents": [
+    "furfural",
+    "isobutanol"
+   ],
+   "carbon_perturbations": [
+    "carbon_source: D-glucose"
+   ]
+  },
+  {
+   "dataset": "CrispriGeneFitnessWang2018Dataset",
+   "store": "crispri_gene_fitness_wang2018",
+   "n_records": 20158,
+   "medium_id": "WANG_MOPS_CASAMINO_GLUCOSE",
+   "media_name": "MOPS minimal medium with 0.5 g/L casamino acids, no carbon source (Wang 2018; Neidhardt 1974 formulation as tabulated by Price 2018)",
+   "base_medium": "MOPS_MINIMAL",
+   "state": "liquid",
+   "is_synthetic": false,
+   "temperature_c": 37.0,
+   "aerobicity": "aerobic",
+   "duration_hours": null,
+   "components": [
+    {
+     "name": "3-(N-morpholino)propanesulfonic acid",
+     "role": "buffer",
+     "value": 40.0,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "tricine",
+     "role": "buffer",
+     "value": 4.0,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "dipotassium hydrogen phosphate",
+     "role": "bulk_salt",
+     "value": 1.32,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "iron(II) sulfate heptahydrate",
+     "role": "trace_element",
+     "value": 0.01,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "ammonium chloride",
+     "role": "nitrogen_source",
+     "value": 9.5,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "potassium sulfate",
+     "role": "bulk_salt",
+     "value": 0.276,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "calcium chloride",
+     "role": "bulk_salt",
+     "value": 0.0005,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "magnesium chloride hexahydrate",
+     "role": "bulk_salt",
+     "value": 0.525,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "sodium chloride",
+     "role": "bulk_salt",
+     "value": 50.0,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "ammonium heptamolybdate tetrahydrate",
+     "role": "trace_element",
+     "value": 3e-09,
+     "unit": "M",
+     "definition": "defined"
+    },
+    {
+     "name": "boric acid",
+     "role": "trace_element",
+     "value": 4e-07,
+     "unit": "M",
+     "definition": "defined"
+    },
+    {
+     "name": "cobalt(II) chloride hexahydrate",
+     "role": "trace_element",
+     "value": 3e-08,
+     "unit": "M",
+     "definition": "defined"
+    },
+    {
+     "name": "copper(II) sulfate pentahydrate",
+     "role": "trace_element",
+     "value": 1e-08,
+     "unit": "M",
+     "definition": "defined"
+    },
+    {
+     "name": "manganese(II) chloride tetrahydrate",
+     "role": "trace_element",
+     "value": 8e-08,
+     "unit": "M",
+     "definition": "defined"
+    },
+    {
+     "name": "zinc sulfate heptahydrate",
+     "role": "trace_element",
+     "value": 1e-08,
+     "unit": "M",
+     "definition": "defined"
+    },
+    {
+     "name": "casamino acids",
+     "role": "complex_ingredient",
+     "value": 0.5,
+     "unit": "g/L",
+     "definition": "intrinsically_undefined"
+    }
+   ],
+   "added_agents": [],
+   "carbon_perturbations": [
+    "carbon_source: D-glucose"
+   ]
+  },
+  {
+   "dataset": "MetabolomeFuhrer2017Dataset",
+   "store": "metabolome_fuhrer2017",
+   "n_records": 11570,
+   "medium_id": "FUHRER_M9_GLUCOSE_CASEIN",
+   "media_name": "glucose M9 minimal medium with casein hydrolysate (Fuhrer 2017; ammonium sulfate, trace elements, thiamine)",
+   "base_medium": "M9",
+   "state": "liquid",
+   "is_synthetic": false,
+   "temperature_c": 37.0,
+   "aerobicity": "aerobic",
+   "duration_hours": null,
+   "components": [
+    {
+     "name": "D-glucose",
+     "role": "carbon_source",
+     "value": 4.0,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "casein hydrolysate (N-Z Case Plus)",
+     "role": "complex_ingredient",
+     "value": 2.0,
+     "unit": "g/L",
+     "definition": "intrinsically_undefined"
+    },
+    {
+     "name": "disodium hydrogen phosphate dihydrate",
+     "role": "bulk_salt",
+     "value": 7.52,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "potassium dihydrogen phosphate",
+     "role": "bulk_salt",
+     "value": 3.0,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "sodium chloride",
+     "role": "bulk_salt",
+     "value": 0.5,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "ammonium sulfate",
+     "role": "nitrogen_source",
+     "value": 2.5,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "calcium chloride dihydrate",
+     "role": "bulk_salt",
+     "value": 14.7,
+     "unit": "ug/mL",
+     "definition": "defined"
+    },
+    {
+     "name": "magnesium sulfate heptahydrate",
+     "role": "bulk_salt",
+     "value": 246.5,
+     "unit": "ug/mL",
+     "definition": "defined"
+    },
+    {
+     "name": "iron(III) chloride hexahydrate",
+     "role": "trace_element",
+     "value": 16.2,
+     "unit": "ug/mL",
+     "definition": "defined"
+    },
+    {
+     "name": "zinc sulfate heptahydrate",
+     "role": "trace_element",
+     "value": 0.18,
+     "unit": "ug/mL",
+     "definition": "defined"
+    },
+    {
+     "name": "copper(II) chloride dihydrate",
+     "role": "trace_element",
+     "value": 0.12,
+     "unit": "ug/mL",
+     "definition": "defined"
+    },
+    {
+     "name": "manganese(II) sulfate monohydrate",
+     "role": "trace_element",
+     "value": 0.12,
+     "unit": "ug/mL",
+     "definition": "defined"
+    },
+    {
+     "name": "cobalt(II) chloride hexahydrate",
+     "role": "trace_element",
+     "value": 0.18,
+     "unit": "ug/mL",
+     "definition": "defined"
+    },
+    {
+     "name": "thiamine hydrochloride",
+     "role": "vitamin",
+     "value": 1.0,
+     "unit": "ug/mL",
+     "definition": "defined"
+    }
+   ],
+   "added_agents": [],
+   "carbon_perturbations": []
+  },
+  {
+   "dataset": "GrowthRateCampos2018Dataset",
+   "store": "ecoli_growth_rate_campos2018",
+   "n_records": 4024,
+   "medium_id": "CAMPOS_M9_CASAMINO_GLUCOSE",
+   "media_name": "M9 with 0.1% (w/v) casamino acids and 0.2% (w/v) glucose (Campos 2018)",
+   "base_medium": "M9",
+   "state": "liquid",
+   "is_synthetic": false,
+   "temperature_c": 30.0,
+   "aerobicity": "aerobic",
+   "duration_hours": null,
+   "components": [
+    {
+     "name": "disodium hydrogen phosphate",
+     "role": "bulk_salt",
+     "value": 6.78,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "potassium dihydrogen phosphate",
+     "role": "bulk_salt",
+     "value": 3.0,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "ammonium chloride",
+     "role": "nitrogen_source",
+     "value": 1.0,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "sodium chloride",
+     "role": "bulk_salt",
+     "value": 0.5,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "casamino acids",
+     "role": "complex_ingredient",
+     "value": 0.1,
+     "unit": "percent_w/v",
+     "definition": "intrinsically_undefined"
+    },
+    {
+     "name": "D-glucose",
+     "role": "carbon_source",
+     "value": 0.2,
+     "unit": "percent_w/v",
+     "definition": "defined"
+    }
+   ],
+   "added_agents": [],
+   "carbon_perturbations": []
+  },
+  {
+   "dataset": "MorphologyCampos2018Dataset",
+   "store": "ecoli_morphology_campos2018",
+   "n_records": 4024,
+   "medium_id": "CAMPOS_M9_CASAMINO_GLUCOSE",
+   "media_name": "M9 with 0.1% (w/v) casamino acids and 0.2% (w/v) glucose (Campos 2018)",
+   "base_medium": "M9",
+   "state": "liquid",
+   "is_synthetic": false,
+   "temperature_c": 30.0,
+   "aerobicity": "aerobic",
+   "duration_hours": null,
+   "components": [
+    {
+     "name": "disodium hydrogen phosphate",
+     "role": "bulk_salt",
+     "value": 6.78,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "potassium dihydrogen phosphate",
+     "role": "bulk_salt",
+     "value": 3.0,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "ammonium chloride",
+     "role": "nitrogen_source",
+     "value": 1.0,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "sodium chloride",
+     "role": "bulk_salt",
+     "value": 0.5,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "casamino acids",
+     "role": "complex_ingredient",
+     "value": 0.1,
+     "unit": "percent_w/v",
+     "definition": "intrinsically_undefined"
+    },
+    {
+     "name": "D-glucose",
+     "role": "carbon_source",
+     "value": 0.2,
+     "unit": "percent_w/v",
+     "definition": "defined"
+    }
+   ],
+   "added_agents": [],
+   "carbon_perturbations": []
+  },
+  {
+   "dataset": "GrowthYieldBaba2006Dataset",
+   "store": "growth_yield_baba2006",
+   "n_records": 11735,
+   "medium_id": "BABA_LB_LENNOX",
+   "media_name": "LB, Lennox amounts, liquid, with 30 ug/ml kanamycin (Baba 2006 growth assay)",
+   "base_medium": "LB",
+   "state": "liquid",
+   "is_synthetic": false,
+   "temperature_c": 37.0,
+   "aerobicity": "aerobic",
+   "duration_hours": 22.0,
+   "components": [
+    {
+     "name": "tryptone",
+     "role": "complex_ingredient",
+     "value": 10.0,
+     "unit": "g/L",
+     "definition": "intrinsically_undefined"
+    },
+    {
+     "name": "yeast extract",
+     "role": "complex_ingredient",
+     "value": 5.0,
+     "unit": "g/L",
+     "definition": "intrinsically_undefined"
+    },
+    {
+     "name": "sodium chloride",
+     "role": "bulk_salt",
+     "value": 5.0,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "kanamycin",
+     "role": "selection_agent",
+     "value": 30.0,
+     "unit": "ug/mL",
+     "definition": "defined"
+    }
+   ],
+   "added_agents": [],
+   "carbon_perturbations": []
+  },
+  {
+   "dataset": "GrowthYieldBaba2006Dataset",
+   "store": "growth_yield_baba2006",
+   "n_records": 11735,
+   "medium_id": "BABA_MOPS_GLUCOSE",
+   "media_name": "0.4% glucose MOPS medium with 2 mM Pi (Wanner 1994), with 30 ug/ml kanamycin (Baba 2006 growth assay)",
+   "base_medium": "MOPS_MINIMAL",
+   "state": "liquid",
+   "is_synthetic": true,
+   "temperature_c": 37.0,
+   "aerobicity": "aerobic",
+   "duration_hours": 48.0,
+   "components": [
+    {
+     "name": "D-glucose",
+     "role": "carbon_source",
+     "value": 0.4,
+     "unit": "percent_w/v",
+     "definition": "defined"
+    },
+    {
+     "name": "phosphate",
+     "role": "bulk_salt",
+     "value": 2.0,
+     "unit": "mM",
+     "definition": "defined"
+    },
+    {
+     "name": "kanamycin",
+     "role": "selection_agent",
+     "value": 30.0,
+     "unit": "ug/mL",
+     "definition": "defined"
+    }
+   ],
+   "added_agents": [],
+   "carbon_perturbations": []
+  },
+  {
+   "dataset": "GeneEssentialityBaba2006Dataset",
+   "store": "gene_essentiality_baba2006",
+   "n_records": 4288,
+   "medium_id": "BABA_LB_LENNOX_AGAR",
+   "media_name": "LB agar, Lennox amounts, with 30 ug/ml kanamycin (Baba 2006 Keio deletion selection plates; agar amount unstated)",
+   "base_medium": "LB",
+   "state": "solid",
+   "is_synthetic": false,
+   "temperature_c": 37.0,
+   "aerobicity": "aerobic",
+   "duration_hours": null,
+   "components": [
+    {
+     "name": "tryptone",
+     "role": "complex_ingredient",
+     "value": 10.0,
+     "unit": "g/L",
+     "definition": "intrinsically_undefined"
+    },
+    {
+     "name": "yeast extract",
+     "role": "complex_ingredient",
+     "value": 5.0,
+     "unit": "g/L",
+     "definition": "intrinsically_undefined"
+    },
+    {
+     "name": "sodium chloride",
+     "role": "bulk_salt",
+     "value": 5.0,
+     "unit": "g/L",
+     "definition": "defined"
+    },
+    {
+     "name": "agar",
+     "role": "gelling_agent",
+     "value": null,
+     "unit": null,
+     "definition": "defined"
+    },
+    {
+     "name": "kanamycin",
+     "role": "selection_agent",
+     "value": 30.0,
+     "unit": "ug/mL",
+     "definition": "defined"
+    }
+   ],
+   "added_agents": [],
+   "carbon_perturbations": []
+  }
+ ],
+ "media": {
+  "RAPP_M9_GLUCOSE": {
+   "n_open_exchanges": 21,
+   "bounds": {
+    "EX_na1_e": 1000.0,
+    "EX_pi_e": 1000.0,
+    "EX_k_e": 1000.0,
+    "EX_nh4_e": 1000.0,
+    "EX_so4_e": 1000.0,
+    "EX_cl_e": 1000.0,
+    "EX_ca2_e": 1000.0,
+    "EX_mg2_e": 1000.0,
+    "EX_fe3_e": 1000.0,
+    "EX_thm_e": 0.01,
+    "EX_zn2_e": 1000.0,
+    "EX_cu2_e": 1000.0,
+    "EX_mn2_e": 1000.0,
+    "EX_cobalt2_e": 1000.0,
+    "EX_glc__D_e": 10.0,
+    "EX_ni2_e": 1000.0,
+    "EX_mobd_e": 1000.0,
+    "EX_o2_e": 20.0,
+    "EX_h2o_e": 1000.0,
+    "EX_h_e": 1000.0,
+    "EX_co2_e": 1000.0
+   },
+   "wild_type_growth": 0.8217938096892583,
+   "aerobic_secretion": {
+    "growth": 0.8217938096892426,
+    "pfba_total_absolute_flux": 726.1132772455026,
+    "succinate": 0.0,
+    "acetate": 2.2586230846613335,
+    "D-lactate": 0.0,
+    "L-lactate": 0.0,
+    "formate": 0.0,
+    "ethanol": 0.0
+   },
+   "anaerobic_secretion": {
+    "growth": 0.1575401447315078,
+    "pfba_total_absolute_flux": 414.64432178206766,
+    "succinate": 0.0525623240487986,
+    "acetate": 8.831358029665921,
+    "D-lactate": 0.0,
+    "L-lactate": 0.0,
+    "formate": 18.22798404093131,
+    "ethanol": 8.745598452473567
+   },
+   "n_genes_tested": 1516,
+   "n_deletions_below_1e-6": 187,
+   "n_deletions_below_half_wild_type": 195,
+   "n_infeasible": 0,
+   "single_gene_deletion_seconds": 6.6
+  },
+  "FUHRER_M9_GLUCOSE_CASEIN": {
+   "n_open_exchanges": 38,
+   "bounds": {
+    "EX_glc__D_e": 10.0,
+    "EX_ala__L_e": 0.5,
+    "EX_arg__L_e": 0.5,
+    "EX_asp__L_e": 0.5,
+    "EX_cys__L_e": 0.5,
+    "EX_glu__L_e": 0.5,
+    "EX_gly_e": 0.5,
+    "EX_his__L_e": 0.5,
+    "EX_ile__L_e": 0.5,
+    "EX_leu__L_e": 0.5,
+    "EX_lys__L_e": 0.5,
+    "EX_met__L_e": 0.5,
+    "EX_phe__L_e": 0.5,
+    "EX_pro__L_e": 0.5,
+    "EX_ser__L_e": 0.5,
+    "EX_thr__L_e": 0.5,
+    "EX_tyr__L_e": 0.5,
+    "EX_val__L_e": 0.5,
+    "EX_na1_e": 1000.0,
+    "EX_pi_e": 1000.0,
+    "EX_k_e": 1000.0,
+    "EX_cl_e": 1000.0,
+    "EX_nh4_e": 1000.0,
+    "EX_so4_e": 1000.0,
+    "EX_ca2_e": 1000.0,
+    "EX_mg2_e": 1000.0,
+    "EX_fe3_e": 1000.0,
+    "EX_zn2_e": 1000.0,
+    "EX_cu2_e": 1000.0,
+    "EX_mn2_e": 1000.0,
+    "EX_cobalt2_e": 1000.0,
+    "EX_thm_e": 0.01,
+    "EX_ni2_e": 1000.0,
+    "EX_mobd_e": 1000.0,
+    "EX_o2_e": 20.0,
+    "EX_h2o_e": 1000.0,
+    "EX_h_e": 1000.0,
+    "EX_co2_e": 1000.0
+   },
+   "wild_type_growth": 1.0487182175206589,
+   "aerobic_secretion": {
+    "growth": 1.0487182175207947,
+    "pfba_total_absolute_flux": 731.1105226975209,
+    "succinate": 0.0,
+    "acetate": 13.476970356688431,
+    "D-lactate": 0.0,
+    "L-lactate": 0.0,
+    "formate": 0.0,
+    "ethanol": 0.0
+   },
+   "anaerobic_secretion": {
+    "growth": 0.21690487129442493,
+    "pfba_total_absolute_flux": 470.0803346951425,
+    "succinate": 0.6958802828165422,
+    "acetate": 12.114457720579242,
+    "D-lactate": 0.0,
+    "L-lactate": 0.0,
+    "formate": 20.264698342743667,
+    "ethanol": 9.037424495710294
+   },
+   "n_genes_tested": 1516,
+   "n_deletions_below_1e-6": 147,
+   "n_deletions_below_half_wild_type": 155,
+   "n_infeasible": 0,
+   "single_gene_deletion_seconds": 7.8
+  },
+  "CAMPOS_M9_CASAMINO_GLUCOSE": {
+   "n_open_exchanges": 37,
+   "bounds": {
+    "EX_na1_e": 1000.0,
+    "EX_pi_e": 1000.0,
+    "EX_k_e": 1000.0,
+    "EX_nh4_e": 1000.0,
+    "EX_cl_e": 1000.0,
+    "EX_ala__L_e": 0.5,
+    "EX_arg__L_e": 0.5,
+    "EX_asp__L_e": 0.5,
+    "EX_cys__L_e": 0.5,
+    "EX_glu__L_e": 0.5,
+    "EX_gly_e": 0.5,
+    "EX_his__L_e": 0.5,
+    "EX_ile__L_e": 0.5,
+    "EX_leu__L_e": 0.5,
+    "EX_lys__L_e": 0.5,
+    "EX_met__L_e": 0.5,
+    "EX_phe__L_e": 0.5,
+    "EX_pro__L_e": 0.5,
+    "EX_ser__L_e": 0.5,
+    "EX_thr__L_e": 0.5,
+    "EX_tyr__L_e": 0.5,
+    "EX_val__L_e": 0.5,
+    "EX_glc__D_e": 10.0,
+    "EX_mn2_e": 1000.0,
+    "EX_zn2_e": 1000.0,
+    "EX_mg2_e": 1000.0,
+    "EX_ca2_e": 1000.0,
+    "EX_ni2_e": 1000.0,
+    "EX_cu2_e": 1000.0,
+    "EX_cobalt2_e": 1000.0,
+    "EX_mobd_e": 1000.0,
+    "EX_so4_e": 1000.0,
+    "EX_fe3_e": 1000.0,
+    "EX_o2_e": 20.0,
+    "EX_h2o_e": 1000.0,
+    "EX_h_e": 1000.0,
+    "EX_co2_e": 1000.0
+   },
+   "wild_type_growth": 1.0486562149158687,
+   "aerobic_secretion": {
+    "growth": 1.0486562149158751,
+    "pfba_total_absolute_flux": 731.1078294964253,
+    "succinate": 0.0,
+    "acetate": 13.475899725941975,
+    "D-lactate": 0.0,
+    "L-lactate": 0.0,
+    "formate": 0.0,
+    "ethanol": 0.0
+   },
+   "anaerobic_secretion": {
+    "growth": 0.21689355565549218,
+    "pfba_total_absolute_flux": 470.07829332137726,
+    "succinate": 0.6958961483381022,
+    "acetate": 12.114365698013698,
+    "D-lactate": 0.0,
+    "L-lactate": 0.0,
+    "formate": 20.264575478243675,
+    "ethanol": 9.03735497338739
+   },
+   "n_genes_tested": 1516,
+   "n_deletions_below_1e-6": 156,
+   "n_deletions_below_half_wild_type": 164,
+   "n_infeasible": 0,
+   "single_gene_deletion_seconds": 7.9
+  },
+  "BABA_MOPS_GLUCOSE": {
+   "n_open_exchanges": 20,
+   "bounds": {
+    "EX_glc__D_e": 10.0,
+    "EX_pi_e": 1000.0,
+    "EX_k_e": 1000.0,
+    "EX_fe2_e": 1000.0,
+    "EX_so4_e": 1000.0,
+    "EX_nh4_e": 1000.0,
+    "EX_cl_e": 1000.0,
+    "EX_ca2_e": 1000.0,
+    "EX_mg2_e": 1000.0,
+    "EX_na1_e": 1000.0,
+    "EX_mobd_e": 1000.0,
+    "EX_cobalt2_e": 1000.0,
+    "EX_cu2_e": 1000.0,
+    "EX_mn2_e": 1000.0,
+    "EX_zn2_e": 1000.0,
+    "EX_ni2_e": 1000.0,
+    "EX_o2_e": 20.0,
+    "EX_h2o_e": 1000.0,
+    "EX_h_e": 1000.0,
+    "EX_co2_e": 1000.0
+   },
+   "wild_type_growth": 0.8217947382570419,
+   "aerobic_secretion": {
+    "growth": 0.8217947382570165,
+    "pfba_total_absolute_flux": 726.0799288001516,
+    "succinate": 0.0,
+    "acetate": 2.257687250672761,
+    "D-lactate": 0.0,
+    "L-lactate": 0.0,
+    "formate": 0.0,
+    "ethanol": 0.0
+   },
+   "anaerobic_secretion": {
+    "growth": 0.0,
+    "pfba_total_absolute_flux": 99.47000000000001,
+    "succinate": 0.0,
+    "acetate": 0.0,
+    "D-lactate": 6.859999999999999,
+    "L-lactate": 0.0,
+    "formate": 0.0,
+    "ethanol": 0.0
+   },
+   "n_genes_tested": 1516,
+   "n_deletions_below_1e-6": 196,
+   "n_deletions_below_half_wild_type": 204,
+   "n_infeasible": 0,
+   "single_gene_deletion_seconds": 6.4
+  },
+  "WANG_MOPS_GLUCOSE": {
+   "n_open_exchanges": 20,
+   "bounds": {
+    "EX_k_e": 1000.0,
+    "EX_pi_e": 1000.0,
+    "EX_fe2_e": 1000.0,
+    "EX_so4_e": 1000.0,
+    "EX_nh4_e": 1000.0,
+    "EX_cl_e": 1000.0,
+    "EX_ca2_e": 1000.0,
+    "EX_mg2_e": 1000.0,
+    "EX_na1_e": 1000.0,
+    "EX_mobd_e": 1000.0,
+    "EX_cobalt2_e": 1000.0,
+    "EX_cu2_e": 1000.0,
+    "EX_mn2_e": 1000.0,
+    "EX_zn2_e": 1000.0,
+    "EX_glc__D_e": 10.0,
+    "EX_ni2_e": 1000.0,
+    "EX_o2_e": 20.0,
+    "EX_h2o_e": 1000.0,
+    "EX_h_e": 1000.0,
+    "EX_co2_e": 1000.0
+   },
+   "wild_type_growth": 0.8217947382563154,
+   "aerobic_secretion": {
+    "growth": 0.8217947382570019,
+    "pfba_total_absolute_flux": 726.0799288001051,
+    "succinate": 0.0,
+    "acetate": 2.257687250673247,
+    "D-lactate": 0.0,
+    "L-lactate": 0.0,
+    "formate": 0.0,
+    "ethanol": 0.0
+   },
+   "anaerobic_secretion": {
+    "growth": 0.0,
+    "pfba_total_absolute_flux": 99.47000000000001,
+    "succinate": 0.0,
+    "acetate": 0.0,
+    "D-lactate": 6.859999999999999,
+    "L-lactate": 0.0,
+    "formate": 0.0,
+    "ethanol": 0.0
+   },
+   "n_genes_tested": 1516,
+   "n_deletions_below_1e-6": 196,
+   "n_deletions_below_half_wild_type": 204,
+   "n_infeasible": 0,
+   "single_gene_deletion_seconds": 6.4
+  },
+  "WANG_MOPS_CASAMINO_GLUCOSE": {
+   "n_open_exchanges": 37,
+   "bounds": {
+    "EX_k_e": 1000.0,
+    "EX_pi_e": 1000.0,
+    "EX_fe2_e": 1000.0,
+    "EX_so4_e": 1000.0,
+    "EX_nh4_e": 1000.0,
+    "EX_cl_e": 1000.0,
+    "EX_ca2_e": 1000.0,
+    "EX_mg2_e": 1000.0,
+    "EX_na1_e": 1000.0,
+    "EX_mobd_e": 1000.0,
+    "EX_cobalt2_e": 1000.0,
+    "EX_cu2_e": 1000.0,
+    "EX_mn2_e": 1000.0,
+    "EX_zn2_e": 1000.0,
+    "EX_ala__L_e": 0.5,
+    "EX_arg__L_e": 0.5,
+    "EX_asp__L_e": 0.5,
+    "EX_cys__L_e": 0.5,
+    "EX_glu__L_e": 0.5,
+    "EX_gly_e": 0.5,
+    "EX_his__L_e": 0.5,
+    "EX_ile__L_e": 0.5,
+    "EX_leu__L_e": 0.5,
+    "EX_lys__L_e": 0.5,
+    "EX_met__L_e": 0.5,
+    "EX_phe__L_e": 0.5,
+    "EX_pro__L_e": 0.5,
+    "EX_ser__L_e": 0.5,
+    "EX_thr__L_e": 0.5,
+    "EX_tyr__L_e": 0.5,
+    "EX_val__L_e": 0.5,
+    "EX_glc__D_e": 10.0,
+    "EX_ni2_e": 1000.0,
+    "EX_o2_e": 20.0,
+    "EX_h2o_e": 1000.0,
+    "EX_h_e": 1000.0,
+    "EX_co2_e": 1000.0
+   },
+   "wild_type_growth": 1.0487616444059016,
+   "aerobic_secretion": {
+    "growth": 1.0487616444057661,
+    "pfba_total_absolute_flux": 731.0693391368712,
+    "succinate": 0.0,
+    "acetate": 13.47654502631947,
+    "D-lactate": 0.0,
+    "L-lactate": 0.0,
+    "formate": 0.0,
+    "ethanol": 0.0
+   },
+   "anaerobic_secretion": {
+    "growth": 0.0,
+    "pfba_total_absolute_flux": 98.68875000000003,
+    "succinate": 0.5000000000000007,
+    "acetate": 0.2500000000000009,
+    "D-lactate": 5.797500000000006,
+    "L-lactate": 0.0,
+    "formate": 0.0,
+    "ethanol": 0.0
+   },
+   "n_genes_tested": 1516,
+   "n_deletions_below_1e-6": 156,
+   "n_deletions_below_half_wild_type": 164,
+   "n_infeasible": 0,
+   "single_gene_deletion_seconds": 7.7
+  },
+  "BABA_LB_LENNOX": {
+   "n_open_exchanges": 49,
+   "bounds": {
+    "EX_ala__L_e": 1.0,
+    "EX_arg__L_e": 1.0,
+    "EX_asn__L_e": 1.0,
+    "EX_asp__L_e": 1.0,
+    "EX_cys__L_e": 1.0,
+    "EX_glu__L_e": 1.0,
+    "EX_gln__L_e": 1.0,
+    "EX_gly_e": 1.0,
+    "EX_his__L_e": 1.0,
+    "EX_ile__L_e": 1.0,
+    "EX_leu__L_e": 1.0,
+    "EX_lys__L_e": 1.0,
+    "EX_met__L_e": 1.0,
+    "EX_phe__L_e": 1.0,
+    "EX_pro__L_e": 1.0,
+    "EX_ser__L_e": 1.0,
+    "EX_thr__L_e": 1.0,
+    "EX_trp__L_e": 1.0,
+    "EX_tyr__L_e": 1.0,
+    "EX_val__L_e": 1.0,
+    "EX_ade_e": 0.5,
+    "EX_gua_e": 0.5,
+    "EX_csn_e": 0.5,
+    "EX_ura_e": 0.5,
+    "EX_thymd_e": 0.5,
+    "EX_thm_e": 0.01,
+    "EX_nac_e": 0.01,
+    "EX_pnto__R_e": 0.01,
+    "EX_pydxn_e": 0.01,
+    "EX_btn_e": 0.01,
+    "EX_na1_e": 1000.0,
+    "EX_cl_e": 1000.0,
+    "EX_pi_e": 1000.0,
+    "EX_mn2_e": 1000.0,
+    "EX_zn2_e": 1000.0,
+    "EX_mg2_e": 1000.0,
+    "EX_ca2_e": 1000.0,
+    "EX_ni2_e": 1000.0,
+    "EX_cu2_e": 1000.0,
+    "EX_cobalt2_e": 1000.0,
+    "EX_mobd_e": 1000.0,
+    "EX_so4_e": 1000.0,
+    "EX_nh4_e": 1000.0,
+    "EX_k_e": 1000.0,
+    "EX_fe3_e": 1000.0,
+    "EX_o2_e": 20.0,
+    "EX_h2o_e": 1000.0,
+    "EX_h_e": 1000.0,
+    "EX_co2_e": 1000.0
+   },
+   "wild_type_growth": 0.8023290373504812,
+   "aerobic_secretion": {
+    "growth": 0.8023290373504633,
+    "pfba_total_absolute_flux": 572.1859381323321,
+    "succinate": 0.0,
+    "acetate": 2.7880952052436663,
+    "D-lactate": 0.0,
+    "L-lactate": 0.0,
+    "formate": 0.001610274377962203,
+    "ethanol": 0.0
+   },
+   "anaerobic_secretion": {
+    "growth": 0.029370383609946545,
+    "pfba_total_absolute_flux": 224.15327904831068,
+    "succinate": 3.9686224150037654,
+    "acetate": 8.284755438151128,
+    "D-lactate": 0.0,
+    "L-lactate": 0.0,
+    "formate": 0.2747967732298817,
+    "ethanol": 0.0
+   },
+   "n_genes_tested": 1516,
+   "n_deletions_below_1e-6": 106,
+   "n_deletions_below_half_wild_type": 117,
+   "n_infeasible": 0,
+   "single_gene_deletion_seconds": 7.2
+  },
+  "BABA_LB_LENNOX_AGAR": {
+   "n_open_exchanges": 49,
+   "bounds": {
+    "EX_ala__L_e": 1.0,
+    "EX_arg__L_e": 1.0,
+    "EX_asn__L_e": 1.0,
+    "EX_asp__L_e": 1.0,
+    "EX_cys__L_e": 1.0,
+    "EX_glu__L_e": 1.0,
+    "EX_gln__L_e": 1.0,
+    "EX_gly_e": 1.0,
+    "EX_his__L_e": 1.0,
+    "EX_ile__L_e": 1.0,
+    "EX_leu__L_e": 1.0,
+    "EX_lys__L_e": 1.0,
+    "EX_met__L_e": 1.0,
+    "EX_phe__L_e": 1.0,
+    "EX_pro__L_e": 1.0,
+    "EX_ser__L_e": 1.0,
+    "EX_thr__L_e": 1.0,
+    "EX_trp__L_e": 1.0,
+    "EX_tyr__L_e": 1.0,
+    "EX_val__L_e": 1.0,
+    "EX_ade_e": 0.5,
+    "EX_gua_e": 0.5,
+    "EX_csn_e": 0.5,
+    "EX_ura_e": 0.5,
+    "EX_thymd_e": 0.5,
+    "EX_thm_e": 0.01,
+    "EX_nac_e": 0.01,
+    "EX_pnto__R_e": 0.01,
+    "EX_pydxn_e": 0.01,
+    "EX_btn_e": 0.01,
+    "EX_na1_e": 1000.0,
+    "EX_cl_e": 1000.0,
+    "EX_pi_e": 1000.0,
+    "EX_mn2_e": 1000.0,
+    "EX_zn2_e": 1000.0,
+    "EX_mg2_e": 1000.0,
+    "EX_ca2_e": 1000.0,
+    "EX_ni2_e": 1000.0,
+    "EX_cu2_e": 1000.0,
+    "EX_cobalt2_e": 1000.0,
+    "EX_mobd_e": 1000.0,
+    "EX_so4_e": 1000.0,
+    "EX_nh4_e": 1000.0,
+    "EX_k_e": 1000.0,
+    "EX_fe3_e": 1000.0,
+    "EX_o2_e": 20.0,
+    "EX_h2o_e": 1000.0,
+    "EX_h_e": 1000.0,
+    "EX_co2_e": 1000.0
+   },
+   "wild_type_growth": 0.802329037350754,
+   "aerobic_secretion": {
+    "growth": 0.8023290373504737,
+    "pfba_total_absolute_flux": 572.18593813241,
+    "succinate": 0.0,
+    "acetate": 2.7880952052504195,
+    "D-lactate": 0.0,
+    "L-lactate": 0.0,
+    "formate": 0.0016102743779621948,
+    "ethanol": 0.0
+   },
+   "anaerobic_secretion": {
+    "growth": 0.029370383609946545,
+    "pfba_total_absolute_flux": 224.15327904831068,
+    "succinate": 3.9686224150037654,
+    "acetate": 8.284755438151128,
+    "D-lactate": 0.0,
+    "L-lactate": 0.0,
+    "formate": 0.2747967732298817,
+    "ethanol": 0.0
+   },
+   "n_genes_tested": 1516,
+   "n_deletions_below_1e-6": 106,
+   "n_deletions_below_half_wild_type": 117,
+   "n_infeasible": 0,
+   "single_gene_deletion_seconds": 7.2
+  },
+  "WANG_LB_MILLER": {
+   "n_open_exchanges": 49,
+   "bounds": {
+    "EX_ala__L_e": 1.0,
+    "EX_arg__L_e": 1.0,
+    "EX_asn__L_e": 1.0,
+    "EX_asp__L_e": 1.0,
+    "EX_cys__L_e": 1.0,
+    "EX_glu__L_e": 1.0,
+    "EX_gln__L_e": 1.0,
+    "EX_gly_e": 1.0,
+    "EX_his__L_e": 1.0,
+    "EX_ile__L_e": 1.0,
+    "EX_leu__L_e": 1.0,
+    "EX_lys__L_e": 1.0,
+    "EX_met__L_e": 1.0,
+    "EX_phe__L_e": 1.0,
+    "EX_pro__L_e": 1.0,
+    "EX_ser__L_e": 1.0,
+    "EX_thr__L_e": 1.0,
+    "EX_trp__L_e": 1.0,
+    "EX_tyr__L_e": 1.0,
+    "EX_val__L_e": 1.0,
+    "EX_ade_e": 0.5,
+    "EX_gua_e": 0.5,
+    "EX_csn_e": 0.5,
+    "EX_ura_e": 0.5,
+    "EX_thymd_e": 0.5,
+    "EX_thm_e": 0.01,
+    "EX_nac_e": 0.01,
+    "EX_pnto__R_e": 0.01,
+    "EX_pydxn_e": 0.01,
+    "EX_btn_e": 0.01,
+    "EX_na1_e": 1000.0,
+    "EX_cl_e": 1000.0,
+    "EX_pi_e": 1000.0,
+    "EX_mn2_e": 1000.0,
+    "EX_zn2_e": 1000.0,
+    "EX_mg2_e": 1000.0,
+    "EX_ca2_e": 1000.0,
+    "EX_ni2_e": 1000.0,
+    "EX_cu2_e": 1000.0,
+    "EX_cobalt2_e": 1000.0,
+    "EX_mobd_e": 1000.0,
+    "EX_so4_e": 1000.0,
+    "EX_nh4_e": 1000.0,
+    "EX_k_e": 1000.0,
+    "EX_fe3_e": 1000.0,
+    "EX_o2_e": 20.0,
+    "EX_h2o_e": 1000.0,
+    "EX_h_e": 1000.0,
+    "EX_co2_e": 1000.0
+   },
+   "wild_type_growth": 0.802329037350754,
+   "aerobic_secretion": {
+    "growth": 0.8023290373504737,
+    "pfba_total_absolute_flux": 572.18593813241,
+    "succinate": 0.0,
+    "acetate": 2.7880952052504195,
+    "D-lactate": 0.0,
+    "L-lactate": 0.0,
+    "formate": 0.0016102743779621948,
+    "ethanol": 0.0
+   },
+   "anaerobic_secretion": {
+    "growth": 0.029370383609946545,
+    "pfba_total_absolute_flux": 224.15327904831068,
+    "succinate": 3.9686224150037654,
+    "acetate": 8.284755438151128,
+    "D-lactate": 0.0,
+    "L-lactate": 0.0,
+    "formate": 0.2747967732298817,
+    "ethanol": 0.0
+   },
+   "n_genes_tested": 1516,
+   "n_deletions_below_1e-6": 106,
+   "n_deletions_below_half_wild_type": 117,
+   "n_infeasible": 0,
+   "single_gene_deletion_seconds": 7.2
+  }
+ },
+ "succinate_fba_baseline": {
+  "medium": "RAPP_M9_GLUCOSE",
+  "method": "per single-gene deletion: maximize biomass, hold biomass at 0.9 of that optimum, then maximize EX_succ_e",
+  "n_genes": 1516,
+  "seconds": 26.5,
+  "wild_type_growth": 0.8217938096892308,
+  "wild_type_max_succinate_at_90pct_growth": 2.705699632982975,
+  "n_genes_with_positive_succinate": 1516,
+  "max_over_genes": 17.137454545495302,
+  "median_over_genes": 2.705699632983054,
+  "viability_threshold_fraction_of_wild_type_growth": 0.1,
+  "n_viable_genes": 1329,
+  "n_viable_genes_above_wild_type_succinate": 74,
+  "top_viable_genes": [
+   {
+    "gene": "b0432",
+    "growth_after_deletion": 0.662439972235039,
+    "growth_fraction_of_wild_type": 0.8060902435923034,
+    "max_succinate_secretion_at_90pct_growth": 3.912470588237633
+   },
+   {
+    "gene": "b0431",
+    "growth_after_deletion": 0.6624399722350457,
+    "growth_fraction_of_wild_type": 0.8060902435923115,
+    "max_succinate_secretion_at_90pct_growth": 3.9124705882353563
+   },
+   {
+    "gene": "b0429",
+    "growth_after_deletion": 0.6624399722350719,
+    "growth_fraction_of_wild_type": 0.8060902435923434,
+    "max_succinate_secretion_at_90pct_growth": 3.912470588234506
+   },
+   {
+    "gene": "b0430",
+    "growth_after_deletion": 0.6624399722350722,
+    "growth_fraction_of_wild_type": 0.8060902435923437,
+    "max_succinate_secretion_at_90pct_growth": 3.912470588234441
+   },
+   {
+    "gene": "b2779",
+    "growth_after_deletion": 0.6654493459683176,
+    "growth_fraction_of_wild_type": 0.8097522007618476,
+    "max_succinate_secretion_at_90pct_growth": 3.463731543624626
+   },
+   {
+    "gene": "b0723",
+    "growth_after_deletion": 0.7779510435059428,
+    "growth_fraction_of_wild_type": 0.9466499191568898,
+    "max_succinate_secretion_at_90pct_growth": 3.256484459312005
+   },
+   {
+    "gene": "b0724",
+    "growth_after_deletion": 0.7779510435059457,
+    "growth_fraction_of_wild_type": 0.9466499191568933,
+    "max_succinate_secretion_at_90pct_growth": 3.2564844593112383
+   },
+   {
+    "gene": "b0721",
+    "growth_after_deletion": 0.7779510435059457,
+    "growth_fraction_of_wild_type": 0.9466499191568933,
+    "max_succinate_secretion_at_90pct_growth": 3.2564844593112383
+   },
+   {
+    "gene": "b0722",
+    "growth_after_deletion": 0.777951043505949,
+    "growth_fraction_of_wild_type": 0.9466499191568973,
+    "max_succinate_secretion_at_90pct_growth": 3.2564844593111917
+   },
+   {
+    "gene": "b3919",
+    "growth_after_deletion": 0.750777889516221,
+    "growth_fraction_of_wild_type": 0.9135842600227604,
+    "max_succinate_secretion_at_90pct_growth": 3.2560479099596327
+   },
+   {
+    "gene": "b0116",
+    "growth_after_deletion": 0.7582555771768904,
+    "growth_fraction_of_wild_type": 0.9226834860968739,
+    "max_succinate_secretion_at_90pct_growth": 3.2542287913967023
+   },
+   {
+    "gene": "b2285",
+    "growth_after_deletion": 0.6289358102593977,
+    "growth_fraction_of_wild_type": 0.7653206958290861,
+    "max_succinate_secretion_at_90pct_growth": 3.238963730571557
+   },
+   {
+    "gene": "b2286",
+    "growth_after_deletion": 0.6289358102594085,
+    "growth_fraction_of_wild_type": 0.7653206958290992,
+    "max_succinate_secretion_at_90pct_growth": 3.2389637305707377
+   },
+   {
+    "gene": "b2288",
+    "growth_after_deletion": 0.6289358102594085,
+    "growth_fraction_of_wild_type": 0.7653206958290992,
+    "max_succinate_secretion_at_90pct_growth": 3.2389637305707377
+   },
+   {
+    "gene": "b2283",
+    "growth_after_deletion": 0.6289358102594085,
+    "growth_fraction_of_wild_type": 0.7653206958290992,
+    "max_succinate_secretion_at_90pct_growth": 3.2389637305707377
+   }
+  ],
+  "file": "experiments/052-ecoli-multitask-cgt/results/succinate_fba_baseline_052.csv"
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "experiment": "052-ecoli-multitask-cgt",
+ "written_at": "2026-12-29T18:22:01-0600",
+ "csv_path": "/home/michaelvolk/Documents/projects/torchcell.worktrees/exp/052-ecoli-multitask-cgt/experiments/052-ecoli-multitask-cgt/scripts/../results/gene_folds_052.csv",
+ "csv_sha256": "07ebc7421e86a6a8c8a08f6fb93bd139bc75efc38e6aa938f6ddfb647edfbaa9",
+ "store_sha256": "500787a1839041d2637b3fcdb1518368648b2132a6021c3c8bd217e7e6c32324",
+ "seed": 0,
+ "n_folds": 5,
+ "genes": 4112,
+ "strata": {
+  "in_iml1515=0,has_target=0": 2599,
+  "in_iml1515=1,has_target=0": 18,
+  "in_iml1515=1,has_target=1": 1495
+ },
+ "fold_sizes": {
+  "0": 823,
+  "1": 823,
+  "2": 823,
+  "3": 822,
+  "4": 821
+ },
+ "fold_in_iml1515": {
+  "0": 303,
+  "1": 303,
+  "2": 303,
+  "3": 302,
+  "4": 302
+ },
+ "fold_has_target": {
+  "0": 299,
+  "1": 299,
+  "2": 299,
+  "3": 299,
+  "4": 299
+ },
+ "protocol": "fold k: test = fold k, validation = fold (k+1) mod 5, train = the other three; a held-out gene is held out of every label block and both layers; the test part is scored only under --unlock-test REASON",
+ "part_sizes": {
+  "0": {
+   "train": 2466,
+   "val": 823,
+   "test": 823,
+   "train_with_target": 897,
+   "val_with_target": 299,
+   "test_with_target": 299
+  },
+  "1": {
+   "train": 2466,
+   "val": 823,
+   "test": 823,
+   "train_with_target": 897,
+   "val_with_target": 299,
+   "test_with_target": 299
+  },
+  "2": {
+   "train": 2467,
+   "val": 822,
+   "test": 823,
+   "train_with_target": 897,
+   "val_with_target": 299,
+   "test_with_target": 299
+  },
+  "3": {
+   "train": 2469,
+   "val": 821,
+   "test": 822,
+   "train_with_target": 897,
+   "val_with_target": 299,
+   "test_with_target": 299
+  },
+  "4": {
+   "train": 2468,
+   "val": 823,
+   "test": 821,
+   "train_with_target": 897,
+   "val_with_target": 299,
+   "test_with_target": 299
+  }
+ }
+}

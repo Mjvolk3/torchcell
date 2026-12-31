@@ -1,0 +1,18 @@
+%% notes-tex/multimodal/052-ecoli-multitask-cgt/tables/r02_blocks_table.tex
+%% SOURCE: experiments/052-ecoli-multitask-cgt/scripts/analyze_r02_052.py
+%% from results/runs/r02-l*_A6_*.json and results/ridge_baselines_052.csv
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Label block & Metric $\uparrow$ & Linear & A6, $\lambda=$ 0 & A6, $\lambda=$ $10^{-5}$ & A6, $\lambda=$ $10^{-4}$ & A6, $\lambda=$ $10^{-3}$ \\
+\midrule
+Rapp 2026 metabolome & Pearson $r$ & $\mathbf{0.020 \pm 0.007}$ & $0.012 \pm 0.006$ & $0.008 \pm 0.005$ & $0.015 \pm 0.007$ & $0.012 \pm 0.005$ \\
+Rapp 2026 growth AUC & Pearson $r$ & $\mathbf{0.313 \pm 0.024}$ & $0.192 \pm 0.031$ & $0.198 \pm 0.030$ & $0.231 \pm 0.027$ & $0.272 \pm 0.019$ \\
+Rapp 2026 targeted & Pearson $r$ & $0.079 \pm 0.089$ & $\mathbf{0.104 \pm 0.047}$ & $0.098 \pm 0.049$ & $0.075 \pm 0.031$ & $0.040 \pm 0.037$ \\
+Wang 2018 fitness & Pearson $r$ & $0.242 \pm 0.008$ & $0.245 \pm 0.015$ & $0.256 \pm 0.016$ & $0.276 \pm 0.010$ & $\mathbf{0.311 \pm 0.006}$ \\
+Fuhrer 2017 metabolome & Pearson $r$ & $0.008 \pm 0.003$ & $0.004 \pm 0.001$ & $0.004 \pm 0.001$ & $0.006 \pm 0.001$ & $\mathbf{0.008 \pm 0.002}$ \\
+Campos 2018 growth & Pearson $r$ & $0.099 \pm 0.011$ & $0.064 \pm 0.020$ & $0.065 \pm 0.011$ & $0.095 \pm 0.008$ & $\mathbf{0.119 \pm 0.019}$ \\
+Campos 2018 morphology & Pearson $r$ & $0.008 \pm 0.012$ & $0.011 \pm 0.010$ & $0.020 \pm 0.007$ & $0.056 \pm 0.007$ & $\mathbf{0.070 \pm 0.015}$ \\
+Baba 2006 yield & Pearson $r$ & $0.205 \pm 0.014$ & $0.206 \pm 0.015$ & $0.216 \pm 0.018$ & $0.236 \pm 0.015$ & $\mathbf{0.252 \pm 0.014}$ \\
+Baba 2006 essentiality & AUROC & $0.901 \pm 0.010$ & $0.884 \pm 0.006$ & $0.894 \pm 0.006$ & $0.909 \pm 0.005$ & $\mathbf{0.917 \pm 0.006}$ \\
+\bottomrule
+\end{tabular}

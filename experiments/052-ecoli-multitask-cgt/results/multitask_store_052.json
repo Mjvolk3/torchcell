@@ -1,0 +1,494 @@
+{
+ "experiment": "052-ecoli-multitask-cgt",
+ "built_at": "2026-12-29T18:21:42-0600",
+ "host": "gilahyper",
+ "seconds": 110.3,
+ "store_path": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/052-ecoli-multitask-cgt/store/multitask_store_052.npz",
+ "store_sha256": "500787a1839041d2637b3fcdb1518368648b2132a6021c3c8bd217e7e6c32324",
+ "embeddings": [
+  "calm",
+  "prot_t5"
+ ],
+ "gene_tokens": 4290,
+ "genes": 4112,
+ "genes_in_iml1515": 1513,
+ "blocks": [
+  {
+   "dataset": "MetabolomeRapp2026Dataset",
+   "slug": "rapp_met",
+   "layer": "crispri",
+   "short_name": "Rapp 2026 metabolome",
+   "label_name": "",
+   "is_binary": false,
+   "records_read": 3024,
+   "records_kept": 2990,
+   "set_aside": {
+    "wild_type_zero_perturbations": 30,
+    "two_or_more_perturbations": 0,
+    "gene_unresolved": {
+     "mg1655_name_non_gene_feature": 4
+    },
+    "gene_not_a_token": 0
+   },
+   "genes": 1495,
+   "width": 1321,
+   "conditions": [
+    "rapp_m9_glucose"
+   ],
+   "columns_per_condition": {
+    "rapp_m9_glucose": 1321
+   },
+   "values_measured": 1974895,
+   "nan_share_full_matrix": 0.6364299610894941,
+   "nan_share_block_genes": 0.0,
+   "replicate_count_histogram": {
+    "2": 1974895
+   },
+   "nonbinary_genes": 0,
+   "nonbinary_examples": [],
+   "census": {
+    "census_served": 3024,
+    "store_records_read": 3024,
+    "census_single_gene_records": 2994,
+    "store_single_gene_records": 2994,
+    "single_gene_records_agree": true,
+    "census_genes_resolved": 1495,
+    "census_genes_that_are_tokens": 1495,
+    "store_genes": 1495,
+    "genes_agree": true,
+    "explanation": "store single-gene records = records kept + records whose gene did not resolve + records whose gene is not a token; store genes are compared against the census's genes_that_are_tokens, because a token is a protein-coding locus and the census resolves to loci"
+   }
+  },
+  {
+   "dataset": "GrowthAucRapp2026Dataset",
+   "slug": "rapp_auc",
+   "layer": "crispri",
+   "short_name": "Rapp 2026 growth AUC",
+   "label_name": "fitness",
+   "is_binary": false,
+   "records_read": 1515,
+   "records_kept": 1513,
+   "set_aside": {
+    "wild_type_zero_perturbations": 0,
+    "two_or_more_perturbations": 0,
+    "gene_unresolved": {
+     "mg1655_name_non_gene_feature": 2
+    },
+    "gene_not_a_token": 0
+   },
+   "genes": 1513,
+   "width": 1,
+   "conditions": [
+    "rapp_m9_glucose"
+   ],
+   "columns_per_condition": {
+    "rapp_m9_glucose": 1
+   },
+   "values_measured": 1513,
+   "nan_share_full_matrix": 0.6320525291828794,
+   "nan_share_block_genes": 0.0,
+   "replicate_count_histogram": {
+    "1": 1513
+   },
+   "nonbinary_genes": 0,
+   "nonbinary_examples": [],
+   "census": {
+    "census_served": 1515,
+    "store_records_read": 1515,
+    "census_single_gene_records": 1515,
+    "store_single_gene_records": 1515,
+    "single_gene_records_agree": true,
+    "census_genes_resolved": 1513,
+    "census_genes_that_are_tokens": 1513,
+    "store_genes": 1513,
+    "genes_agree": true,
+    "explanation": "store single-gene records = records kept + records whose gene did not resolve + records whose gene is not a token; store genes are compared against the census's genes_that_are_tokens, because a token is a protein-coding locus and the census resolves to loci"
+   }
+  },
+  {
+   "dataset": "TargetedMetabolomeRapp2026Dataset",
+   "slug": "rapp_tgt",
+   "layer": "crispri",
+   "short_name": "Rapp 2026 targeted",
+   "label_name": "",
+   "is_binary": false,
+   "records_read": 482,
+   "records_kept": 476,
+   "set_aside": {
+    "wild_type_zero_perturbations": 5,
+    "two_or_more_perturbations": 0,
+    "gene_unresolved": {
+     "mg1655_name_non_gene_feature": 1
+    },
+    "gene_not_a_token": 0
+   },
+   "genes": 406,
+   "width": 339,
+   "conditions": [
+    "rapp_m9_glucose"
+   ],
+   "columns_per_condition": {
+    "rapp_m9_glucose": 339
+   },
+   "values_measured": 1244,
+   "nan_share_full_matrix": 0.9991075835313292,
+   "nan_share_block_genes": 0.990961535667059,
+   "replicate_count_histogram": {
+    "1": 1244
+   },
+   "nonbinary_genes": 0,
+   "nonbinary_examples": [],
+   "census": {
+    "census_served": 482,
+    "store_records_read": 482,
+    "census_single_gene_records": 477,
+    "store_single_gene_records": 477,
+    "single_gene_records_agree": true,
+    "census_genes_resolved": 406,
+    "census_genes_that_are_tokens": 406,
+    "store_genes": 406,
+    "genes_agree": true,
+    "explanation": "store single-gene records = records kept + records whose gene did not resolve + records whose gene is not a token; store genes are compared against the census's genes_that_are_tokens, because a token is a protein-coding locus and the census resolves to loci"
+   }
+  },
+  {
+   "dataset": "CrispriGeneFitnessWang2018Dataset",
+   "slug": "wang_fit",
+   "layer": "crispri",
+   "short_name": "Wang 2018 fitness",
+   "label_name": "",
+   "is_binary": false,
+   "records_read": 20158,
+   "records_kept": 19737,
+   "set_aside": {
+    "wild_type_zero_perturbations": 0,
+    "two_or_more_perturbations": 85,
+    "gene_unresolved": {
+     "mg1655_name_retired": 10
+    },
+    "gene_not_a_token": 326
+   },
+   "genes": 4039,
+   "width": 5,
+   "conditions": [
+    "lb_miller_essentiality",
+    "mops_casamino_trp_biosynthesis",
+    "mops_glucose_auxotrophy",
+    "mops_glucose_furfural",
+    "mops_glucose_isobutanol"
+   ],
+   "columns_per_condition": {
+    "lb_miller_essentiality": 1,
+    "mops_casamino_trp_biosynthesis": 1,
+    "mops_glucose_auxotrophy": 1,
+    "mops_glucose_furfural": 1,
+    "mops_glucose_isobutanol": 1
+   },
+   "values_measured": 19737,
+   "nan_share_full_matrix": 0.0400291828793774,
+   "nan_share_block_genes": 0.022678880911116583,
+   "replicate_count_histogram": {
+    "1": 19737
+   },
+   "nonbinary_genes": 0,
+   "nonbinary_examples": [],
+   "census": {
+    "census_served": 20158,
+    "store_records_read": 20158,
+    "census_single_gene_records": 20073,
+    "store_single_gene_records": 20073,
+    "single_gene_records_agree": true,
+    "census_genes_resolved": 4113,
+    "census_genes_that_are_tokens": 4039,
+    "store_genes": 4039,
+    "genes_agree": true,
+    "explanation": "store single-gene records = records kept + records whose gene did not resolve + records whose gene is not a token; store genes are compared against the census's genes_that_are_tokens, because a token is a protein-coding locus and the census resolves to loci"
+   }
+  },
+  {
+   "dataset": "MetabolomeFuhrer2017Dataset",
+   "slug": "fuhr_met",
+   "layer": "keio",
+   "short_name": "Fuhrer 2017 metabolome",
+   "label_name": "",
+   "is_binary": false,
+   "records_read": 11570,
+   "records_kept": 10865,
+   "set_aside": {
+    "wild_type_zero_perturbations": 96,
+    "two_or_more_perturbations": 111,
+    "gene_unresolved": {
+     "bw25113_name_non_gene_feature": 345,
+     "bw25113_name_retired": 138,
+     "no_one_to_one_eck_pair": 3
+    },
+    "gene_not_a_token": 12
+   },
+   "genes": 3619,
+   "width": 7534,
+   "conditions": [
+    "fuhrer_m9_glucose_casein"
+   ],
+   "columns_per_condition": {
+    "fuhrer_m9_glucose_casein": 7534
+   },
+   "values_measured": 27265546,
+   "nan_share_full_matrix": 0.11989299610894943,
+   "nan_share_block_genes": 0.0,
+   "replicate_count_histogram": {
+    "3": 27235410,
+    "5": 30136
+   },
+   "nonbinary_genes": 0,
+   "nonbinary_examples": [],
+   "census": {
+    "census_served": 11570,
+    "store_records_read": 11570,
+    "census_single_gene_records": 11363,
+    "store_single_gene_records": 11363,
+    "single_gene_records_agree": true,
+    "census_genes_resolved": 3623,
+    "census_genes_that_are_tokens": 3619,
+    "store_genes": 3619,
+    "genes_agree": true,
+    "explanation": "store single-gene records = records kept + records whose gene did not resolve + records whose gene is not a token; store genes are compared against the census's genes_that_are_tokens, because a token is a protein-coding locus and the census resolves to loci"
+   }
+  },
+  {
+   "dataset": "GrowthRateCampos2018Dataset",
+   "slug": "camp_gr",
+   "layer": "keio",
+   "short_name": "Campos 2018 growth",
+   "label_name": "environment_response",
+   "is_binary": false,
+   "records_read": 4024,
+   "records_kept": 3593,
+   "set_aside": {
+    "wild_type_zero_perturbations": 240,
+    "two_or_more_perturbations": 0,
+    "gene_unresolved": {
+     "bw25113_name_non_gene_feature": 185,
+     "no_one_to_one_eck_pair": 2
+    },
+    "gene_not_a_token": 4
+   },
+   "genes": 3580,
+   "width": 1,
+   "conditions": [
+    "campos_m9_casamino_glucose"
+   ],
+   "columns_per_condition": {
+    "campos_m9_casamino_glucose": 1
+   },
+   "values_measured": 3580,
+   "nan_share_full_matrix": 0.12937743190661477,
+   "nan_share_block_genes": 0.0,
+   "replicate_count_histogram": {
+    "1": 3567,
+    "2": 13
+   },
+   "nonbinary_genes": 0,
+   "nonbinary_examples": [],
+   "census": {
+    "census_served": 4024,
+    "store_records_read": 4024,
+    "census_single_gene_records": 3784,
+    "store_single_gene_records": 3784,
+    "single_gene_records_agree": true,
+    "census_genes_resolved": 3584,
+    "census_genes_that_are_tokens": 3580,
+    "store_genes": 3580,
+    "genes_agree": true,
+    "explanation": "store single-gene records = records kept + records whose gene did not resolve + records whose gene is not a token; store genes are compared against the census's genes_that_are_tokens, because a token is a protein-coding locus and the census resolves to loci"
+   }
+  },
+  {
+   "dataset": "MorphologyCampos2018Dataset",
+   "slug": "camp_morph",
+   "layer": "keio",
+   "short_name": "Campos 2018 morphology",
+   "label_name": "",
+   "is_binary": false,
+   "records_read": 4024,
+   "records_kept": 3593,
+   "set_aside": {
+    "wild_type_zero_perturbations": 240,
+    "two_or_more_perturbations": 0,
+    "gene_unresolved": {
+     "bw25113_name_non_gene_feature": 185,
+     "no_one_to_one_eck_pair": 2
+    },
+    "gene_not_a_token": 4
+   },
+   "genes": 3580,
+   "width": 15,
+   "conditions": [
+    "campos_m9_casamino_glucose"
+   ],
+   "columns_per_condition": {
+    "campos_m9_casamino_glucose": 15
+   },
+   "values_measured": 52296,
+   "nan_share_full_matrix": 0.1521400778210117,
+   "nan_share_block_genes": 0.026145251396648028,
+   "replicate_count_histogram": {
+    "1": 52113,
+    "2": 183
+   },
+   "nonbinary_genes": 0,
+   "nonbinary_examples": [],
+   "census": {
+    "census_served": 4024,
+    "store_records_read": 4024,
+    "census_single_gene_records": 3784,
+    "store_single_gene_records": 3784,
+    "single_gene_records_agree": true,
+    "census_genes_resolved": 3584,
+    "census_genes_that_are_tokens": 3580,
+    "store_genes": 3580,
+    "genes_agree": true,
+    "explanation": "store single-gene records = records kept + records whose gene did not resolve + records whose gene is not a token; store genes are compared against the census's genes_that_are_tokens, because a token is a protein-coding locus and the census resolves to loci"
+   }
+  },
+  {
+   "dataset": "GrowthYieldBaba2006Dataset",
+   "slug": "baba_yield",
+   "layer": "keio",
+   "short_name": "Baba 2006 yield",
+   "label_name": "",
+   "is_binary": false,
+   "records_read": 11735,
+   "records_kept": 11285,
+   "set_aside": {
+    "wild_type_zero_perturbations": 0,
+    "two_or_more_perturbations": 0,
+    "gene_unresolved": {
+     "mg1655_name_non_gene_feature": 435,
+     "mg1655_name_retired": 15
+    },
+    "gene_not_a_token": 0
+   },
+   "genes": 3758,
+   "width": 3,
+   "conditions": [
+    "baba_lb_lennox_22h",
+    "baba_mops_glucose_24h",
+    "baba_mops_glucose_48h"
+   ],
+   "columns_per_condition": {
+    "baba_lb_lennox_22h": 1,
+    "baba_mops_glucose_24h": 1,
+    "baba_mops_glucose_48h": 1
+   },
+   "values_measured": 11274,
+   "nan_share_full_matrix": 0.08608949416342415,
+   "nan_share_block_genes": 0.0,
+   "replicate_count_histogram": {
+    "1": 11263,
+    "2": 11
+   },
+   "nonbinary_genes": 0,
+   "nonbinary_examples": [],
+   "census": {
+    "census_served": 11735,
+    "store_records_read": 11735,
+    "census_single_gene_records": 11735,
+    "store_single_gene_records": 11735,
+    "single_gene_records_agree": true,
+    "census_genes_resolved": 3758,
+    "census_genes_that_are_tokens": 3758,
+    "store_genes": 3758,
+    "genes_agree": true,
+    "explanation": "store single-gene records = records kept + records whose gene did not resolve + records whose gene is not a token; store genes are compared against the census's genes_that_are_tokens, because a token is a protein-coding locus and the census resolves to loci"
+   }
+  },
+  {
+   "dataset": "GeneEssentialityBaba2006Dataset",
+   "slug": "baba_ess",
+   "layer": "keio",
+   "short_name": "Baba 2006 essentiality",
+   "label_name": "is_essential",
+   "is_binary": true,
+   "records_read": 4288,
+   "records_kept": 4005,
+   "set_aside": {
+    "wild_type_zero_perturbations": 0,
+    "two_or_more_perturbations": 0,
+    "gene_unresolved": {
+     "bw25113_name_non_gene_feature": 153,
+     "bw25113_name_retired": 125,
+     "no_one_to_one_eck_pair": 1
+    },
+    "gene_not_a_token": 4
+   },
+   "genes": 3999,
+   "width": 1,
+   "conditions": [
+    "baba_lb_lennox_agar"
+   ],
+   "columns_per_condition": {
+    "baba_lb_lennox_agar": 1
+   },
+   "values_measured": 3999,
+   "nan_share_full_matrix": 0.027480544747081725,
+   "nan_share_block_genes": 0.0,
+   "replicate_count_histogram": {
+    "1": 3993,
+    "2": 6
+   },
+   "nonbinary_genes": 1,
+   "nonbinary_examples": [
+    "b3709"
+   ],
+   "census": {
+    "census_served": 4288,
+    "store_records_read": 4288,
+    "census_single_gene_records": 4288,
+    "store_single_gene_records": 4288,
+    "single_gene_records_agree": true,
+    "census_genes_resolved": 4003,
+    "census_genes_that_are_tokens": 3999,
+    "store_genes": 3999,
+    "genes_agree": true,
+    "explanation": "store single-gene records = records kept + records whose gene did not resolve + records whose gene is not a token; store genes are compared against the census's genes_that_are_tokens, because a token is a protein-coding locus and the census resolves to loci"
+   }
+  }
+ ],
+ "target": {
+  "slug": "target",
+  "source_block": "rapp_met",
+  "columns": [
+   "pntoR[M+H]+|rapp_m9_glucose",
+   "succ[M-H]-|rapp_m9_glucose",
+   "tyrL[M+H]+|rapp_m9_glucose"
+  ],
+  "features": {
+   "pnto": "pntoR[M+H]+",
+   "succ": "succ[M-H]-",
+   "tyr": "tyrL[M+H]+"
+  },
+  "bigg_ids": {
+   "pnto": "pnto__R",
+   "succ": "succ",
+   "tyr": "tyr__L"
+  },
+  "iml1515_metabolite_ids": {
+   "pnto": "pnto__R_c",
+   "succ": "succ_c",
+   "tyr": "tyr__L_c"
+  },
+  "iml1515_metabolite_indices": {
+   "pnto": 422,
+   "succ": 1440,
+   "tyr": 525
+  },
+  "genes_with_any_target": 1495,
+  "nan_share": 0.6364299610894941,
+  "note": "the three target columns are ALSO columns of the rapp_met block, so an arm that trains rapp_met trains them twice, once through the target head and once through the metabolome head"
+ },
+ "growth_auc_reference_fitness": 1.0,
+ "dead_threshold": 0.5,
+ "dead_base_rate_all_genes": 0.14540647719762062,
+ "aggregation_rule": "one row per gene; replicate records of the same gene and condition are averaged to the mean label and their count is kept in nrep__<slug>; no average is taken across conditions, each of which has its own columns",
+ "condition_rule": "feature|condition; the condition is the pinned medium of a single-condition block, the phenotype's screen category for Wang 2018, and (base medium, duration) for Baba 2006 yield"
+}

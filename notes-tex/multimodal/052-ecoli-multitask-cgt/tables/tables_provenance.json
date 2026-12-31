@@ -1,0 +1,7 @@
+{
+ "generated_by": "experiments/052-ecoli-multitask-cgt/scripts/report_tables_query_052.py",
+ "inputs_sha256": {
+  "052-ecoli-multitask-cgt/results/query_census_052.json": "5a74eec04b91fc2ff649e9ae5afa5e8812909ec46d473ac66a6a1d3f7399cd87",
+  "052-ecoli-multitask-cgt/results/cell_census_052.csv": "3f2525678f6be81fdd5c57b5be83a049335a8d10d6bde24c089be1276052716a"
+ }
+}

@@ -12,8 +12,8 @@
       "status": "supported",
       "since_kg_version": "1.2",
       "deprecated_in": null,
-      "validated_release": "2026.10.17-4295f7ca",
-      "dataset_composite": "c15b8d66fc0ec06bc458e23ac88a8164bfbae6cbb424956ac2f1ff329b17786d",
+      "validated_release": "2026.12.18-b3a3745c",
+      "dataset_composite": "4fd2dea9788df05b3c0e148f18d68e10ef00ce8a96e6ed44d8e6a48c99741bf6",
       "docs_page": "docs/source/datasets/scerevisiae/amino-acid-betaxanthin.md"
     },
     {
@@ -28,8 +28,8 @@
       "status": "supported",
       "since_kg_version": "1.2",
       "deprecated_in": null,
-      "validated_release": "2026.10.17-4295f7ca",
-      "dataset_composite": "b8dd2a3909d3ebd6768980158fa1665878d53b2476f6242e9e63325c6e70733b",
+      "validated_release": "2026.12.18-b3a3745c",
+      "dataset_composite": "c8f1ce8b3f64b7eb2844dbbfb88f63f2c5a0fcde13505e9f63f58fcf54dafc91",
       "docs_page": "docs/source/datasets/scerevisiae/essentiality-smf.md"
     },
     {
@@ -45,8 +45,8 @@
       "status": "supported",
       "since_kg_version": "1.2",
       "deprecated_in": null,
-      "validated_release": "2026.10.17-4295f7ca",
-      "dataset_composite": "2d5a659cef1d419705e297f63d35215a161f2015f4a10090a8f562c20442998b",
+      "validated_release": "2026.12.18-b3a3745c",
+      "dataset_composite": "39f13abc0697ec6e4d5a4c7fb46acf6f86767b1da9928e561ba5266c319bf7db",
       "docs_page": null
     },
     {
@@ -68,8 +68,8 @@
       "status": "supported",
       "since_kg_version": "4.0",
       "deprecated_in": null,
-      "validated_release": "2026.10.17-4295f7ca",
-      "dataset_composite": "1bbf284e9d159ce8eb8c5fb0355673cf4a2f38dff27742205fa9d35007c15997",
+      "validated_release": "2026.12.18-b3a3745c",
+      "dataset_composite": "adbebba94e1c9532ca67f8758453634d78c89e038371948c02fca33ffe444231",
       "docs_page": null
     },
     {
@@ -86,8 +86,8 @@
       "status": "supported",
       "since_kg_version": "1.2",
       "deprecated_in": null,
-      "validated_release": "2026.10.17-4295f7ca",
-      "dataset_composite": "e4db9b7c392c87b8fbb799e3c35707d0bd60d28178119bf785434ba837d6165d",
+      "validated_release": "2026.12.18-b3a3745c",
+      "dataset_composite": "22a6964715282e9acbf33f72e82e907d62a4572e5dabc1f9a02c194f218b8435",
       "docs_page": null
     }
   ]

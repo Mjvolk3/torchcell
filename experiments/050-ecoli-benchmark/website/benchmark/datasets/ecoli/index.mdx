@@ -22,7 +22,8 @@ Four benchmark tasks built from four *Escherichia coli* K-12 datasets. Each asks
 - **Target.** One number a model predicts for a sample. A task has 1, 15 or 7,534 targets.
 - **Seed.** One random assignment of units to train, validation and test. A split family has three or five seeds.
 - **Representation.** A fixed vector of numbers that stands for a gene, for example a protein language model's output averaged over the positions of the sequence.
-- **Ordinary least squares (OLS).** The linear model that minimizes the squared error on the training samples. It has no hyperparameter. When the features do not determine a unique fit, the minimum-norm solution is taken.
+- **Ordinary least squares (OLS).** The linear model that minimizes the squared error on the training samples. When the features do not determine a unique fit, the minimum-norm solution is taken.
+- **Ridge regression.** Least squares with a penalty λ on the squared size of the weights. λ = 0 is OLS, and a larger λ shrinks the weights further toward zero.
 
 ## Loading a task
 
@@ -87,7 +88,7 @@ Train, validation and test hold about 80%, 10% and 10% of the unit that is split
 
 ## Linear-probe baselines
 
-The first baselines are linear probes: a frozen representation of each deleted gene and ordinary least squares on top. They measure how much of a label a linear readout of a gene representation recovers under each kind of split.
+The first baselines are linear probes: a frozen representation of each deleted gene and ridge regression on top, with the penalty selected on validation from one standard grid, and ordinary least squares as a reference. They measure how much of a label a linear readout of a gene representation recovers under each kind of split.
 
 | Representation | Reads | Model and pooling | Numbers per gene |
 | :-- | :-- | :-- | --: |
@@ -102,7 +103,7 @@ The first baselines are linear probes: a frozen representation of each deleted g
 | ESM-2 650M | protein sequence | ESM-2 650M (`facebook/esm2_t33_650M_UR50D`), last layer, mean over residues | 1,280 |
 | ProtT5-XL | protein sequence | ProtT5-XL-UniRef50 encoder (`Rostlab/prot_t5_xl_uniref50`), last layer, mean over residues | 1,024 |
 
-A single-gene sample is its gene's representation. A gene-pair sample is the two representations concatenated in stored order, or summed. Features are standardized with the training mean and standard deviation, and one ordinary least squares model with an intercept is fit per task, split and representation, on all targets at once. There is no hyperparameter and no random step, so validation is reported but nothing is chosen on it, and the test part is unlocked once per split. When a representation has at least as many numbers as there are training samples, or collinear numbers, the minimum-norm solution is taken. A sequence longer than a model's window is truncated from its end.
+A single-gene sample is its gene's representation. A gene-pair sample is the two representations concatenated in stored order, or summed. Features are standardized with the training mean and standard deviation, and one ridge model with an intercept is fit per task, split, representation and penalty, on all targets at once, with no random step. The weights minimize ‖y − Zw‖² + λ·n·‖w‖² for standardized features Z, centered labels y and n training samples; scaling the penalty by n makes λ relative to unit feature variance, so one grid serves tasks of every size. Every task uses the same grid, λ = 0, 10⁻⁴, 10⁻³, 10⁻², 10⁻¹, 1, 10, 10², 10³ and 10⁴. The reported penalty is the one with the highest validation Pearson correlation (mean over targets); a tie goes to the larger penalty, and when no penalty gives a defined correlation the largest is taken. λ = 0 is ordinary least squares, the minimum-norm solution when a representation has at least as many numbers as there are training samples or collinear numbers, and is reported beside ridge as a reference. The test part is unlocked once per split. A sequence longer than a model's window is truncated from its end.
 
 ### Metrics
 
@@ -110,24 +111,24 @@ Every regression task reports the same five metrics, the ones a regression board
 
 ### Best representation per task and split family
 
-The representation with the highest mean test Pearson correlation and the one with the highest mean test Spearman correlation in each split family, with the Pearson correlation of random features beside them. Means and sample standard deviations are over the seeds of the family. For the pair task the two genes are concatenated.
+Ridge with the penalty selected on validation: the representation with the highest mean test Pearson correlation and the one with the highest mean test Spearman correlation in each split family, with the Pearson correlation of random features beside them, and the representation with the highest mean test Pearson correlation under OLS (λ = 0) for reference. Means and sample standard deviations are over the seeds of the family. For the pair task the two genes are concatenated.
 
-| Task | Split family | Best by Pearson | Best by Spearman | Its Pearson | Its Spearman | Random features, Pearson |
-| :-- | :-- | :-- | :-- | --: | --: | --: |
-| [Growth rate (Campos 2018)](./growth-rate-campos2018.mdx) | Random | CaLM | CaLM | 0.057 ± 0.031 | 0.057 ± 0.086 | -0.016 ± 0.033 |
-| [Growth rate (Campos 2018)](./growth-rate-campos2018.mdx) | Sequence identity 30% | Codon frequency | NT v2 500M | 0.075 ± 0.034 | 0.068 ± 0.035 | -0.074 ± 0.010 |
-| [Growth rate (Campos 2018)](./growth-rate-campos2018.mdx) | Sequence identity 50% | GenSLM 25M | ProtT5-XL | 0.053 ± 0.020 | 0.064 ± 0.066 | 0.006 ± 0.060 |
-| [Growth rate (Campos 2018)](./growth-rate-campos2018.mdx) | Chromosome position | Codon frequency | Codon frequency | 0.091 ± 0.052 | 0.080 ± 0.014 | 0.022 ± 0.056 |
-| [Cell shape and cell cycle (Campos 2018)](./morphology-campos2018.mdx) | Random | ProtT5-XL | ProtT5-XL | 0.040 ± 0.021 | 0.029 ± 0.014 | 0.020 ± 0.018 |
-| [Cell shape and cell cycle (Campos 2018)](./morphology-campos2018.mdx) | Sequence identity 30% | ProtT5-XL | Random | 0.038 ± 0.014 | 0.033 ± 0.008 | 0.024 ± 0.011 |
-| [Cell shape and cell cycle (Campos 2018)](./morphology-campos2018.mdx) | Sequence identity 50% | ESM-2 650M | ESM-2 650M | 0.063 ± 0.007 | 0.040 ± 0.007 | 0.021 ± 0.017 |
-| [Cell shape and cell cycle (Campos 2018)](./morphology-campos2018.mdx) | Chromosome position | ProtT5-XL | ProtT5-XL | 0.033 ± 0.015 | 0.021 ± 0.018 | 0.020 ± 0.008 |
-| [Genetic interactions (Babu 2014)](./gene-interaction-babu2014.mdx) | Random | One-hot | One-hot | 0.452 ± 0.006 | 0.455 ± 0.004 | 0.444 ± 0.010 |
-| [Genetic interactions (Babu 2014)](./gene-interaction-babu2014.mdx) | Gene holdout, random | One-hot | One-hot | 0.293 ± 0.047 | 0.280 ± 0.041 | 0.224 ± 0.046 |
-| [Genetic interactions (Babu 2014)](./gene-interaction-babu2014.mdx) | Gene holdout, identity 30% | One-hot | One-hot | 0.273 ± 0.015 | 0.276 ± 0.023 | 0.177 ± 0.006 |
-| [Genetic interactions (Babu 2014)](./gene-interaction-babu2014.mdx) | Gene holdout, identity 50% | One-hot | One-hot | 0.285 ± 0.005 | 0.273 ± 0.011 | 0.128 ± 0.037 |
-| [Genetic interactions (Babu 2014)](./gene-interaction-babu2014.mdx) | Gene holdout, position | One-hot | One-hot | 0.296 ± 0.047 | 0.288 ± 0.043 | 0.113 ± 0.081 |
-| [Metabolome (Fuhrer 2017)](./metabolome-fuhrer2017.mdx) | Random | CaLM | Codon frequency | 0.009 ± 0.002 | 0.008 ± 0.006 | -0.000 ± 0.003 |
-| [Metabolome (Fuhrer 2017)](./metabolome-fuhrer2017.mdx) | Sequence identity 30% | Codon frequency | Codon frequency | 0.009 ± 0.003 | 0.009 ± 0.003 | 0.001 ± 0.004 |
-| [Metabolome (Fuhrer 2017)](./metabolome-fuhrer2017.mdx) | Sequence identity 50% | ESM-2 650M | ESM-2 650M | 0.007 ± 0.002 | 0.006 ± 0.003 | -0.005 ± 0.002 |
-| [Metabolome (Fuhrer 2017)](./metabolome-fuhrer2017.mdx) | Chromosome position | NT v1 2.5B | NT v1 2.5B | 0.007 ± 0.008 | 0.006 ± 0.006 | 0.003 ± 0.003 |
+| Task | Split family | Ridge, best representation by test Pearson | Ridge, best representation by test Spearman | Ridge, its test Pearson | Ridge, its test Spearman | Ridge, random features, test Pearson | OLS (λ = 0), best representation by test Pearson | OLS (λ = 0), its test Pearson |
+| :-- | :-- | :-- | :-- | --: | --: | --: | --: | --: |
+| [Growth rate (Campos 2018)](./growth-rate-campos2018.mdx) | Random | ProtT5-XL | ProtT5-XL | 0.102 ± 0.054 | 0.070 ± 0.060 | -0.017 ± 0.043 | CaLM | 0.057 ± 0.031 |
+| [Growth rate (Campos 2018)](./growth-rate-campos2018.mdx) | Sequence identity 30% | Codon frequency | ProtT5-XL | 0.101 ± 0.029 | 0.104 ± 0.062 | -0.051 ± 0.019 | Codon frequency | 0.075 ± 0.034 |
+| [Growth rate (Campos 2018)](./growth-rate-campos2018.mdx) | Sequence identity 50% | CaLM | NT v1 2.5B | 0.066 ± 0.049 | 0.076 ± 0.042 | 0.000 ± 0.056 | GenSLM 25M | 0.053 ± 0.020 |
+| [Growth rate (Campos 2018)](./growth-rate-campos2018.mdx) | Chromosome position | Codon frequency | Codon frequency | 0.105 ± 0.058 | 0.095 ± 0.039 | 0.018 ± 0.058 | Codon frequency | 0.091 ± 0.052 |
+| [Cell shape and cell cycle (Campos 2018)](./morphology-campos2018.mdx) | Random | ProtT5-XL | CaLM | 0.049 ± 0.030 | 0.038 ± 0.017 | 0.021 ± 0.019 | ProtT5-XL | 0.040 ± 0.021 |
+| [Cell shape and cell cycle (Campos 2018)](./morphology-campos2018.mdx) | Sequence identity 30% | ProtT5-XL | Random | 0.051 ± 0.014 | 0.033 ± 0.008 | 0.024 ± 0.011 | ProtT5-XL | 0.038 ± 0.014 |
+| [Cell shape and cell cycle (Campos 2018)](./morphology-campos2018.mdx) | Sequence identity 50% | Codon frequency | Codon frequency | 0.046 ± 0.046 | 0.030 ± 0.031 | 0.025 ± 0.003 | ESM-2 650M | 0.063 ± 0.007 |
+| [Cell shape and cell cycle (Campos 2018)](./morphology-campos2018.mdx) | Chromosome position | Random | CaLM | 0.027 ± 0.013 | 0.024 ± 0.017 | 0.027 ± 0.013 | ProtT5-XL | 0.033 ± 0.015 |
+| [Genetic interactions (Babu 2014)](./gene-interaction-babu2014.mdx) | Random | NT v1 2.5B | NT v1 2.5B | 0.469 ± 0.007 | 0.463 ± 0.010 | 0.456 ± 0.009 | One-hot | 0.452 ± 0.006 |
+| [Genetic interactions (Babu 2014)](./gene-interaction-babu2014.mdx) | Gene holdout, random | ProtT5-XL | ProtT5-XL | 0.306 ± 0.031 | 0.294 ± 0.044 | 0.296 ± 0.024 | One-hot | 0.293 ± 0.047 |
+| [Genetic interactions (Babu 2014)](./gene-interaction-babu2014.mdx) | Gene holdout, identity 30% | One-hot | One-hot | 0.276 ± 0.009 | 0.281 ± 0.019 | 0.253 ± 0.048 | One-hot | 0.273 ± 0.015 |
+| [Genetic interactions (Babu 2014)](./gene-interaction-babu2014.mdx) | Gene holdout, identity 50% | One-hot | One-hot | 0.289 ± 0.014 | 0.281 ± 0.019 | 0.273 ± 0.004 | One-hot | 0.285 ± 0.005 |
+| [Genetic interactions (Babu 2014)](./gene-interaction-babu2014.mdx) | Gene holdout, position | One-hot | One-hot | 0.291 ± 0.049 | 0.288 ± 0.048 | 0.261 ± 0.062 | One-hot | 0.296 ± 0.047 |
+| [Metabolome (Fuhrer 2017)](./metabolome-fuhrer2017.mdx) | Random | ESM-2 650M | Codon frequency | 0.009 ± 0.006 | 0.007 ± 0.006 | -0.001 ± 0.003 | CaLM | 0.009 ± 0.002 |
+| [Metabolome (Fuhrer 2017)](./metabolome-fuhrer2017.mdx) | Sequence identity 30% | ESM-2 650M | Codon frequency | 0.010 ± 0.002 | 0.008 ± 0.002 | -0.001 ± 0.003 | Codon frequency | 0.009 ± 0.003 |
+| [Metabolome (Fuhrer 2017)](./metabolome-fuhrer2017.mdx) | Sequence identity 50% | ESM-2 650M | ESM-2 650M | 0.008 ± 0.003 | 0.007 ± 0.003 | -0.005 ± 0.002 | ESM-2 650M | 0.007 ± 0.002 |
+| [Metabolome (Fuhrer 2017)](./metabolome-fuhrer2017.mdx) | Chromosome position | ProtT5-XL | ProtT5-XL | 0.005 ± 0.004 | 0.002 ± 0.004 | -0.001 ± 0.006 | NT v1 2.5B | 0.007 ± 0.008 |

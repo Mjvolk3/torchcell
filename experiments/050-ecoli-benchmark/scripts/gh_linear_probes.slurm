@@ -8,7 +8,8 @@
 #SBATCH --error=experiments/050-ecoli-benchmark/slurm/output/%j_%x.out
 #SBATCH --no-requeue
 
-# Fit the linear probes of one benchmark task on CPU.
+# Fit the linear probes of one benchmark task on CPU: ridge at every penalty of the
+# standard grid (RIDGE_LAMBDAS in linear_probes.py, 0 is ordinary least squares).
 #
 #   sbatch --export=ALL,TASK=ecoli-growth-rate-campos2018,FEATURES='random one_hot',TORCHCELL_SRC=<checkout> \
 #       experiments/050-ecoli-benchmark/scripts/gh_linear_probes.slurm

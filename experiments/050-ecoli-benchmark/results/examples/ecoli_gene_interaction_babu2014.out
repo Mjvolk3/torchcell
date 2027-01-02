@@ -1,5 +1,7 @@
 Genetic interaction score of double mutants (Babu 2014): 40,658 samples, 1 target(s)
 split gene_holdout_s0: {'train': 25848, 'val': 8642, 'test': 6168}
-validation {'pearson': 0.1163, 'spearman': 0.1187, 'r2': 0.0052, 'mse': 29.7961, 'mae': 4.8673}
-test       {'pearson': 0.0697, 'spearman': 0.0627, 'r2': 0.0033, 'mse': 29.722, 'mae': 4.8549}
+validation pearson by penalty {0.0: 0.1163, 0.0001: 0.1168, 0.001: 0.1168, 0.01: 0.1167, 0.1: 0.116, 1.0: 0.1153, 10.0: 0.1162, 100.0: 0.116, 1000.0: 0.1159, 10000.0: 0.1159}
+selected penalty 0.0001
+validation {'pearson': 0.1168, 'spearman': 0.1195, 'r2': 0.0053, 'mse': 29.7949, 'mae': 4.8675}
+test       {'pearson': 0.0697, 'spearman': 0.0627, 'r2': 0.0033, 'mse': 29.7226, 'mae': 4.8552}
 headline metric: pearson (mean over targets)

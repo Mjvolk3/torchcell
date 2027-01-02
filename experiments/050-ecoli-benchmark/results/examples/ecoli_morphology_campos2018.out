@@ -1,5 +1,7 @@
 Cell shape and cell cycle of single-gene deletions (Campos 2018): 3,573 samples, 15 target(s)
 split seqid30_s0: {'train': 2859, 'val': 357, 'test': 357}
+validation pearson by penalty {0.0: -0.0331, 0.0001: -0.0332, 0.001: -0.0332, 0.01: -0.0332, 0.1: -0.0335, 1.0: -0.0353, 10.0: -0.0389, 100.0: -0.04, 1000.0: -0.0401, 10000.0: -0.0401}
+selected penalty 0
 validation {'pearson': -0.0331, 'spearman': -0.0227, 'r2': -0.0162, 'mse': 0.0476, 'mae': 0.0948}
 test       {'pearson': 0.0142, 'spearman': -0.0166, 'r2': -0.0104, 'mse': 0.0333, 'mae': 0.09}
 headline metric: pearson (mean over targets)

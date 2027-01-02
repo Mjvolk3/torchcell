@@ -15,9 +15,11 @@ Reads every ``results/probes/<task>.<feature>.csv`` (``linear_probes.py``),
 The website branch copies that directory into ``website/docs/benchmark/datasets/ecoli/``.
 ``notebook_page.py`` writes ``processing.mdx`` into the same directory.
 
-The statistic in every table cell and bar is the test Pearson correlation, averaged
-over the targets of the task, from an ordinary least squares fit; a cell is the
-mean and sample standard deviation over the seeds of a split family.
+The baseline is ridge regression with the penalty selected on validation from the
+standard grid of ``linear_probes.RIDGE_LAMBDAS`` (rows with ``selected`` true), and
+ordinary least squares (``lambda`` 0) is shown beside it as a labeled reference. A
+bar or table cell is a test metric averaged over the targets of the task, as the mean
+and sample standard deviation over the seeds of a split family.
 
     python experiments/050-ecoli-benchmark/scripts/website_pages.py
 """
@@ -26,6 +28,7 @@ from __future__ import annotations
 
 import glob
 import json
+import math
 import os.path as osp
 from pathlib import Path
 
@@ -35,6 +38,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.colors import to_rgb  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
 from matplotlib.ticker import MaxNLocator  # noqa: E402
 
@@ -50,6 +54,7 @@ RESULTS = "experiments/050-ecoli-benchmark/results"
 OUT = Path("experiments/050-ecoli-benchmark/website/benchmark/datasets/ecoli")
 EXAMPLES = Path("examples/benchmark")
 GITHUB = "https://github.com/Mjvolk3/torchcell/blob/main"
+OLS_LABEL = "OLS reference (λ = 0)"
 
 # Representation: label, what the model reads, the model, numbers per gene.
 REPRESENTATIONS: dict[str, tuple[str, str, str, str]] = {
@@ -217,6 +222,22 @@ SPLIT_NOTES = {
 }
 
 
+def grid_text(lambdas: list[float]) -> str:
+    """The penalty grid in words: ``0, 10⁻⁴, ..., 10³ and 10⁴``."""
+    superscript = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+    def one(value: float) -> str:
+        if value == 0:
+            return "0"
+        power = round(math.log10(value))
+        if not math.isclose(value, 10.0**power):
+            raise ValueError(f"{value} is not a power of ten")
+        return {0: "1", 1: "10"}.get(power, "10" + str(power).translate(superscript))
+
+    words = [one(v) for v in lambdas]
+    return ", ".join(words[:-1]) + " and " + words[-1]
+
+
 def board_url(task: str, family: str) -> str:
     """Site path of the leaderboard with one board of a task selected."""
     return f"/benchmark/leaderboard/?dataset={task}-{family.replace('_', '-')}-s0"
@@ -276,16 +297,28 @@ def seed_stats(values: pd.Series) -> tuple[float, float, int]:
     )
 
 
+def family_rows(
+    ridge: pd.DataFrame, ols: pd.DataFrame
+) -> list[tuple[str, pd.DataFrame]]:
+    """Per split family a ridge row and, below it, its ordinary least squares row."""
+    out = []
+    for family in ridge["family"].drop_duplicates():
+        out.append((FAMILIES[family], ridge[ridge["family"] == family]))
+        out.append((f"{FAMILIES[family]}, {OLS_LABEL}", ols[ols["family"] == family]))
+    return out
+
+
 def result_table(
-    runs: pd.DataFrame,
     features: list[str],
     column: str,
     rows: list[tuple[str, pd.DataFrame]],
+    header: str,
     higher_is_better: bool = True,
 ) -> list[str]:
-    """One row per split family, one column per representation, the best mean in bold.
+    """One row per split family and fit, one column per representation, best in bold.
 
-    The best mean is the highest, or the lowest when ``higher_is_better`` is false.
+    ``header`` names the metric in every representation column. The best mean of a row
+    is the highest, or the lowest when ``higher_is_better`` is false.
     """
     body = []
     for label, part in rows:
@@ -302,14 +335,50 @@ def result_table(
             text = f"{mean:.3f} ± {std:.3f}"
             cells.append(f"**{text}**" if mean == best else text)
         body.append([label, *cells])
-    return table(["Split family", *[REPRESENTATIONS[f][0] for f in features]], body)
+    return table(
+        [
+            "Split family and fit",
+            *[f"{REPRESENTATIONS[f][0]}, {header}" for f in features],
+        ],
+        body,
+    )
 
 
-def figure(task: str, runs: pd.DataFrame, features: list[str], metric: str) -> str:
+def lambda_table(ridge: pd.DataFrame, features: list[str], combine: str) -> list[str]:
+    """The penalty selected on validation for each seed, per family and representation."""
+    body = []
+    part = ridge[ridge["combine"] == combine]
+    for family in part["family"].drop_duplicates():
+        rows = part[part["family"] == family].sort_values("seed")
+        body.append(
+            [
+                FAMILIES[family],
+                *[
+                    ", ".join(
+                        f"{v:g}" for v in rows.loc[rows["feature"] == f, "lambda"]
+                    )
+                    for f in features
+                ],
+            ]
+        )
+    return table(
+        [
+            "Split family",
+            *[f"{REPRESENTATIONS[f][0]}, selected λ by seed" for f in features],
+        ],
+        body,
+    )
+
+
+def figure(
+    task: str, runs: pd.DataFrame, ols: pd.DataFrame, features: list[str], metric: str
+) -> str:
     """One panel per split family, one horizontal bar (or two) per representation.
 
-    Drawn at Nature Biotechnology print size: the full page width (179 mm), at most
-    170 mm tall, 7 pt labels and 6 pt tick labels. The page shows it no larger than that.
+    A bar is the ridge fit with the penalty selected on validation (``runs``); a black
+    tick across it marks the ordinary least squares mean (``ols``). Drawn at Nature
+    Biotechnology print size: the full page width (179 mm), at most 170 mm tall, 7 pt
+    labels and 6 pt tick labels. The page shows it no larger than that.
     """
     families = list(runs["family"].drop_duplicates())
     combines = list(runs["combine"].drop_duplicates())
@@ -328,7 +397,9 @@ def figure(task: str, runs: pd.DataFrame, features: list[str], metric: str) -> s
     ncols = min(len(families), 4) if len(families) <= 4 else 3
     nrows = -(-len(families) // ncols)
     row_mm = 4.2 * len(features) * (1.5 if len(combines) > 1 else 1.0) + 17
-    height_mm = min(nrows * row_mm, MAX_HEIGHT_MM)
+    spare_axes = nrows * ncols - len(families)
+    legend_mm = 0 if spare_axes else 8
+    height_mm = min(nrows * row_mm + legend_mm, MAX_HEIGHT_MM)
     fig, grid = plt.subplots(
         nrows,
         ncols,
@@ -341,27 +412,39 @@ def figure(task: str, runs: pd.DataFrame, features: list[str], metric: str) -> s
     span = 0.8 / len(combines)
     for axis, family in zip(axes, families):
         part = runs[runs["family"] == family]
+        reference = ols[ols["family"] == family]
         for i, feature in enumerate(features):
             for j, combine in enumerate(combines):
-                mean, std, n = seed_stats(
-                    part.loc[
-                        (part["feature"] == feature) & (part["combine"] == combine),
+                where = (part["feature"] == feature) & (part["combine"] == combine)
+                mean, std, n = seed_stats(part.loc[where, f"test_{metric}"])
+                center = i + (j + 0.5) * span - 0.4
+                if n:
+                    color = PLOT_PALETTE[i]
+                    axis.barh(
+                        center,
+                        mean,
+                        span,
+                        xerr=std,
+                        color=color if j == 0 else lighter(color),
+                        edgecolor="black",
+                        linewidth=0.4,
+                        error_kw={"elinewidth": 0.5, "capsize": 1.2, "capthick": 0.5},
+                    )
+                ols_mean, _, ols_n = seed_stats(
+                    reference.loc[
+                        (reference["feature"] == feature)
+                        & (reference["combine"] == combine),
                         f"test_{metric}",
                     ]
                 )
-                if n == 0:
-                    continue
-                color = PLOT_PALETTE[i]
-                axis.barh(
-                    i + (j + 0.5) * span - 0.4,
-                    mean,
-                    span,
-                    xerr=std,
-                    color=color if j == 0 else lighter(color),
-                    edgecolor="black",
-                    linewidth=0.4,
-                    error_kw={"elinewidth": 0.5, "capsize": 1.2, "capthick": 0.5},
-                )
+                if ols_n:
+                    axis.vlines(
+                        ols_mean,
+                        center - 0.45 * span,
+                        center + 0.45 * span,
+                        color="black",
+                        linewidth=1.0,
+                    )
         axis.axvline(0, color="black", linewidth=0.5)
         axis.set_title(FAMILIES[family], pad=3)
         axis.xaxis.set_major_locator(MaxNLocator(nbins=5))
@@ -381,27 +464,43 @@ def figure(task: str, runs: pd.DataFrame, features: list[str], metric: str) -> s
     grid[0, 0].invert_yaxis()
     for axis in axes[: len(families)]:
         axis.set_xlabel(METRICS[metric][1])
+    handles: list[Patch | Line2D] = [
+        Patch(
+            facecolor="#666666",
+            edgecolor="black",
+            linewidth=0.4,
+            label="Ridge, genes concatenated"
+            if len(combines) > 1
+            else "Ridge, λ selected on validation",
+        )
+    ]
     if len(combines) > 1:
-        handles = [
-            Patch(
-                facecolor="#666666",
-                edgecolor="black",
-                linewidth=0.4,
-                label="Two genes concatenated",
-            ),
+        handles.append(
             Patch(
                 facecolor=lighter("#666666"),
                 edgecolor="black",
                 linewidth=0.4,
-                label="Two genes summed",
-            ),
-        ]
-        spare = axes[len(families) :]
-        if spare:
-            spare[0].legend(handles=handles, loc="center", frameon=False)
-        else:
-            fig.legend(handles=handles, loc="upper center", ncol=2, frameon=False)
-    fig.tight_layout(pad=0.6, w_pad=1.0, h_pad=1.2)
+                label="Ridge, genes summed",
+            )
+        )
+    handles.append(
+        Line2D([], [], color="black", linewidth=1.0, label="OLS (λ = 0), mean")
+    )
+    spare = axes[len(families) :]
+    if spare:
+        spare[0].legend(handles=handles, loc="center", frameon=False)
+        fig.tight_layout(pad=0.6, w_pad=1.0, h_pad=1.2)
+    else:
+        fig.legend(
+            handles=handles,
+            loc="lower center",
+            ncol=len(handles),
+            frameon=False,
+            bbox_to_anchor=(0.5, 0.0),
+        )
+        fig.tight_layout(
+            pad=0.6, w_pad=1.0, h_pad=1.2, rect=(0, legend_mm / height_mm, 1, 1)
+        )
     name = f"linear_probes_{metric}_{PAGES[task][0]}"
     fig.savefig(OUT / f"{name}.png", dpi=300)
     fig.savefig(OUT / f"{name}.svg")
@@ -410,13 +509,24 @@ def figure(task: str, runs: pd.DataFrame, features: list[str], metric: str) -> s
 
 
 def task_page(
-    task: str, runs: pd.DataFrame, sizes: pd.DataFrame, features: list[str]
+    task: str,
+    runs: pd.DataFrame,
+    ols: pd.DataFrame,
+    sizes: pd.DataFrame,
+    features: list[str],
+    lambdas: list[float],
 ) -> None:
-    """Write one task's page: the task, how to load it, its splits, example, baselines."""
+    """Write one task's page: the task, how to load it, its splits, example, baselines.
+
+    ``runs`` holds the ridge rows with the selected penalty and ``ols`` the rows at
+    ``lambda`` 0.
+    """
     spec = ECOLI_TASKS[task]
     stem, title, label, example, measured = PAGES[task]
     mine = sizes[sizes["task"] == task]
     group = runs[runs["task"] == task]
+    reference = ols[ols["task"] == task]
+    grid = grid_text(lambdas)
     n_samples = int(mine["samples"].iloc[0])
     n_excluded = int(mine["excluded_records"].iloc[0])
     pair = spec.kind == "gene_pair"
@@ -532,7 +642,7 @@ def task_page(
     page += [
         "## Example script",
         "",
-        f"[`{example}.py`]({GITHUB}/{EXAMPLES.as_posix()}/{example}.py) is a complete run in one file: it loads this task, builds 21 features from the protein of each deleted gene, fits ordinary least squares, reports the validation score and scores the test part once. Replace `protein_features` and `fit_predict_least_squares` with your model and keep the rest.",
+        f"[`{example}.py`]({GITHUB}/{EXAMPLES.as_posix()}/{example}.py) is a complete run in one file: it loads this task, builds 21 features from the protein of each deleted gene, fits ridge regression at each penalty of the standard grid, selects the penalty with the highest validation Pearson correlation and scores the test part once. Replace `protein_features` and `fit_predict_ridge` with your model and keep the rest.",
         "",
         "```bash",
         'pip install "torchcell>=1.8.8"',
@@ -553,7 +663,7 @@ def task_page(
         "",
         "## Linear-probe baselines",
         "",
-        "A frozen representation of each deleted gene with ordinary least squares on top, for every split of this task. The representations and the fitting procedure are described in the [overview](./index.mdx#linear-probe-baselines).",
+        f"A frozen representation of each deleted gene with ridge regression on top, for every split of this task. The penalty λ is selected on validation from the standard grid ({grid}), the same grid for every task; λ = 0 is ordinary least squares (OLS), shown as a reference. The representations and the fitting procedure are described in the [overview](./index.mdx#linear-probe-baselines).",
         "",
     ]
     seeds = "five seeds for random splits and three for every other family"
@@ -565,7 +675,7 @@ def task_page(
     for metric, (metric_name, _, metric_meaning, higher, drawn) in METRICS.items():
         if not drawn:
             continue
-        image = figure(task, group, features, metric)
+        image = figure(task, group, reference, features, metric)
         caption = (
             f"**Test {metric_name} of each linear probe on {label}.** The {metric_name} is {metric_meaning}. "
             + (
@@ -575,8 +685,9 @@ def task_page(
             )
             + ""
             f"A bar is the mean over the seeds of that family ({seeds}) and its whisker is the sample standard deviation over those seeds. "
-            "The correlation is computed on the test part from one least-squares fit on the training part"
+            "The correlation is computed on the test part from one ridge fit on the training part, at the penalty with the highest validation Pearson correlation"
             + per_target
+            + "A black tick marks the mean of ordinary least squares (λ = 0) on the same splits. "
             + "Random features carry no biology and mark the level a representation must exceed. "
             + (
                 "Dark bars concatenate the representations of the two genes and light bars sum them. "
@@ -596,7 +707,7 @@ def task_page(
             "",
             caption,
             "",
-            f"The table gives the same numbers: mean ± sample standard deviation of the test {metric_name} over the seeds of each split family. The highest mean of each row is in bold. `undefined` marks a constant prediction.",
+            f"The table gives the same numbers: mean ± sample standard deviation of the test {metric_name} over the seeds of each split family, for ridge with the selected penalty and, in the row below, for OLS (λ = 0). The highest mean of each row is in bold. `undefined` marks a constant prediction.",
             "",
         ]
         for combine, sub in group.groupby("combine", sort=False):
@@ -606,18 +717,25 @@ def task_page(
                     "",
                 ]
             page += result_table(
-                sub,
                 features,
                 f"test_{metric}",
-                [
-                    (FAMILIES[f], sub[sub["family"] == f])
-                    for f in sub["family"].drop_duplicates()
-                ],
+                family_rows(sub, reference[reference["combine"] == combine]),
+                f"test {metric_name}",
             )
+    page += [
+        "### Selected penalty",
+        "",
+        f"The penalty λ selected on validation for each seed of each split family, in seed order. The grid is {grid}; a value at an end of the grid means validation preferred the end. When the validation Pearson correlation is undefined at every λ (a constant prediction), the largest λ is listed.",
+        "",
+    ]
+    for combine in group["combine"].drop_duplicates():
+        if combine != "single":
+            page += [f"Pair representation: `{combine}`.", ""]
+        page += lambda_table(group, features, combine)
     page += [
         "### R2, MSE and MAE",
         "",
-        "The other three standard metrics (R2, mean squared error and mean absolute error), as tables. Each cell is the mean ± sample standard deviation over the seeds of the split family, and the best mean of each row is in bold: the highest for R2 and the lowest for MSE and MAE.",
+        "The other three standard metrics (R2, mean squared error and mean absolute error), as tables, for ridge with the selected penalty and for OLS (λ = 0). Each cell is the mean ± sample standard deviation over the seeds of the split family, and the best mean of each row is in bold: the highest for R2 and the lowest for MSE and MAE.",
         "",
     ]
     for metric, (metric_name, _, metric_meaning, higher, drawn) in METRICS.items():
@@ -631,13 +749,10 @@ def task_page(
                     "",
                 ]
             page += result_table(
-                sub,
                 features,
                 f"test_{metric}",
-                [
-                    (FAMILIES[f], sub[sub["family"] == f])
-                    for f in sub["family"].drop_duplicates()
-                ],
+                family_rows(sub, reference[reference["combine"] == combine]),
+                f"test {metric_name}",
                 higher_is_better=higher,
             )
         page += ["</details>", ""]
@@ -645,7 +760,7 @@ def task_page(
         page += [
             "### Test pairs by how many genes are new",
             "",
-            "Under gene holdout a test pair has either one gene that was in no training pair or two. The tables score the two kinds separately, by Pearson correlation.",
+            "Under gene holdout a test pair has either one gene that was in no training pair or two. The tables score the two kinds separately, by Pearson correlation, for ridge with the penalty selected on all validation pairs and for OLS (λ = 0).",
             "",
         ]
         holdout = group[group["family"].str.contains("gene_holdout")]
@@ -657,27 +772,28 @@ def task_page(
             ):
                 page += [f"Test pairs with {kind}:", ""]
                 page += result_table(
-                    sub,
                     features,
                     column,
-                    [
-                        (FAMILIES[f], sub[sub["family"] == f])
-                        for f in sub["family"].drop_duplicates()
-                    ],
+                    family_rows(sub, reference[reference["combine"] == combine]),
+                    f"test Pearson, {kind}",
                 )
     rank_short = int((group["rank"] < group["n_features"]).sum())
+    at_zero = int((group["lambda"] == 0).sum())
+    at_top = int((group["lambda"] == max(lambdas)).sum())
+    undefined = int(group["val_pearson"].isna().sum())
     page += [
         "### Reading these numbers",
         "",
         f"- This task has {len(group):,} probe runs, one per split"
         + (", representation and pair combination" if pair else " and representation")
-        + ". Each is one ordinary least squares fit, which has no hyperparameter and no random step, so a rerun gives the same numbers.",
-        f"- In {rank_short:,} of them the features do not determine a unique fit (at least as many features as training samples, or collinear features), and the minimum-norm solution is used.",
-        "- Least squares is not restrained when a representation is wide relative to the number of training samples, so a wide representation can score below a narrow one, or below random features, for that reason alone.",
+        + f". Each is fit at the {len(lambdas)} penalties of the grid with no random step, so a rerun gives the same numbers, and the penalty with the highest validation Pearson correlation (mean over targets) is the reported one; a tie goes to the larger penalty. Validation selected λ = 0 (OLS) in {at_zero:,} runs and the largest penalty of the grid in {at_top:,}, {undefined:,} of them because no penalty gave a defined validation correlation.",
+        f"- In {rank_short:,} runs the features do not determine a unique least squares fit (at least as many features as training samples, or collinear features); there OLS is the minimum-norm solution, and any positive penalty gives a unique fit.",
+        "- OLS is not restrained when a representation is wide relative to the number of training samples, so under OLS a wide representation can score below a narrow one, or below random features, for that reason alone. The penalty restrains it, and the gap between a bar and its tick shows how much that matters for each representation.",
+        "- The penalty is chosen on the validation part of the same split, so the test numbers of ridge carry one selection out of the grid; OLS carries none.",
         "- Differences smaller than the standard deviations shown are not resolved by three to five seeds.",
         "- These are frozen, mean-pooled representations with a linear readout. They are a floor for models that are fine-tuned, nonlinear or use the cell graph, and they say nothing about what such models reach.",
         "",
-        f"Every run, with validation scores and all five metrics, is in [`linear_probes.csv`]({GITHUB}/{RESULTS}/linear_probes.csv).",
+        f"Every run at every penalty of the grid, with validation and test scores for all five metrics and a `selected` column marking the penalty chosen on validation, is in [`linear_probes.csv`]({GITHUB}/{RESULTS}/linear_probes.csv).",
         "",
     ]
     page += ["## Boards", ""]
@@ -686,7 +802,7 @@ def task_page(
     else:
         families = list(mine["family"].drop_duplicates())
         page += [
-            "The [leaderboard](../../leaderboard.mdx) has one board per split family of this task, on the seed-0 split. The linear probes above are its baseline rows. The other seeds are in the package for your own experiments and have no board.",
+            "The [leaderboard](../../leaderboard.mdx) has one board per split family of this task, on the seed-0 split. The linear probes above are its baseline rows: ridge with the penalty selected on validation, and OLS (λ = 0) as a reference row. The other seeds are in the package for your own experiments and have no board.",
             "",
         ]
         page += table(
@@ -709,8 +825,19 @@ def task_page(
     (OUT / f"{stem}.mdx").write_text("\n".join(page), encoding="utf-8")
 
 
-def overview(runs: pd.DataFrame, sizes: pd.DataFrame, features: list[str]) -> None:
-    """Write the overview page: tasks, loading, the test lock, splits, the baselines."""
+def overview(
+    runs: pd.DataFrame,
+    ols: pd.DataFrame,
+    sizes: pd.DataFrame,
+    features: list[str],
+    lambdas: list[float],
+) -> None:
+    """Write the overview page: tasks, loading, the test lock, splits, the baselines.
+
+    ``runs`` holds the ridge rows with the selected penalty and ``ols`` the rows at
+    ``lambda`` 0.
+    """
+    grid = grid_text(lambdas)
     page = front_matter(
         "E. coli tasks",
         "Overview",
@@ -739,7 +866,8 @@ def overview(runs: pd.DataFrame, sizes: pd.DataFrame, features: list[str]) -> No
         "- **Target.** One number a model predicts for a sample. A task has 1, 15 or 7,534 targets.",
         "- **Seed.** One random assignment of units to train, validation and test. A split family has three or five seeds.",
         "- **Representation.** A fixed vector of numbers that stands for a gene, for example a protein language model's output averaged over the positions of the sequence.",
-        "- **Ordinary least squares (OLS).** The linear model that minimizes the squared error on the training samples. It has no hyperparameter. When the features do not determine a unique fit, the minimum-norm solution is taken.",
+        "- **Ordinary least squares (OLS).** The linear model that minimizes the squared error on the training samples. When the features do not determine a unique fit, the minimum-norm solution is taken.",
+        "- **Ridge regression.** Least squares with a penalty λ on the squared size of the weights. λ = 0 is OLS, and a larger λ shrinks the weights further toward zero.",
         "",
         "## Loading a task",
         "",
@@ -837,7 +965,7 @@ def overview(runs: pd.DataFrame, sizes: pd.DataFrame, features: list[str]) -> No
         "",
         "## Linear-probe baselines",
         "",
-        "The first baselines are linear probes: a frozen representation of each deleted gene and ordinary least squares on top. They measure how much of a label a linear readout of a gene representation recovers under each kind of split.",
+        "The first baselines are linear probes: a frozen representation of each deleted gene and ridge regression on top, with the penalty selected on validation from one standard grid, and ordinary least squares as a reference. They measure how much of a label a linear readout of a gene representation recovers under each kind of split.",
         "",
     ]
     single = runs[runs["combine"] == "single"]
@@ -861,7 +989,8 @@ def overview(runs: pd.DataFrame, sizes: pd.DataFrame, features: list[str]) -> No
         left=3,
     )
     page += [
-        "A single-gene sample is its gene's representation. A gene-pair sample is the two representations concatenated in stored order, or summed. Features are standardized with the training mean and standard deviation, and one ordinary least squares model with an intercept is fit per task, split and representation, on all targets at once. There is no hyperparameter and no random step, so validation is reported but nothing is chosen on it, and the test part is unlocked once per split. When a representation has at least as many numbers as there are training samples, or collinear numbers, the minimum-norm solution is taken. A sequence longer than a model's window is truncated from its end.",
+        "A single-gene sample is its gene's representation. A gene-pair sample is the two representations concatenated in stored order, or summed. Features are standardized with the training mean and standard deviation, and one ridge model with an intercept is fit per task, split, representation and penalty, on all targets at once, with no random step. The weights minimize ‖y − Zw‖² + λ·n·‖w‖² for standardized features Z, centered labels y and n training samples; scaling the penalty by n makes λ relative to unit feature variance, so one grid serves tasks of every size. "
+        + f"Every task uses the same grid, λ = {grid}. The reported penalty is the one with the highest validation Pearson correlation (mean over targets); a tie goes to the larger penalty, and when no penalty gives a defined correlation the largest is taken. λ = 0 is ordinary least squares, the minimum-norm solution when a representation has at least as many numbers as there are training samples or collinear numbers, and is reported beside ridge as a reference. The test part is unlocked once per split. A sequence longer than a model's window is truncated from its end.",
         "",
         "### Metrics",
         "",
@@ -873,7 +1002,7 @@ def overview(runs: pd.DataFrame, sizes: pd.DataFrame, features: list[str]) -> No
         "",
         "### Best representation per task and split family",
         "",
-        "The representation with the highest mean test Pearson correlation and the one with the highest mean test Spearman correlation in each split family, with the Pearson correlation of random features beside them. Means and sample standard deviations are over the seeds of the family. For the pair task the two genes are concatenated.",
+        "Ridge with the penalty selected on validation: the representation with the highest mean test Pearson correlation and the one with the highest mean test Spearman correlation in each split family, with the Pearson correlation of random features beside them, and the representation with the highest mean test Pearson correlation under OLS (λ = 0) for reference. Means and sample standard deviations are over the seeds of the family. For the pair task the two genes are concatenated.",
         "",
     ]
     rows = []
@@ -881,8 +1010,18 @@ def overview(runs: pd.DataFrame, sizes: pd.DataFrame, features: list[str]) -> No
         group = runs[
             (runs["task"] == task) & (runs["combine"].isin(["single", "concat"]))
         ]
+        reference = ols[
+            (ols["task"] == task) & (ols["combine"].isin(["single", "concat"]))
+        ]
         for family in group["family"].drop_duplicates():
             part = group[group["family"] == family]
+            ols_part = reference[reference["family"] == family]
+            ols_stats = {
+                f: seed_stats(ols_part.loc[ols_part["feature"] == f, "test_pearson"])
+                for f in features
+            }
+            ols_defined = {f: v for f, v in ols_stats.items() if v[2]}
+            ols_best = max(ols_defined, key=lambda f: ols_defined[f][0])
             names: list[str] = []
             values: list[str] = []
             for metric in ("pearson", "spearman"):
@@ -891,7 +1030,7 @@ def overview(runs: pd.DataFrame, sizes: pd.DataFrame, features: list[str]) -> No
                     for f in features
                 }
                 defined = {f: v for f, v in stats.items() if v[2]}
-                best = max(defined, key=lambda f, d=defined: d[f][0])
+                best = max(defined, key=lambda f: defined[f][0])
                 names.append(REPRESENTATIONS[best][0])
                 values.append(f"{defined[best][0]:.3f} ± {defined[best][1]:.3f}")
                 if metric == "pearson":
@@ -903,17 +1042,21 @@ def overview(runs: pd.DataFrame, sizes: pd.DataFrame, features: list[str]) -> No
                     *names,
                     *values,
                     random_cell,
+                    REPRESENTATIONS[ols_best][0],
+                    f"{ols_defined[ols_best][0]:.3f} ± {ols_defined[ols_best][1]:.3f}",
                 ]
             )
     page += table(
         [
             "Task",
             "Split family",
-            "Best by Pearson",
-            "Best by Spearman",
-            "Its Pearson",
-            "Its Spearman",
-            "Random features, Pearson",
+            "Ridge, best representation by test Pearson",
+            "Ridge, best representation by test Spearman",
+            "Ridge, its test Pearson",
+            "Ridge, its test Spearman",
+            "Ridge, random features, test Pearson",
+            "OLS (λ = 0), best representation by test Pearson",
+            "OLS (λ = 0), its test Pearson",
         ],
         rows,
         left=4,
@@ -933,11 +1076,19 @@ def main() -> None:
     )
     runs.to_csv(osp.join(RESULTS, "linear_probes.csv"), index=False)
     features = [f for f in REPRESENTATIONS if f in set(runs["feature"])]
+    lambdas = sorted(float(v) for v in runs["lambda"].unique())
+    ridge = runs[runs["selected"]]
+    ols = runs[runs["lambda"] == 0]
+    if len(ridge) != len(ols):
+        raise ValueError(f"{len(ridge)} selected rows but {len(ols)} rows at lambda 0")
     sizes = pd.read_csv(osp.join(RESULTS, "splits_summary.csv"))
-    overview(runs, sizes, features)
+    overview(ridge, ols, sizes, features, lambdas)
     for task in PAGES:
-        task_page(task, runs, sizes, features)
-    print(f"{len(runs)} runs, {len(features)} representations; wrote {OUT}")
+        task_page(task, ridge, ols, sizes, features, lambdas)
+    print(
+        f"{len(ridge)} probe runs at {len(lambdas)} penalties ({len(runs)} rows), "
+        f"{len(features)} representations; wrote {OUT}"
+    )
 
 
 if __name__ == "__main__":

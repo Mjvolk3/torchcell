@@ -1,12 +1,18 @@
 # experiments/050-ecoli-benchmark/scripts/build_splits.py
 # [[experiments.050-ecoli-benchmark.scripts.build_splits]]
 # https://github.com/Mjvolk3/torchcell/tree/main/experiments/050-ecoli-benchmark/scripts/build_splits
-"""Build the pinned split files of the four E. coli benchmark tasks.
+"""Build the pinned split files of the E. coli benchmark tasks.
 
 Reads the committed protein clusters (``cluster_proteins.py``), builds each task with
 :func:`torchcell.tasks.ecoli.build_task` and writes
 ``torchcell/tasks/data/<task>.splits.csv.gz``: one row per sample, one column per split.
 Train, validation and test hold about 80 %, 10 % and 10 % of the unit that is split.
+
+``--tasks`` names the tasks to build; without it every task of
+:data:`torchcell.tasks.ecoli.ECOLI_TASKS` is built. A run over a subset updates only
+those tasks' rows in ``results/splits_summary.csv`` and their keys in
+``results/splits_sha256.json`` and keeps the rest, so a task whose split file is
+already pinned is not rewritten against a dataset store that has been rebuilt since.
 
 Single-gene tasks (the unit is the gene):
 
@@ -28,11 +34,12 @@ Gene-pair task:
 Also writes ``results/splits_summary.csv`` (sizes of every split) and prints the sha256
 of each file, which is pinned in ``torchcell.tasks.ecoli.SPLIT_SHA256``.
 
-    python experiments/050-ecoli-benchmark/scripts/build_splits.py
+    python experiments/050-ecoli-benchmark/scripts/build_splits.py [--tasks ...]
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import os.path as osp
 
@@ -63,7 +70,7 @@ def gene_groups(task: BenchmarkTask, genes: list[str]) -> dict[str, dict[str, st
     for threshold in (30, 50):
         table = pd.read_csv(
             osp.join(
-                RESULTS, "clusters", f"{task.spec.assembly_set}.seqid{threshold}.tsv"
+                RESULTS, "clusters", f"{task.genome.ASSEMBLY_SET}.seqid{threshold}.tsv"
             ),
             sep="\t",
             dtype=str,
@@ -109,11 +116,22 @@ def gene_pair_splits(task: BenchmarkTask) -> pd.DataFrame:
 
 
 def main() -> None:
-    """Write the four split files, their sizes and their sha256."""
+    """Write the split files of the chosen tasks, their sizes and their sha256."""
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument(
+        "--tasks", nargs="+", default=list(ECOLI_TASKS), choices=list(ECOLI_TASKS)
+    )
+    args = parser.parse_args()
     load_dotenv(".env")
+    summary_path = osp.join(RESULTS, "splits_summary.csv")
+    digest_path = osp.join(RESULTS, "splits_sha256.json")
+    kept = pd.read_csv(summary_path)
+    kept = kept[~kept["task"].isin(args.tasks)]
+    with open(digest_path, encoding="utf-8") as handle:
+        digests = {k: v for k, v in json.load(handle).items() if k not in args.tasks}
     rows = []
-    digests = {}
-    for name, spec in ECOLI_TASKS.items():
+    for name in args.tasks:
+        spec = ECOLI_TASKS[name]
         task = build_task(name)
         splits = (
             single_gene_splits(task)
@@ -133,10 +151,17 @@ def main() -> None:
                     "excluded_records": len(task.excluded),
                 }
             )
-        print(f'    "{name}": "{digests[name]}",')
-    pd.DataFrame(rows).to_csv(osp.join(RESULTS, "splits_summary.csv"), index=False)
-    with open(osp.join(RESULTS, "splits_sha256.json"), "w", encoding="utf-8") as handle:
-        json.dump(digests, handle, indent=2)
+        print(f'    "{name}": "{digests[name]}",', flush=True)
+    summary = pd.concat([kept, pd.DataFrame(rows)], ignore_index=True)
+    order = {name: position for position, name in enumerate(ECOLI_TASKS)}
+    summary = summary.sort_values(
+        "task", key=lambda column: column.map(order), kind="stable"
+    )
+    summary.to_csv(summary_path, index=False)
+    with open(digest_path, "w", encoding="utf-8") as handle:
+        json.dump(
+            {k: digests[k] for k in ECOLI_TASKS if k in digests}, handle, indent=2
+        )
         handle.write("\n")
 
 

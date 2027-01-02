@@ -1,15 +1,27 @@
 ---
 title: "E. coli tasks"
 sidebar_label: "Overview"
-description: "Four E. coli benchmark tasks, how to load them, their splits and the baseline method."
+description: "16 E. coli benchmark tasks, how to load them, their splits and the baseline method."
 ---
 
-Four benchmark tasks built from four *Escherichia coli* K-12 datasets. Each asks a model to predict a measured phenotype of a deletion strain from the genes that were deleted. Every task has its own page with its splits, an example script and baseline results.
+16 benchmark tasks built from 10 *Escherichia coli* K-12 datasets. Each asks a model to predict a measured phenotype of a strain from the genes that were deleted or knocked down. Where one dataset measured every gene in several conditions, each condition is its own task, because a representation of a gene cannot tell the conditions apart. Every task has its own page with its splits and baseline results.
 
 - [Growth rate of single-gene deletions (Campos 2018)](./growth-rate-campos2018.mdx): 3,573 samples, 1 target, 14 splits.
 - [Cell shape and cell cycle of single-gene deletions (Campos 2018)](./morphology-campos2018.mdx): 3,573 samples, 15 targets, 14 splits.
 - [Genetic interaction score of double mutants (Babu 2014)](./gene-interaction-babu2014.mdx): 40,658 samples, 1 target, 17 splits.
 - [Metabolome of single-gene deletions (Fuhrer 2017)](./metabolome-fuhrer2017.mdx): 3,624 samples, 7,534 targets, 14 splits.
+- [Metabolome of CRISPRi knockdowns (Rapp 2026)](./metabolome-rapp2026.mdx): 2,990 samples, 1,321 targets, 14 splits.
+- [Growth of CRISPRi knockdowns (Rapp 2026)](./growth-auc-rapp2026.mdx): 1,513 samples, 1 target, 14 splits.
+- [Targeted metabolome of CRISPRi knockdowns (Rapp 2026)](./targeted-metabolome-rapp2026.mdx): 476 samples, 339 targets, 14 splits.
+- [CRISPRi gene fitness, essentiality screen (Wang 2018)](./crispri-fitness-wang2018-essentiality.mdx): 4,037 samples, 1 target, 14 splits.
+- [CRISPRi gene fitness, auxotrophy screen (Wang 2018)](./crispri-fitness-wang2018-auxotrophy.mdx): 3,925 samples, 1 target, 14 splits.
+- [CRISPRi gene fitness, tryptophan biosynthesis screen (Wang 2018)](./crispri-fitness-wang2018-trp-biosynthesis.mdx): 3,925 samples, 1 target, 14 splits.
+- [CRISPRi gene fitness, furfural tolerance screen (Wang 2018)](./crispri-fitness-wang2018-furfural-tolerance.mdx): 3,925 samples, 1 target, 14 splits.
+- [CRISPRi gene fitness, isobutanol tolerance screen (Wang 2018)](./crispri-fitness-wang2018-isobutanol-tolerance.mdx): 3,925 samples, 1 target, 14 splits.
+- [Growth yield of Keio deletions in LB after 22 hours (Baba 2006)](./growth-yield-baba2006-lb-22h.mdx): 3,762 samples, 1 target, 14 splits.
+- [Growth yield of Keio deletions in MOPS glucose after 24 hours (Baba 2006)](./growth-yield-baba2006-mops-24h.mdx): 3,762 samples, 1 target, 14 splits.
+- [Growth yield of Keio deletions in MOPS glucose after 48 hours (Baba 2006)](./growth-yield-baba2006-mops-48h.mdx): 3,761 samples, 1 target, 14 splits.
+- [Essentiality of single genes (Baba 2006)](./gene-essentiality-baba2006.mdx): 4,010 samples, 1 binary target, 14 splits.
 - [Processing notebook](./processing.mdx): how a dataset becomes a task, step by step.
 
 ## Terms
@@ -19,7 +31,10 @@ Four benchmark tasks built from four *Escherichia coli* K-12 datasets. Each asks
 - **eSGA.** *E. coli* synthetic genetic array: double mutants are made by conjugation between an arrayed set of single mutants and a donor mutant, and scored by colony size.
 - **S-score.** The interaction score of a gene pair from eSGA: negative when the double mutant grows worse than expected from its single mutants, positive when it grows better.
 - **Modified z-score.** The level of an ion in one strain standardized across strains.
-- **Target.** One number a model predicts for a sample. A task has 1, 15 or 7,534 targets.
+- **CRISPRi.** CRISPR interference: a catalytically dead Cas9 is guided to a gene by an sgRNA and blocks its transcription, so the gene is knocked down rather than deleted. It reaches essential genes, which a deletion collection cannot.
+- **sgRNA fitness.** In a pooled CRISPRi screen, the log2 ratio of a guide's reads after a selection to its reads in the control, so a negative number is a guide whose knockdown was depleted.
+- **Condition.** The medium, time point or selection a measurement was made under. Each condition of a dataset is its own task.
+- **Target.** One number a model predicts for a sample. A task has 1, 15, 339, 1,321 or 7,534 targets.
 - **Seed.** One random assignment of units to train, validation and test. A split family has three or five seeds.
 - **Representation.** A fixed vector of numbers that stands for a gene, for example a protein language model's output averaged over the positions of the sequence.
 - **Ordinary least squares (OLS).** The linear model that minimizes the squared error on the training samples. It has no hyperparameter. When the features do not determine a unique fit, the minimum-norm solution is taken.
@@ -41,14 +56,16 @@ growth = load_task("ecoli-growth-rate-campos2018")
 morphology = load_task("ecoli-morphology-campos2018")
 interactions = load_task("ecoli-gene-interaction-babu2014")
 metabolome = load_task("ecoli-metabolome-fuhrer2017")
+
+from torchcell.tasks import TASKS  # every task name
 ```
 
-`TC_DATA_URL` names the server the built dataset stores are downloaded from, and `DEFAULT_URL` is the public one; without it a store is built from the publisher's files, which is slow. `load_task` downloads the store, fetches the genome the records name when it is absent, matches each record to genes of that genome, reads the labels and attaches the pinned splits. Every task object has the same parts:
+`TC_DATA_URL` names the server the built dataset stores are downloaded from, and `DEFAULT_URL` is the public one; without it a store is built from the publisher's files, which is slow. `load_task` downloads the store, fetches the genome whose namespace the stored gene identifiers are in when it is absent, matches each record to genes of that genome, reads the labels and attaches the pinned splits. Every task object has the same parts:
 
 ```python
 task = growth
 task.samples      # one row per sample: record index, identifiers, locus tags
-task.genes        # locus tags of the deleted genes, shape (n, 1) or (n, 2)
+task.genes        # locus tags of the perturbed genes, shape (n, 1) or (n, 2)
 task.y            # labels, (n, n_targets); nan where a target was not measured
 task.targets      # name of each label column
 task.genome       # the genome; task.genome[locus_tag].protein.seq is a protein
@@ -87,7 +104,7 @@ Train, validation and test hold about 80%, 10% and 10% of the unit that is split
 
 ## Linear-probe baselines
 
-The first baselines are linear probes: a frozen representation of each deleted gene and ordinary least squares on top. They measure how much of a label a linear readout of a gene representation recovers under each kind of split.
+The first baselines are linear probes: a frozen representation of each perturbed gene and ordinary least squares on top. They measure how much of a label a linear readout of a gene representation recovers under each kind of split.
 
 | Representation | Reads | Model and pooling | Numbers per gene |
 | :-- | :-- | :-- | --: |
@@ -106,13 +123,13 @@ A single-gene sample is its gene's representation. A gene-pair sample is the two
 
 ### Metrics
 
-Every regression task reports the same five metrics, the ones a regression board is graded with: **Pearson correlation**, the linear correlation between predicted and measured values; **Spearman correlation**, the correlation between the ranks of predicted and measured values, which does not depend on the scale of the predictions and is not moved by a few extreme strains; **R2**, one minus the squared error divided by the variance of the measured values; 0 is the score of predicting the test mean and it is negative for a worse model; **MSE**, mean squared error, the mean of the squared errors in squared label units; **MAE**, mean absolute error, the mean of the absolute errors in label units. Each is computed on the test part for every target and averaged over the targets. A task page draws the two correlations and gives all five as tables.
+Every regression task reports the same five metrics, the ones a regression board is graded with: **Pearson correlation**, the linear correlation between predicted and measured values; **Spearman correlation**, the correlation between the ranks of predicted and measured values, which does not depend on the scale of the predictions and is not moved by a few extreme strains; **R2**, one minus the squared error divided by the variance of the measured values; 0 is the score of predicting the test mean and it is negative for a worse model; **MSE**, mean squared error, the mean of the squared errors in squared label units; **MAE**, mean absolute error, the mean of the absolute errors in label units. A task whose label is binary reports three instead: **AUROC**, the area under the receiver operating characteristic curve, which is the chance that a positive gene is scored above a negative one; 0.5 is the score of a model whose order carries nothing; **average precision**, the precision at each distinct score weighted by the recall it adds, which unlike AUROC falls when the positives are rare and scattered; the score of a model whose order carries nothing is the share of positive genes; **Brier score**, the mean squared error against the 0/1 label; the prediction of a linear probe is not clipped to a probability, so it can exceed 1. Each is computed on the test part for every target and averaged over the targets. A task page draws its first two and gives the rest as tables.
 
 ### Best representation per task and split family
 
-The representation with the highest mean test Pearson correlation and the one with the highest mean test Spearman correlation in each split family, with the Pearson correlation of random features beside them. Means and sample standard deviations are over the seeds of the family. For the pair task the two genes are concatenated.
+The representation with the highest mean test Pearson correlation and the one with the highest mean test Spearman correlation in each split family, with the Pearson correlation of random features beside them. Means and sample standard deviations are over the seeds of the family. For the pair task the two genes are concatenated. The one task with a binary label is in the table below this one, because it is scored by AUROC rather than by a correlation.
 
-| Task | Split family | Best by Pearson | Best by Spearman | Its Pearson | Its Spearman | Random features, Pearson |
+| Task | Split family | Best by Pearson correlation | Best by Spearman correlation | Its Pearson correlation | Its Spearman correlation | Random features, Pearson correlation |
 | :-- | :-- | :-- | :-- | --: | --: | --: |
 | [Growth rate (Campos 2018)](./growth-rate-campos2018.mdx) | Random | CaLM | CaLM | 0.057 ± 0.031 | 0.057 ± 0.086 | -0.016 ± 0.033 |
 | [Growth rate (Campos 2018)](./growth-rate-campos2018.mdx) | Sequence identity 30% | Codon frequency | NT v2 500M | 0.075 ± 0.034 | 0.068 ± 0.035 | -0.074 ± 0.010 |
@@ -131,3 +148,58 @@ The representation with the highest mean test Pearson correlation and the one wi
 | [Metabolome (Fuhrer 2017)](./metabolome-fuhrer2017.mdx) | Sequence identity 30% | Codon frequency | Codon frequency | 0.009 ± 0.003 | 0.009 ± 0.003 | 0.001 ± 0.004 |
 | [Metabolome (Fuhrer 2017)](./metabolome-fuhrer2017.mdx) | Sequence identity 50% | ESM-2 650M | ESM-2 650M | 0.007 ± 0.002 | 0.006 ± 0.003 | -0.005 ± 0.002 |
 | [Metabolome (Fuhrer 2017)](./metabolome-fuhrer2017.mdx) | Chromosome position | NT v1 2.5B | NT v1 2.5B | 0.007 ± 0.008 | 0.006 ± 0.006 | 0.003 ± 0.003 |
+| [CRISPRi metabolome (Rapp 2026)](./metabolome-rapp2026.mdx) | Random | GenSLM 25M | GenSLM 25M | 0.007 ± 0.009 | 0.012 ± 0.010 | 0.003 ± 0.018 |
+| [CRISPRi metabolome (Rapp 2026)](./metabolome-rapp2026.mdx) | Sequence identity 30% | GenSLM 25M | GenSLM 25M | 0.012 ± 0.009 | 0.016 ± 0.011 | 0.008 ± 0.005 |
+| [CRISPRi metabolome (Rapp 2026)](./metabolome-rapp2026.mdx) | Sequence identity 50% | NT v2 500M | NT v2 500M | 0.016 ± 0.018 | 0.016 ± 0.018 | -0.007 ± 0.011 |
+| [CRISPRi metabolome (Rapp 2026)](./metabolome-rapp2026.mdx) | Chromosome position | GenSLM 250M | GenSLM 250M | 0.013 ± 0.013 | 0.015 ± 0.004 | 0.003 ± 0.009 |
+| [CRISPRi growth (Rapp 2026)](./growth-auc-rapp2026.mdx) | Random | Codon frequency | Codon frequency | 0.156 ± 0.038 | 0.120 ± 0.035 | 0.069 ± 0.125 |
+| [CRISPRi growth (Rapp 2026)](./growth-auc-rapp2026.mdx) | Sequence identity 30% | CaLM | CaLM | 0.155 ± 0.151 | 0.112 ± 0.092 | 0.005 ± 0.074 |
+| [CRISPRi growth (Rapp 2026)](./growth-auc-rapp2026.mdx) | Sequence identity 50% | GenSLM 25M | Codon frequency | 0.202 ± 0.085 | 0.181 ± 0.019 | 0.058 ± 0.021 |
+| [CRISPRi growth (Rapp 2026)](./growth-auc-rapp2026.mdx) | Chromosome position | Codon frequency | CaLM | 0.165 ± 0.055 | 0.120 ± 0.099 | 0.126 ± 0.030 |
+| [CRISPRi targeted metabolome (Rapp 2026)](./targeted-metabolome-rapp2026.mdx) | Random | Random | ESM-2 650M | 0.151 ± 0.225 | 0.145 ± 0.034 | 0.151 ± 0.225 |
+| [CRISPRi targeted metabolome (Rapp 2026)](./targeted-metabolome-rapp2026.mdx) | Sequence identity 30% | Random | Codon frequency | 0.236 ± 0.075 | 0.206 ± 0.361 | 0.236 ± 0.075 |
+| [CRISPRi targeted metabolome (Rapp 2026)](./targeted-metabolome-rapp2026.mdx) | Sequence identity 50% | CaLM | CaLM | 0.242 ± 0.154 | 0.349 ± 0.072 | -0.053 ± 0.226 |
+| [CRISPRi targeted metabolome (Rapp 2026)](./targeted-metabolome-rapp2026.mdx) | Chromosome position | CaLM | NT v1 2.5B | 0.165 ± 0.122 | 0.176 ± 0.331 | -0.206 ± 0.188 |
+| [CRISPRi fitness, essentiality (Wang 2018)](./crispri-fitness-wang2018-essentiality.mdx) | Random | CaLM | ProtT5-XL | 0.556 ± 0.024 | 0.286 ± 0.025 | -0.021 ± 0.024 |
+| [CRISPRi fitness, essentiality (Wang 2018)](./crispri-fitness-wang2018-essentiality.mdx) | Sequence identity 30% | CaLM | CaLM | 0.500 ± 0.064 | 0.242 ± 0.023 | -0.053 ± 0.023 |
+| [CRISPRi fitness, essentiality (Wang 2018)](./crispri-fitness-wang2018-essentiality.mdx) | Sequence identity 50% | CaLM | Codon frequency | 0.527 ± 0.032 | 0.320 ± 0.060 | -0.025 ± 0.031 |
+| [CRISPRi fitness, essentiality (Wang 2018)](./crispri-fitness-wang2018-essentiality.mdx) | Chromosome position | Codon frequency | CaLM | 0.513 ± 0.126 | 0.308 ± 0.080 | -0.030 ± 0.048 |
+| [CRISPRi fitness, auxotrophy (Wang 2018)](./crispri-fitness-wang2018-auxotrophy.mdx) | Random | CaLM | CaLM | 0.146 ± 0.028 | 0.109 ± 0.019 | -0.014 ± 0.048 |
+| [CRISPRi fitness, auxotrophy (Wang 2018)](./crispri-fitness-wang2018-auxotrophy.mdx) | Sequence identity 30% | CaLM | Codon frequency | 0.085 ± 0.031 | 0.066 ± 0.038 | -0.031 ± 0.038 |
+| [CRISPRi fitness, auxotrophy (Wang 2018)](./crispri-fitness-wang2018-auxotrophy.mdx) | Sequence identity 50% | Codon frequency | Codon frequency | 0.121 ± 0.031 | 0.100 ± 0.033 | -0.040 ± 0.054 |
+| [CRISPRi fitness, auxotrophy (Wang 2018)](./crispri-fitness-wang2018-auxotrophy.mdx) | Chromosome position | ESM-2 650M | ESM-2 650M | 0.108 ± 0.070 | 0.087 ± 0.074 | -0.011 ± 0.020 |
+| [CRISPRi fitness, Trp biosynthesis (Wang 2018)](./crispri-fitness-wang2018-trp-biosynthesis.mdx) | Random | Codon frequency | Codon frequency | 0.094 ± 0.059 | 0.076 ± 0.072 | -0.027 ± 0.058 |
+| [CRISPRi fitness, Trp biosynthesis (Wang 2018)](./crispri-fitness-wang2018-trp-biosynthesis.mdx) | Sequence identity 30% | ProtT5-XL | ProtT5-XL | 0.062 ± 0.023 | 0.065 ± 0.023 | -0.013 ± 0.103 |
+| [CRISPRi fitness, Trp biosynthesis (Wang 2018)](./crispri-fitness-wang2018-trp-biosynthesis.mdx) | Sequence identity 50% | CaLM | NT v1 2.5B | 0.085 ± 0.038 | 0.059 ± 0.041 | -0.042 ± 0.081 |
+| [CRISPRi fitness, Trp biosynthesis (Wang 2018)](./crispri-fitness-wang2018-trp-biosynthesis.mdx) | Chromosome position | ProtT5-XL | ProtT5-XL | 0.090 ± 0.061 | 0.051 ± 0.039 | 0.000 ± 0.010 |
+| [CRISPRi fitness, furfural (Wang 2018)](./crispri-fitness-wang2018-furfural-tolerance.mdx) | Random | Codon frequency | Codon frequency | 0.132 ± 0.040 | 0.138 ± 0.027 | 0.048 ± 0.030 |
+| [CRISPRi fitness, furfural (Wang 2018)](./crispri-fitness-wang2018-furfural-tolerance.mdx) | Sequence identity 30% | ProtT5-XL | Codon frequency | 0.081 ± 0.028 | 0.078 ± 0.028 | -0.002 ± 0.022 |
+| [CRISPRi fitness, furfural (Wang 2018)](./crispri-fitness-wang2018-furfural-tolerance.mdx) | Sequence identity 50% | Codon frequency | Codon frequency | 0.136 ± 0.036 | 0.118 ± 0.019 | -0.009 ± 0.060 |
+| [CRISPRi fitness, furfural (Wang 2018)](./crispri-fitness-wang2018-furfural-tolerance.mdx) | Chromosome position | Codon frequency | Codon frequency | 0.137 ± 0.052 | 0.131 ± 0.057 | 0.050 ± 0.065 |
+| [CRISPRi fitness, isobutanol (Wang 2018)](./crispri-fitness-wang2018-isobutanol-tolerance.mdx) | Random | ProtT5-XL | ProtT5-XL | 0.080 ± 0.018 | 0.088 ± 0.032 | 0.003 ± 0.077 |
+| [CRISPRi fitness, isobutanol (Wang 2018)](./crispri-fitness-wang2018-isobutanol-tolerance.mdx) | Sequence identity 30% | Codon frequency | Codon frequency | 0.101 ± 0.059 | 0.105 ± 0.032 | -0.016 ± 0.049 |
+| [CRISPRi fitness, isobutanol (Wang 2018)](./crispri-fitness-wang2018-isobutanol-tolerance.mdx) | Sequence identity 50% | GenSLM 250M | Codon frequency | 0.055 ± 0.025 | 0.068 ± 0.051 | -0.043 ± 0.014 |
+| [CRISPRi fitness, isobutanol (Wang 2018)](./crispri-fitness-wang2018-isobutanol-tolerance.mdx) | Chromosome position | Codon frequency | ProtT5-XL | 0.094 ± 0.021 | 0.082 ± 0.056 | -0.004 ± 0.035 |
+| [Keio growth yield, LB 22 h (Baba 2006)](./growth-yield-baba2006-lb-22h.mdx) | Random | Codon frequency | Codon frequency | 0.139 ± 0.049 | 0.093 ± 0.051 | -0.028 ± 0.040 |
+| [Keio growth yield, LB 22 h (Baba 2006)](./growth-yield-baba2006-lb-22h.mdx) | Sequence identity 30% | CaLM | Codon frequency | 0.108 ± 0.114 | 0.062 ± 0.063 | 0.023 ± 0.117 |
+| [Keio growth yield, LB 22 h (Baba 2006)](./growth-yield-baba2006-lb-22h.mdx) | Sequence identity 50% | ProtT5-XL | Codon frequency | 0.136 ± 0.031 | 0.092 ± 0.052 | 0.006 ± 0.034 |
+| [Keio growth yield, LB 22 h (Baba 2006)](./growth-yield-baba2006-lb-22h.mdx) | Chromosome position | Codon frequency | Codon frequency | 0.136 ± 0.047 | 0.113 ± 0.006 | 0.028 ± 0.043 |
+| [Keio growth yield, MOPS 24 h (Baba 2006)](./growth-yield-baba2006-mops-24h.mdx) | Random | CaLM | CaLM | 0.154 ± 0.067 | 0.086 ± 0.044 | -0.019 ± 0.064 |
+| [Keio growth yield, MOPS 24 h (Baba 2006)](./growth-yield-baba2006-mops-24h.mdx) | Sequence identity 30% | CaLM | ProtT5-XL | 0.156 ± 0.041 | 0.113 ± 0.050 | 0.002 ± 0.045 |
+| [Keio growth yield, MOPS 24 h (Baba 2006)](./growth-yield-baba2006-mops-24h.mdx) | Sequence identity 50% | ESM-2 650M | ESM-2 650M | 0.119 ± 0.056 | 0.071 ± 0.053 | 0.071 ± 0.083 |
+| [Keio growth yield, MOPS 24 h (Baba 2006)](./growth-yield-baba2006-mops-24h.mdx) | Chromosome position | ESM-2 650M | ESM-2 650M | 0.120 ± 0.049 | 0.091 ± 0.050 | 0.062 ± 0.031 |
+| [Keio growth yield, MOPS 48 h (Baba 2006)](./growth-yield-baba2006-mops-48h.mdx) | Random | CaLM | CaLM | 0.123 ± 0.045 | 0.104 ± 0.037 | 0.008 ± 0.036 |
+| [Keio growth yield, MOPS 48 h (Baba 2006)](./growth-yield-baba2006-mops-48h.mdx) | Sequence identity 30% | GenSLM 25M | ProtT5-XL | 0.130 ± 0.018 | 0.105 ± 0.029 | 0.044 ± 0.010 |
+| [Keio growth yield, MOPS 48 h (Baba 2006)](./growth-yield-baba2006-mops-48h.mdx) | Sequence identity 50% | ESM-2 650M | ProtT5-XL | 0.100 ± 0.008 | 0.052 ± 0.043 | 0.035 ± 0.095 |
+| [Keio growth yield, MOPS 48 h (Baba 2006)](./growth-yield-baba2006-mops-48h.mdx) | Chromosome position | CaLM | GenSLM 25M | 0.104 ± 0.088 | 0.080 ± 0.007 | 0.076 ± 0.067 |
+
+### Best representation on the binary task
+
+The same table for the task whose label is binary, by test AUROC and test average precision. 0.5 is the AUROC of a model whose order carries nothing.
+
+| Task | Split family | Best by AUROC | Best by average precision | Its AUROC | Its average precision | Random features, AUROC |
+| :-- | :-- | :-- | :-- | --: | --: | --: |
+| [Gene essentiality (Baba 2006)](./gene-essentiality-baba2006.mdx) | Random | ProtT5-XL | ProtT5-XL | 0.850 ± 0.066 | 0.475 ± 0.107 | 0.466 ± 0.048 |
+| [Gene essentiality (Baba 2006)](./gene-essentiality-baba2006.mdx) | Sequence identity 30% | ProtT5-XL | ProtT5-XL | 0.815 ± 0.020 | 0.339 ± 0.141 | 0.453 ± 0.076 |
+| [Gene essentiality (Baba 2006)](./gene-essentiality-baba2006.mdx) | Sequence identity 50% | ProtT5-XL | ProtT5-XL | 0.801 ± 0.030 | 0.349 ± 0.019 | 0.498 ± 0.057 |
+| [Gene essentiality (Baba 2006)](./gene-essentiality-baba2006.mdx) | Chromosome position | ProtT5-XL | ProtT5-XL | 0.861 ± 0.058 | 0.430 ± 0.327 | 0.440 ± 0.049 |

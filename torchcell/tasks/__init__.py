@@ -18,8 +18,9 @@ and that call warns. The modules:
 - :mod:`torchcell.tasks.splits`: the split functions (random, grouped, pair).
 - :mod:`torchcell.tasks.task`: the task and split objects, the test lock, the metrics.
 - :mod:`torchcell.tasks.leaderboard`: the public leaderboard of a task, as a table.
-- :mod:`torchcell.tasks.ecoli`: the four *E. coli* tasks and the helper functions that
-  match a dataset's records to genes of its genome.
+- :mod:`torchcell.tasks.ecoli`: the *E. coli* tasks and the helper functions that
+  match a dataset's records to genes of its genome. Where one dataset measured every
+  gene in several conditions, each condition is its own task.
 - :mod:`torchcell.tasks.pputida`: the *P. putida* isoprenol production task, whose
   splits are the campaign's own forward design-build-test-learn rounds.
 """
@@ -37,6 +38,7 @@ from torchcell.tasks.task import (
     TaskSpec,
     TestSplitLocked,
     TestSplitWarning,
+    classification_metrics,
     regression_metrics,
 )
 
@@ -83,6 +85,7 @@ __all__ = [
     "TaskSpec",
     "TestSplitLocked",
     "TestSplitWarning",
+    "classification_metrics",
     "leaderboard",
     "leaderboard_tasks",
     "load_task",

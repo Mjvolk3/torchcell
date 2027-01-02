@@ -3,6 +3,10 @@
 # https://github.com/Mjvolk3/torchcell/tree/main/experiments/050-ecoli-benchmark/scripts/linear_probes
 """Linear probes on the E. coli benchmark tasks: ten gene representations, every split.
 
+A regression task is scored by Pearson, Spearman, R2, MSE and MAE and a task whose
+``headline_metric`` is ``auroc`` by AUROC, average precision and the Brier score, with
+the least-squares prediction of the 0/1 label as the score.
+
 Representations of a gene (rows of a matrix over the task's genes):
 
 - ``random``: 1,280 standard-normal numbers per gene (seed 0), no biology.
@@ -50,6 +54,7 @@ from dotenv import load_dotenv
 from torchcell.tasks import (
     BenchmarkTask,
     TestSplitWarning,
+    classification_metrics,
     load_task,
     regression_metrics,
 )
@@ -85,7 +90,7 @@ def gene_matrix(task: BenchmarkTask, feature: str) -> tuple[list[str], Array]:
         os.environ["DATA_ROOT"],
         "data/torchcell/experiments/050-ecoli-benchmark/embeddings",
         feature,
-        f"{task.spec.assembly_set}.npz",
+        f"{task.genome.ASSEMBLY_SET}.npz",
     )
     stored = np.load(path)
     row = {str(g): i for i, g in enumerate(stored["genes"])}
@@ -157,28 +162,50 @@ def fit_predict(
 ) -> tuple[list[Array], int]:
     """``least_squares`` over targets grouped by which training samples measured them.
 
-    Returns the predictions for each part and the smallest rank over the groups.
+    A group that no training sample measured is not fit: its predictions stay ``nan``,
+    so every metric of those targets is ``nan`` and they drop out of the mean over
+    targets. The targeted Rapp 2026 platform has such targets, because a strain was
+    measured for the metabolites of the gene it knocked down and a target can therefore
+    be measured only in validation or test strains.
+
+    Returns:
+        The predictions for each part, and the smallest rank over the groups that were
+        fit, which is 0 when no training sample measured any target.
     """
     measured = ~np.isnan(y[train])
     patterns, inverse = np.unique(measured, axis=1, return_inverse=True)
     out = [np.full((len(p), y.shape[1]), np.nan) for p in parts]
-    ranks = []
+    ranks: list[int] = []
     for k in range(patterns.shape[1]):
         columns = np.flatnonzero(inverse.ravel() == k)
         rows = train[patterns[:, k]]
+        if len(rows) == 0:
+            continue
         predictions, rank = least_squares(
             x[rows], y[np.ix_(rows, columns)], [x[p] for p in parts]
         )
         ranks.append(rank)
         for e in range(len(parts)):
             out[e][:, columns] = predictions[e]
-    return out, min(ranks)
+    return out, min(ranks, default=0)
 
 
-def mean_metrics(y_true: Array, y_pred: Array, prefix: str) -> dict[str, float]:
-    """Mean over targets of every metric, ``nan`` when no target defines it."""
+def mean_metrics(
+    y_true: Array, y_pred: Array, prefix: str, metric: str = "pearson"
+) -> dict[str, float]:
+    """Mean over targets of every metric, ``nan`` when no target defines it.
+
+    ``metric`` is the task's ``headline_metric``: ``pearson`` scores the fit as a
+    regression and ``auroc`` scores it as a ranking of a binary label, where the
+    least-squares prediction is the score.
+    """
+    metrics = (
+        classification_metrics(y_true, y_pred)
+        if metric == "auroc"
+        else regression_metrics(y_true, y_pred)
+    )
     out = {}
-    for name, values in regression_metrics(y_true, y_pred).items():
+    for name, values in metrics.items():
         finite = values[~np.isnan(values)]
         out[f"{prefix}_{name}"] = float(finite.mean()) if len(finite) else float("nan")
     return out
@@ -195,6 +222,7 @@ def main() -> None:
     load_dotenv(".env")
     warnings.simplefilter("once", TestSplitWarning)
     task = load_task(args.task)
+    metric = task.spec.headline_metric
     combines = ("single",) if task.genes.shape[1] == 1 else ("concat", "sum")
     os.makedirs(osp.join(RESULTS, "probes"), exist_ok=True)
     for feature in args.features:
@@ -224,8 +252,8 @@ def main() -> None:
                     "n_train": len(train),
                     "n_val": len(val),
                     "n_test": len(test),
-                    **mean_metrics(task.y[val], val_prediction, "val"),
-                    **mean_metrics(task.y[test], test_prediction, "test"),
+                    **mean_metrics(task.y[val], val_prediction, "val", metric),
+                    **mean_metrics(task.y[test], test_prediction, "test", metric),
                 }
                 if seed == "0" and task.y.shape[1] <= MAX_TARGETS_KEPT:
                     out_dir = osp.join(
@@ -265,7 +293,8 @@ def main() -> None:
                 rows.append(row)
                 print(
                     f"{args.task} {feature} {combine} {split_name} rank {rank}/{x.shape[1]} "
-                    f"val {row['val_pearson']:.3f} test {row['test_pearson']:.3f} "
+                    f"{metric} val {row[f'val_{metric}']:.3f} "
+                    f"test {row[f'test_{metric}']:.3f} "
                     f"({time.perf_counter() - started:.0f} s)",
                     flush=True,
                 )

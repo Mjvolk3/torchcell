@@ -1,0 +1,144 @@
+---
+title: "CRISPRi gene fitness, tryptophan biosynthesis screen (Wang 2018)"
+sidebar_label: "CRISPRi fitness, Trp biosynthesis (Wang 2018)"
+description: "1 target: median sgRNA fitness of the knockdown under growth in MOPS minimal medium with casamino acids, which spares every amino acid but tryptophan, as a log2 ratio of selective to control reads"
+---
+
+The tryptophan biosynthesis screen of the Wang 2018 pooled CRISPRi library: the library was grown in MOPS minimal medium with casamino acids, which supplies every amino acid but tryptophan, so the selection reads the tryptophan pathway in particular. The label is one number per gene, the median fitness of its selected sgRNAs as a log2 ratio of selective to control reads.
+
+| Property | Value |
+| :-- | :-- |
+| Task name | `ecoli-crispri-fitness-wang2018-trp-biosynthesis` |
+| Dataset class | `torchcell.datasets.ecoli.wang2018.CrispriGeneFitnessWang2018Dataset` |
+| Genome | `ecoli_K12_MG1655_ASM584v2` |
+| One sample is | one knocked-down gene |
+| Label | 1 target: median sgRNA fitness of the knockdown under growth in MOPS minimal medium with casamino acids, which spares every amino acid but tryptophan, as a log2 ratio of selective to control reads |
+| Benchmark samples | 3,925 |
+| Records of the dataset set aside | 16,233 (listed with a reason in `task.excluded`) |
+| Pinned splits | 14 |
+
+## Loading the task
+
+```python
+import os
+
+from torchcell.endpoint_http import DEFAULT_URL
+from torchcell.tasks import load_task
+
+os.environ.setdefault("TC_DATA_URL", DEFAULT_URL)  # download the built store
+os.environ.setdefault("DATA_ROOT", ".")            # files go under this folder
+
+task = load_task("ecoli-crispri-fitness-wang2018-trp-biosynthesis")
+split = task.split("seqid30_s0")
+
+task.genes[split.train]  # locus tags of the knocked-down genes, shape (n, 1)
+task.y[split.train]      # labels, one column per target
+task.genome              # sequence, protein and annotation of each gene
+split.val                # row indices for model selection
+split.unlock_test(reason="final evaluation")  # test indices, with a warning
+```
+
+A sample is a benchmark sample when every knocked-down gene resolves to one protein-coding gene of the genome. See the [overview](./index.mdx) for what a task object holds and how the test part is locked.
+
+## Splits
+
+Each family has several seeds. The name of a split is the family, `_s` and the seed.
+
+| Family | Split names | What is kept whole | Train | Validation | Test |
+| :-- | :-- | :-- | --: | --: | --: |
+| Random | `random_s0` to `random_s4` | Genes assigned at random. | 3,140 | 393 | 392 |
+| Sequence identity 30% | `seqid30_s0` to `seqid30_s2` | Whole protein clusters at 30% sequence identity. | 3,140 to 3,141 | 393 to 395 | 390 to 392 |
+| Sequence identity 50% | `seqid50_s0` to `seqid50_s2` | Whole protein clusters at 50% sequence identity. | 3,140 to 3,141 | 393 | 391 to 392 |
+| Chromosome position | `position_s0` to `position_s2` | Whole chromosome blocks (40 contiguous blocks). | 3,140 to 3,237 | 392 to 490 | 294 to 392 |
+
+## Example script
+
+This task has no example script of its own. [`load_ecoli_tasks.py`](https://github.com/Mjvolk3/torchcell/blob/main/examples/benchmark/load_ecoli_tasks.py) loads a task and prints what it holds, and the four example scripts linked from the [overview](./index.mdx) are complete runs that fit a model and score the test part once; swap the task name for `ecoli-crispri-fitness-wang2018-trp-biosynthesis` and the rest is the same.
+
+## Linear-probe baselines
+
+A frozen representation of each knocked-down gene with ordinary least squares on top, for every split of this task. The representations and the fitting procedure are described in the [overview](./index.mdx#linear-probe-baselines).
+
+### Pearson correlation
+
+<img src={require("./linear_probes_pearson_crispri-fitness-wang2018-trp-biosynthesis.png").default} alt="Linear-probe test Pearson correlation for CRISPRi fitness, Trp biosynthesis (Wang 2018)" style={{display: "block", width: "100%", maxWidth: "180mm", maxHeight: "170mm", height: "auto", objectFit: "contain"}} />
+
+**Test Pearson correlation of each linear probe on CRISPRi fitness, Trp biosynthesis (Wang 2018).** The Pearson correlation is the linear correlation between predicted and measured values. Each panel is one split family and each bar is one gene representation. A bar is the mean over the seeds of that family (five seeds for random splits and three for every other family) and its whisker is the sample standard deviation over those seeds. The correlation is computed on the test part from one least-squares fit on the training part. Random features carry no biology and mark the level a representation must exceed. A representation with no bar has an undefined value: one-hot features predict the training mean for a gene that was not in training, which is one number for every test gene. The other panels hold out whole protein clusters (30% identity is the stricter cut) or whole chromosome blocks.
+
+The table gives the same numbers: mean ± sample standard deviation of the test Pearson correlation over the seeds of each split family. The highest mean of each row is in bold. `undefined` marks a value no seed of that family defines.
+
+| Split family | Random | One-hot | Codon frequency | CaLM | GenSLM 25M | GenSLM 250M | NT v1 2.5B | NT v2 500M | ESM-2 650M | ProtT5-XL |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| Random | -0.027 ± 0.058 | undefined | **0.094 ± 0.059** | 0.040 ± 0.054 | -0.007 ± 0.063 | 0.035 ± 0.063 | 0.029 ± 0.075 | 0.023 ± 0.040 | 0.022 ± 0.029 | 0.048 ± 0.073 |
+| Sequence identity 30% | -0.013 ± 0.103 | undefined | 0.060 ± 0.065 | 0.030 ± 0.060 | 0.037 ± 0.100 | 0.012 ± 0.024 | -0.027 ± 0.064 | 0.013 ± 0.065 | 0.032 ± 0.018 | **0.062 ± 0.023** |
+| Sequence identity 50% | -0.042 ± 0.081 | undefined | 0.056 ± 0.032 | **0.085 ± 0.038** | 0.017 ± 0.034 | 0.015 ± 0.057 | 0.053 ± 0.032 | -0.005 ± 0.013 | 0.043 ± 0.068 | 0.021 ± 0.072 |
+| Chromosome position | 0.000 ± 0.010 | undefined | 0.022 ± 0.076 | 0.058 ± 0.061 | 0.016 ± 0.024 | 0.030 ± 0.033 | 0.019 ± 0.066 | 0.055 ± 0.087 | 0.064 ± 0.014 | **0.090 ± 0.061** |
+
+### Spearman correlation
+
+<img src={require("./linear_probes_spearman_crispri-fitness-wang2018-trp-biosynthesis.png").default} alt="Linear-probe test Spearman correlation for CRISPRi fitness, Trp biosynthesis (Wang 2018)" style={{display: "block", width: "100%", maxWidth: "180mm", maxHeight: "170mm", height: "auto", objectFit: "contain"}} />
+
+**Test Spearman correlation of each linear probe on CRISPRi fitness, Trp biosynthesis (Wang 2018).** The Spearman correlation is the correlation between the ranks of predicted and measured values, which does not depend on the scale of the predictions and is not moved by a few extreme strains. Each panel is one split family and each bar is one gene representation. A bar is the mean over the seeds of that family (five seeds for random splits and three for every other family) and its whisker is the sample standard deviation over those seeds. The correlation is computed on the test part from one least-squares fit on the training part. Random features carry no biology and mark the level a representation must exceed. A representation with no bar has an undefined value: one-hot features predict the training mean for a gene that was not in training, which is one number for every test gene. The other panels hold out whole protein clusters (30% identity is the stricter cut) or whole chromosome blocks.
+
+The table gives the same numbers: mean ± sample standard deviation of the test Spearman correlation over the seeds of each split family. The highest mean of each row is in bold. `undefined` marks a value no seed of that family defines.
+
+| Split family | Random | One-hot | Codon frequency | CaLM | GenSLM 25M | GenSLM 250M | NT v1 2.5B | NT v2 500M | ESM-2 650M | ProtT5-XL |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| Random | -0.024 ± 0.048 | undefined | **0.076 ± 0.072** | 0.039 ± 0.055 | -0.026 ± 0.070 | 0.044 ± 0.050 | 0.008 ± 0.069 | 0.025 ± 0.038 | 0.008 ± 0.043 | 0.025 ± 0.077 |
+| Sequence identity 30% | -0.013 ± 0.086 | undefined | 0.046 ± 0.087 | -0.002 ± 0.056 | 0.012 ± 0.084 | 0.009 ± 0.014 | -0.027 ± 0.051 | 0.020 ± 0.062 | 0.016 ± 0.036 | **0.065 ± 0.023** |
+| Sequence identity 50% | -0.019 ± 0.035 | undefined | 0.018 ± 0.021 | 0.006 ± 0.039 | -0.005 ± 0.019 | 0.009 ± 0.066 | **0.059 ± 0.041** | -0.039 ± 0.059 | 0.003 ± 0.057 | -0.005 ± 0.032 |
+| Chromosome position | -0.016 ± 0.035 | undefined | 0.013 ± 0.068 | 0.012 ± 0.006 | 0.014 ± 0.026 | 0.014 ± 0.090 | 0.016 ± 0.032 | 0.035 ± 0.086 | 0.022 ± 0.052 | **0.051 ± 0.039** |
+
+### R2, MSE and MAE
+
+The other three metrics of this task, as tables. Each cell is the mean ± sample standard deviation over the seeds of the split family, and the best mean of each row is in bold: the highest where a higher value is better and the lowest where a lower one is.
+
+<details>
+<summary>R2: one minus the squared error divided by the variance of the measured values; 0 is the score of predicting the test mean and it is negative for a worse model</summary>
+
+| Split family | Random | One-hot | Codon frequency | CaLM | GenSLM 25M | GenSLM 250M | NT v1 2.5B | NT v2 500M | ESM-2 650M | ProtT5-XL |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| Random | -0.849 ± 0.243 | -0.004 ± 0.004 | **-0.001 ± 0.018** | -0.423 ± 0.068 | -0.271 ± 0.093 | -1.779 ± 0.454 | -6.175 ± 0.730 | -0.558 ± 0.183 | -0.911 ± 0.238 | -0.622 ± 0.144 |
+| Sequence identity 30% | -0.890 ± 0.249 | **-0.006 ± 0.008** | -0.027 ± 0.045 | -0.565 ± 0.198 | -0.259 ± 0.069 | -2.201 ± 0.587 | -8.034 ± 2.165 | -0.676 ± 0.118 | -1.111 ± 0.231 | -0.757 ± 0.253 |
+| Sequence identity 50% | -0.797 ± 0.067 | **-0.002 ± 0.001** | -0.014 ± 0.013 | -0.314 ± 0.066 | -0.202 ± 0.070 | -1.765 ± 0.243 | -5.309 ± 0.370 | -0.496 ± 0.039 | -0.714 ± 0.151 | -0.604 ± 0.190 |
+| Chromosome position | -0.935 ± 0.300 | **-0.009 ± 0.013** | -0.044 ± 0.050 | -0.505 ± 0.148 | -0.284 ± 0.112 | -1.916 ± 0.342 | -6.689 ± 1.988 | -0.659 ± 0.395 | -0.921 ± 0.231 | -0.620 ± 0.242 |
+
+</details>
+
+<details>
+<summary>MSE: mean squared error, the mean of the squared errors in squared label units</summary>
+
+| Split family | Random | One-hot | Codon frequency | CaLM | GenSLM 25M | GenSLM 250M | NT v1 2.5B | NT v2 500M | ESM-2 650M | ProtT5-XL |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| Random | 0.577 ± 0.053 | 0.318 ± 0.050 | **0.317 ± 0.052** | 0.449 ± 0.063 | 0.399 ± 0.050 | 0.865 ± 0.112 | 2.256 ± 0.339 | 0.486 ± 0.037 | 0.596 ± 0.041 | 0.511 ± 0.082 |
+| Sequence identity 30% | 0.538 ± 0.095 | **0.288 ± 0.048** | 0.293 ± 0.039 | 0.443 ± 0.052 | 0.360 ± 0.061 | 0.898 ± 0.021 | 2.518 ± 0.117 | 0.478 ± 0.069 | 0.599 ± 0.074 | 0.496 ± 0.041 |
+| Sequence identity 50% | 0.625 ± 0.037 | **0.348 ± 0.007** | 0.352 ± 0.007 | 0.457 ± 0.013 | 0.417 ± 0.016 | 0.961 ± 0.087 | 2.192 ± 0.124 | 0.520 ± 0.004 | 0.595 ± 0.043 | 0.557 ± 0.064 |
+| Chromosome position | 0.540 ± 0.066 | **0.289 ± 0.073** | 0.297 ± 0.064 | 0.424 ± 0.071 | 0.363 ± 0.064 | 0.820 ± 0.130 | 2.113 ± 0.302 | 0.457 ± 0.057 | 0.540 ± 0.083 | 0.454 ± 0.072 |
+
+</details>
+
+<details>
+<summary>MAE: mean absolute error, the mean of the absolute errors in label units</summary>
+
+| Split family | Random | One-hot | Codon frequency | CaLM | GenSLM 25M | GenSLM 250M | NT v1 2.5B | NT v2 500M | ESM-2 650M | ProtT5-XL |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| Random | 0.576 ± 0.015 | **0.403 ± 0.023** | 0.404 ± 0.023 | 0.493 ± 0.024 | 0.463 ± 0.022 | 0.713 ± 0.034 | 1.136 ± 0.093 | 0.522 ± 0.010 | 0.579 ± 0.009 | 0.536 ± 0.036 |
+| Sequence identity 30% | 0.564 ± 0.046 | **0.396 ± 0.017** | 0.403 ± 0.009 | 0.507 ± 0.021 | 0.455 ± 0.024 | 0.733 ± 0.018 | 1.177 ± 0.010 | 0.522 ± 0.031 | 0.596 ± 0.033 | 0.533 ± 0.019 |
+| Sequence identity 50% | 0.583 ± 0.032 | **0.410 ± 0.007** | 0.419 ± 0.005 | 0.503 ± 0.001 | 0.465 ± 0.017 | 0.750 ± 0.038 | 1.134 ± 0.029 | 0.537 ± 0.012 | 0.586 ± 0.022 | 0.552 ± 0.025 |
+| Chromosome position | 0.572 ± 0.015 | **0.391 ± 0.015** | 0.401 ± 0.015 | 0.497 ± 0.028 | 0.445 ± 0.026 | 0.698 ± 0.043 | 1.115 ± 0.084 | 0.514 ± 0.049 | 0.558 ± 0.041 | 0.518 ± 0.039 |
+
+</details>
+
+### Reading these numbers
+
+- This task has 140 probe runs, one per split and representation. Each is one ordinary least squares fit, which has no hyperparameter and no random step, so a rerun gives the same numbers.
+- In 112 of them the features do not determine a unique fit (at least as many features as training samples, or collinear features), and the minimum-norm solution is used.
+- Least squares is not restrained when a representation is wide relative to the number of training samples, so a wide representation can score below a narrow one, or below random features, for that reason alone.
+- Differences smaller than the standard deviations shown are not resolved by three to five seeds.
+- These are frozen, mean-pooled representations with a linear readout. They are a floor for models that are fine-tuned, nonlinear or use the cell graph, and they say nothing about what such models reach.
+
+Every run, with validation scores and all five metrics, is in [`linear_probes.csv`](https://github.com/Mjvolk3/torchcell/blob/main/experiments/050-ecoli-benchmark/results/linear_probes.csv).
+
+## Boards
+
+This task has no board yet: `export_boards.py` has not been run for it, so the service holds no board to submit to. The results above were scored offline with the same splits, which ship in the package.

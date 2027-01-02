@@ -177,7 +177,7 @@ A frozen representation of each deleted gene with ordinary least squares on top,
 
 **Test Pearson correlation of each linear probe on Genetic interactions (Babu 2014).** The Pearson correlation is the linear correlation between predicted and measured values. Each panel is one split family and each pair of bars is one gene representation. A bar is the mean over the seeds of that family (five seeds for random splits and three for every other family) and its whisker is the sample standard deviation over those seeds. The correlation is computed on the test part from one least-squares fit on the training part. Random features carry no biology and mark the level a representation must exceed. Dark bars concatenate the representations of the two genes and light bars sum them. The gene-holdout panels split the genes first: at random, by protein cluster (30% identity is the stricter cut) or by chromosome block.
 
-The table gives the same numbers: mean ± sample standard deviation of the test Pearson correlation over the seeds of each split family. The highest mean of each row is in bold. `undefined` marks a constant prediction.
+The table gives the same numbers: mean ± sample standard deviation of the test Pearson correlation over the seeds of each split family. The highest mean of each row is in bold. `undefined` marks a value no seed of that family defines.
 
 Pair representation: the two genes concatenated (`concat`).
 
@@ -205,7 +205,7 @@ Pair representation: the two genes summed (`sum`).
 
 **Test Spearman correlation of each linear probe on Genetic interactions (Babu 2014).** The Spearman correlation is the correlation between the ranks of predicted and measured values, which does not depend on the scale of the predictions and is not moved by a few extreme strains. Each panel is one split family and each pair of bars is one gene representation. A bar is the mean over the seeds of that family (five seeds for random splits and three for every other family) and its whisker is the sample standard deviation over those seeds. The correlation is computed on the test part from one least-squares fit on the training part. Random features carry no biology and mark the level a representation must exceed. Dark bars concatenate the representations of the two genes and light bars sum them. The gene-holdout panels split the genes first: at random, by protein cluster (30% identity is the stricter cut) or by chromosome block.
 
-The table gives the same numbers: mean ± sample standard deviation of the test Spearman correlation over the seeds of each split family. The highest mean of each row is in bold. `undefined` marks a constant prediction.
+The table gives the same numbers: mean ± sample standard deviation of the test Spearman correlation over the seeds of each split family. The highest mean of each row is in bold. `undefined` marks a value no seed of that family defines.
 
 Pair representation: the two genes concatenated (`concat`).
 
@@ -229,7 +229,7 @@ Pair representation: the two genes summed (`sum`).
 
 ### R2, MSE and MAE
 
-The other three standard metrics (R2, mean squared error and mean absolute error), as tables. Each cell is the mean ± sample standard deviation over the seeds of the split family, and the best mean of each row is in bold: the highest for R2 and the lowest for MSE and MAE.
+The other three metrics of this task, as tables. Each cell is the mean ± sample standard deviation over the seeds of the split family, and the best mean of each row is in bold: the highest where a higher value is better and the lowest where a lower one is.
 
 <details>
 <summary>R2: one minus the squared error divided by the variance of the measured values; 0 is the score of predicting the test mean and it is negative for a worse model</summary>

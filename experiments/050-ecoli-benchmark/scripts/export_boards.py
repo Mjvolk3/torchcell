@@ -21,9 +21,12 @@ measured is left out, and so is its prediction. A probe whose predictions are co
 within a split and target (one-hot features on a gene that was not in training) cannot
 be scored by the board's grader and is skipped, with a line saying so.
 
-Tasks with more than ``MAX_TARGETS`` targets are not exported: the metabolome task has
-7,534, which is about 5.4 million prediction rows per upload against the service's
-16 MB limit.
+Tasks with more than ``MAX_TARGETS`` targets are not exported: the Fuhrer 2017
+metabolome task has 7,534, which is about 5.4 million prediction rows per upload against
+the service's 16 MB limit, and the two Rapp 2026 metabolome platforms have 1,321 and
+339. A task whose ``headline_metric`` is not ``pearson`` is not exported either: the
+service grades a board by the five regression metrics, so the binary Baba 2006
+essentiality task has no board until it grades AUROC.
 
     python experiments/050-ecoli-benchmark/scripts/export_boards.py
 """
@@ -69,6 +72,66 @@ PAGE = {
         "metabolome-fuhrer2017",
         "E. coli metabolome (Fuhrer 2017)",
         "fuhrerGenomewideLandscapeGene2017",
+    ),
+    "ecoli-metabolome-rapp2026": (
+        "metabolome-rapp2026",
+        "E. coli CRISPRi metabolome (Rapp 2026)",
+        "rappMetabolomeColiCRISPRi2026",
+    ),
+    "ecoli-growth-auc-rapp2026": (
+        "growth-auc-rapp2026",
+        "E. coli CRISPRi growth (Rapp 2026)",
+        "rappMetabolomeColiCRISPRi2026",
+    ),
+    "ecoli-targeted-metabolome-rapp2026": (
+        "targeted-metabolome-rapp2026",
+        "E. coli CRISPRi targeted metabolome (Rapp 2026)",
+        "rappMetabolomeColiCRISPRi2026",
+    ),
+    "ecoli-crispri-fitness-wang2018-essentiality": (
+        "crispri-fitness-wang2018-essentiality",
+        "E. coli CRISPRi fitness, essentiality screen (Wang 2018)",
+        "wangPooledCRISPRInterference2018",
+    ),
+    "ecoli-crispri-fitness-wang2018-auxotrophy": (
+        "crispri-fitness-wang2018-auxotrophy",
+        "E. coli CRISPRi fitness, auxotrophy screen (Wang 2018)",
+        "wangPooledCRISPRInterference2018",
+    ),
+    "ecoli-crispri-fitness-wang2018-trp-biosynthesis": (
+        "crispri-fitness-wang2018-trp-biosynthesis",
+        "E. coli CRISPRi fitness, tryptophan biosynthesis screen (Wang 2018)",
+        "wangPooledCRISPRInterference2018",
+    ),
+    "ecoli-crispri-fitness-wang2018-furfural-tolerance": (
+        "crispri-fitness-wang2018-furfural-tolerance",
+        "E. coli CRISPRi fitness, furfural tolerance screen (Wang 2018)",
+        "wangPooledCRISPRInterference2018",
+    ),
+    "ecoli-crispri-fitness-wang2018-isobutanol-tolerance": (
+        "crispri-fitness-wang2018-isobutanol-tolerance",
+        "E. coli CRISPRi fitness, isobutanol tolerance screen (Wang 2018)",
+        "wangPooledCRISPRInterference2018",
+    ),
+    "ecoli-growth-yield-baba2006-lb-22h": (
+        "growth-yield-baba2006-lb-22h",
+        "E. coli Keio growth yield, LB 22 h (Baba 2006)",
+        "babaConstructionEscherichiaColi2006",
+    ),
+    "ecoli-growth-yield-baba2006-mops-24h": (
+        "growth-yield-baba2006-mops-24h",
+        "E. coli Keio growth yield, MOPS glucose 24 h (Baba 2006)",
+        "babaConstructionEscherichiaColi2006",
+    ),
+    "ecoli-growth-yield-baba2006-mops-48h": (
+        "growth-yield-baba2006-mops-48h",
+        "E. coli Keio growth yield, MOPS glucose 48 h (Baba 2006)",
+        "babaConstructionEscherichiaColi2006",
+    ),
+    "ecoli-gene-essentiality-baba2006": (
+        "gene-essentiality-baba2006",
+        "E. coli gene essentiality (Baba 2006)",
+        "babaConstructionEscherichiaColi2006",
     ),
 }
 FAMILY = {
@@ -116,6 +179,9 @@ def main() -> None:
     boards = osp.join(data_root, ROOT, "boards")
     client = DatasetClient(DEFAULT_URL)
     for name, spec in ECOLI_TASKS.items():
+        if spec.headline_metric != "pearson":
+            print(f"{name}: graded by {spec.headline_metric}, not exported")
+            continue
         task = load_task(name)
         if task.y.shape[1] > MAX_TARGETS:
             print(f"{name}: {task.y.shape[1]:,} targets, not exported")
